@@ -1,0 +1,728 @@
+{
+  "id": "congressgov",
+  "displayName": "Congress.gov",
+  "description": "Track U.S. bills and resolutions, their sponsors, committee activity, amendments and published text on Congress.gov.",
+  "npmPackageName": "@corsair-dev/congressgov",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 13,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "bills.list"
+    }
+  },
+  "api": [
+    {
+      "path": "congressgov.api.bills.actions",
+      "shortPath": "bills.actions",
+      "description": "Follow legislative actions in the bill history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "congress",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "billType",
+            "optional": false,
+            "type": "hr | s | hjres | sjres | hconres | sconres | hres | sres | HR | S | HJRES | SJRES | HCONRES | SCONRES | HRES | SRES"
+          },
+          {
+            "key": "billNumber",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fromDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toDateTime",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count: number, countIncludingWithdrawnCosponsors?: number | null } | null"
+          },
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "{ actionDate: string, actionTime?: string | null, text?: string | null, actionCode?: string | null, type?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "congressgov.api.bills.amendments",
+      "shortPath": "bills.amendments",
+      "description": "List amendments and their latest actions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "congress",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "billType",
+            "optional": false,
+            "type": "hr | s | hjres | sjres | hconres | sconres | hres | sres | HR | S | HJRES | SJRES | HCONRES | SCONRES | HRES | SRES"
+          },
+          {
+            "key": "billNumber",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fromDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toDateTime",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count: number, countIncludingWithdrawnCosponsors?: number | null } | null"
+          },
+          {
+            "key": "amendments",
+            "optional": false,
+            "type": "{ number: number | string, congress: number, type: string, description?: string | null, purpose?: string | null, latestAction?: { actionDate: string, actionTime?: string | null, text?: string | null, actionCode?: string | null, type?: string | null } | null, updateDate?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "congressgov.api.bills.byCongress",
+      "shortPath": "bills.byCongress",
+      "description": "Browse legislation from one Congress.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fromDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "congress",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count: number, countIncludingWithdrawnCosponsors?: number | null } | null"
+          },
+          {
+            "key": "bills",
+            "optional": false,
+            "type": "{ congress: number, type: string, number: number | string, title?: string | null, introducedDate?: string | null, updateDate?: string | null, updateDateIncludingText?: string | null, originChamber?: string | null, originChamberCode?: string | null, latestAction?: { actionDate: string, actionTime?: string | null, text?: string | null, actionCode?: string | null, type?: string | null } | null, policyArea?: { name: string, updateDate?: string | null } | null, sponsors?: { bioguideId?: string | null, fullName: string, firstName?: string | null, lastName?: string | null, state?: string | null, district?: number | string | null, party?: string | null, isOriginalCosponsor?: boolean | string | null, sponsorshipDate?: string | null, sponsorshipWithdrawnDate?: string | null }[] | null, laws?: { number: string, type: string }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "congressgov.api.bills.byType",
+      "shortPath": "bills.byType",
+      "description": "List a single type of bill or resolution in a Congress.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fromDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "congress",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "billType",
+            "optional": false,
+            "type": "hr | s | hjres | sjres | hconres | sconres | hres | sres | HR | S | HJRES | SJRES | HCONRES | SCONRES | HRES | SRES"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count: number, countIncludingWithdrawnCosponsors?: number | null } | null"
+          },
+          {
+            "key": "bills",
+            "optional": false,
+            "type": "{ congress: number, type: string, number: number | string, title?: string | null, introducedDate?: string | null, updateDate?: string | null, updateDateIncludingText?: string | null, originChamber?: string | null, originChamberCode?: string | null, latestAction?: { actionDate: string, actionTime?: string | null, text?: string | null, actionCode?: string | null, type?: string | null } | null, policyArea?: { name: string, updateDate?: string | null } | null, sponsors?: { bioguideId?: string | null, fullName: string, firstName?: string | null, lastName?: string | null, state?: string | null, district?: number | string | null, party?: string | null, isOriginalCosponsor?: boolean | string | null, sponsorshipDate?: string | null, sponsorshipWithdrawnDate?: string | null }[] | null, laws?: { number: string, type: string }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "congressgov.api.bills.committees",
+      "shortPath": "bills.committees",
+      "description": "Read committee referrals and activity dates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "congress",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "billType",
+            "optional": false,
+            "type": "hr | s | hjres | sjres | hconres | sconres | hres | sres | HR | S | HJRES | SJRES | HCONRES | SCONRES | HRES | SRES"
+          },
+          {
+            "key": "billNumber",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count: number, countIncludingWithdrawnCosponsors?: number | null } | null"
+          },
+          {
+            "key": "committees",
+            "optional": false,
+            "type": "{ name: string, chamber?: string | null, systemCode?: string | null, type?: string | null, activities?: { date?: string | null, name?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "congressgov.api.bills.cosponsors",
+      "shortPath": "bills.cosponsors",
+      "description": "Read cosponsors and sponsorship or withdrawal dates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "congress",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "billType",
+            "optional": false,
+            "type": "hr | s | hjres | sjres | hconres | sconres | hres | sres | HR | S | HJRES | SJRES | HCONRES | SCONRES | HRES | SRES"
+          },
+          {
+            "key": "billNumber",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fromDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toDateTime",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count: number, countIncludingWithdrawnCosponsors?: number | null } | null"
+          },
+          {
+            "key": "cosponsors",
+            "optional": false,
+            "type": "{ bioguideId?: string | null, fullName: string, firstName?: string | null, lastName?: string | null, state?: string | null, district?: number | string | null, party?: string | null, isOriginalCosponsor?: boolean | string | null, sponsorshipDate?: string | null, sponsorshipWithdrawnDate?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "congressgov.api.bills.get",
+      "shortPath": "bills.get",
+      "description": "Read a bill, its latest action and sponsors.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "congress",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "billType",
+            "optional": false,
+            "type": "hr | s | hjres | sjres | hconres | sconres | hres | sres | HR | S | HJRES | SJRES | HCONRES | SCONRES | HRES | SRES"
+          },
+          {
+            "key": "billNumber",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bill",
+            "optional": false,
+            "type": "{ congress: number, type: string, number: number | string, title?: string | null, introducedDate?: string | null, updateDate?: string | null, updateDateIncludingText?: string | null, originChamber?: string | null, originChamberCode?: string | null, latestAction?: { actionDate: string, actionTime?: string | null, text?: string | null, actionCode?: string | null, type?: string | null } | null, policyArea?: { name: string, updateDate?: string | null } | null, sponsors?: { bioguideId?: string | null, fullName: string, firstName?: string | null, lastName?: string | null, state?: string | null, district?: number | string | null, party?: string | null, isOriginalCosponsor?: boolean | string | null, sponsorshipDate?: string | null, sponsorshipWithdrawnDate?: string | null }[] | null, laws?: { number: string, type: string }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "congressgov.api.bills.list",
+      "shortPath": "bills.list",
+      "description": "List bills and resolutions across Congresses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fromDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toDateTime",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count: number, countIncludingWithdrawnCosponsors?: number | null } | null"
+          },
+          {
+            "key": "bills",
+            "optional": false,
+            "type": "{ congress: number, type: string, number: number | string, title?: string | null, introducedDate?: string | null, updateDate?: string | null, updateDateIncludingText?: string | null, originChamber?: string | null, originChamberCode?: string | null, latestAction?: { actionDate: string, actionTime?: string | null, text?: string | null, actionCode?: string | null, type?: string | null } | null, policyArea?: { name: string, updateDate?: string | null } | null, sponsors?: { bioguideId?: string | null, fullName: string, firstName?: string | null, lastName?: string | null, state?: string | null, district?: number | string | null, party?: string | null, isOriginalCosponsor?: boolean | string | null, sponsorshipDate?: string | null, sponsorshipWithdrawnDate?: string | null }[] | null, laws?: { number: string, type: string }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "congressgov.api.bills.related",
+      "shortPath": "bills.related",
+      "description": "Identify related legislation and the basis for each match.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "congress",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "billType",
+            "optional": false,
+            "type": "hr | s | hjres | sjres | hconres | sconres | hres | sres | HR | S | HJRES | SJRES | HCONRES | SCONRES | HRES | SRES"
+          },
+          {
+            "key": "billNumber",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count: number, countIncludingWithdrawnCosponsors?: number | null } | null"
+          },
+          {
+            "key": "relatedBills",
+            "optional": false,
+            "type": "{ number: number | string, congress: number, type?: string | null, title?: string | null, latestAction?: { actionDate: string, actionTime?: string | null, text?: string | null, actionCode?: string | null, type?: string | null } | null, relationshipDetails?: { identifiedBy?: string | null, type?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "congressgov.api.bills.subjects",
+      "shortPath": "bills.subjects",
+      "description": "Read the policy area and legislative subjects assigned by CRS.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "congress",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "billType",
+            "optional": false,
+            "type": "hr | s | hjres | sjres | hconres | sconres | hres | sres | HR | S | HJRES | SJRES | HCONRES | SCONRES | HRES | SRES"
+          },
+          {
+            "key": "billNumber",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fromDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toDateTime",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count: number, countIncludingWithdrawnCosponsors?: number | null } | null"
+          },
+          {
+            "key": "subjects",
+            "optional": false,
+            "type": "{ legislativeSubjects?: { name: string, updateDate?: string | null }[] | null, policyArea?: { name: string, updateDate?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "congressgov.api.bills.summaries",
+      "shortPath": "bills.summaries",
+      "description": "Read CRS summaries and their corresponding legislative stages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "congress",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "billType",
+            "optional": false,
+            "type": "hr | s | hjres | sjres | hconres | sconres | hres | sres | HR | S | HJRES | SJRES | HCONRES | SCONRES | HRES | SRES"
+          },
+          {
+            "key": "billNumber",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count: number, countIncludingWithdrawnCosponsors?: number | null } | null"
+          },
+          {
+            "key": "summaries",
+            "optional": false,
+            "type": "{ actionDate?: string | null, actionDesc?: string | null, text: string, updateDate?: string | null, versionCode?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "congressgov.api.bills.textVersions",
+      "shortPath": "bills.textVersions",
+      "description": "Find published bill text versions and document links.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "congress",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "billType",
+            "optional": false,
+            "type": "hr | s | hjres | sjres | hconres | sconres | hres | sres | HR | S | HJRES | SJRES | HCONRES | SCONRES | HRES | SRES"
+          },
+          {
+            "key": "billNumber",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count: number, countIncludingWithdrawnCosponsors?: number | null } | null"
+          },
+          {
+            "key": "textVersions",
+            "optional": false,
+            "type": "{ type: string, date?: string | null, formats?: { type: string, url: string }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "congressgov.api.bills.titles",
+      "shortPath": "bills.titles",
+      "description": "Compare short, official and popular titles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "congress",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "billType",
+            "optional": false,
+            "type": "hr | s | hjres | sjres | hconres | sconres | hres | sres | HR | S | HJRES | SJRES | HCONRES | SCONRES | HRES | SRES"
+          },
+          {
+            "key": "billNumber",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fromDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toDateTime",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count: number, countIncludingWithdrawnCosponsors?: number | null } | null"
+          },
+          {
+            "key": "titles",
+            "optional": false,
+            "type": "{ title: string, titleType?: string | null, chamberCode?: string | null, chamberName?: string | null, billTextVersionName?: string | null, billTextVersionCode?: string | null, updateDate?: string | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

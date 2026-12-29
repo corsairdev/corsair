@@ -1,0 +1,91 @@
+---
+title: "authentik API: Notification Transports"
+sidebarTitle: "Notification Transports"
+description: "authentik API reference for Notification Transports: 2 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`notificationTransports.list`
+
+Lists the ways notifications go out: inside authentik, by email, or to a webhook such as Slack. Webhook addresses are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.notificationTransports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transports` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transports full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  mode?: string | number | null,
+  send_once?: boolean | number | string | null,
+  email_subject_prefix?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`notificationTransports.test`
+
+Sends a test notification for the user of the token. By email it goes to their address, to a webhook such as Slack everybody in the channel sees it. status is the answer of a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.notificationTransports.test({ transportId: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transportId` | `string` | Yes | Id of the transport, from notificationTransports.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sent` | `true` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+

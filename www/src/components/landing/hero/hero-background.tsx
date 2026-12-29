@@ -8,7 +8,7 @@ export function HeroBackground() {
 				className="absolute inset-[-40px] opacity-100 transition-opacity duration-[1000ms]"
 				style={{
 					background: `radial-gradient(ellipse 90% 70% at 50% -10%, rgba(74, 56, 245, 0.04) 0%, transparent 60%),
-					             radial-gradient(ellipse 70% 60% at 50% 50%, rgba(245, 243, 240, 0.6) 0%, transparent 80%)`,
+					             radial-gradient(ellipse 70% 60% at 50% 50%, color-mix(in oklab, var(--background) 60%, transparent) 0%, transparent 80%)`,
 				}}
 			/>
 
@@ -22,7 +22,7 @@ export function HeroBackground() {
 					className="path-flow-1"
 					d="M-50 420 C 200 280, 400 520, 650 380 S 1100 300, 1250 450"
 					fill="none"
-					stroke="#4a38f5"
+					stroke="var(--primary)"
 					strokeWidth="2"
 					strokeDasharray="6 8"
 					opacity="0.35"
@@ -31,7 +31,7 @@ export function HeroBackground() {
 					className="path-flow-2"
 					d="M-80 520 C 250 400, 500 600, 750 480 S 1150 380, 1280 560"
 					fill="none"
-					stroke="#4a38f5"
+					stroke="var(--primary)"
 					strokeWidth="1.5"
 					strokeDasharray="4 10"
 					opacity="0.25"
@@ -40,7 +40,7 @@ export function HeroBackground() {
 					className="path-flow-3"
 					d="M100 650 C 350 500, 550 700, 800 580 S 1050 450, 1200 620"
 					fill="none"
-					stroke="#8174f8"
+					stroke="color-mix(in oklab, var(--primary) 70%, transparent)"
 					strokeWidth="1"
 					strokeDasharray="3 12"
 					opacity="0.2"

@@ -1,0 +1,404 @@
+---
+title: "Apache Airflow API: Backfills"
+sidebarTitle: "Backfills"
+description: "Apache Airflow API reference for Backfills: 8 `airflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Apache Airflow API reference](/plugins/airflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`backfills.cancel`
+
+Cancel Backfill.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.backfills.cancel({ backfill_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backfill_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `from_date` | `string \| null` | No | — |
+| `to_date` | `string \| null` | No | — |
+| `dag_run_conf` | `Record<string, JsonValue> \| null` | No | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `reprocess_behavior` | `string \| null` | No | — |
+| `max_active_runs` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`backfills.create`
+
+Create Backfill.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.backfills.create({
+	body: { dag_id: 'daily_report', from_date: '2026-01-01T00:00:00Z', to_date: '2026-01-01T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dag_id: string | number,
+  from_date: string,
+  to_date: string,
+  run_backwards?: boolean,
+  dag_run_conf?: Record<string, JsonValue> | null,
+  reprocess_behavior?: failed | completed | none,
+  max_active_runs?: number,
+  run_on_latest_version?: boolean | null,
+  drain_dag?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  dag_id?: string | number | null,
+  from_date?: string | null,
+  to_date?: string | null,
+  dag_run_conf?: Record<string, JsonValue> | null,
+  is_paused?: boolean | null,
+  reprocess_behavior?: string | null,
+  max_active_runs?: number | string | null,
+  created_at?: string | null,
+  completed_at?: string | null,
+  updated_at?: string | null,
+  dag_display_name?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createDryRun
+
+`backfills.createDryRun`
+
+Create Backfill Dry Run.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.backfills.createDryRun({
+	body: { dag_id: 'daily_report', from_date: '2026-01-01T00:00:00Z', to_date: '2026-01-01T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dag_id: string | number,
+  from_date: string,
+  to_date: string,
+  run_backwards?: boolean,
+  dag_run_conf?: Record<string, JsonValue> | null,
+  reprocess_behavior?: failed | completed | none,
+  max_active_runs?: number,
+  run_on_latest_version?: boolean | null,
+  drain_dag?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backfills` | `Record<string, JsonValue>[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`backfills.get`
+
+Get Backfill.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.backfills.get({ backfill_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backfill_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `from_date` | `string \| null` | No | — |
+| `to_date` | `string \| null` | No | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `reprocess_behavior` | `string \| null` | No | — |
+| `max_active_runs` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`backfills.list`
+
+List Backfills.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.backfills.list({ dag_id: 'daily_report', limit: 1, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order_by` | `string \| string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backfills` | `object[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="backfills full type">
+
+```text
+{
+  id?: number | string | null,
+  dag_id?: string | number | null,
+  from_date?: string | null,
+  to_date?: string | null,
+  is_paused?: boolean | null,
+  reprocess_behavior?: string | null,
+  max_active_runs?: number | string | null,
+  created_at?: string | null,
+  completed_at?: string | null,
+  updated_at?: string | null,
+  dag_display_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDagRuns
+
+`backfills.listDagRuns`
+
+List Dag runs associated with a backfill, including skipped slots.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.backfills.listDagRuns({ backfill_id: 1, limit: 1, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backfill_id` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order_by` | `string \| string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backfill_dag_runs` | `object[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="backfill_dag_runs full type">
+
+```text
+{
+  id?: number | string | null,
+  backfill_id?: number | string | null,
+  dag_id?: string | number | null,
+  dag_run_id?: string | number | null,
+  logical_date?: string | null,
+  partition_key?: string | null,
+  sort_ordinal?: number | string | null,
+  exception_reason?: string | null,
+  dag_run_state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseBackfill
+
+`backfills.pauseBackfill`
+
+Pause Backfill.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.backfills.pauseBackfill({ backfill_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backfill_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `from_date` | `string \| null` | No | — |
+| `to_date` | `string \| null` | No | — |
+| `dag_run_conf` | `Record<string, JsonValue> \| null` | No | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `reprocess_behavior` | `string \| null` | No | — |
+| `max_active_runs` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+
+
+
+---
+
+## unpauseBackfill
+
+`backfills.unpauseBackfill`
+
+Unpause Backfill.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.backfills.unpauseBackfill({ backfill_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backfill_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `from_date` | `string \| null` | No | — |
+| `to_date` | `string \| null` | No | — |
+| `dag_run_conf` | `Record<string, JsonValue> \| null` | No | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `reprocess_behavior` | `string \| null` | No | — |
+| `max_active_runs` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+
+
+
+---
+

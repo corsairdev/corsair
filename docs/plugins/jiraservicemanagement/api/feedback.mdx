@@ -1,0 +1,173 @@
+---
+title: "Jira Service Management API: Feedback"
+sidebarTitle: "Feedback"
+description: "Jira Service Management API reference for Feedback: 3 `jiraservicemanagement.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jira Service Management API reference](/plugins/jiraservicemanagement/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`feedback.delete`
+
+Delete feedback. Requires write:servicedesk-request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiraservicemanagement.api.feedback.delete({
+	target: { cloudId: '12345678-1234-4234-8234-123456789012', accountId: 'acme-service-desk' },
+	requestIdOrKey: 'IT-10',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `object` | Yes | — |
+| `requestIdOrKey` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  cloudId: string,
+  accountId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## get
+
+`feedback.get`
+
+Get feedback. Requires read:servicedesk-request.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiraservicemanagement.api.feedback.get({ requestIdOrKey: 'IT-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestIdOrKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `csat` | Yes | — |
+| `rating` | `number \| string` | Yes | — |
+| `comment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  body: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`feedback.submit`
+
+Post feedback. Requires write:servicedesk-request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiraservicemanagement.api.feedback.submit({
+	target: { cloudId: '12345678-1234-4234-8234-123456789012', accountId: 'acme-service-desk' },
+	requestIdOrKey: 'IT-10',
+	body: { type: 'csat', rating: 4 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `object` | Yes | — |
+| `requestIdOrKey` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  cloudId: string,
+  accountId: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  type: csat,
+  rating: number,
+  comment?: {
+    body: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `csat` | Yes | — |
+| `rating` | `number \| string` | Yes | — |
+| `comment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  body: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

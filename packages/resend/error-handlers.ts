@@ -18,14 +18,20 @@ export const errorHandlers = {
 			);
 		},
 		handler: async (error, context) => {
-			let retryAfter = 1;
-			if (error instanceof ApiError && error.retryAfter) {
-				retryAfter = error.retryAfter;
+			// retryAfter is milliseconds (core reads Retry-After seconds into ms).
+			let backoffMs = 1000;
+			if (
+				(error instanceof ApiError || error instanceof ResendAPIError) &&
+				error.retryAfter
+			) {
+				backoffMs = error.retryAfter;
 			}
 
+			// The request already retried a rate limit (client.ts resendRequest)
+			// and never retries a spent quota, so this adds no retries of its own.
 			return {
-				maxRetries: 3,
-				backoffMs: retryAfter * 1000,
+				maxRetries: 0,
+				backoffMs,
 			};
 		},
 	},

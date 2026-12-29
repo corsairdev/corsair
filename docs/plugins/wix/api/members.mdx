@@ -1,0 +1,604 @@
+---
+title: "Wix API: Members"
+sidebarTitle: "Members"
+description: "Wix API reference for Members: 11 `wix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wix API reference](/plugins/wix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`members.get`
+
+Tool to retrieve a member by ID from Wix Members. Use when you need to fetch detailed information about a specific member. Note: Private members (default privacy status) are not returned for site visitor or member calls.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.members.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `fieldsets` | `string[]` | No | How much of the member to return. One of: PUBLIC, EXTENDED, FULL |
+| `memberId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `contactId` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+---
+
+## getMembersCustomFieldApplications
+
+`members.getMembersCustomFieldApplications`
+
+Tool to retrieve custom field applications for specified members. Use when you need to check which custom field applications apply to specific members.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.members.getMembersCustomFieldApplications({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `memberIds` | `string[]` | Yes | IDs of members with custom field applications to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  memberId?: string | number | null,
+  applications?: {
+    customFieldKey?: string | number | null,
+    applies?: boolean | null,
+    customField?: JsonValue | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrivacySettings
+
+`members.getPrivacySettings`
+
+Tool to retrieve member privacy settings for a Wix site. Use when you need to check what privacy settings are currently configured, including whether members can make their profiles public.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.members.getPrivacySettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberPrivacySettings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="memberPrivacySettings full type">
+
+```text
+{
+  id?: string | number | null,
+  publicMemberVisibility?: string | number | null,
+  publicMemberCandidates?: string | number | null,
+  revision?: string | number | null,
+  updatedDate?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRolesCustomFieldApplications
+
+`members.getRolesCustomFieldApplications`
+
+Tool to retrieve custom field applications for specified roles. Use when you need to check which custom field applications apply to specific member roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.members.getRolesCustomFieldApplications({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `roleIds` | `string[]` | Yes | IDs of roles with custom field applications to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  roleId?: string | number | null,
+  applications?: {
+    customFieldKey?: string | number | null,
+    applies?: boolean | null,
+    customField?: JsonValue | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRolesInfo
+
+`members.getRolesInfo`
+
+Tool to retrieve all available roles in the requesting Wix account, including predefined and custom roles. Use when you need to list all roles configured for the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.members.getRolesInfo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `filter` | `object` | No | — |
+| `locale` | `string` | No | Language of predefined roles names and descriptions to return, in ISO 639 format. Default: 'en' |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  roleLevel?: string,
+  editorTypes?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `predefinedRoles` | `object[] \| null` | No | — |
+| `customRoles` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="predefinedRoles full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  restrictFromLevel?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFields
+
+`members.listCustomFields`
+
+Tool to retrieve a list of custom fields and fields provided by the Members Area. Use when you need to fetch available custom field definitions for member profiles. Fields are ordered by section and creation date.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.members.listCustomFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `paging` | `object` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[]` | No | — |
+| `customFields` | `object[]` | No | — |
+| `pagingMetadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  key?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string,
+  revision?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagingMetadata full type">
+
+```text
+{
+  count?: number,
+  offset?: number,
+  total?: number,
+  tooManyToCount?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFollowing
+
+`members.listFollowing`
+
+Tool to retrieve the list of members followed by a given member in Wix Members. Use when you need to see which members a specific member is following. Note: This API is in Developer Preview and may be subject to change.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.members.listFollowing({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `memberId` | `string` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberIds` | `(string \| number)[] \| null` | No | — |
+| `pagingMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagingMetadata full type">
+
+```text
+{
+  count?: number | string | null,
+  cursors?: {
+    next?: string | number | null,
+    prev?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMyFollowers
+
+`members.listMyFollowers`
+
+Tool to retrieve the list of members who are following the current authenticated member in Wix Members. Use when you need to see which members follow the current user.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.members.listMyFollowers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberIds` | `(string \| number)[] \| null` | No | — |
+| `pagingMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagingMetadata full type">
+
+```text
+{
+  count?: number | string | null,
+  cursors?: {
+    next?: string | number | null,
+    prev?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logout
+
+`members.logout`
+
+Tool to terminate a member's session and clear authentication cookies. Use when you need to log out a user from their Wix session. When postLogoutRedirectUri is provided, returns a 302 redirect response.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.members.logout({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `clientId` | `string` | No | Client identifier for the logout request. Identifies the application or client initiating the logout |
+| `postLogoutRedirectUri` | `string` | No | URL to redirect to after logout. Optional redirect destination after the logout process completes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string \| number \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `headers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## register
+
+`members.register`
+
+Tool to register a new member account on Wix site. Use when you need to create a new member with email and password authentication. Returns a session token that can be used to obtain access and refresh tokens.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.members.register({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `loginId` | `object` | Yes | — |
+| `password` | `string` | Yes | — |
+| `profile` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="loginId full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionToken` | `string` | No | — |
+| `member` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendRecoveryEmail
+
+`members.sendRecoveryEmail`
+
+Tool to send a password recovery email to a Wix member with a link to reset their password. Use when a member needs to reset their password. The site must be published for this to work. Site owners will reset their Wix account password instead of site-specific password.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.members.sendRecoveryEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `email` | `string` | Yes | Email address associated with the account to recover |
+| `language` | `string` | No | 2-letter language code in ISO 639-1 alpha-2 format of the email to be sent |
+| `redirect` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="redirect full type">
+
+```text
+{
+  url?: string,
+  clientId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

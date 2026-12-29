@@ -1,0 +1,912 @@
+displayName: Cvent
+domain: cvent.com
+description: 'Plan and run events in Cvent: events, attendees and check-in, contacts, sessions, speakers, discounts,
+  orders, surveys, event emails, exhibitors, appointments, budgets, seating and travel.'
+category: marketing
+readmeAuthLine: 'A Cvent administrator sets this up. In Cvent, open Admin, then REST API, create a workspace, choose
+  its scopes and invite yourself as a developer. In the Cvent developer portal, open Applications, create a Machine
+  to machine application in that workspace, give it the scopes for what you want to use, and copy its client ID
+  and client secret. Choose at most 50 scopes: Cvent refuses every call of an application with more. The overview
+  has a ready list for each job. Set the region to europe if your account is in the European data center.'
+recommendedAuth: api_key
+connect:
+  fields:
+    client_id:
+      required: true
+      label: Client ID
+    client_secret:
+      required: true
+      label: Client secret
+    region:
+      label: Region
+      placeholder: north_america
+      example: europe
+      needed_for: Accounts in the European data center
+  instead_of_key:
+  - client_id
+  - client_secret
+  check:
+    op: account.getUsageTier
+overviewNote: 'A Cvent administrator sets this up. In Cvent, open Admin, then REST API, create a workspace, choose
+  its scopes and invite yourself as a developer. In the Cvent developer portal, open Applications, create a Machine
+  to machine application in that workspace, give it the scopes for what you want to use, and copy its client ID
+  and client secret. Choose at most 50 scopes: Cvent refuses every call of an application with more. The overview
+  has a ready list for each job. Set the region to europe if your account is in the European data center.
+
+
+  Each part of Cvent has its own scope, such as event/events:read or event/attendees:write. An application can have
+  50 of them at most, and Select All gives it more. These lists are enough for one job each, and all five together
+  stay under the limit:
+
+
+  - Events and attendees: event/events:read, event/events:write, event/attendees:read, event/attendees:write, event/contacts:read,
+  event/contacts:write, event/admission-items:read, event/registration-types:read, event/event-features:read, event/custom-fields:read.
+
+  - Sessions and speakers: event/events:read, event/sessions:read, event/sessions:write, event/speakers:read, event/speakers:write,
+  event/session-enrollment:read, event/session-enrollment:write, event/session-attendance:read, event/session-attendance:write,
+  event/session-categories:read, event/speaker-categories:read.
+
+  - Event emails: event/events:read, event/attendees:read, event/event-emails:read, event/event-emails:write, event/event-email-status:read,
+  email/emails:read, email/bounces:read.
+
+  - Money: event/events:read, event/orders:read, event/transactions:read, event/transactions:write, event/event-discounts:read,
+  event/event-discounts:write, event/fee-items:read, event/quantity-items:read, event/quantity-items:write, event/taxes:read,
+  event/vouchers:read.
+
+  - Surveys: event/events:read, survey/surveys:read, survey/survey-questions:read, survey/survey-respondents:read,
+  survey/survey-responses:read, survey/standard-surveys:read, survey/standard-survey-questions:read, survey/standard-survey-respondents:read,
+  survey/standard-survey-responses:read, survey/standard-survey-email-templates:read, survey/standard-survey-email:write.
+
+
+  "The application lacks the scope" means that it has to be added to the workspace and to the application. The next
+  token then has it. The other parts, such as exhibitors, appointments, budgets, seating and travel, have scopes
+  under their own names.
+
+
+  The smallest plan allows 1,000 calls a day and 2 a second, and a refused call counts too. The day starts at midnight
+  UTC. account.getUsage shows how many are left.
+
+
+  Lists take a filter, such as event.id eq ''...'' and status eq ''Accepted''. A value with an apostrophe goes in
+  double quotes: lastName eq "O''Keenan". They give 100 records unless you ask for up to 200. For the next page
+  give paging.nextToken as token.
+
+
+  Updates of events, attendees, speakers, exhibitors and budget items replace the record. The reference does not
+  say what happens to a value you leave out, so read the record first and send everything you want to keep. A read
+  also gives values that cannot be saved, such as id, created and lastModified: leave those out. contacts.update
+  and sessions.update change only what you give. For sessions the plugin reads the session first and sends it back
+  whole, because Cvent blanks what is missing.
+
+
+  Times are in UTC. Amounts are in the currency of the event, such as 99.5.
+
+
+  Social security, passport, national ID, redress and known traveler numbers are left out of every reply, and cannot
+  be changed here. A custom field or question loses its answer when its own name says that it holds such a number.
+  When only the id of the question is there, the plugin cannot tell. The personal web links of attendees and survey
+  respondents are left out too, because they open a registration or survey without a sign-in, and so are the access
+  codes of lead capture licenses.
+
+
+  [Cvent API reference](https://developers.cvent.com/documentation)'
+examples:
+  read:
+    path: attendees.list
+    title: List who registered for an event
+    args:
+      filter: event.id eq '3fa85f64-5717-4562-b3fc-2c963f66afa6' and status eq 'Accepted'
+      limit: 100
+  write:
+    path: contacts.update
+    title: Correct the company of a contact
+    args:
+      contactId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+      company: Acme GmbH
+apiExamples:
+  events.listAdmissionItems:
+    args: {}
+  appointments.listAttendees:
+    args: {}
+  appointments.listEvents:
+    args: {}
+  appointments.listAvailableTimes:
+    args:
+      appointmentEventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  appointments.listTypes:
+    args:
+      appointmentEventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  appointments.create:
+    args:
+      appointmentEventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      suppressNotifications: true
+      subject: Meeting with Acme
+      startTime: '2027-06-01T15:00:00Z'
+      endTime: '2027-06-01T15:30:00Z'
+      hosts:
+      - id: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+      appointmentTypeId: b53dc938-8121-4af1-a5e2-d9f3f4fcd574
+  appointments.update:
+    args:
+      appointmentEventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      apptId: 8e4f2d93-6d31-4d8a-b0ad-4c3f512ea044
+      suppressNotifications: true
+      subject: Meeting with Acme
+      startTime: '2027-06-01T15:00:00Z'
+      endTime: '2027-06-01T15:30:00Z'
+      hosts:
+      - id: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+  appointments.cancel:
+    args:
+      appointmentEventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      apptId: 8e4f2d93-6d31-4d8a-b0ad-4c3f512ea044
+      suppressNotifications: true
+  appointments.listLocations:
+    args:
+      appointmentEventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  appointments.list:
+    args: {}
+  appointments.get:
+    args:
+      appointmentId: 8e4f2d93-6d31-4d8a-b0ad-4c3f512ea044
+  attendees.listDurations:
+    args: {}
+  attendees.listEngagement:
+    args: {}
+  attendees.getEngagement:
+    args:
+      insightId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+  attendees.list:
+    args: {}
+  attendees.add:
+    args:
+      body:
+      - event:
+          id: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        contact:
+          id: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+        status: No Response
+        sendEmail: false
+  attendees.listActivities:
+    args: {}
+  attendees.addActivity:
+    args:
+      attendee:
+        id: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+      event:
+        id: d84855b0-eeda-41c4-8e7a-53e80364cb95
+      name: Registered for Event
+      type: event.external
+      data:
+        id: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+        externalActivityDate: '2019-08-24T14:15:22Z'
+        additionalFields: {}
+  attendees.listActivityTypes:
+    args: {}
+  attendees.get:
+    args:
+      attendeeId: 8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40
+  attendees.update:
+    args:
+      attendeeId: 8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40
+      event:
+        id: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      contact:
+        id: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+      sendEmail: false
+      status: Accepted
+      admissionItem:
+        id: 0b6b3f0e-6d1c-4e0c-8d55-2f6a4f1f9a10
+      note: Needs a wheelchair ramp
+  attendees.setEmailSubscription:
+    args:
+      attendeeId: 8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40
+      unsubscribed: true
+  attendees.setInternalAnswer:
+    args:
+      attendeeId: 8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40
+      question:
+        id: adcc4376-4560-4fb3-8594-2fdbb637c07c
+        code: DIETARY
+      value:
+      - '1234'
+  attendees.listOptionalItems:
+    args:
+      attendeeId: 8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40
+  segments.list:
+    args:
+      filter: event.id eq '3fa85f64-5717-4562-b3fc-2c963f66afa6'
+  segments.create:
+    args:
+      event:
+        id: f8a930fa-1f3e-4d75-93d3-597aa6a321ea
+      name: VIP Attendees
+  segments.get:
+    args:
+      audienceSegmentId: abc123
+  segments.update:
+    args:
+      audienceSegmentId: abc123
+      event:
+        id: f8a930fa-1f3e-4d75-93d3-597aa6a321ea
+      name: VIP Attendees
+  segments.delete:
+    args:
+      audienceSegmentId: abc123
+  segments.listAttendees:
+    args:
+      audienceSegmentId: abc123
+  segments.addAttendee:
+    args:
+      audienceSegmentId: abc123
+      attendeeId: 8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40
+  segments.removeAttendee:
+    args:
+      audienceSegmentId: abc123
+      attendeeId: 8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40
+  emails.listBounces:
+    args: {}
+  budgets.listVendors:
+    args: {}
+  contactGroups.list:
+    args: {}
+  contactGroups.create:
+    args:
+      name: group name
+  contactGroups.get:
+    args:
+      groupId: 7d3e1c82-5c20-4c79-af9c-3b2e401d9f33
+  contactGroups.delete:
+    args:
+      groupId: 7d3e1c82-5c20-4c79-af9c-3b2e401d9f33
+  contactGroups.listContacts:
+    args:
+      groupId: 7d3e1c82-5c20-4c79-af9c-3b2e401d9f33
+  contactGroups.addContact:
+    args:
+      groupId: 7d3e1c82-5c20-4c79-af9c-3b2e401d9f33
+      contactId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+  contactGroups.removeContact:
+    args:
+      groupId: 7d3e1c82-5c20-4c79-af9c-3b2e401d9f33
+      contactId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+  contacts.listTypes:
+    args: {}
+  contacts.list:
+    args: {}
+  contacts.create:
+    args:
+      body:
+      - firstName: Henry
+        lastName: Potterfield
+        middleName: A
+        nickname: Harry
+        email: h.potterfield@example.com
+        ccEmail: h.porter@example.com
+        gender: Male
+        company: Cvent Inc.
+        designation: CPA
+        title: Event Planner
+        type: {}
+        primaryAddressType: Home
+        homeAddress: {}
+        homePhone: 555-555-5555
+        homeFax: 555-555-5555
+        workAddress: {}
+        workPhone: 555-555-5555
+        workFax: 555-555-5555
+        sourceId: system-a-00000000-0000-0000-0000-000000000000
+        mobilePhone: 555-555-5555
+        prefix: Mr.
+        pager: 555-555-5555
+        npi: '5555555555'
+        _links: {}
+        headline: Marketing Director Crafting Memorable Campaigns that Engage Audiences and Elevate Brands
+        personalWebsite: https://www.example.com
+        biography: I am a marketing professional with experience in event planning and brand strategy.
+        pronouns: he/him/she/her/they/them
+  contacts.getObfuscationStatus:
+    args:
+      obfuscateId: abc123
+  contacts.getHistory:
+    args:
+      contactId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+  contacts.get:
+    args:
+      contactId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+  contacts.update:
+    args:
+      contactId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+      company: Acme GmbH
+  contacts.setOptOut:
+    args:
+      contactId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+      optOut:
+        optedOut: true
+  contacts.delete:
+    args:
+      contactId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+  contacts.setCustomField:
+    args:
+      contactId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+      customFieldId: 9f503ea4-7e42-4e9b-81be-5d40623fb155
+      value:
+      - Choice C
+      - Choice A
+  contacts.merge:
+    args:
+      contactId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+      secondaryContacts:
+      - 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+  contacts.obfuscate:
+    args:
+      contactId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+  contacts.listRelated:
+    args:
+      contactId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+  contacts.addRelated:
+    args:
+      contactId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+      relatedContactId: abc123
+  contacts.removeRelated:
+    args:
+      contactId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+      relatedContactId: abc123
+  customFields.list:
+    args:
+      filter: category eq 'Event'
+  customFields.get:
+    args:
+      customFieldId: 9f503ea4-7e42-4e9b-81be-5d40623fb155
+  emails.list:
+    args: {}
+  events.listQuestions:
+    args: {}
+  events.listQuestionChoices:
+    args:
+      questionId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+  eventRoles.list:
+    args: {}
+  eventRoles.assign:
+    args:
+      event:
+        id: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+      eventRole:
+        id: 2b1a3bba-84b2-46f4-bddb-4b4a44442dcc
+      user:
+        type: ACCOUNT_USER
+        id: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+      notification:
+        sendNotification: false
+  eventRoles.unassign:
+    args:
+      assignmentId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3::2b1a3bba-84b2-46f4-bddb-4b4a44442dcc::6807e044-993b-428c-aec8-7316f13c1b95
+  events.list:
+    args: {}
+  events.create:
+    args:
+      title: Cvent Connect 2020
+      format: Virtual
+      timezone: America/New_York
+      languages:
+      - en-US
+      planners:
+      - prefix: Dr.
+        firstName: Henry
+        lastName: Smith
+        company: Cvent Inc
+        title: Event Planner
+        email: hsmith@example.com
+      type: Conference
+  events.getCreationStatus:
+    args:
+      eventCreationId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  events.getCopyStatus:
+    args:
+      eventCopyId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  emails.send:
+    args:
+      event:
+        id: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      email:
+        id: a150f1ee-6c54-4b01-90e6-d701748f0851
+      resendToPreviousRecipients: false
+      attendees:
+      - 8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40
+  emails.getSendStatus:
+    args:
+      emailRequestId: 2A941E55-3367-4C50-B21B-B6A7613DFB23
+  events.get:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  events.update:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      title: Cvent Connect 2020
+      format: Virtual
+      timezone: America/New_York
+      languages:
+      - en-US
+      planners:
+      - prefix: Dr.
+        firstName: Henry
+        lastName: Smith
+        company: Cvent Inc
+        title: Event Planner
+        email: hsmith@example.com
+      type: Conference
+  budgets.listItems:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  budgets.createItem:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      costType: FIXED
+      name: Airport Transportation
+      category:
+        id: 3
+      status: ESTIMATED
+      date: '2020-02-07T00:00:00.000Z'
+      costIncludesTaxGratuity: true
+      calculateTaxOnGratuity: false
+      gratuityType: PERCENTAGE
+      currency: USD
+      conversionRate: 5.2
+  budgets.updateItem:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      budgetItemId: abc123
+      costType: FIXED
+      name: Airport Transportation
+      category:
+        id: 3
+      status: ESTIMATED
+      date: '2020-02-07T00:00:00.000Z'
+      costIncludesTaxGratuity: true
+      calculateTaxOnGratuity: false
+      gratuityType: PERCENTAGE
+      currency: USD
+      conversionRate: 5.2
+  budgets.listTotals:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  events.checkIn:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      body:
+      - id: 9463c74e-18c6-401a-a710-ae0f485bf059
+        checkIn: '2018-01-13T02:00:00Z'
+        device: Mobile App
+        checkOut: '2018-01-13T02:00:00Z'
+        duration: 4000
+  events.undoCheckIn:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      attendeeId: 8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40
+  events.copy:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  events.setCustomField:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      customFieldId: 9f503ea4-7e42-4e9b-81be-5d40623fb155
+      value:
+      - Choice C
+      - Choice A
+  discounts.list:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  discounts.create:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      body:
+        type: DISCOUNT_CODE
+        name: 10% off for early birds
+        code: EARLY10
+        method:
+          type: BY_PERCENTAGE
+          value: 10
+        active: false
+        autoApply: false
+        capacity:
+          total: 50
+        effectiveFrom: '2027-01-01'
+        effectiveTo: '2027-02-01'
+  discounts.listAgendaItems:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  discounts.update:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      discountId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+      body:
+        type: DISCOUNT_CODE
+        name: 10% off for early birds
+        code: EARLY10
+        method:
+          type: BY_PERCENTAGE
+          value: 10
+        active: false
+        autoApply: false
+        capacity:
+          total: 50
+        effectiveFrom: '2027-01-01'
+        effectiveTo: '2027-02-01'
+        audienceType: ALL
+        stackable: false
+        includeGuestsTowardsCapacity: true
+        applyToAllAgendaItems: false
+        note: Agreed with the finance team
+  discounts.linkAgendaItem:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      discountId: abc123
+      agendaItemId: abc123
+  discounts.unlinkAgendaItem:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      discountId: abc123
+      agendaItemId: abc123
+  events.listDonationItems:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  emails.listForEvent:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  travel.listFlights:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  travel.listAirRequests:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  travel.listHotelRequests:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  exhibitors.listCategories:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  exhibitors.assignCategory:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      exhibitorCategoryId: abc123
+      exhibitorId: a0614fb5-8f53-4fac-92cf-6e51734ac266
+  exhibitors.removeCategory:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      exhibitorCategoryId: abc123
+      exhibitorId: a0614fb5-8f53-4fac-92cf-6e51734ac266
+  exhibitors.listQuestions:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  exhibitors.list:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  exhibitors.create:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      name: Potterfield Harry
+  exhibitors.get:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      exhibitorId: a0614fb5-8f53-4fac-92cf-6e51734ac266
+  exhibitors.update:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      exhibitorId: a0614fb5-8f53-4fac-92cf-6e51734ac266
+      name: Potterfield Harry
+      hidden: true
+  exhibitors.delete:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      exhibitorId: a0614fb5-8f53-4fac-92cf-6e51734ac266
+  exhibitors.listAdmins:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      exhibitorId: a0614fb5-8f53-4fac-92cf-6e51734ac266
+  exhibitors.addAdmin:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      exhibitorId: a0614fb5-8f53-4fac-92cf-6e51734ac266
+      firstName: John
+      lastName: Eddy
+      email: john.eddy@example.com
+  exhibitors.listBoothStaff:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      exhibitorId: a0614fb5-8f53-4fac-92cf-6e51734ac266
+  exhibitors.addBoothStaff:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      exhibitorId: a0614fb5-8f53-4fac-92cf-6e51734ac266
+      attendee:
+        id: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+  exhibitors.removeBoothStaff:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      exhibitorId: a0614fb5-8f53-4fac-92cf-6e51734ac266
+      boothstaffId: 4e0f5152-515e-11ee-be56-0242ac120002
+  exhibitors.listAnswers:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      exhibitorId: a0614fb5-8f53-4fac-92cf-6e51734ac266
+  events.listFeatures:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  events.setFeature:
+    args:
+      type: Surveys
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      enabled: true
+  events.launchFeature:
+    args:
+      type: Registration
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      deleteTestData: false
+  events.listFeeItems:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  events.listInvitationLists:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  events.listMembershipItems:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  orders.listForEvent:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  orders.listItemsForEvent:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  events.listPlanningDocuments:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  events.listQuantityItems:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  events.listRegistrationPaths:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  events.listRegistrationTypes:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  events.updateRegistrationType:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      registrationTypeId: abc123
+      openForRegistration: false
+  seating.list:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  seating.listAssignments:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  seating.listTables:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      seatingId: abc123
+  sessions.listLocations:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  sessions.addLocation:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      code: ConfA
+      name: Conference Room A
+  exhibitors.listSponsorshipLevels:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  surveys.listForEvent:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  surveys.listEventQuestions:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      surveyId: abc123
+  surveys.listEventRespondents:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      surveyId: abc123
+  surveys.listEventResponses:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      surveyId: abc123
+  events.listTaxes:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  transactions.listForEvent:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  transactions.recordOffline:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      partialPayment: true
+      paymentType: Offline Charge
+      paymentMethod: Bank Transfer
+      date: '2027-06-01T10:00:00Z'
+      amount: 99.5
+      attendee:
+        id: 8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40
+  transactions.listItemsForEvent:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  events.listUserGroups:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  events.addUserGroup:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      userGroupId: abc123
+  events.removeUserGroup:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      userGroupId: abc123
+  events.listVouchers:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  events.listVoucherAttendees:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      voucherId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+  events.listWeblinks:
+    args:
+      eventId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+  exhibitors.listLeads:
+    args: {}
+  meetingRequests.listForms:
+    args: {}
+  meetingRequests.list:
+    args:
+      formId: abc123
+  meetingRequests.get:
+    args:
+      formId: abc123
+      requestId: abc123
+  orders.list:
+    args: {}
+  orders.get:
+    args:
+      orderId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+  orders.listItems:
+    args:
+      orderId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+  orders.updateQuantityItem:
+    args:
+      quantityItemId: b17250c6-9064-40bd-a3d0-7f62845bd377
+      attendee:
+        id: 9463c74e-18c6-401a-a710-ae0f485bf059
+      updatedQuantity: 5
+      sendEmail: false
+  sessions.listCategories:
+    args: {}
+  sessions.createCategory:
+    args:
+      name: Networking
+  sessions.list:
+    args: {}
+  sessions.create:
+    args:
+      event:
+        id: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+      title: Opening keynote
+      start: '2027-06-01T09:00:00Z'
+      end: '2027-06-01T10:00:00Z'
+      status: Active
+      displayOnAgenda: false
+      openForRegistration: false
+  sessions.listAttendance:
+    args: {}
+  sessions.listRegistrants:
+    args: {}
+  sessions.get:
+    args:
+      sessionId: 5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11
+  sessions.update:
+    args:
+      sessionId: 5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11
+      title: Opening keynote
+  sessions.delete:
+    args:
+      sessionId: 5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11
+  sessions.undoCheckIn:
+    args:
+      sessionId: 5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11
+      attendeeId: 8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40
+  sessions.checkIn:
+    args:
+      sessionId: 5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11
+      body:
+      - id: 9463c74e-18c6-401a-a710-ae0f485bf059
+        checkOut: '2018-01-13T02:00:00Z'
+        device: Mobile App
+        duration: 4000
+        checkIn: '2018-01-13T02:00:00Z'
+  sessions.updateCheckIn:
+    args:
+      sessionId: 5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11
+      body:
+      - id: 9463c74e-18c6-401a-a710-ae0f485bf059
+        checkOut: '2018-01-13T02:00:00Z'
+        device: Mobile App
+        duration: 4000
+  sessions.setCustomField:
+    args:
+      sessionId: 5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11
+      customFieldId: 9f503ea4-7e42-4e9b-81be-5d40623fb155
+      value:
+      - Choice C
+      - Choice A
+  sessions.listDocuments:
+    args:
+      sessionId: 5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11
+  sessions.registerAttendee:
+    args:
+      sessionId: 5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11
+      attendeeId: 8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40
+  sessions.unregisterAttendee:
+    args:
+      sessionId: 5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11
+      attendeeId: 8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40
+  sessions.listSpeakers:
+    args:
+      sessionId: 5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11
+  sessions.assignSpeaker:
+    args:
+      sessionId: 5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11
+      speakerId: 6c2d0b71-4b1f-4b68-9e8b-2a1d3f0c8e22
+  sessions.removeSpeaker:
+    args:
+      sessionId: 5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11
+      speakerId: 6c2d0b71-4b1f-4b68-9e8b-2a1d3f0c8e22
+  speakers.listCategories:
+    args: {}
+  speakers.list:
+    args: {}
+  speakers.create:
+    args:
+      event:
+        id: abc123
+      firstName: Barbra
+      lastName: Smith
+  speakers.update:
+    args:
+      speakerId: 6c2d0b71-4b1f-4b68-9e8b-2a1d3f0c8e22
+      event:
+        id: abc123
+      firstName: Barbra
+      lastName: Smith
+      visibility: false
+  speakers.delete:
+    args:
+      speakerId: 6c2d0b71-4b1f-4b68-9e8b-2a1d3f0c8e22
+  speakers.listSessions:
+    args:
+      speakerId: 6c2d0b71-4b1f-4b68-9e8b-2a1d3f0c8e22
+  surveys.listStandalone:
+    args: {}
+  surveys.listStandaloneResponses:
+    args: {}
+  surveys.listEmailTemplates:
+    args:
+      surveyId: abc123
+  surveys.listStandaloneQuestions:
+    args:
+      surveyId: abc123
+  surveys.listStandaloneRespondents:
+    args:
+      surveyId: abc123
+  surveys.sendEmail:
+    args:
+      surveyId: abc123
+      respondentId: abc123
+      emailTemplateId: sam@example.org
+  surveys.list:
+    args: {}
+  transactions.list:
+    args: {}
+  transactions.get:
+    args:
+      transactionId: 04ca6ae2-0dc3-487b-953e-86d6abbdf7d3
+  account.getUsage:
+    args: {}
+  account.getUsageTier:
+    args: {}

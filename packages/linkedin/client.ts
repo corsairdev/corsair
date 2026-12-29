@@ -1,5 +1,7 @@
 import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import type { RestliQuery } from './restli';
+import { buildRestliQueryString } from './restli';
 
 export class LinkedInAPIError extends Error {
 	constructor(
@@ -17,23 +19,30 @@ export class LinkedInAPIError extends Error {
 
 const LINKEDIN_API_BASE = 'https://api.linkedin.com';
 
-// LinkedIn-Version is required by the versioned REST surface (e.g. /rest/posts).
-const LINKEDIN_API_VERSION = '202501';
+// LinkedIn-Version for the versioned /rest APIs (YYYYMM). LinkedIn supports
+// each version for at least a year and rejects calls on a sunset version, so
+// bump this when a new version ships. 202611 is supported until 2027-11-16.
+export const LINKEDIN_API_VERSION = '202611';
 
 export type LinkedInRequestOptions = {
 	method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 	body?: Record<string, unknown>;
-	// Arrays serialize as repeated keys (role=A&role=B), which is how
-	// LinkedIn expects multi-value filters like organizationAcls roles.
-	query?: Record<
-		string,
-		string | number | boolean | ReadonlyArray<string> | undefined
-	>;
+	// Serialized by buildRestliQueryString: plain values are percent-encoded,
+	// Rest.li expressions (restli(), restliList()) are sent as they are.
+	query?: RestliQuery;
+	// Extra request headers for one call, e.g. X-RestLi-Method: FINDER.
+	headers?: Record<string, string>;
+	// Return this response header instead of the body on success. LinkedIn
+	// puts the id of a created entity in x-restli-id and sends no body.
+	responseHeader?: string;
 };
 
 // Well above any real LinkedIn REST path; bounds the string handed to the
 // shared URL-template parser so pathological inputs cannot degrade it.
 const MAX_ENDPOINT_LENGTH = 2048;
+// Rest.li finders put whole objects in the query (targeting criteria, date
+// ranges), so the full URL gets a looser bound than the path.
+const MAX_URL_LENGTH = 16384;
 
 export async function makeLinkedInRequest<T>(
 	endpoint: string,
@@ -45,7 +54,29 @@ export async function makeLinkedInRequest<T>(
 			`LinkedIn endpoint exceeds ${MAX_ENDPOINT_LENGTH} characters`,
 		);
 	}
-	const { method = 'GET', body, query } = options;
+	const { method = 'GET', body, query, headers, responseHeader } = options;
+
+	// The query is built here rather than by core: Rest.li 2.0 values such as
+	// timeIntervals=(timeRange:(start:1,end:2),timeGranularityType:DAY) must
+	// keep their ( : , characters, which core's serializer would encode.
+	const url = `${endpoint}${buildRestliQueryString(query)}`;
+	if (url.length > MAX_URL_LENGTH) {
+		throw new LinkedInAPIError(
+			`LinkedIn request URL exceeds ${MAX_URL_LENGTH} characters`,
+		);
+	}
+
+	const requestHeaders: Record<string, string> = {
+		'Content-Type': 'application/json',
+		Authorization: `Bearer ${accessToken}`,
+		// Rest.li 2.0 is what the /rest APIs and /v2/people document.
+		'X-Restli-Protocol-Version': '2.0.0',
+	};
+	// Only the versioned /rest APIs take LinkedIn-Version; /v2/userinfo
+	// (OpenID Connect) and /v2/people document no version header.
+	if (endpoint.startsWith('/rest/')) {
+		requestHeaders['LinkedIn-Version'] = LINKEDIN_API_VERSION;
+	}
 
 	const config: OpenAPIConfig = {
 		BASE: LINKEDIN_API_BASE,
@@ -53,26 +84,19 @@ export async function makeLinkedInRequest<T>(
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 		TOKEN: accessToken,
-		HEADERS: {
-			'Content-Type': 'application/json',
-			Authorization: `Bearer ${accessToken}`,
-			// Required by LinkedIn's REST protocol for the modern Posts API surface.
-			'X-Restli-Protocol-Version': '2.0.0',
-			// Versioned REST endpoints (/rest/posts, etc.) require a LinkedIn-Version header.
-			// Bump to a recent YYYYMM value when adopting newer API behavior.
-			'LinkedIn-Version': LINKEDIN_API_VERSION,
-		},
+		HEADERS: requestHeaders,
 	};
 
 	const requestOptions: ApiRequestOptions = {
 		method,
-		url: endpoint,
+		url,
 		body:
 			method === 'POST' || method === 'PUT' || method === 'PATCH'
 				? body
 				: undefined,
 		mediaType: 'application/json; charset=utf-8',
-		query: method === 'GET' ? query : undefined,
+		headers,
+		responseHeader,
 	};
 
 	try {

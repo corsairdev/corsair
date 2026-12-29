@@ -15,6 +15,32 @@ export class OutlookAPIError extends Error {
 	}
 }
 
+/** A draft was made, its files failed and it could not be deleted. Never retried: that would leave a second one. */
+export class UnfinishedDraftError extends OutlookAPIError {
+	constructor(public readonly draftId: string) {
+		super(
+			`An attachment could not be uploaded, and the unfinished draft could not be deleted. It is still in Drafts, id ${draftId}`,
+			'unfinished_draft',
+		);
+		this.name = 'UnfinishedDraftError';
+	}
+}
+
+/**
+ * A piece of a file Outlook would not take, after its own retries. Not replayed: the whole call would make another draft
+ * and send every file again. `status` and `retryAfter` (ms) are for the caller.
+ */
+export class UploadPieceError extends OutlookAPIError {
+	constructor(
+		message: string,
+		public readonly status: number,
+		public readonly retryAfter?: number,
+	) {
+		super(message, String(status));
+		this.name = 'UploadPieceError';
+	}
+}
+
 const OUTLOOK_API_BASE = 'https://graph.microsoft.com/v1.0';
 
 const OUTLOOK_RATE_LIMIT_CONFIG: RateLimitConfig = {
@@ -35,9 +61,10 @@ export async function makeOutlookRequest<T>(
 		// Graph API request bodies vary widely per endpoint; typed at call sites via the input schemas
 		body?: Record<string, unknown>;
 		query?: Record<string, string | number | boolean | undefined>;
+		headers?: Record<string, string>;
 	} = {},
 ): Promise<T> {
-	const { method = 'GET', body, query } = options;
+	const { method = 'GET', body, query, headers } = options;
 
 	const config: OpenAPIConfig = {
 		BASE: OUTLOOK_API_BASE,
@@ -58,6 +85,7 @@ export async function makeOutlookRequest<T>(
 				? body
 				: undefined,
 		mediaType: 'application/json; charset=utf-8',
+		headers,
 		query: method === 'GET' ? query : undefined,
 	};
 

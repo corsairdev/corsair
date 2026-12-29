@@ -1,0 +1,242 @@
+displayName: Weaviate
+domain: weaviate.io
+category: databases
+description: "Query Weaviate collections, manage objects and schemas, and administer tenants, roles, backups and replication."
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url: { required: true }
+  check:
+    op: meta.get
+overviewNote: |
+  Store credentials on each account. Each stored credential takes precedence. Options fill missing fields only in the default tenant when the SDK confirms that no account was selected. Use an API key and trusted HTTPS cluster base_url without /v1 or a trailing slash. Redirects are refused. Start with meta.get to check the server version. Inspect batch results and GraphQL errors even after HTTP success. GraphQL accepts generative queries, so it requires destructive permission. Empty response contracts return httpStatus.
+examples:
+  read:
+    path: meta.get
+    title: "Get instance metadata"
+    args: {}
+  write:
+    path: objects.create
+    title: "Create an object"
+    args: {"body": {"class": "sample"}}
+apiExamples:
+  meta.get:
+    args: {}
+  weaviate.wellknownLiveness:
+    args: {}
+  weaviate.wellknownReadiness:
+    args: {}
+  replication.replicationDetails:
+    args: {"id": "item"}
+  replication.listReplication:
+    args: {}
+  replication.getCollectionShardingState:
+    args: {}
+  replication.getReplicationScalePlan:
+    args: {"collection": "sample", "replicationFactor": 1}
+  replication.getRebalancePlan:
+    args: {}
+  users.getOwnInfo:
+    args: {}
+  users.listAllUsers:
+    args: {}
+  users.getUserInfo:
+    args: {"user_id": "item"}
+  authz.getRoles:
+    args: {}
+  authz.getRole:
+    args: {"id": "item"}
+  authz.hasPermission:
+    args: {"id": "item", "body": {"action": "manage_backups"}}
+  authz.getUsersForRole:
+    args: {"id": "item"}
+  authz.getGroupsForRole:
+    args: {"id": "item"}
+  authz.getRolesForUser:
+    args: {"id": "item", "userType": "item"}
+  authz.getRolesForGroup:
+    args: {"id": "item", "groupType": "item"}
+  authz.getGroups:
+    args: {"groupType": "item"}
+  objects.list:
+    args: {"offset": 1, "limit": 1}
+  objects.classGet:
+    args: {"className": "item", "id": "item"}
+  objects.validate:
+    args: {"body": {"class": "sample"}}
+  tokenize.tokenize:
+    args: {"body": {"text": "sample", "tokenization": "word"}}
+  schema.dump:
+    args: {}
+  schema.objectsGet:
+    args: {"className": "item"}
+  schema.objectsIndexesGet:
+    args: {"className": "item"}
+  schema.objectsPropertiesTokenize:
+    args: {"className": "item", "propertyName": "item", "body": {"text": "sample"}}
+  schema.objectsShardsGet:
+    args: {"className": "item"}
+  tenants.get:
+    args: {"className": "item"}
+  tenants.getOne:
+    args: {"className": "item", "tenantName": "item"}
+  aliases.get:
+    args: {}
+  aliases.getAlias:
+    args: {"aliasName": "item"}
+  namespaces.listNamespaces:
+    args: {}
+  namespaces.getNamespace:
+    args: {"namespace_id": "item"}
+  backups.list:
+    args: {"backend": "item"}
+  backups.createStatus:
+    args: {"backend": "item", "id": "item"}
+  backups.restoreStatus:
+    args: {"backend": "item", "id": "item"}
+  export.status:
+    args: {"backend": "item", "id": "item"}
+  cluster.getStatistics:
+    args: {}
+  nodes.get:
+    args: {}
+  nodes.getClass:
+    args: {"className": "item"}
+  distributedTasks.get:
+    args: {}
+  classifications.get:
+    args: {"id": "item"}
+  aggregate.aggregate:
+    args: {"collection": "item", "body": {"groupBy": "sample"}}
+  search.bm25:
+    args: {"collection": "item", "body": {"query": "sample"}}
+  search.hybrid:
+    args: {"collection": "item", "body": {"query": "sample"}}
+  search.nearObject:
+    args: {"collection": "item", "body": {"id": "sample"}}
+  search.nearText:
+    args: {"collection": "item", "body": {"query": ["sample"]}}
+  search.nearVector:
+    args: {"collection": "item", "body": {"vector": [0.1, 0.2, 0.3]}}
+  replication.replicate:
+    args: {"body": {"sourceNode": "sample", "targetNode": "sample", "collection": "sample", "shard": "sample"}}
+  replication.deleteAllReplications:
+    args: {}
+  replication.forceDeleteReplications:
+    args: {"body": {"id": "sample"}}
+  replication.deleteReplication:
+    args: {"id": "item"}
+  replication.cancelReplication:
+    args: {"id": "item"}
+  replication.applyReplicationScalePlan:
+    args: {"body": {"planId": "sample", "collection": "sample", "shardScaleActions": {}}}
+  replication.createRebalancePlan:
+    args: {"body": {"sourceNodes": ["node1"], "targetNodes": ["node2"]}}
+  replication.deleteRebalancePlan:
+    args: {}
+  replication.stopRebalancePlan:
+    args: {}
+  users.deleteUser:
+    args: {"user_id": "item"}
+  users.activateUser:
+    args: {"user_id": "item"}
+  users.deactivateUser:
+    args: {"user_id": "item", "body": {"revoke_key": true}}
+  users.setUserExpiration:
+    args: {"user_id": "item", "body": {"expiresAt": "2026-01-01T00:00:00Z"}}
+  authz.createRole:
+    args: {"body": {"name": "sample", "permissions": [{"action": "manage_backups"}]}}
+  authz.addPermissions:
+    args: {"id": "item", "body": {"permissions": [{"action": "manage_backups"}]}}
+  authz.removePermissions:
+    args: {"id": "item", "body": {"permissions": [{"action": "manage_backups"}]}}
+  authz.deleteRole:
+    args: {"id": "item"}
+  authz.assignRoleToUser:
+    args: {"id": "item", "body": {"roles": ["sample"]}}
+  authz.revokeRoleFromUser:
+    args: {"id": "item", "body": {"roles": ["sample"]}}
+  authz.assignRoleToGroup:
+    args: {"id": "item", "body": {"roles": ["sample"]}}
+  authz.revokeRoleFromGroup:
+    args: {"id": "item", "body": {"roles": ["sample"]}}
+  objects.classDelete:
+    args: {"className": "item", "id": "item"}
+  objects.classPut:
+    args: {"className": "item", "id": "item", "body": {"class": "sample"}}
+  objects.classPatch:
+    args: {"className": "item", "id": "item", "body": {"class": "sample"}}
+  objects.classReferencesCreate:
+    args: {"className": "item", "id": "item", "propertyName": "item", "body": {"beacon": "sample"}}
+  objects.classReferencesPut:
+    args: {"className": "item", "id": "item", "propertyName": "item", "body": [{"beacon": "sample"}]}
+  objects.classReferencesDelete:
+    args: {"className": "item", "id": "item", "propertyName": "item", "body": {"beacon": "sample"}}
+  batch.objectsCreate:
+    args: {"body": {"objects": [{"class": "sample"}]}}
+  batch.objectsDelete:
+    args: {"body": {"match": {"class": "Article", "where": {"path": ["title"], "operator": "Equal", "valueText": "Draft"}}, "dryRun": true}}
+  batch.referencesCreate:
+    args: {"body": [{"from": "sample"}]}
+  graphql.post:
+    args: {"body": {"query": "{ Get { Article(limit: 3) { title } } }"}}
+  graphql.batch:
+    args: {"body": [{"query": "sample"}]}
+  schema.objectsCreate:
+    args: {"body": {"class": "sample"}}
+  schema.objectsDelete:
+    args: {"className": "item"}
+  schema.objectsUpdate:
+    args: {"className": "item", "body": {"class": "sample"}}
+  schema.objectsPropertiesAdd:
+    args: {"className": "item", "body": {"name": "title", "dataType": ["text"]}}
+  schema.objectsIndexUpsert:
+    args: {"className": "item", "propertyName": "item", "indexName": "item", "body": {"tokenization": "sample"}}
+  schema.objectsPropertiesDelete:
+    args: {"className": "item", "propertyName": "item", "indexName": "item"}
+  schema.objectsIndexRebuild:
+    args: {"className": "item", "propertyName": "item", "indexName": "item"}
+  schema.objectsIndexCancel:
+    args: {"className": "item", "propertyName": "item", "indexName": "item"}
+  schema.objectsVectorsDelete:
+    args: {"className": "item", "vectorIndexName": "item"}
+  schema.objectsShardsUpdate:
+    args: {"className": "item", "shardName": "item", "body": {"status": "sample"}}
+  tenants.create:
+    args: {"className": "item", "body": [{"name": "sample"}]}
+  tenants.update:
+    args: {"className": "item", "body": [{"name": "sample"}]}
+  tenants.delete:
+    args: {"className": "item", "body": ["sample"]}
+  aliases.create:
+    args: {"body": {"alias": "sample"}}
+  aliases.update:
+    args: {"aliasName": "item", "body": {"class": "sample"}}
+  aliases.delete:
+    args: {"aliasName": "item"}
+  namespaces.createNamespace:
+    args: {"namespace_id": "item", "body": {"home_nodes": ["sample"]}}
+  namespaces.updateNamespace:
+    args: {"namespace_id": "item", "body": {"home_nodes": ["sample"]}}
+  namespaces.deleteNamespace:
+    args: {"namespace_id": "item"}
+  namespaces.suspendNamespace:
+    args: {"namespace_id": "item"}
+  namespaces.resumeNamespace:
+    args: {"namespace_id": "item"}
+  backups.create:
+    args: {"backend": "item", "body": {"id": "sample"}}
+  backups.cancel:
+    args: {"backend": "item", "id": "item"}
+  backups.restore:
+    args: {"backend": "item", "id": "item", "body": {"config": {"Endpoint": "sample"}}}
+  backups.restoreCancel:
+    args: {"backend": "item", "id": "item"}
+  export.create:
+    args: {"backend": "item", "body": {"id": "sample", "file_format": "parquet"}}
+  export.cancel:
+    args: {"backend": "item", "id": "item"}
+  classifications.post:
+    args: {"body": {"id": "sample"}}
+  objects.create:
+    args: {"body": {"class": "sample"}}

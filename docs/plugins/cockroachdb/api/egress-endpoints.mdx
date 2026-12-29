@@ -1,0 +1,252 @@
+---
+title: "CockroachDB API: Egress Endpoints"
+sidebarTitle: "Egress Endpoints"
+description: "CockroachDB API reference for Egress Endpoints: 5 `cockroachdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`egressEndpoints.create`
+
+Connect a cluster privately to a service, such as Amazon MSK.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.egressEndpoints.create({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { region: 'us-east-1', target_service_type: 'PRIVATE_SERVICE', target_service_identifier: 'com.amazonaws.vpce.us-east-1.vpce-svc-0123456789abcdef0' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id identifies the cluster to which this egress private endpoint applies. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  region: string,
+  target_service_identifier: string,
+  target_service_type: PRIVATE_SERVICE | MSK_SASL_SCRAM | MSK_SASL_IAM | MSK_TLS
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_names` | `(string \| null)[] \| null` | No | — |
+| `domain_names_state` | `string \| null` | No | — |
+| `endpoint_address` | `string \| null` | No | — |
+| `endpoint_connection_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `region` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `target_service_identifier` | `string \| null` | No | — |
+| `target_service_type` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`egressEndpoints.get`
+
+Get one private connection from a cluster.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.egressEndpoints.get({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id identifies the CockroachDB Cloud cluster owning the egress private endpoint. |
+| `id` | `string \| number` | Yes | id is the UUID value of the egress private endpoint in CockroachDB Cloud. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_names` | `(string \| null)[] \| null` | No | — |
+| `domain_names_state` | `string \| null` | No | — |
+| `endpoint_address` | `string \| null` | No | — |
+| `endpoint_connection_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `region` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `target_service_identifier` | `string \| null` | No | — |
+| `target_service_type` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`egressEndpoints.list`
+
+List private connections from a cluster to other services.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.egressEndpoints.list({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id identifies the CockroachDB Cloud cluster whose egress private endpoints to list. |
+| `page` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `asOfTime` | `string` | No | — |
+| `sortOrder` | `ASC \| DESC` | No | - ASC: Sort in ascending order. This is the default unless otherwise specified. - DESC: Sort in descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `egress_private_endpoints` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="egress_private_endpoints full type">
+
+```text
+{
+  domain_names?: (string | null)[] | null,
+  domain_names_state?: string | null,
+  endpoint_address?: string | null,
+  endpoint_connection_id?: string | number | null,
+  id?: string | number | null,
+  region?: string | null,
+  state?: string | null,
+  target_service_identifier?: string | null,
+  target_service_type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page?: string | null,
+  previous_page?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`egressEndpoints.remove`
+
+Delete a private connection from a cluster. Changefeeds that use it fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.egressEndpoints.remove({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id identifies the CockroachDB Cloud cluster owning the egress private endpoint. |
+| `id` | `string \| number` | Yes | id is the UUID value of the egress private endpoint in CockroachDB Cloud. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## update
+
+`egressEndpoints.update`
+
+Replace the domain names of a private connection from a cluster.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.egressEndpoints.update({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911',
+	body: {
+		domain_names: ['kafka.example.org'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | cluster_id identifies the CockroachDB Cloud cluster owning the egress private endpoint. |
+| `id` | `string \| number` | Yes | id is the UUID value of the egress private endpoint in CockroachDB Cloud. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain_names: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_names` | `(string \| null)[] \| null` | No | — |
+| `domain_names_state` | `string \| null` | No | — |
+| `endpoint_address` | `string \| null` | No | — |
+| `endpoint_connection_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `region` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `target_service_identifier` | `string \| null` | No | — |
+| `target_service_type` | `string \| null` | No | — |
+
+
+
+---
+

@@ -10,7 +10,7 @@ export const deleteAttachment: ZohoBiginEndpoints['deleteAttachment'] = async (
 	const { module, recordId, attachmentId } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['deleteAttachment']
-	>(`${module}/${recordId}/Attachments/${attachmentId}`, ctx.key, {
+	>(`${module}/${recordId}/Attachments/${attachmentId}`, ctx, {
 		method: 'DELETE',
 	});
 
@@ -28,7 +28,7 @@ export const downloadAttachment: ZohoBiginEndpoints['downloadAttachment'] =
 		const { module, recordId, attachmentId } = input;
 		const response = await makeZohoBiginRequest<
 			ZohoBiginEndpointOutputs['downloadAttachment']
-		>(`${module}/${recordId}/Attachments/${attachmentId}`, ctx.key, {
+		>(`${module}/${recordId}/Attachments/${attachmentId}`, ctx, {
 			method: 'GET',
 		});
 
@@ -48,7 +48,7 @@ export const getAttachments: ZohoBiginEndpoints['getAttachments'] = async (
 	const { module, recordId, page, per_page, fields } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['getAttachments']
-	>(`${module}/${recordId}/Attachments`, ctx.key, {
+	>(`${module}/${recordId}/Attachments`, ctx, {
 		method: 'GET',
 		query: { page, per_page, fields },
 	});
@@ -70,7 +70,7 @@ export const uploadAttachment: ZohoBiginEndpoints['uploadAttachment'] = async (
 	const resolvedAttachmentUrl = attachmentUrl ?? attachment_url;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['uploadAttachment']
-	>(`${module}/${recordId}/Attachments`, ctx.key, {
+	>(`${module}/${recordId}/Attachments`, ctx, {
 		method: 'POST',
 		formData: file
 			? { file }

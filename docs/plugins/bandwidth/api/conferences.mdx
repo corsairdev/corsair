@@ -1,0 +1,402 @@
+---
+title: "Bandwidth API: Conferences"
+sidebarTitle: "Conferences"
+description: "Bandwidth API reference for Conferences: 9 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadRecording
+
+`conferences.downloadRecording`
+
+Download a conference recording as WAV or MP3.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.conferences.downloadRecording({ conferenceId: 'conf-fe23a767-a75a5b77-20c5-4cca-b581-cbbf0776eca9', recordingId: 'r-115da407-e3d9-4ea7-889f-5f4ad7386a80' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conferenceId` | `number \| string` | Yes | Programmable Voice API Conference ID. |
+| `recordingId` | `number \| string` | Yes | Programmable Voice API Recording ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`conferences.get`
+
+Read one conference with the people in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.conferences.get({ conferenceId: 'conf-fe23a767-a75a5b77-20c5-4cca-b581-cbbf0776eca9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conferenceId` | `number \| string` | Yes | Programmable Voice API Conference ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `createdTime` | `string \| null` | No | — |
+| `completedTime` | `string \| null` | No | — |
+| `conferenceEventUrl` | `string \| null` | No | — |
+| `conferenceEventMethod` | `string \| null` | No | — |
+| `tag` | `string \| null` | No | — |
+| `activeMembers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="activeMembers full type">
+
+```text
+{
+  callId?: number | string | null,
+  conferenceId?: number | string | null,
+  memberUrl?: string | null,
+  mute?: boolean | null,
+  hold?: boolean | null,
+  callIdsToCoach?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMember
+
+`conferences.getMember`
+
+Read one person in a conference: muted, on hold or coaching.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.conferences.getMember({ conferenceId: 'conf-fe23a767-a75a5b77-20c5-4cca-b581-cbbf0776eca9', memberId: 'c-15ac29a2-1331029c-2cb0-4a07-b215-b22865662d85' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conferenceId` | `number \| string` | Yes | Programmable Voice API Conference ID. |
+| `memberId` | `number \| string` | Yes | Programmable Voice API Conference Member ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `number \| string \| null` | No | — |
+| `conferenceId` | `number \| string \| null` | No | — |
+| `memberUrl` | `string \| null` | No | — |
+| `mute` | `boolean \| null` | No | — |
+| `hold` | `boolean \| null` | No | — |
+| `callIdsToCoach` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getRecording
+
+`conferences.getRecording`
+
+Read length, format and status of a conference recording.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.conferences.getRecording({ conferenceId: 'conf-fe23a767-a75a5b77-20c5-4cca-b581-cbbf0776eca9', recordingId: 'r-115da407-e3d9-4ea7-889f-5f4ad7386a80' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conferenceId` | `number \| string` | Yes | Programmable Voice API Conference ID. |
+| `recordingId` | `number \| string` | Yes | Programmable Voice API Recording ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number \| string \| null` | No | — |
+| `conferenceId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `recordingId` | `number \| string \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `channels` | `number \| string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `fileFormat` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `mediaUrl` | `string \| null` | No | — |
+| `recordingName` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`conferences.list`
+
+List conferences by name or time.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.conferences.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Filter results by the `name` field. |
+| `minCreatedTime` | `string` | No | Filter results to conferences which have a `createdTime` after or at `minCreatedTime` (in ISO8601 format). |
+| `maxCreatedTime` | `string` | No | Filter results to conferences which have a `createdTime` before or at `maxCreatedTime` (in ISO8601 format). |
+| `pageSize` | `number` | No | Specifies the max number of conferences that will be returned. The default is 1000. |
+| `page_token` | `string` | No | next_page_token of the page before. Give the same filters again. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_page_token` | `string` | No | Pass it as page_token for the next page. Missing on the last one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  createdTime?: string | null,
+  completedTime?: string | null,
+  conferenceEventUrl?: string | null,
+  conferenceEventMethod?: string | null,
+  tag?: string | null,
+  activeMembers?: {
+    callId?: number | string | null,
+    conferenceId?: number | string | null,
+    memberUrl?: string | null,
+    mute?: boolean | null,
+    hold?: boolean | null,
+    callIdsToCoach?: string[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecordings
+
+`conferences.listRecordings`
+
+List the recordings of a conference.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.conferences.listRecordings({ conferenceId: 'conf-fe23a767-a75a5b77-20c5-4cca-b581-cbbf0776eca9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conferenceId` | `number \| string` | Yes | Programmable Voice API Conference ID. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accountId?: number | string | null,
+  conferenceId?: number | string | null,
+  name?: string | null,
+  recordingId?: number | string | null,
+  duration?: string | null,
+  channels?: number | string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  fileFormat?: string | null,
+  status?: string | null,
+  mediaUrl?: string | null,
+  recordingName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## runBxml
+
+`conferences.runBxml`
+
+Do something in a running conference with a BXML document, such as speak, or start and stop a recording. Everybody in it hears it. Recording a call or streaming it to another address needs the consent of everybody on it in many places.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.conferences.runBxml({ conferenceId: 'example-conference-id', bxml: '<Bxml><StopRecording/></Bxml>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conferenceId` | `number \| string` | Yes | Programmable Voice API Conference ID. |
+| `bxml` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`conferences.update`
+
+End a conference for everybody with status completed, or send it to new BXML at redirectUrl.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.conferences.update({
+	conferenceId: 'example-conference-id',
+	body: { status: 'completed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conferenceId` | `number \| string` | Yes | Programmable Voice API Conference ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status?: active | completed | null,
+  redirectUrl?: string,
+  redirectMethod?: GET | POST | null,
+  redirectFallbackUrl?: string,
+  redirectFallbackMethod?: GET | POST | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateMember
+
+`conferences.updateMember`
+
+Mute somebody in a conference, put them on hold, or change whom they coach.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.conferences.updateMember({
+	conferenceId: 'example-conference-id',
+	memberId: 'example-member-id',
+	body: { mute: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conferenceId` | `number \| string` | Yes | Programmable Voice API Conference ID. |
+| `memberId` | `number \| string` | Yes | Programmable Voice API Conference Member ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mute?: boolean,
+  hold?: boolean,
+  callIdsToCoach?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

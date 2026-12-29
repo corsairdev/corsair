@@ -1,0 +1,1712 @@
+---
+title: "Sellfy API reference"
+sidebarTitle: "API"
+description: "API reference for the Sellfy plugin in Corsair: every `sellfy.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Licenses
+
+### activateLicense
+
+`licenses.activateLicense`
+
+Activate a license key
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellfy.api.licenses.activateLicense({
+	body: { product_id: 'sample', license_key: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product_id: string,
+  license_key: string,
+  meta?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `activated_at` | `string` | Yes | — |
+
+
+
+---
+
+### deactivateLicense
+
+`licenses.deactivateLicense`
+
+Deactivate a license key activation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellfy.api.licenses.deactivateLicense({ activation_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean` | Yes | — |
+| `status` | `string` | Yes | — |
+| `activations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activations full type">
+
+```text
+{
+  id: string,
+  activated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### revokeLicense
+
+`licenses.revokeLicense`
+
+Revoke a license key
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellfy.api.licenses.revokeLicense({
+	body: { product_id: 'sample', license_key: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product_id: string,
+  license_key: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean` | Yes | — |
+| `status` | `string` | Yes | — |
+| `activations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activations full type">
+
+```text
+{
+  id: string,
+  activated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### validateLicense
+
+`licenses.validateLicense`
+
+Validate a license key
+
+**Risk:** `read`
+
+```ts
+await corsair.sellfy.api.licenses.validateLicense({ product_id: 'sample', license_key: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | — |
+| `license_key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean` | Yes | — |
+| `status` | `string` | Yes | — |
+| `activations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activations full type">
+
+```text
+{
+  id: string,
+  activated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Orders
+
+### getOrder
+
+`orders.getOrder`
+
+Get an order
+
+**Risk:** `read`
+
+```ts
+await corsair.sellfy.api.orders.getOrder({ order_ref: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_ref` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_ref` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `status` | `paid \| pending \| refunded \| partially_refunded \| failed` | Yes | — |
+| `created_at` | `string \| null` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `subtotal` | `object` | Yes | — |
+| `discount` | `object \| null` | Yes | — |
+| `amount` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  product: {
+    key: string,
+    name: string
+  },
+  variant: {
+    id: string,
+    name: string
+  } | null,
+  quantity: number,
+  unit_price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  discount: {
+    amount: number,
+    currency: string,
+    formatted: string
+  } | null,
+  total: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  bundle_members: {
+    name: string,
+    variant: {
+      id: string,
+      name: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+}
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  code: string | null,
+  amount: {
+    amount: number,
+    currency: string,
+    formatted: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Ping
+
+### ping
+
+`ping.ping`
+
+Ping the API
+
+**Risk:** `read`
+
+```ts
+await corsair.sellfy.api.ping.ping({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `pong` | Yes | — |
+
+
+
+---
+
+## Storefront
+
+### addCartItem
+
+`storefront.addCartItem`
+
+Add an item to a cart
+
+**Risk:** `write`
+
+```ts
+await corsair.sellfy.api.storefront.addCartItem({
+	cart_id: 'sample',
+	body: { product: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cart_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product: string,
+  variant?: string | null,
+  quantity?: number,
+  pay_what_you_want_amount?: number | null,
+  custom_fields?: Record<string, Record<string, boolean | number | number | string>> | null,
+  bundle_selections?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `open \| completed` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `item_count` | `number` | Yes | — |
+| `subtotal` | `object` | Yes | — |
+| `discount` | `object \| null` | Yes | — |
+| `total` | `object` | Yes | — |
+| `prices_include_tax` | `boolean` | Yes | — |
+| `checkout_url` | `string \| null` | Yes | — |
+| `checkout_popup_url` | `string \| null` | Yes | — |
+| `order_ref` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  product: {
+    key: string,
+    name: string,
+    url: string,
+    image: {
+      url: string,
+      alt: string | null,
+      width: number | null,
+      height: number | null
+    } | null,
+    variant_count: number
+  },
+  variant: {
+    id: string,
+    name: string
+  } | null,
+  quantity: number,
+  unit_price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  discount: {
+    amount: number,
+    currency: string,
+    formatted: string
+  } | null,
+  total: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  discounted_unit_price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  available_quantity: number | null,
+  custom_fields: {
+    label: string,
+    value: JsonValue,
+    type: text | textarea | number | dropdown | checkbox | date
+  }[],
+  bundle_members: {
+    name: string,
+    variant: {
+      id: string,
+      name: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+}
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  code: string | null,
+  amount: {
+    amount: number,
+    currency: string,
+    formatted: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### applyCartDiscount
+
+`storefront.applyCartDiscount`
+
+Apply a discount code to a cart
+
+**Risk:** `write`
+
+```ts
+await corsair.sellfy.api.storefront.applyCartDiscount({
+	cart_id: 'sample',
+	body: { code: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cart_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `open \| completed` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `item_count` | `number` | Yes | — |
+| `subtotal` | `object` | Yes | — |
+| `discount` | `object \| null` | Yes | — |
+| `total` | `object` | Yes | — |
+| `prices_include_tax` | `boolean` | Yes | — |
+| `checkout_url` | `string \| null` | Yes | — |
+| `checkout_popup_url` | `string \| null` | Yes | — |
+| `order_ref` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  product: {
+    key: string,
+    name: string,
+    url: string,
+    image: {
+      url: string,
+      alt: string | null,
+      width: number | null,
+      height: number | null
+    } | null,
+    variant_count: number
+  },
+  variant: {
+    id: string,
+    name: string
+  } | null,
+  quantity: number,
+  unit_price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  discount: {
+    amount: number,
+    currency: string,
+    formatted: string
+  } | null,
+  total: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  discounted_unit_price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  available_quantity: number | null,
+  custom_fields: {
+    label: string,
+    value: JsonValue,
+    type: text | textarea | number | dropdown | checkbox | date
+  }[],
+  bundle_members: {
+    name: string,
+    variant: {
+      id: string,
+      name: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+}
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  code: string | null,
+  amount: {
+    amount: number,
+    currency: string,
+    formatted: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createCart
+
+`storefront.createCart`
+
+Create a cart
+
+**Risk:** `write`
+
+```ts
+await corsair.sellfy.api.storefront.createCart({
+	body: {
+		items: [{ product: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: {
+    product: string,
+    variant?: string | null,
+    quantity?: number,
+    pay_what_you_want_amount?: number | null,
+    custom_fields?: Record<string, Record<string, boolean | number | number | string>> | null,
+    bundle_selections?: string[] | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `open \| completed` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `item_count` | `number` | Yes | — |
+| `subtotal` | `object` | Yes | — |
+| `discount` | `object \| null` | Yes | — |
+| `total` | `object` | Yes | — |
+| `prices_include_tax` | `boolean` | Yes | — |
+| `checkout_url` | `string \| null` | Yes | — |
+| `checkout_popup_url` | `string \| null` | Yes | — |
+| `order_ref` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  product: {
+    key: string,
+    name: string,
+    url: string,
+    image: {
+      url: string,
+      alt: string | null,
+      width: number | null,
+      height: number | null
+    } | null,
+    variant_count: number
+  },
+  variant: {
+    id: string,
+    name: string
+  } | null,
+  quantity: number,
+  unit_price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  discount: {
+    amount: number,
+    currency: string,
+    formatted: string
+  } | null,
+  total: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  discounted_unit_price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  available_quantity: number | null,
+  custom_fields: {
+    label: string,
+    value: JsonValue,
+    type: text | textarea | number | dropdown | checkbox | date
+  }[],
+  bundle_members: {
+    name: string,
+    variant: {
+      id: string,
+      name: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+}
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  code: string | null,
+  amount: {
+    amount: number,
+    currency: string,
+    formatted: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getCart
+
+`storefront.getCart`
+
+Get a cart
+
+**Risk:** `read`
+
+```ts
+await corsair.sellfy.api.storefront.getCart({ cart_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cart_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `open \| completed` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `item_count` | `number` | Yes | — |
+| `subtotal` | `object` | Yes | — |
+| `discount` | `object \| null` | Yes | — |
+| `total` | `object` | Yes | — |
+| `prices_include_tax` | `boolean` | Yes | — |
+| `checkout_url` | `string \| null` | Yes | — |
+| `checkout_popup_url` | `string \| null` | Yes | — |
+| `order_ref` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  product: {
+    key: string,
+    name: string,
+    url: string,
+    image: {
+      url: string,
+      alt: string | null,
+      width: number | null,
+      height: number | null
+    } | null,
+    variant_count: number
+  },
+  variant: {
+    id: string,
+    name: string
+  } | null,
+  quantity: number,
+  unit_price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  discount: {
+    amount: number,
+    currency: string,
+    formatted: string
+  } | null,
+  total: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  discounted_unit_price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  available_quantity: number | null,
+  custom_fields: {
+    label: string,
+    value: JsonValue,
+    type: text | textarea | number | dropdown | checkbox | date
+  }[],
+  bundle_members: {
+    name: string,
+    variant: {
+      id: string,
+      name: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+}
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  code: string | null,
+  amount: {
+    amount: number,
+    currency: string,
+    formatted: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getProduct
+
+`storefront.getProduct`
+
+Get a product
+
+**Risk:** `read`
+
+```ts
+await corsair.sellfy.api.storefront.getProduct({ key: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `digital \| physical \| merch \| freebie \| subscription \| bundle` | Yes | — |
+| `url` | `string` | Yes | — |
+| `image` | `object \| null` | Yes | — |
+| `description_text` | `string` | Yes | — |
+| `price` | `object` | Yes | — |
+| `price_max` | `object` | Yes | — |
+| `compare_at_price` | `object \| null` | Yes | — |
+| `pay_what_you_want` | `boolean` | Yes | — |
+| `sale` | `object \| null` | Yes | — |
+| `available` | `boolean` | Yes | — |
+| `sold_out` | `boolean` | Yes | — |
+| `subscription` | `object \| null` | Yes | — |
+| `variant_count` | `number` | Yes | — |
+| `cart_supported` | `boolean` | Yes | — |
+| `cart_unsupported_reason` | `subscription \| null` | Yes | — |
+| `custom_fields_required` | `boolean` | Yes | — |
+| `categories` | `string[]` | Yes | — |
+| `description_html` | `string` | Yes | — |
+| `media` | `object[]` | Yes | — |
+| `variants` | `object[]` | Yes | — |
+| `bundle` | `object \| null` | Yes | — |
+| `custom_fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  url: string,
+  alt: string | null,
+  width: number | null,
+  height: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+}
+```
+</Accordion>
+
+<Accordion title="price_max full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+}
+```
+</Accordion>
+
+<Accordion title="compare_at_price full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+} | null
+```
+</Accordion>
+
+<Accordion title="sale full type">
+
+```text
+{
+  percent_off: number | null,
+  amount_off: {
+    amount: number,
+    currency: string,
+    formatted: string
+  } | null,
+  ends_at: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  interval: week | month | year
+} | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  id: string,
+  kind: image | embed,
+  url: string,
+  alt: string | null,
+  width: number | null,
+  height: number | null,
+  embed_url: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id: string,
+  name: string,
+  is_default: boolean,
+  price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  compare_at_price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  } | null,
+  available: boolean,
+  image: {
+    url: string,
+    alt: string | null,
+    width: number | null,
+    height: number | null
+  } | null,
+  media_ids: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="bundle full type">
+
+```text
+{
+  members: {
+    key: string | null,
+    name: string,
+    url: string | null,
+    image: {
+      url: string,
+      alt: string | null,
+      width: number | null,
+      height: number | null
+    } | null,
+    variants: {
+      id: string,
+      name: string,
+      available: boolean,
+      image: {
+        url: string,
+        alt: string | null,
+        width: number | null,
+        height: number | null
+      } | null
+    }[]
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name: string,
+  fields: {
+    name: string,
+    label: string,
+    type: text | textarea | number | dropdown | checkbox | date,
+    required: boolean,
+    placeholder: string | null,
+    min_length: number | null,
+    max_length: number | null,
+    min_value: number | null,
+    max_value: number | null,
+    choices: string[] | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getStore
+
+`storefront.getStore`
+
+Get the store
+
+**Risk:** `read`
+
+```ts
+await corsair.sellfy.api.storefront.getStore({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `logo` | `object \| null` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `language` | `string` | Yes | — |
+| `cart_enabled` | `boolean` | Yes | — |
+| `prices_include_tax` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="logo full type">
+
+```text
+{
+  url: string,
+  alt: string | null,
+  width: number | null,
+  height: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listCategories
+
+`storefront.listCategories`
+
+List categories
+
+**Risk:** `read`
+
+```ts
+await corsair.sellfy.api.storefront.listCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  title: string,
+  url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listProductReviews
+
+`storefront.listProductReviews`
+
+List the reviews of a product
+
+**Risk:** `read`
+
+```ts
+await corsair.sellfy.api.storefront.listProductReviews({ key: 'sample', page: 1, per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `average_rating` | `number \| null` | Yes | — |
+| `total` | `number` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | Yes | — |
+| `per_page` | `number` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  rating: number,
+  display_name: string,
+  content: string,
+  created_at: string,
+  images: {
+    url: string,
+    alt: string | null,
+    width: number | null,
+    height: number | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listProducts
+
+`storefront.listProducts`
+
+List products
+
+**Risk:** `read`
+
+```ts
+await corsair.sellfy.api.storefront.listProducts({ page: 1, per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string \| null` | No | — |
+| `category_ids` | `string \| null` | No | — |
+| `q` | `string \| null` | No | — |
+| `sort` | `featured \| newest \| oldest \| price_asc \| price_desc \| name` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | Yes | — |
+| `per_page` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  key: string,
+  slug: string,
+  name: string,
+  type: digital | physical | merch | freebie | subscription | bundle,
+  url: string,
+  image: {
+    url: string,
+    alt: string | null,
+    width: number | null,
+    height: number | null
+  } | null,
+  description_text: string,
+  price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  price_max: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  compare_at_price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  } | null,
+  pay_what_you_want: boolean,
+  sale: {
+    percent_off: number | null,
+    amount_off: {
+      amount: number,
+      currency: string,
+      formatted: string
+    } | null,
+    ends_at: string | null
+  } | null,
+  available: boolean,
+  sold_out: boolean,
+  subscription: {
+    interval: week | month | year
+  } | null,
+  variant_count: number,
+  cart_supported: boolean,
+  cart_unsupported_reason: subscription | null,
+  custom_fields_required: boolean,
+  categories: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeCartItem
+
+`storefront.removeCartItem`
+
+Remove a cart line
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sellfy.api.storefront.removeCartItem({ cart_id: 'sample', item_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cart_id` | `string` | Yes | — |
+| `item_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `open \| completed` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `item_count` | `number` | Yes | — |
+| `subtotal` | `object` | Yes | — |
+| `discount` | `object \| null` | Yes | — |
+| `total` | `object` | Yes | — |
+| `prices_include_tax` | `boolean` | Yes | — |
+| `checkout_url` | `string \| null` | Yes | — |
+| `checkout_popup_url` | `string \| null` | Yes | — |
+| `order_ref` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  product: {
+    key: string,
+    name: string,
+    url: string,
+    image: {
+      url: string,
+      alt: string | null,
+      width: number | null,
+      height: number | null
+    } | null,
+    variant_count: number
+  },
+  variant: {
+    id: string,
+    name: string
+  } | null,
+  quantity: number,
+  unit_price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  discount: {
+    amount: number,
+    currency: string,
+    formatted: string
+  } | null,
+  total: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  discounted_unit_price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  available_quantity: number | null,
+  custom_fields: {
+    label: string,
+    value: JsonValue,
+    type: text | textarea | number | dropdown | checkbox | date
+  }[],
+  bundle_members: {
+    name: string,
+    variant: {
+      id: string,
+      name: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+}
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  code: string | null,
+  amount: {
+    amount: number,
+    currency: string,
+    formatted: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateCartItem
+
+`storefront.updateCartItem`
+
+Change the quantity of a cart line
+
+**Risk:** `write`
+
+```ts
+await corsair.sellfy.api.storefront.updateCartItem({
+	cart_id: 'sample',
+	item_id: 'sample',
+	body: { quantity: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cart_id` | `string` | Yes | — |
+| `item_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  quantity: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `open \| completed` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `item_count` | `number` | Yes | — |
+| `subtotal` | `object` | Yes | — |
+| `discount` | `object \| null` | Yes | — |
+| `total` | `object` | Yes | — |
+| `prices_include_tax` | `boolean` | Yes | — |
+| `checkout_url` | `string \| null` | Yes | — |
+| `checkout_popup_url` | `string \| null` | Yes | — |
+| `order_ref` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  product: {
+    key: string,
+    name: string,
+    url: string,
+    image: {
+      url: string,
+      alt: string | null,
+      width: number | null,
+      height: number | null
+    } | null,
+    variant_count: number
+  },
+  variant: {
+    id: string,
+    name: string
+  } | null,
+  quantity: number,
+  unit_price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  discount: {
+    amount: number,
+    currency: string,
+    formatted: string
+  } | null,
+  total: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  discounted_unit_price: {
+    amount: number,
+    currency: string,
+    formatted: string
+  },
+  available_quantity: number | null,
+  custom_fields: {
+    label: string,
+    value: JsonValue,
+    type: text | textarea | number | dropdown | checkbox | date
+  }[],
+  bundle_members: {
+    name: string,
+    variant: {
+      id: string,
+      name: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="subtotal full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+}
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  code: string | null,
+  amount: {
+    amount: number,
+    currency: string,
+    formatted: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  formatted: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

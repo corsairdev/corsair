@@ -111,7 +111,8 @@ function isPluginAuthTypeValue(value: unknown): value is AuthTypes {
 		value === 'oauth_2' ||
 		value === 'api_key' ||
 		value === 'bot_token' ||
-		value === 'managed'
+		value === 'managed' ||
+		value === 'managed_pricing'
 	);
 }
 
@@ -147,7 +148,28 @@ export function parseConnectSessionResponse(
 		result.expiresAt = session.expiresAt;
 	}
 
+	const setup = parseConnectSessionSetup(session.setup);
+	if (setup) result.setup = setup;
+
 	return result;
+}
+
+/** A malformed or empty `setup` is dropped: it only adds guidance, never decides anything. */
+function parseConnectSessionSetup(
+	// unknown: the field comes straight from Hub's JSON body, unchecked until here.
+	value: unknown,
+): HubConnectSessionResult['setup'] {
+	if (!value || typeof value !== 'object') return undefined;
+	// unknown values: each field is narrowed below before it is used.
+	const raw = value as Record<string, unknown>;
+	const plugins = Array.isArray(raw.plugins)
+		? raw.plugins.filter(isNonEmptyString)
+		: [];
+	if (plugins.length === 0) return undefined;
+	return {
+		plugins,
+		redirectUri: isNonEmptyString(raw.redirectUri) ? raw.redirectUri : null,
+	};
 }
 
 export function parseProjectConnectionsResponse(
@@ -415,6 +437,67 @@ export function parseHubApiErrorBody(payload: unknown): string | null {
 
 	const body = payload as HubApiErrorBody;
 	return body.error ?? body.message ?? null;
+}
+
+/** Full agent-facing message from a Hub JSON error body (includes hint, fix steps, diagnostics). */
+export function formatHubApiErrorMessage(
+	payload: unknown,
+	status: number,
+	notFoundMessage?: string,
+): string {
+	if (status === 404 && notFoundMessage) {
+		return notFoundMessage;
+	}
+
+	const headline = parseHubApiErrorBody(payload);
+	if (!headline) {
+		return `Hub API returned HTTP ${status}`;
+	}
+
+	if (!payload || typeof payload !== 'object') {
+		return headline;
+	}
+
+	const body = payload as Record<string, unknown>;
+	const lines: string[] = [headline];
+
+	if (typeof body.code === 'string' && body.code.length > 0) {
+		lines.push(`Hub error code: ${body.code}`);
+	}
+	if (typeof body.hint === 'string' && body.hint.length > 0) {
+		lines.push('', body.hint);
+	}
+	if (Array.isArray(body.fix)) {
+		const steps = body.fix.filter(
+			(step): step is string =>
+				typeof step === 'string' && step.trim().length > 0,
+		);
+		if (steps.length > 0) {
+			lines.push('', 'What to do:');
+			for (const step of steps) {
+				lines.push(`- ${step}`);
+			}
+		}
+	}
+	if (body.received !== undefined) {
+		try {
+			lines.push('', `Hub received: ${JSON.stringify(body.received)}`);
+		} catch {
+			// omit unserializable diagnostics
+		}
+	}
+	if (body.details !== undefined) {
+		try {
+			lines.push('', `Details: ${JSON.stringify(body.details)}`);
+		} catch {
+			// omit
+		}
+	}
+	if (typeof body.creditsRequired === 'number') {
+		lines.push('', `Credits required for this call: ${body.creditsRequired}`);
+	}
+
+	return lines.join('\n');
 }
 
 export type HubReconnectBody = {

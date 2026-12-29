@@ -1,0 +1,129 @@
+---
+title: "JFrog plugin"
+sidebarTitle: "Overview"
+description: "Search JFrog Artifactory, manage artifacts, repositories and replication, and track release bundle distribution."
+---
+
+Use **JFrog** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Store credentials on each account. Each stored credential takes precedence. Options fill missing fields only in the default tenant when the SDK confirms that no account was selected. Use an access token with a trusted HTTPS platform base_url without /artifactory or a trailing slash. Redirects are refused. Use slash-separated item paths. Responses with no documented body return the HTTP status. Plain-text responses use the text field.
+
+Enable secret signing for predefined JFrog webhooks. Store the secret with set_webhook_signature. Verification checks the hexadecimal HMAC-SHA256 in X-JFrog-Event-Auth. Plain shared tokens are rejected. Bind the receiver to its account server-side. Pass the original body and headers unchanged and deduplicate retries. events.receive exposes metadata only.
+
+**What you get:**
+
+- 143 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/jfrog better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/jfrog better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/jfrog better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/jfrog better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { jfrog } from '@corsair-dev/jfrog';
+
+export const corsair = createCorsair({
+	plugins: [
+		jfrog(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `jfrog({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'jfrog',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get Repositories by Type and Project**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.jfrog.api.repositories.getRepositoriesByTypeAndProject({ offset: 1, limit: 1 });
+```
+
+
+**Copy Item**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.jfrog.api.artifactManagement.copyItem({ srcRepoKey: 'item', srcFilePath: 'dir/item', to: 'sample' });
+```
+
+
+See the full list on the [API](/plugins/jfrog/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/jfrog/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/jfrog/api">
+    Every `jfrog.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/jfrog/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

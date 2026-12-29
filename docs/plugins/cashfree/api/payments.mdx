@@ -1,0 +1,645 @@
+---
+title: "Cashfree API: Payments"
+sidebarTitle: "Payments"
+description: "Cashfree API reference for Payments: 6 `cashfree.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cashfree API reference](/plugins/cashfree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## pgauthorizeOrder
+
+`payments.pgauthorizeOrder`
+
+Preauthorisation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.payments.pgauthorizeOrder({
+	'x-api-version': '2026-01-01',
+	order_id: 'sample',
+	body: { action: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `order_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: string,
+  amount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cf_payment_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `entity` | `string \| null` | No | — |
+| `error_details` | `object \| null` | No | — |
+| `is_captured` | `boolean \| null` | No | — |
+| `order_amount` | `number \| null` | No | — |
+| `payment_group` | `string \| null` | No | — |
+| `payment_currency` | `string \| null` | No | — |
+| `payment_amount` | `number \| null` | No | — |
+| `payment_time` | `string \| null` | No | — |
+| `payment_completion_time` | `string \| null` | No | — |
+| `payment_status` | `SUCCESS \| NOT_ATTEMPTED \| FAILED \| USER_DROPPED \| VOID \| CANCELLED \| PENDING \| null` | No | — |
+| `payment_message` | `string \| null` | No | — |
+| `auth_id` | `number \| string \| null` | No | — |
+| `order_currency` | `string \| null` | No | — |
+| `international_payment` | `object \| null` | No | — |
+| `payment_gateway_details` | `object \| null` | No | — |
+| `payment_surcharge` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error_details full type">
+
+```text
+{
+  error_code?: string | null,
+  error_description?: string | null,
+  error_reason?: string | null,
+  error_source?: string | null,
+  error_code_raw?: string | null,
+  error_description_raw?: string | null,
+  error_subcode_raw?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="international_payment full type">
+
+```text
+{
+  international?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_gateway_details full type">
+
+```text
+{
+  gateway_name?: string | null,
+  gateway_order_id?: string | null,
+  gateway_payment_id?: string | null,
+  gateway_order_reference_id?: string | null,
+  gateway_status_code?: string | null,
+  gateway_settlement?: string | null,
+  gateway_reference_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_surcharge full type">
+
+```text
+{
+  payment_surcharge_service_charge?: number | null,
+  payment_surcharge_service_tax?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgorderAuthenticatePayment
+
+`payments.pgorderAuthenticatePayment`
+
+Submit or Resend OTP
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.payments.pgorderAuthenticatePayment({
+	'x-api-version': '2026-01-01',
+	cf_payment_id: 'sample',
+	body: { action: 'SUBMIT_OTP' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `cf_payment_id` | `string` | Yes | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  otp?: string,
+  action: SUBMIT_OTP | RESEND_OTP
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cf_payment_id` | `string \| null` | No | — |
+| `action` | `SUBMIT_OTP \| RESEND_OTP \| null` | No | — |
+| `authenticate_status` | `FAILED \| SUCCESS \| null` | No | — |
+| `payment_message` | `string \| null` | No | — |
+
+
+
+---
+
+## pgorderFetchPayment
+
+`payments.pgorderFetchPayment`
+
+Get Payment by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.payments.pgorderFetchPayment({ 'x-api-version': '2026-01-01', order_id: 'sample', cf_payment_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `order_id` | `string` | Yes | — |
+| `cf_payment_id` | `string` | Yes | — |
+| `x-idempotency-key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cf_payment_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `entity` | `string \| null` | No | — |
+| `error_details` | `object \| null` | No | — |
+| `is_captured` | `boolean \| null` | No | — |
+| `order_amount` | `number \| null` | No | — |
+| `payment_group` | `string \| null` | No | — |
+| `payment_currency` | `string \| null` | No | — |
+| `payment_amount` | `number \| null` | No | — |
+| `payment_time` | `string \| null` | No | — |
+| `payment_completion_time` | `string \| null` | No | — |
+| `payment_status` | `SUCCESS \| NOT_ATTEMPTED \| FAILED \| USER_DROPPED \| VOID \| CANCELLED \| PENDING \| null` | No | — |
+| `payment_message` | `string \| null` | No | — |
+| `auth_id` | `number \| string \| null` | No | — |
+| `order_currency` | `string \| null` | No | — |
+| `international_payment` | `object \| null` | No | — |
+| `payment_gateway_details` | `object \| null` | No | — |
+| `payment_surcharge` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error_details full type">
+
+```text
+{
+  error_code?: string | null,
+  error_description?: string | null,
+  error_reason?: string | null,
+  error_source?: string | null,
+  error_code_raw?: string | null,
+  error_description_raw?: string | null,
+  error_subcode_raw?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="international_payment full type">
+
+```text
+{
+  international?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_gateway_details full type">
+
+```text
+{
+  gateway_name?: string | null,
+  gateway_order_id?: string | null,
+  gateway_payment_id?: string | null,
+  gateway_order_reference_id?: string | null,
+  gateway_status_code?: string | null,
+  gateway_settlement?: string | null,
+  gateway_reference_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_surcharge full type">
+
+```text
+{
+  payment_surcharge_service_charge?: number | null,
+  payment_surcharge_service_tax?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgorderFetchPayments
+
+`payments.pgorderFetchPayments`
+
+Get Payments for an Order
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.payments.pgorderFetchPayments({ 'x-api-version': '2026-01-01', order_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `order_id` | `string` | Yes | — |
+| `x-idempotency-key` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cf_payment_id?: string | null,
+  order_id?: string | null,
+  entity?: string | null,
+  error_details?: {
+    error_code?: string | null,
+    error_description?: string | null,
+    error_reason?: string | null,
+    error_source?: string | null,
+    error_code_raw?: string | null,
+    error_description_raw?: string | null,
+    error_subcode_raw?: string | null
+  } | null,
+  is_captured?: boolean | null,
+  order_amount?: number | null,
+  payment_group?: string | null,
+  payment_currency?: string | null,
+  payment_amount?: number | null,
+  payment_time?: string | null,
+  payment_completion_time?: string | null,
+  payment_status?: SUCCESS | NOT_ATTEMPTED | FAILED | USER_DROPPED | VOID | CANCELLED | PENDING | null,
+  payment_message?: string | null,
+  auth_id?: number | string | null,
+  order_currency?: string | null,
+  international_payment?: {
+    international?: boolean | null
+  } | null,
+  payment_gateway_details?: {
+    gateway_name?: string | null,
+    gateway_order_id?: string | null,
+    gateway_payment_id?: string | null,
+    gateway_order_reference_id?: string | null,
+    gateway_status_code?: string | null,
+    gateway_settlement?: string | null,
+    gateway_reference_name?: string | null
+  } | null,
+  payment_surcharge?: {
+    payment_surcharge_service_charge?: number | null,
+    payment_surcharge_service_tax?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pgpayOrder
+
+`payments.pgpayOrder`
+
+Order Pay
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.payments.pgpayOrder({
+	'x-api-version': '2026-01-01',
+	body: {
+		payment_session_id: 'sample',
+		payment_method: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `x-client-device` | `mobile \| desktop \| tablet` | No | — |
+| `x-client-os` | `ios` | No | — |
+| `x-client-rendering-type` | `mweb \| webview \| native` | No | — |
+| `x-client-browser` | `safari \| chrome \| firefox \| edge` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payment_session_id: string,
+  payment_method: {
+    card?: {
+      channel: link | post,
+      card_number?: string,
+      card_holder_name?: string,
+      card_expiry_mm?: string,
+      card_expiry_yy?: string,
+      card_cvv?: string,
+      instrument_id?: string,
+      cryptogram?: string,
+      token_requestor_id?: string,
+      token_reference_id?: string,
+      token_type?: NETWORK_GC_TOKEN,
+      card_display?: string,
+      card_bank_name?: Kotak | ICICI | RBL | BOB | Standard Chartered,
+      address_line_one?: string,
+      address_line_two?: string,
+      city?: string,
+      zip_code?: string,
+      country?: string,
+      country_code?: string,
+      state?: string,
+      state_code?: string,
+      emi_tenure?: number,
+      par?: string
+    }
+  } | {
+    upi: {
+      channel: link | collect | qrcode | podQrCode,
+      upi_id?: string,
+      upi_redirect_url?: boolean,
+      upi_expiry_minutes?: number,
+      authorize_only?: boolean,
+      authorization?: {
+        approve_by?: string,
+        start_time?: string,
+        end_time?: string
+      }
+    }
+  } | {
+    netbanking: {
+      channel: string,
+      netbanking_bank_code?: number,
+      netbanking_bank_name?: string
+    }
+  } | {
+    app: {
+      channel: string,
+      provider: gpay | phonepe | ola | paytm | amazon | airtel | freecharge | mobikwik | jio,
+      phone: string
+    }
+  } | {
+    emi: {
+      channel: string,
+      card_number: string,
+      card_holder_name?: string,
+      card_expiry_mm: string,
+      card_expiry_yy: string,
+      card_cvv: string,
+      card_alias?: string,
+      card_bank_name: hdfc | kotak | icici | rbl | bob | standard chartered | axis | au | yes | sbi | fed | hsbc | citi | amex,
+      emi_tenure: number
+    }
+  } | {
+    cardless_emi: {
+      channel?: string,
+      provider?: flexmoney | zestmoney | hdfc | icici | cashe | idfc | kotak | snapmint | bharatx,
+      phone?: string,
+      emi_tenure?: number
+    }
+  } | {
+    paylater: {
+      channel?: string,
+      provider?: kotak | flexipay | zestmoney | lazypay | olapostpaid | simpl | freechargepaylater,
+      phone?: string
+    }
+  } | {
+    banktransfer: {
+      channel?: string
+    }
+  },
+  save_instrument?: boolean,
+  offer_id?: string,
+  transaction_expiry_time?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_amount` | `number \| null` | No | — |
+| `cf_payment_id` | `string \| null` | No | — |
+| `channel` | `link \| post \| collect \| qrcode \| podQrCode \| null` | No | — |
+| `action` | `link \| post \| custom \| form \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payload?: Record<string, JsonValue> | null,
+  content_type?: string | null,
+  method?: string | null,
+  redirect_to_bank?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgpayOrderAuthorizeOnly
+
+`payments.pgpayOrderAuthorizeOnly`
+
+Order Pay Authorise Only
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.payments.pgpayOrderAuthorizeOnly({
+	'x-api-version': '2026-01-01',
+	body: {
+		payment_session_id: 'sample',
+		authorization_data: { authentication_token: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payment_session_id: string,
+  authorization_data: {
+    authentication_token?: string,
+    directory_server_transaction_id?: string,
+    three_ds_server_transaction_id?: string,
+    eci?: string,
+    token_number?: string,
+    token_expiry_year?: string,
+    token_expiry_month?: string,
+    token_cryptogram?: string,
+    transaction_type?: ALT_ID | TOKEN | APPLE_PAY
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cf_payment_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `entity` | `string \| null` | No | — |
+| `error_details` | `object \| null` | No | — |
+| `is_captured` | `boolean \| null` | No | — |
+| `order_amount` | `number \| null` | No | — |
+| `payment_group` | `string \| null` | No | — |
+| `payment_currency` | `string \| null` | No | — |
+| `payment_amount` | `number \| null` | No | — |
+| `payment_time` | `string \| null` | No | — |
+| `payment_completion_time` | `string \| null` | No | — |
+| `payment_status` | `SUCCESS \| NOT_ATTEMPTED \| FAILED \| USER_DROPPED \| VOID \| CANCELLED \| PENDING \| null` | No | — |
+| `payment_message` | `string \| null` | No | — |
+| `auth_id` | `number \| string \| null` | No | — |
+| `order_currency` | `string \| null` | No | — |
+| `international_payment` | `object \| null` | No | — |
+| `payment_gateway_details` | `object \| null` | No | — |
+| `payment_surcharge` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error_details full type">
+
+```text
+{
+  error_code?: string | null,
+  error_description?: string | null,
+  error_reason?: string | null,
+  error_source?: string | null,
+  error_code_raw?: string | null,
+  error_description_raw?: string | null,
+  error_subcode_raw?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="international_payment full type">
+
+```text
+{
+  international?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_gateway_details full type">
+
+```text
+{
+  gateway_name?: string | null,
+  gateway_order_id?: string | null,
+  gateway_payment_id?: string | null,
+  gateway_order_reference_id?: string | null,
+  gateway_status_code?: string | null,
+  gateway_settlement?: string | null,
+  gateway_reference_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_surcharge full type">
+
+```text
+{
+  payment_surcharge_service_charge?: number | null,
+  payment_surcharge_service_tax?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

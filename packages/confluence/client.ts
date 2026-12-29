@@ -7,6 +7,7 @@ import { request } from 'corsair/http';
 
 const ATLASSIAN_ACCESSIBLE_RESOURCES_URL =
 	'https://api.atlassian.com/oauth/token/accessible-resources';
+const ACCESSIBLE_RESOURCES_TIMEOUT_MS = 30_000;
 
 const CONFLUENCE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -24,6 +25,17 @@ export type ConfluenceCloudResource = {
 	name: string;
 	scopes: string[];
 };
+
+/** Atlassian refused or failed the site lookup; `status` is its HTTP status. */
+export class ConfluenceSiteLookupError extends Error {
+	constructor(
+		message: string,
+		readonly status?: number,
+	) {
+		super(message);
+		this.name = 'ConfluenceSiteLookupError';
+	}
+}
 
 export function normalizeConfluenceCloudUrl(cloudUrl: string): string {
 	const trimmed = cloudUrl.trim();
@@ -58,11 +70,13 @@ export async function resolveConfluenceCloudResource(
 			Accept: 'application/json',
 			Authorization: `Bearer ${accessToken}`,
 		},
+		signal: AbortSignal.timeout(ACCESSIBLE_RESOURCES_TIMEOUT_MS),
 	});
 
 	if (!response.ok) {
-		throw new Error(
-			`Failed to resolve Confluence cloud site (${response.status}): ${await response.text()}`,
+		throw new ConfluenceSiteLookupError(
+			`Failed to find the Confluence site for this account (${response.status}).`,
+			response.status,
 		);
 	}
 
@@ -72,8 +86,8 @@ export async function resolveConfluenceCloudResource(
 		: [];
 
 	if (resources.length === 0) {
-		throw new Error(
-			'No accessible Confluence sites were returned by Atlassian',
+		throw new ConfluenceSiteLookupError(
+			'Atlassian returned no Confluence site for this account.',
 		);
 	}
 
@@ -83,18 +97,16 @@ export async function resolveConfluenceCloudResource(
 			(resource) => normalizeConfluenceCloudUrl(resource.url) === requestedUrl,
 		);
 		if (!selected) {
-			throw new Error(
-				`The configured Confluence cloudUrl (${requestedUrl}) is not accessible to this OAuth account`,
+			throw new ConfluenceSiteLookupError(
+				`This Atlassian account can't reach the Confluence site ${requestedUrl}.`,
 			);
 		}
 		return selected;
 	}
 
-	if (resources.length === 1) return resources[0]!;
-
-	throw new Error(
-		'This OAuth account can access multiple Confluence sites; set cloudUrl to select one',
-	);
+	// Like Jira: with no site configured, the first one Atlassian lists. A
+	// managed sign-in has no way to name a site, so refusing would block it.
+	return resources[0]!;
 }
 
 /**

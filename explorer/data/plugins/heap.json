@@ -1,0 +1,318 @@
+{
+  "id": "heap",
+  "displayName": "Heap",
+  "description": "Track Heap events, update user and account properties, and submit or inspect privacy deletion requests.",
+  "npmPackageName": "@corsair-dev/heap",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 8,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "analytics",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "region",
+        "deletion_key"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "example": "1234567890"
+      },
+      "region": {
+        "required": true,
+        "example": "us"
+      },
+      "deletion_key": {
+        "needed_for": "user deletion requests"
+      }
+    },
+    "check": {
+      "none": "no read is free and runs without input"
+    }
+  },
+  "api": [
+    {
+      "path": "heap.api.accounts.setProperties",
+      "shortPath": "accounts.setProperties",
+      "description": "Set account properties",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "Record<string, string | number>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ error?: never, err?: never } | OK | OK%"
+      }
+    },
+    {
+      "path": "heap.api.accounts.setPropertiesBulk",
+      "shortPath": "accounts.setPropertiesBulk",
+      "description": "Set properties for multiple accounts",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accounts",
+            "optional": false,
+            "type": "{ account_id: string, properties: Record<string, string | number> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ error?: never, err?: never } | OK | OK%"
+      }
+    },
+    {
+      "path": "heap.api.events.track",
+      "shortPath": "events.track",
+      "description": "Track an event",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identity",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, string | number | (string | number)[]>"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "never"
+          },
+          {
+            "key": "err",
+            "optional": true,
+            "type": "never"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heap.api.events.trackBulk",
+      "shortPath": "events.trackBulk",
+      "description": "Track a batch of events",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ identity?: string, user_id?: string, event: string, session_id?: string, properties?: Record<string, string | number | (string | number)[]>, timestamp?: string, idempotency_key?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "never"
+          },
+          {
+            "key": "err",
+            "optional": true,
+            "type": "never"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heap.api.privacy.deleteUsers",
+      "shortPath": "privacy.deleteUsers",
+      "description": "Delete users across all environments",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "({ identity: string } | { user_id: number })[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deletion_request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "pending | complete"
+          },
+          {
+            "key": "deletion_request_location",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heap.api.privacy.status",
+      "shortPath": "privacy.status",
+      "description": "Check a deletion request",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deletion_request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "pending | complete"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heap.api.users.setProperties",
+      "shortPath": "users.setProperties",
+      "description": "Set user properties",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "Record<string, string | number>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "never"
+          },
+          {
+            "key": "err",
+            "optional": true,
+            "type": "never"
+          }
+        ]
+      }
+    },
+    {
+      "path": "heap.api.users.setPropertiesBulk",
+      "shortPath": "users.setPropertiesBulk",
+      "description": "Set properties for multiple users",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ identity: string, properties: Record<string, string | number> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "never"
+          },
+          {
+            "key": "err",
+            "optional": true,
+            "type": "never"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

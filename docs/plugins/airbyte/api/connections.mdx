@@ -1,0 +1,323 @@
+---
+title: "Airbyte API: Connections"
+sidebarTitle: "Connections"
+description: "Airbyte API reference for Connections: 5 `airbyte.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airbyte API reference](/plugins/airbyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`connections.create`
+
+Create a connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.connections.create({
+	body: { name: 'sample', sourceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826', destinationId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  sourceId: string | number,
+  destinationId: string | number,
+  configurations?: Record<string, JsonValue>,
+  schedule?: Record<string, JsonValue>,
+  dataResidency?: string,
+  namespaceDefinition?: source | destination | custom_format,
+  namespaceFormat?: string,
+  prefix?: string,
+  nonBreakingSchemaUpdatesBehavior?: ignore | disable_connection | propagate_columns | propagate_fully,
+  notifySchemaChanges?: boolean,
+  status?: active | inactive | deprecated | locked,
+  tags?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  connectionId?: string | number | null,
+  name?: string | null,
+  sourceId?: string | number | null,
+  destinationId?: string | number | null,
+  workspaceId?: string | number | null,
+  status?: string | null,
+  schedule?: Record<string, JsonValue> | null,
+  nonBreakingSchemaUpdatesBehavior?: string | null,
+  notifySchemaChanges?: boolean | null,
+  namespaceDefinition?: string | null,
+  namespaceFormat?: string | null,
+  prefix?: string | null,
+  configurations?: Record<string, JsonValue> | null,
+  createdAt?: number | string | null,
+  tags?: Record<string, JsonValue>[] | null,
+  statusReason?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`connections.delete`
+
+Delete a Connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.connections.delete({ connectionId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`connections.get`
+
+Get Connection details.
+
+**Risk:** `read`
+
+```ts
+await corsair.airbyte.api.connections.get({ connectionId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sourceId` | `string \| number \| null` | No | — |
+| `destinationId` | `string \| number \| null` | No | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+| `nonBreakingSchemaUpdatesBehavior` | `string \| null` | No | — |
+| `notifySchemaChanges` | `boolean \| null` | No | — |
+| `namespaceDefinition` | `string \| null` | No | — |
+| `namespaceFormat` | `string \| null` | No | — |
+| `prefix` | `string \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `statusReason` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  scheduleType?: string | null,
+  cronExpression?: string | null,
+  basicTiming?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tagId?: string | number | null,
+  workspaceId?: string | number | null,
+  name?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`connections.list`
+
+List connections.
+
+**Risk:** `read`
+
+```ts
+await corsair.airbyte.api.connections.list({ limit: 1, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceIds` | `string \| string[]` | No | — |
+| `tagIds` | `string \| string[]` | No | — |
+| `includeDeleted` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `previous` | `string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  connectionId?: string | number | null,
+  name?: string | null,
+  sourceId?: string | number | null,
+  destinationId?: string | number | null,
+  workspaceId?: string | number | null,
+  status?: string | null,
+  schedule?: {
+    scheduleType?: string | null,
+    cronExpression?: string | null,
+    basicTiming?: string | null
+  } | null,
+  nonBreakingSchemaUpdatesBehavior?: string | null,
+  notifySchemaChanges?: boolean | null,
+  namespaceDefinition?: string | null,
+  namespaceFormat?: string | null,
+  prefix?: string | null,
+  createdAt?: number | string | null,
+  tags?: {
+    tagId?: string | number | null,
+    workspaceId?: string | number | null,
+    name?: string | null,
+    color?: string | null
+  }[] | null,
+  statusReason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`connections.update`
+
+Update Connection details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.connections.update({
+	connectionId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  configurations?: Record<string, JsonValue>,
+  schedule?: Record<string, JsonValue>,
+  dataResidency?: string,
+  namespaceDefinition?: source | destination | custom_format,
+  namespaceFormat?: string,
+  prefix?: string,
+  nonBreakingSchemaUpdatesBehavior?: ignore | disable_connection | propagate_columns | propagate_fully,
+  notifySchemaChanges?: boolean,
+  status?: active | inactive | deprecated | locked,
+  tags?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sourceId` | `string \| number \| null` | No | — |
+| `destinationId` | `string \| number \| null` | No | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `schedule` | `Record<string, JsonValue> \| null` | No | — |
+| `nonBreakingSchemaUpdatesBehavior` | `string \| null` | No | — |
+| `notifySchemaChanges` | `boolean \| null` | No | — |
+| `namespaceDefinition` | `string \| null` | No | — |
+| `namespaceFormat` | `string \| null` | No | — |
+| `prefix` | `string \| null` | No | — |
+| `configurations` | `Record<string, JsonValue> \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `tags` | `Record<string, JsonValue>[] \| null` | No | — |
+| `statusReason` | `string \| null` | No | — |
+
+
+
+---
+

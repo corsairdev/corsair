@@ -1,0 +1,384 @@
+---
+title: "Base44 API: Members"
+sidebarTitle: "Members"
+description: "Base44 API reference for Members: 7 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## invite
+
+`members.invite`
+
+Invite a person to a workspace by email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.members.invite({
+	workspace_id: '67e0b12c4d8a3f005b21c9e4',
+	body: { email: 'dana@acme.com', role: 'editor', group_id: '68b4e1d2c9a7f3001e2d4b61' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  approve_external_recipient?: boolean,
+  email: string,
+  role?: admin | editor | viewer,
+  group_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_sent` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`members.list`
+
+List the members of a workspace with role, credit use and limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.members.list({
+	body: {
+		search: 'acme.com',
+		search_terms: ['dana@acme.com', 'sam@acme.com'],
+		sort_by: 'last_active',
+		sort_dir: 'desc',
+		roles: ['admin', 'editor'],
+		invite_statuses: ['joined'],
+		credit_limit_set: true,
+		cursor: 'NTA=',
+		page_size: 50,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | No | ID of the workspace. With a personal access token, use the token's workspace, which is also the default. From a signed-in session it defaults to your active workspace. Get it from `organization_id` in Get app. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  search?: string | null,
+  search_terms?: string[] | null,
+  sort_by?: member | credits | apps | agents | last_active | role | null,
+  sort_dir?: asc | desc | null,
+  roles?: string[] | null,
+  invite_statuses?: (joined | pending | expired)[] | null,
+  credit_limit_set?: boolean | null,
+  apps_owned?: {
+    gte?: number | null,
+    lte?: number | null
+  } | null,
+  agents_owned?: {
+    gte?: number | null,
+    lte?: number | null
+  } | null,
+  last_active?: {
+    gte?: string | null,
+    lte?: string | null
+  } | null,
+  cursor?: string | null,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `monthly_limit` | `number \| string \| null \| null` | No | — |
+| `default_member_credit_limit` | `number \| string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  email?: string | null,
+  full_name?: string | null | null,
+  user_id?: string | number | null | null,
+  role?: string | null,
+  status?: string | null,
+  assigned_via?: string | null,
+  access_state?: string | null,
+  invitation_expires_at?: string | null | null,
+  credits_used?: number | string | null | null,
+  credit_limit?: number | string | null | null,
+  is_default_limit?: boolean | null,
+  apps_owned?: number | string | null,
+  agents_owned?: number | string | null,
+  apps_shared?: number | string | null,
+  agents_shared?: number | string | null,
+  last_active?: string | null | null,
+  last_seen?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`members.remove`
+
+Remove a person from a workspace. Their apps go to the workspace owner, and their tokens and the accounts they connected stop working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.members.remove({ email: 'dana@acme.com', workspace_id: '67e0b12c4d8a3f005b21c9e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| number` | Yes | Email of the member to remove, exactly as `email` in List workspace members returns it. Matching is exact, including case. |
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## resendInvitation
+
+`members.resendInvitation`
+
+Send a workspace invitation again. The old link stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.members.resendInvitation({
+	workspace_id: '67e0b12c4d8a3f005b21c9e4',
+	body: { email: 'dana@acme.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_sent` | `boolean \| null` | No | — |
+
+
+
+---
+
+## setCreditLimit
+
+`members.setCreditLimit`
+
+Limit the credits a member can use each month. null removes the limit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.members.setCreditLimit({
+	email: 'dana@acme.com',
+	workspace_id: '67e0b12c4d8a3f005b21c9e4',
+	body: { credit_limit: 500 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| number` | Yes | Email of the member whose limit to set, exactly as `email` in List workspace members returns it. Matching is exact, including case. |
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  credit_limit?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## setDefaultCreditLimit
+
+`members.setDefaultCreditLimit`
+
+Limit the monthly credits of every member without an own limit. null removes it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.members.setDefaultCreditLimit({
+	workspace_id: '67e0b12c4d8a3f005b21c9e4',
+	body: { default_credit_limit: 300 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  default_credit_limit?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## setRole
+
+`members.setRole`
+
+Change the role of a workspace member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.members.setRole({
+	email: 'dana@acme.com',
+	workspace_id: '67e0b12c4d8a3f005b21c9e4',
+	body: { role: 'editor' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| number` | Yes | Email of the member whose role to change, exactly as `email` in List workspace members returns it. Matching is exact, including case. |
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role: admin | editor | viewer
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

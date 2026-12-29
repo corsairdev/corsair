@@ -1,0 +1,133 @@
+---
+title: "Coresignal plugin"
+sidebarTitle: "Overview"
+description: "Search and collect Coresignal company, employee, job, and social post data."
+---
+
+Use **Coresignal** through Corsair: one client, typed API calls.
+
+Create an API key in the Coresignal dashboard. Corsair sends it in the apikey header.
+Search returns one page of IDs. Send nextCursor as after to fetch the next page with the same query.
+For stable preview pagination, request snapshot on page 1 and send the returned snapshotToken as snapshot_token on subsequent pages.
+A bulk export starts a paid job. Call bulkRequests.listFiles with the returned request_id, then use bulkRequests.download with the returned file name.
+Coresignal does not document a signature for its webhook deliveries. This plugin supports polling and management of existing subscriptions.
+
+**What you get:**
+
+- 47 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/coresignal better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/coresignal better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/coresignal better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/coresignal better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { coresignal } from '@corsair-dev/coresignal';
+
+export const corsair = createCorsair({
+	plugins: [
+		coresignal(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Coresignal API key before the first call: `pnpm corsair setup --plugin=coresignal --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+coresignal()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'coresignal',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Enrich a company by domain**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.coresignal.api.companies.enrich({ website: 'thermofisher.com' });
+```
+
+
+**`companies.startByIds`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.coresignal.api.companies.startByIds({});
+```
+
+
+See the full list on the [API](/plugins/coresignal/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/coresignal/api">
+    Every `coresignal.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

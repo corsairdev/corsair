@@ -1,0 +1,354 @@
+---
+title: "Octopus Deploy API: Feeds"
+sidebarTitle: "Feeds"
+description: "Octopus Deploy API reference for Feeds: 8 `octopusdeploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Octopus Deploy API reference](/plugins/octopusdeploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`feeds.create`
+
+Create a feed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.feeds.create({
+	spaceId: 'Spaces-1',
+	body: { FeedType: 'None', Name: 'sample', SpaceId: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ClientVersion?: Record<string, JsonValue>,
+  FeedType: None | NuGet | Docker | Maven | OctopusProject | GitHub | Helm | OciRegistry | AwsElasticContainerRegistry | BuiltIn | S3 | AzureContainerRegistry | GoogleContainerRegistry | ArtifactoryGeneric | Npm | GcsStorage | PyPi,
+  Name: string,
+  PackageAcquisitionLocationOptions?: (Server | ExecutionTarget | NotAcquired)[],
+  Slug?: string,
+  SpaceId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  FeedType?: string | null,
+  Id?: string | number | null,
+  LastModifiedBy?: string | null,
+  LastModifiedOn?: string | null,
+  Links?: Record<string, JsonValue> | null,
+  Name?: string | null,
+  PackageAcquisitionLocationOptions?: string[] | null,
+  Slug?: string | null,
+  SpaceId?: string | number | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`feeds.delete`
+
+Delete an existing Feed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.feeds.delete({ spaceId: 'Spaces-1', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`feeds.get`
+
+Get a feed resource by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.feeds.get({ spaceId: 'Spaces-1', id: 'Feeds-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Slug` | `string \| null` | No | — |
+| `SpaceId` | `string \| null` | No | — |
+
+
+
+---
+
+## getAllFeeds
+
+`feeds.getAllFeeds`
+
+Get all Feeds.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.feeds.getAllFeeds({ spaceId: 'Spaces-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getPackages
+
+`feeds.getPackages`
+
+List packages according to specified search criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.feeds.getPackages({ spaceId: 'Spaces-1', feedId: 'sample', take: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `feedId` | `string \| number` | Yes | — |
+| `descriptionsOptional` | `boolean` | No | — |
+| `includeMultipleVersions` | `boolean` | No | — |
+| `includeNotes` | `boolean` | No | — |
+| `includePreRelease` | `boolean` | No | — |
+| `includeWorkItems` | `boolean` | No | — |
+| `packageId` | `string \| number` | No | — |
+| `packageIds` | `string[]` | No | — |
+| `partialMatch` | `boolean` | No | — |
+| `preReleaseTag` | `string` | No | — |
+| `take` | `number` | No | — |
+| `versioningStrategy` | `string` | No | — |
+| `versionRange` | `string` | No | — |
+| `versionTagRegex` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getStats
+
+`feeds.getStats`
+
+Get all feed statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.feeds.getStats({ spaceId: 'Spaces-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| number \| null` | No | — |
+| `LastModifiedBy` | `string \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+| `Links` | `Record<string, JsonValue> \| null` | No | — |
+| `TotalPackages` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`feeds.list`
+
+Get a list of feeds.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.feeds.list({ spaceId: 'Spaces-1', skip: 0, take: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `feedType` | `string[]` | No | — |
+| `ids` | `string[]` | No | — |
+| `name` | `string` | No | — |
+| `partialName` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `take` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalResults` | `number \| null` | No | — |
+| `ItemsPerPage` | `number \| null` | No | — |
+| `NumberOfPages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Id?: string | null,
+  Name?: string | null,
+  Slug?: string | null,
+  SpaceId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`feeds.update`
+
+Modify a feed by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.feeds.update({
+	spaceId: 'Spaces-1',
+	id: 'sample',
+	body: {
+		FeedType: 'None',
+		Id: 'sample',
+		Name: 'sample',
+		SpaceId: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ClientVersion?: Record<string, JsonValue> | null,
+  FeedType: None | NuGet | Docker | Maven | OctopusProject | GitHub | Helm | OciRegistry | AwsElasticContainerRegistry | BuiltIn | S3 | AzureContainerRegistry | GoogleContainerRegistry | ArtifactoryGeneric | Npm | GcsStorage | PyPi,
+  Id: string | number,
+  Name: string,
+  PackageAcquisitionLocationOptions?: (Server | ExecutionTarget | NotAcquired)[] | null,
+  Slug?: string | null,
+  SpaceId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FeedType` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
+| `LastModifiedBy` | `string \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+| `Links` | `Record<string, JsonValue> \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `PackageAcquisitionLocationOptions` | `string[] \| null` | No | — |
+| `Slug` | `string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
+
+
+
+---
+

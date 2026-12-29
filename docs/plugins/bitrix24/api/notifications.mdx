@@ -1,0 +1,407 @@
+---
+title: "Bitrix24 API: Notifications"
+sidebarTitle: "Notifications"
+description: "Bitrix24 API reference for Notifications: 11 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## answer
+
+`notifications.answer`
+
+Sends a text quick response to a notification of the current user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.notifications.answer({ NOTIFY_ID: 270, ANSWER_TEXT: 'I will participate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NOTIFY_ID` | `string \| number` | Yes | — |
+| `ANSWER_TEXT` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## confirm
+
+`notifications.confirm`
+
+Clicks a button in a notification of the current user and deletes that notification. The button can approve or reject a request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.notifications.confirm({ NOTIFY_ID: 288, NOTIFY_VALUE: 'Y' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NOTIFY_ID` | `string \| number` | Yes | — |
+| `NOTIFY_VALUE` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`notifications.delete`
+
+Removes a notification by ID or by tags TAG and SUB_TAG.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.notifications.delete({ ID: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string \| number` | No | — |
+| `TAG` | `string` | No | — |
+| `SUB_TAG` | `string` | No | — |
+| `CLIENT_ID` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`notifications.list`
+
+Returns the current user's notifications page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.notifications.list({ LAST_ID: 1500, LAST_TYPE: 3, LIMIT: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LAST_ID` | `string \| number` | No | — |
+| `LAST_TYPE` | `string \| number` | No | — |
+| `LIMIT` | `string \| number` | No | — |
+| `CONVERT_TEXT` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listTypes
+
+`notifications.listTypes`
+
+Returns the notification types of the Bitrix24 account, grouped by module.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.notifications.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## markAllRead
+
+`notifications.markAllRead`
+
+Marks all notifications of the current user as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.notifications.markAllRead({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## markListRead
+
+`notifications.markListRead`
+
+Marks a list of notifications as read or unread.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.notifications.markListRead({
+	IDS: [101, 102, 103],
+	ACTION: 'Y',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IDS` | `JsonValue[]` | Yes | — |
+| `ACTION` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## search
+
+`notifications.search`
+
+Searches the current user's notifications by text, type, date, and author.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.notifications.search({
+	SEARCH_TEXT: 'invoice',
+	SEARCH_TYPE: 'rest|rest_notify',
+	SEARCH_DATE_FROM: '2026-11-01T00:00:00+01:00',
+	SEARCH_DATE_TO: '2026-11-10T00:00:00+01:00',
+	LIMIT: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SEARCH_TEXT` | `string` | No | — |
+| `SEARCH_TYPE` | `string` | No | — |
+| `SEARCH_TYPES` | `JsonValue[]` | No | — |
+| `SEARCH_DATE` | `string` | No | — |
+| `SEARCH_DATE_FROM` | `string` | No | — |
+| `SEARCH_DATE_TO` | `string` | No | — |
+| `SEARCH_AUTHORS` | `JsonValue[]` | No | — |
+| `GROUP_TAG` | `string` | No | — |
+| `LAST_ID` | `string \| number` | No | — |
+| `LIMIT` | `string \| number` | No | — |
+| `CONVERT_TEXT` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## sendPersonal
+
+`notifications.sendPersonal`
+
+Sends a personal notification on behalf of the current user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.notifications.sendPersonal({
+	USER_ID: 5,
+	MESSAGE: 'Approve invoice [B]#42[/B]',
+	MESSAGE_OUT: 'Approve invoice #42',
+	ATTACH: [{ MESSAGE: 'Amount: 15,000 EUR' }, {
+		LINK: { NAME: 'Open invoice', LINK: 'https://example.com/invoice/42' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `USER_ID` | `string \| number` | Yes | — |
+| `MESSAGE` | `string` | Yes | — |
+| `MESSAGE_OUT` | `string` | No | — |
+| `TAG` | `string` | No | — |
+| `SUB_TAG` | `string` | No | — |
+| `ATTACH` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| false` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## sendSystem
+
+`notifications.sendSystem`
+
+Sends a system notification to a user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.notifications.sendSystem({
+	USER_ID: 5,
+	MESSAGE: 'Invoice [B]#42[/B] has been paid',
+	MESSAGE_OUT: 'Invoice #42 has been paid',
+	ATTACH: [{ MESSAGE: 'Amount: 15,000 EUR' }, {
+		LINK: { NAME: 'Open invoice', LINK: 'https://example.com/invoice/42' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `USER_ID` | `string \| number` | Yes | — |
+| `MESSAGE` | `string` | Yes | — |
+| `MESSAGE_OUT` | `string` | No | — |
+| `TAG` | `string` | No | — |
+| `SUB_TAG` | `string` | No | — |
+| `ATTACH` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| false` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setRead
+
+`notifications.setRead`
+
+Marks the current user's notifications as read or unread. Without ONLY_CURRENT set to Y, every later notification changes too. ID 0 changes them all: to read, or to unread when ACTION is N.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.notifications.setRead({ ID: 101, ACTION: 'Y', ONLY_CURRENT: 'Y' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string \| number` | No | — |
+| `ACTION` | `string` | No | — |
+| `ONLY_CURRENT` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+

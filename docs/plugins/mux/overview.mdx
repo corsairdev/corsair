@@ -1,0 +1,143 @@
+---
+title: "Mux plugin"
+sidebarTitle: "Overview"
+description: "Manage Mux video assets, live streams, uploads, analytics, AI jobs, and webhooks across 142 operations."
+---
+
+Use **Mux** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create a scoped Access Token in the Mux Dashboard. Use its ID and secret together in tokenId:tokenSecret format. For multi-tenant delivery, store the signing secret from each Mux callback with `keys.set_webhook_signature(secret)` on that tenant's Mux account. Use a callback URL with its tenant ID, or call `keys.set_environment_id(environmentId)` on the same account to route a shared callback by the signed Mux environment ID. In a single-tenant instance, you can supply `mux({ webhookSecret })`.
+
+**What you get:**
+
+- 142 typed API operations
+- 197 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/mux better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/mux better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/mux better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/mux better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { mux } from '@corsair-dev/mux';
+
+export const corsair = createCorsair({
+	plugins: [
+		mux(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Mux API key before the first call: `pnpm corsair setup --plugin=mux --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+mux()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'mux',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List assets**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mux.api.assets.list({ limit: 10 });
+```
+
+
+**Create an asset**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mux.api.assets.create({
+	inputs: [{ url: 'https://muxed.s3.amazonaws.com/leds.mp4' }],
+	playback_policies: ['public'],
+	video_quality: 'basic',
+});
+```
+
+
+See the full list on the [API](/plugins/mux/api) page.
+
+## Webhooks
+
+This plugin registers **197** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/mux/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/mux/api">
+    Every `mux.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/mux/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

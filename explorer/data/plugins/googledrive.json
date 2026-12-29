@@ -6,10 +6,12 @@
   "authTypes": ["oauth_2"],
   "defaultAuthType": "oauth_2",
   "counts": {
-    "api": 22,
+    "api": 24,
     "webhooks": 1,
-    "db": 3
+    "db": 4
   },
+  "docsUrl": "https://developers.google.com/workspace/drive",
+  "category": "files",
   "auth": [
     {
       "authType": "oauth_2",
@@ -107,12 +109,12 @@
           {
             "key": "properties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "appProperties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "spaces",
@@ -193,6 +195,11 @@
             "key": "ownedByMe",
             "optional": true,
             "type": "boolean"
+          },
+          {
+            "key": "owners",
+            "optional": true,
+            "type": "{ kind?: string, displayName?: string, photoLink?: string, me?: boolean, permissionId?: string, emailAddress?: string }[]"
           },
           {
             "key": "permissionIds",
@@ -270,7 +277,7 @@
     {
       "path": "googledrive.api.files.createFromText",
       "shortPath": "files.createFromText",
-      "description": "Create a new Drive file from text content",
+      "description": "Create a Drive file from text. With mimeType application/vnd.google-apps.spreadsheet, CSV content becomes a filled Google Sheet; with application/vnd.google-apps.document, text, Markdown or HTML becomes a Google Doc; any other type makes a regular file. Up to 25 MB.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -283,17 +290,26 @@
           {
             "key": "content",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "The text the file holds: CSV for a Google Sheet, plain text, Markdown or HTML for a Google Doc, or any text for a regular file."
           },
           {
             "key": "mimeType",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "The type of the file in Drive. application/vnd.google-apps.spreadsheet makes a Google Sheet from CSV content; application/vnd.google-apps.document makes a Google Doc. Any other type (text/csv, application/json, text/markdown) makes a regular file of that type. Defaults to text/plain."
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string",
+            "description": "The type of the text itself, when it differs from the default: text/markdown or text/html for a Google Doc, text/tab-separated-values for a Sheet. Defaults to text/csv for a Sheet, text/plain for a Doc, else mimeType."
           },
           {
             "key": "parents",
             "optional": true,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "The folder to create it in, as a one-item list of its id."
           },
           {
             "key": "description",
@@ -348,12 +364,12 @@
           {
             "key": "properties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "appProperties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "spaces",
@@ -434,6 +450,11 @@
             "key": "ownedByMe",
             "optional": true,
             "type": "boolean"
+          },
+          {
+            "key": "owners",
+            "optional": true,
+            "type": "{ kind?: string, displayName?: string, photoLink?: string, me?: boolean, permissionId?: string, emailAddress?: string }[]"
           },
           {
             "key": "permissionIds",
@@ -542,7 +563,7 @@
     {
       "path": "googledrive.api.files.download",
       "shortPath": "files.download",
-      "description": "Download the content of a file",
+      "description": "Download a file with its name, type and size. Up to about 700 KB the content comes back inline: a text file as text, any other file as base64. A larger file comes back without its content: where the host keeps files, with an id to pass to another app (on Corsair, a fileId with a download url and the start of its text), otherwise with contentOmitted. Google Docs, Sheets and Slides can't be downloaded; use files.export.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -560,14 +581,207 @@
         ]
       },
       "output": {
-        "kind": "inline",
-        "type": "any"
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "googledrive.api.files.export",
+      "shortPath": "files.export",
+      "description": "Export a Google Docs, Sheets, Slides or Drawings file to a regular format: Markdown for Docs, CSV (first sheet only) for Sheets, PDF for Slides and PNG for Drawings unless mimeType names another, such as docx, xlsx or pptx. Drive exports up to 10 MB. The result comes back like files.download: inline up to about 700 KB, otherwise as fileId where the host saved it, or with contentOmitted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string",
+            "description": "The Google Docs, Sheets, Slides or Drawings file."
+          },
+          {
+            "key": "mimeType",
+            "optional": true,
+            "type": "string",
+            "description": "The format to export to, for example application/pdf or application/vnd.openxmlformats-officedocument.wordprocessingml.document. Defaults to Markdown for Docs, CSV (first sheet only) for Sheets, PDF for Slides and PNG for Drawings."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "googledrive.api.files.exportText",
+      "shortPath": "files.exportText",
+      "description": "Google Docs only; returns the plain text of all tabs, cut at 500,000 characters. For other files use files.export or files.download.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mimeType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "modifiedTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "webViewLink",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
       }
     },
     {
       "path": "googledrive.api.files.get",
       "shortPath": "files.get",
-      "description": "Get metadata for a specific file",
+      "description": "Metadata of one file; set fields to choose which, e.g. \"id,name,modifiedTime,owners,webViewLink,size\". For content use files.download, files.export or files.exportText.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -596,6 +810,12 @@
             "key": "includePermissionsForView",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Response mask, e.g. \"id,name,modifiedTime,owners(emailAddress),webViewLink,size\"."
           }
         ]
       },
@@ -645,12 +865,12 @@
           {
             "key": "properties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "appProperties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "spaces",
@@ -733,6 +953,11 @@
             "type": "boolean"
           },
           {
+            "key": "owners",
+            "optional": true,
+            "type": "{ kind?: string, displayName?: string, photoLink?: string, me?: boolean, permissionId?: string, emailAddress?: string }[]"
+          },
+          {
             "key": "permissionIds",
             "optional": true,
             "type": "string[]"
@@ -808,7 +1033,7 @@
     {
       "path": "googledrive.api.files.list",
       "shortPath": "files.list",
-      "description": "List files in Google Drive",
+      "description": "Lists files, returning only id, name and mimeType unless fields is set. Includes trashed files unless q has \"trashed = false\". Page with nextPageToken.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -816,12 +1041,14 @@
           {
             "key": "q",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Drive query, e.g. name contains 'budget' and mimeType = 'application/pdf' and trashed = false. Strings go in single quotes; escape ' and \\ with a backslash. Folders are mimeType 'application/vnd.google-apps.folder'."
           },
           {
             "key": "pageSize",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "Max 1000."
           },
           {
             "key": "pageToken",
@@ -836,7 +1063,8 @@
           {
             "key": "corpora",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Defaults to \"user\". For shared drives use \"allDrives\" with includeItemsFromAllDrives and supportsAllDrives true."
           },
           {
             "key": "driveId",
@@ -856,7 +1084,8 @@
           {
             "key": "orderBy",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Comma-separated keys, each optionally followed by desc: \"modifiedTime desc,name\"."
           },
           {
             "key": "supportsAllDrives",
@@ -872,6 +1101,12 @@
             "key": "teamDriveId",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Response mask, e.g. \"nextPageToken,files(id,name,mimeType,modifiedTime,owners(emailAddress),webViewLink,size)\"."
           }
         ]
       },
@@ -896,7 +1131,7 @@
           {
             "key": "files",
             "optional": true,
-            "type": "{ id?: string, name?: string, mimeType?: string, description?: string, starred?: boolean, trashed?: boolean, explicitlyTrashed?: boolean, parents?: string[], properties?: {}, appProperties?: {}, spaces?: string[], version?: string, webViewLink?: string, webContentLink?: string, iconLink?: string, hasThumbnail?: boolean, thumbnailLink?: string, thumbnailVersion?: string, viewedByMe?: boolean, viewedByMeTime?: string, createdTime?: string, modifiedTime?: string, modifiedByMeTime?: string, modifiedByMe?: boolean, shared?: boolean, ownedByMe?: boolean, permissionIds?: string[], hasAugmentedPermissions?: boolean, folderColorRgb?: string, originalFilename?: string, fullFileExtension?: string, fileExtension?: string, md5Checksum?: string, size?: string, quotaBytesUsed?: string, headRevisionId?: string, isAppAuthorized?: boolean, resourceKey?: string, sha1Checksum?: string, sha256Checksum?: string }[]"
+            "type": "{ id?: string, name?: string, mimeType?: string, description?: string, starred?: boolean, trashed?: boolean, explicitlyTrashed?: boolean, parents?: string[], properties?: Record<string, string>, appProperties?: Record<string, string>, spaces?: string[], version?: string, webViewLink?: string, webContentLink?: string, iconLink?: string, hasThumbnail?: boolean, thumbnailLink?: string, thumbnailVersion?: string, viewedByMe?: boolean, viewedByMeTime?: string, createdTime?: string, modifiedTime?: string, modifiedByMeTime?: string, modifiedByMe?: boolean, shared?: boolean, ownedByMe?: boolean, owners?: { kind?: string, displayName?: string, photoLink?: string, me?: boolean, permissionId?: string, emailAddress?: string }[], permissionIds?: string[], hasAugmentedPermissions?: boolean, folderColorRgb?: string, originalFilename?: string, fullFileExtension?: string, fileExtension?: string, md5Checksum?: string, size?: string, quotaBytesUsed?: string, headRevisionId?: string, isAppAuthorized?: boolean, resourceKey?: string, sha1Checksum?: string, sha256Checksum?: string }[]"
           }
         ]
       }
@@ -982,12 +1217,12 @@
           {
             "key": "properties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "appProperties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "spaces",
@@ -1068,6 +1303,11 @@
             "key": "ownedByMe",
             "optional": true,
             "type": "boolean"
+          },
+          {
+            "key": "owners",
+            "optional": true,
+            "type": "{ kind?: string, displayName?: string, photoLink?: string, me?: boolean, permissionId?: string, emailAddress?: string }[]"
           },
           {
             "key": "permissionIds",
@@ -1286,7 +1526,7 @@
     {
       "path": "googledrive.api.files.update",
       "shortPath": "files.update",
-      "description": "Update the content or metadata of a file",
+      "description": "Change a file's metadata (name, description, star, trash, folders), or replace its content with content (text) or file (a URL, base64 or Files id). CSV replaces a Google Sheet's content, text a Google Doc's.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -1295,6 +1535,24 @@
             "key": "fileId",
             "optional": false,
             "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string",
+            "description": "Replaces the file's content with this text: CSV for a Google Sheet, plain text for a Google Doc. Leave out to change metadata only."
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string",
+            "description": "The type of content, e.g. text/markdown or text/html for a Google Doc. Defaults to text/csv for a Sheet, text/plain for a Doc, else the file's current type."
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "Replaces the file's content with this file, up to 25 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?}. Not together with content."
           },
           {
             "key": "name",
@@ -1334,12 +1592,12 @@
           {
             "key": "properties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "appProperties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "supportsAllDrives",
@@ -1399,12 +1657,12 @@
           {
             "key": "properties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "appProperties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "spaces",
@@ -1485,6 +1743,11 @@
             "key": "ownedByMe",
             "optional": true,
             "type": "boolean"
+          },
+          {
+            "key": "owners",
+            "optional": true,
+            "type": "{ kind?: string, displayName?: string, photoLink?: string, me?: boolean, permissionId?: string, emailAddress?: string }[]"
           },
           {
             "key": "permissionIds",
@@ -1562,25 +1825,34 @@
     {
       "path": "googledrive.api.files.upload",
       "shortPath": "files.upload",
-      "description": "Upload a file to Google Drive",
+      "description": "Upload a file to Drive from a URL, base64 or (on Corsair) a Files id, up to 25 MB. Set mimeType to a Google type to convert it: an .xlsx or CSV into a Sheet, a .docx into a Doc, a .pptx into Slides.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "name",
+            "key": "file",
             "optional": false,
-            "type": "string"
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file to upload, up to 25 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?}. On Corsair, a Files id or repo path passes too."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "The name in Drive. Defaults to the file's own name."
           },
           {
             "key": "mimeType",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "The type in Drive. A Google type converts on upload: application/vnd.google-apps.spreadsheet for an .xlsx or CSV, application/vnd.google-apps.document for a .docx, application/vnd.google-apps.presentation for a .pptx. Defaults to the file's own type."
           },
           {
             "key": "parents",
             "optional": true,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "The folder to upload into, as a one-item list of its id."
           },
           {
             "key": "description",
@@ -1635,12 +1907,12 @@
           {
             "key": "properties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "appProperties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "spaces",
@@ -1721,6 +1993,11 @@
             "key": "ownedByMe",
             "optional": true,
             "type": "boolean"
+          },
+          {
+            "key": "owners",
+            "optional": true,
+            "type": "{ kind?: string, displayName?: string, photoLink?: string, me?: boolean, permissionId?: string, emailAddress?: string }[]"
           },
           {
             "key": "permissionIds",
@@ -1866,12 +2143,12 @@
           {
             "key": "properties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "appProperties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "spaces",
@@ -1952,6 +2229,11 @@
             "key": "ownedByMe",
             "optional": true,
             "type": "boolean"
+          },
+          {
+            "key": "owners",
+            "optional": true,
+            "type": "{ kind?: string, displayName?: string, photoLink?: string, me?: boolean, permissionId?: string, emailAddress?: string }[]"
           },
           {
             "key": "permissionIds",
@@ -2133,12 +2415,12 @@
           {
             "key": "properties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "appProperties",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "spaces",
@@ -2221,6 +2503,11 @@
             "type": "boolean"
           },
           {
+            "key": "owners",
+            "optional": true,
+            "type": "{ kind?: string, displayName?: string, photoLink?: string, me?: boolean, permissionId?: string, emailAddress?: string }[]"
+          },
+          {
             "key": "permissionIds",
             "optional": true,
             "type": "string[]"
@@ -2296,7 +2583,7 @@
     {
       "path": "googledrive.api.folders.list",
       "shortPath": "folders.list",
-      "description": "List folders in Google Drive",
+      "description": "Lists folders only. For what is inside a folder use files.list with q \"'FOLDER_ID' in parents and trashed = false\".",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -2384,7 +2671,7 @@
           {
             "key": "files",
             "optional": true,
-            "type": "{ id?: string, name?: string, mimeType?: string, description?: string, starred?: boolean, trashed?: boolean, explicitlyTrashed?: boolean, parents?: string[], properties?: {}, appProperties?: {}, spaces?: string[], version?: string, webViewLink?: string, webContentLink?: string, iconLink?: string, hasThumbnail?: boolean, thumbnailLink?: string, thumbnailVersion?: string, viewedByMe?: boolean, viewedByMeTime?: string, createdTime?: string, modifiedTime?: string, modifiedByMeTime?: string, modifiedByMe?: boolean, shared?: boolean, ownedByMe?: boolean, permissionIds?: string[], hasAugmentedPermissions?: boolean, folderColorRgb?: string, originalFilename?: string, fullFileExtension?: string, fileExtension?: string, md5Checksum?: string, size?: string, quotaBytesUsed?: string, headRevisionId?: string, isAppAuthorized?: boolean, resourceKey?: string, sha1Checksum?: string, sha256Checksum?: string }[]"
+            "type": "{ id?: string, name?: string, mimeType?: string, description?: string, starred?: boolean, trashed?: boolean, explicitlyTrashed?: boolean, parents?: string[], properties?: Record<string, string>, appProperties?: Record<string, string>, spaces?: string[], version?: string, webViewLink?: string, webContentLink?: string, iconLink?: string, hasThumbnail?: boolean, thumbnailLink?: string, thumbnailVersion?: string, viewedByMe?: boolean, viewedByMeTime?: string, createdTime?: string, modifiedTime?: string, modifiedByMeTime?: string, modifiedByMe?: boolean, shared?: boolean, ownedByMe?: boolean, owners?: { kind?: string, displayName?: string, photoLink?: string, me?: boolean, permissionId?: string, emailAddress?: string }[], permissionIds?: string[], hasAugmentedPermissions?: boolean, folderColorRgb?: string, originalFilename?: string, fullFileExtension?: string, fileExtension?: string, md5Checksum?: string, size?: string, quotaBytesUsed?: string, headRevisionId?: string, isAppAuthorized?: boolean, resourceKey?: string, sha1Checksum?: string, sha256Checksum?: string }[]"
           }
         ]
       }
@@ -2533,7 +2820,7 @@
     {
       "path": "googledrive.api.search.filesAndFolders",
       "shortPath": "search.filesAndFolders",
-      "description": "Search for files and folders in Google Drive",
+      "description": "Files and folders matching a Drive q, returning only id, name and mimeType unless fields is set. Includes trashed files unless q has \"trashed = false\".",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -2541,12 +2828,14 @@
           {
             "key": "q",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Drive query, e.g. name contains 'budget' and mimeType = 'application/pdf' and trashed = false. Strings go in single quotes; escape ' and \\ with a backslash. Folders are mimeType 'application/vnd.google-apps.folder'."
           },
           {
             "key": "pageSize",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "Max 1000."
           },
           {
             "key": "pageToken",
@@ -2561,7 +2850,8 @@
           {
             "key": "corpora",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Defaults to \"user\". For shared drives use \"allDrives\" with includeItemsFromAllDrives and supportsAllDrives true."
           },
           {
             "key": "driveId",
@@ -2581,7 +2871,8 @@
           {
             "key": "orderBy",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Comma-separated keys, each optionally followed by desc: \"modifiedTime desc,name\"."
           },
           {
             "key": "supportsAllDrives",
@@ -2597,6 +2888,12 @@
             "key": "teamDriveId",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Response mask, e.g. \"nextPageToken,files(id,name,mimeType,modifiedTime,owners(emailAddress),webViewLink,size)\"."
           }
         ]
       },
@@ -2621,7 +2918,7 @@
           {
             "key": "files",
             "optional": true,
-            "type": "{ id?: string, name?: string, mimeType?: string, description?: string, starred?: boolean, trashed?: boolean, explicitlyTrashed?: boolean, parents?: string[], properties?: {}, appProperties?: {}, spaces?: string[], version?: string, webViewLink?: string, webContentLink?: string, iconLink?: string, hasThumbnail?: boolean, thumbnailLink?: string, thumbnailVersion?: string, viewedByMe?: boolean, viewedByMeTime?: string, createdTime?: string, modifiedTime?: string, modifiedByMeTime?: string, modifiedByMe?: boolean, shared?: boolean, ownedByMe?: boolean, permissionIds?: string[], hasAugmentedPermissions?: boolean, folderColorRgb?: string, originalFilename?: string, fullFileExtension?: string, fileExtension?: string, md5Checksum?: string, size?: string, quotaBytesUsed?: string, headRevisionId?: string, isAppAuthorized?: boolean, resourceKey?: string, sha1Checksum?: string, sha256Checksum?: string }[]"
+            "type": "{ id?: string, name?: string, mimeType?: string, description?: string, starred?: boolean, trashed?: boolean, explicitlyTrashed?: boolean, parents?: string[], properties?: Record<string, string>, appProperties?: Record<string, string>, spaces?: string[], version?: string, webViewLink?: string, webContentLink?: string, iconLink?: string, hasThumbnail?: boolean, thumbnailLink?: string, thumbnailVersion?: string, viewedByMe?: boolean, viewedByMeTime?: string, createdTime?: string, modifiedTime?: string, modifiedByMeTime?: string, modifiedByMe?: boolean, shared?: boolean, ownedByMe?: boolean, owners?: { kind?: string, displayName?: string, photoLink?: string, me?: boolean, permissionId?: string, emailAddress?: string }[], permissionIds?: string[], hasAugmentedPermissions?: boolean, folderColorRgb?: string, originalFilename?: string, fullFileExtension?: string, fileExtension?: string, md5Checksum?: string, size?: string, quotaBytesUsed?: string, headRevisionId?: string, isAppAuthorized?: boolean, resourceKey?: string, sha1Checksum?: string, sha256Checksum?: string }[]"
           }
         ]
       }
@@ -2810,7 +3107,8 @@
           {
             "key": "useDomainAdminAccess",
             "optional": true,
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Needs domain administrator rights; true returns every shared drive in the domain."
           }
         ]
       },
@@ -2963,7 +3261,7 @@
           {
             "key": "message",
             "optional": true,
-            "type": "{ data?: string, attributes?: {}, messageId?: string, publishTime?: string }"
+            "type": "{ data?: string, attributes?: Record<string, string>, messageId?: string, publishTime?: string }"
           },
           {
             "key": "subscription",
@@ -2982,6 +3280,52 @@
     }
   ],
   "db": [
+    {
+      "path": "googledrive.db.fileContents.search",
+      "entityName": "fileContents",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "name",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "mimeType",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "createdTime",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "modifiedTime",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "webViewLink",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "text",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    },
     {
       "path": "googledrive.db.files.search",
       "entityName": "files",

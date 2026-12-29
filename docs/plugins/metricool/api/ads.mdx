@@ -1,0 +1,980 @@
+---
+title: "Metricool API: Ads"
+sidebarTitle: "Ads"
+description: "Metricool API reference for Ads: 14 `metricool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metricool API reference](/plugins/metricool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyRecommendation
+
+`ads.applyRecommendation`
+
+Apply one Google Ads suggestion to the live account. It can change budgets, bids and keywords, and so what is spent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.ads.applyRecommendation({ recommendationId: 'abc123', blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recommendationId` | `string \| number` | Yes | — |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## applyRecommendations
+
+`ads.applyRecommendations`
+
+Apply several Google Ads suggestions to the live account. They can change budgets, bids and keywords, and so what is spent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.ads.applyRecommendations({
+	blogId: 123456,
+	ids: ['abc123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `ids` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  recommendationId?: string | number | null,
+  status?: string | number | null,
+  detail?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCampaignTimeline
+
+`ads.getCampaignTimeline`
+
+Get a metric of one campaign day by day.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.ads.getCampaignTimeline({
+	campaignId: 'abc123',
+	blogId: 123456,
+	network: 'instagram',
+	metric: 'example',
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | Id of the campaign, from ads.listCampaigns. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `network` | `string` | Yes | Social network: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, tiktokads, gmb, threads, bluesky or twitch. |
+| `metric` | `string` | Yes | Metric of that network. analytics.getTimeline lists the names. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  metric?: string | number | null,
+  values?: {
+    dateTime?: string | number | null,
+    value?: number | string | null
+  }[] | null,
+  aggregate?: {
+    aggregation?: string | number | null,
+    value?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCampaignTotal
+
+`ads.getCampaignTotal`
+
+Get one total of a metric of a campaign over a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.ads.getCampaignTotal({
+	campaignId: 'abc123',
+	blogId: 123456,
+	network: 'instagram',
+	metric: 'example',
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | Id of the campaign, from ads.listCampaigns. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `network` | `string` | Yes | Social network: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, tiktokads, gmb, threads, bluesky or twitch. |
+| `metric` | `string` | Yes | Metric of that network. analytics.getTimeline lists the names. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetaAccount
+
+`ads.getMetaAccount`
+
+Get one Meta ad account with its currency and state.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.ads.getMetaAccount({ facebookAdsId: 'abc123', blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `facebookAdsId` | `string \| number` | Yes | — |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  currency?: string | number | null,
+  defaultDsaBeneficiary?: string | number | null,
+  defaultDsaPayer?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAdGroups
+
+`ads.listAdGroups`
+
+List ad groups with their results in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.ads.listAdGroups({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `providers` | `string[]` | No | Only these ad networks: facebookads, googleads, tiktokads. |
+| `status` | `string[]` | No | Only these states. |
+| `campaignId` | `string \| number` | No | Id of the campaign, from ads.listCampaigns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  network?: string | number | null,
+  campaignId?: string | number | null,
+  campaignName?: string | number | null,
+  providerAdgroupId?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null,
+  dailyBudget?: number | string | null,
+  lifetimeBudget?: number | string | null,
+  currency?: string | number | null,
+  biddingStrategyType?: string | number | null,
+  maxCPC?: number | string | null,
+  metrics?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAds
+
+`ads.listAds`
+
+List ads with their results in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.ads.listAds({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `providers` | `string[]` | No | Only these ad networks: facebookads, googleads, tiktokads. |
+| `status` | `string[]` | No | Only these states. |
+| `adgroupId` | `string \| number` | No | Id of the ad group, from ads.listAdGroups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  businessName?: string | number | null,
+  website?: string | number | null,
+  titles?: (string | number)[] | null,
+  descriptions?: (string | number)[] | null,
+  logoUrl?: string | number | null,
+  mediaItems?: {
+    url?: string | number | null,
+    mediaType?: string | number | null,
+    width?: string | number | null,
+    height?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCampaigns
+
+`ads.listCampaigns`
+
+List ad campaigns of Meta, Google and TikTok with their results in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.ads.listCampaigns({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `providers` | `string[]` | No | Only these ad networks: facebookads, googleads, tiktokads. |
+| `status` | `string[]` | No | Only these states. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  network?: string | number | null,
+  providerCampaignId?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null,
+  objective?: string | number | null,
+  created?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updated?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  start?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  stop?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  dailyBudget?: number | string | null,
+  lifetimeBudget?: number | string | null,
+  currency?: string | number | null,
+  biddingStrategyType?: string | number | null,
+  metrics?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGoogleCampaigns
+
+`ads.listGoogleCampaigns`
+
+List Google Ads campaigns with their metrics in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.ads.listGoogleCampaigns({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `tags` | `number[]` | No | (Optional) Brand tag ids; keeps only the content having any of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  providerId?: string | number | null,
+  name?: string | number | null,
+  objective?: string | number | null,
+  buyingType?: string | number | null,
+  adAccount?: string | number | null,
+  status?: string | number | null,
+  created?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  start?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  stop?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updated?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  impressions?: number | string | null,
+  clicks?: number | string | null,
+  spent?: number | string | null,
+  conversions?: number | string | null,
+  purchaseROAS?: number | string | null,
+  allConversionsValue?: number | string | null,
+  ctr?: number | string | null,
+  cpm?: number | string | null,
+  cpc?: number | string | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGoogleKeywords
+
+`ads.listGoogleKeywords`
+
+List Google Ads keywords with their metrics in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.ads.listGoogleKeywords({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `campaignId` | `string \| number` | No | (Optional) Campaign identifier to filter |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  campaignName?: string | number | null,
+  impressions?: number | string | null,
+  clicks?: number | string | null,
+  spent?: number | string | null,
+  conversions?: number | string | null,
+  purchaseROAS?: number | string | null,
+  allConversionsValue?: number | string | null,
+  ctr?: number | string | null,
+  cpm?: number | string | null,
+  cpc?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKeywords
+
+`ads.listKeywords`
+
+List Google Ads keywords with their results in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.ads.listKeywords({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `campaignId` | `string \| number` | No | Id of the campaign, from ads.listCampaigns. |
+| `adgroupId` | `string \| number` | No | Id of the ad group, from ads.listAdGroups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  composedName?: string | number | null,
+  matchType?: string | number | null,
+  currency?: string | number | null,
+  campaignName?: string | number | null,
+  adGroupName?: string | number | null,
+  qualityScore?: number | string | null,
+  searchScore?: number | string | null,
+  creativityScore?: number | string | null,
+  landingScore?: number | string | null,
+  metrics?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetaCampaigns
+
+`ads.listMetaCampaigns`
+
+List Meta campaigns that changed in a period, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.ads.listMetaCampaigns({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listRecommendations
+
+`ads.listRecommendations`
+
+List what Google Ads suggests changing.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.ads.listRecommendations({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  summary?: {
+    numOfRecommendations?: number | string | null,
+    clicks?: number | string | null,
+    impressions?: number | string | null,
+    conversions?: number | string | null
+  } | null,
+  recommendations?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    campaignId?: string | number | null,
+    campaignName?: string | number | null,
+    dismissed?: boolean | number | string | null,
+    currency?: string | number | null,
+    details?: Record<string, JsonValue> | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTiktokCampaigns
+
+`ads.listTiktokCampaigns`
+
+List TikTok campaigns with the metrics you name.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.ads.listTiktokCampaigns({
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	metrics: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `metrics` | `string[]` | Yes | — |
+| `tags` | `number[]` | No | (Optional) Brand tag ids; keeps only the content having any of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  provider?: string | number | null,
+  providerCampaignId?: string | number | null,
+  name?: string | number | null,
+  objective?: string | number | null,
+  updated?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  currency?: string | number | null,
+  metrics?: Record<string, JsonValue> | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

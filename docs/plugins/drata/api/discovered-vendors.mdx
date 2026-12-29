@@ -1,0 +1,265 @@
+---
+title: "Drata API: Discovered Vendors"
+sidebarTitle: "Discovered Vendors"
+description: "Drata API reference for Discovered Vendors: 5 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## convertDiscoveredVendor
+
+`discoveredVendors.convertDiscoveredVendor`
+
+Add a discovered vendor as a Vendor (ADD), or add it as an archived Vendor (ARCHIVE).
+
+**Risk:** `write`
+
+```ts
+await corsair.drata.api.discoveredVendors.convertDiscoveredVendor({
+	discoveredVendorId: 1,
+	body: { action: 'ADD' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discoveredVendorId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: ADD | ARCHIVE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `url` | `string \| null` | Yes | — |
+| `logo` | `string \| null` | Yes | — |
+| `source` | `string` | Yes | — |
+| `isDrataUser` | `boolean` | Yes | — |
+| `vendorId` | `number \| string \| null` | Yes | — |
+| `addedAt` | `string \| null` | Yes | — |
+| `archivedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+
+
+
+---
+
+## convertDiscoveredVendors
+
+`discoveredVendors.convertDiscoveredVendors`
+
+Add discovered vendors as Vendors (ADD), or as archived Vendors (ARCHIVE).
+
+**Risk:** `write`
+
+```ts
+await corsair.drata.api.discoveredVendors.convertDiscoveredVendors({
+	body: {
+		ids: [1],
+		action: 'ADD',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids: number[],
+  action: ADD | ARCHIVE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  statusCode: number | string,
+  data: {
+    id: number | string,
+    name: string,
+    url: string | null,
+    logo: string | null,
+    source: string,
+    isDrataUser: boolean,
+    vendorId: number | string | null,
+    addedAt: string | null,
+    archivedAt: string | null,
+    createdAt: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`discoveredVendors.delete`
+
+Delete a discovered vendor so it no longer shows up for review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.discoveredVendors.delete({ discoveredVendorId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discoveredVendorId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteDiscoveredVendors
+
+`discoveredVendors.deleteDiscoveredVendors`
+
+Delete discovered vendors so they no longer show up for review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.discoveredVendors.deleteDiscoveredVendors({
+	body: {
+		ids: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`discoveredVendors.list`
+
+List the pending discovered vendors: those not yet archived, added or linked to a Vendor.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.discoveredVendors.list({ size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  url: string | null,
+  logo: string | null,
+  source: string,
+  isDrataUser: boolean,
+  vendorId: number | string | null,
+  addedAt: string | null,
+  archivedAt: string | null,
+  createdAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

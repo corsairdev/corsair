@@ -12,6 +12,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { EXIST_OAUTH_AUTHORIZE_URL, EXIST_OAUTH_TOKEN_URL } from './client';
 import {
 	Attributes,
@@ -93,22 +94,31 @@ export type ExistScope =
  * attribute groups.
  * @see https://developer.exist.io/guide/best_practices/
  */
+// Requesting every scope makes Exist's consent page add a "read/write all
+// groups" choice that its own form then rejects ("'read/write' is not a valid
+// scope"), so no one can approve. Leave out weather_write: Exist's own weather
+// service fills those attributes, so an agent rarely needs to write them.
 export const EXIST_DEFAULT_SCOPES: ExistScope[] = [
 	...EXIST_READ_SCOPES,
-	...EXIST_WRITE_SCOPES,
+	...EXIST_WRITE_SCOPES.filter((scope) => scope !== 'weather_write'),
 ];
 
 export const existAuthConfig = {
 	oauth_2: {
 		account: ['tenant_external_id'] as const,
 	},
+	managed: {
+		account: ['tenant_external_id'] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 export type ExistPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	/**
-	 * OAuth2 scopes to request. Defaults to every read and write scope; narrow
-	 * it to the groups the integration actually uses.
+	 * OAuth2 scopes to request. Defaults to every read and write scope except
+	 * `weather_write` (asking for all of them breaks Exist's consent page); pass
+	 * a list that includes `weather_write` to request it. Narrow it to the
+	 * groups the integration actually uses.
 	 */
 	scopes?: ExistScope[];
 	/** A pre-obtained access token, bypassing Corsair's stored credentials. */
@@ -324,6 +334,10 @@ export function exist<const T extends ExistPluginOptions>(
 					tokenUrl: EXIST_OAUTH_TOKEN_URL,
 					tokenAuthMethod: 'body',
 				});
+			}
+
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'exist');
 			}
 
 			throw new AuthMissingError('exist', 'oauth_2');

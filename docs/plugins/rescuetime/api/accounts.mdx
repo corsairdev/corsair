@@ -1,0 +1,197 @@
+---
+title: "RescueTime API: Accounts"
+sidebarTitle: "Accounts"
+description: "RescueTime API reference for Accounts: 4 `rescuetime.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RescueTime API reference](/plugins/rescuetime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`accounts.get`
+
+Get the account settings on what RescueTime records.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.accounts.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  window_titles_enabled?: boolean | null,
+  global_ignore_entity_kind_adult?: boolean | null
+}[] | {
+  id: string | number,
+  window_titles_enabled?: boolean | null,
+  global_ignore_entity_kind_adult?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setBeta
+
+`accounts.setBeta`
+
+Join or leave the beta features.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.accounts.setBeta({
+	body: { opt: 'in' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  opt: in | out
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `window_titles_enabled` | `boolean \| null` | No | — |
+| `global_ignore_entity_kind_adult` | `boolean \| null` | No | — |
+
+
+
+---
+
+## startRecording
+
+`accounts.startRecording`
+
+Record more private activity from now on: the title of every window, which can hold names of documents, emails and chats, or the time on adult sites.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.accounts.startRecording({
+	id: 456,
+	body: {
+		account: { window_titles_enabled: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Account ID, from accounts.get. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account: {
+    window_titles_enabled?: true,
+    global_ignore_entity_kind_adult?: false
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `window_titles_enabled` | `boolean \| null` | No | — |
+| `global_ignore_entity_kind_adult` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`accounts.update`
+
+Stop recording window titles, or leave adult content out of the log. To record more, use accounts.startRecording.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.accounts.update({
+	id: 456,
+	body: {
+		account: { window_titles_enabled: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Account ID, from accounts.get. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account: {
+    window_titles_enabled?: false,
+    global_ignore_entity_kind_adult?: true
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `window_titles_enabled` | `boolean \| null` | No | — |
+| `global_ignore_entity_kind_adult` | `boolean \| null` | No | — |
+
+
+
+---
+

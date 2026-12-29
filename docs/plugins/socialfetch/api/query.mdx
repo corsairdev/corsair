@@ -1,0 +1,671 @@
+---
+title: "Social Fetch API: Query"
+sidebarTitle: "Query"
+description: "Social Fetch API reference for Query: 4 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## ask
+
+`query.ask`
+
+Route a natural-language social-data question to the right lookup when you do not yet know the typed tool — prefer typed tools once the operation is known. Cost: Routing is free; the nested lookup bills at that endpoint's normal credit rate; see meta.creditsCharged for the total.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.query.ask({ query: 'How many TikTok followers does MrBeast have?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Natural-language question to route to a public API lookup. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  query?: string | null,
+  routedOperation?: {
+    operationId?: string | null,
+    method?: string | null,
+    path?: string | null,
+    params?: {
+    } | null
+  } | null,
+  lookup?: {
+    data?: any | null,
+    meta?: {
+      requestId?: string | null,
+      creditsCharged?: number | null,
+      version?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`query.search`
+
+Search several platforms live with one Boolean query, or ask a question in plain words with plainLanguage and get the posts ranked and grouped into themes. Requires an Idempotency-Key header and a maxCredits cap. Cost: The searches it runs bill at their normal credit rates; the searches and their publisher links never charge more than maxCredits; what isn't used isn't charged; with sentiment, 1 credit per 10 posts given one, on top of maxCredits; with insights, 1 credit per 10 posts given them, on top of maxCredits; with plainLanguage, 10 credits on top of maxCredits when the posts are ranked; with spoken, up to 5 credits per video transcript read, on top of maxCredits; with pages, up to 2 credits per web page read, on top of maxCredits; a page that can't be read is free; with google_news, 1 credit per 10 articles kept for their publishers' links, from what the searches leave of maxCredits; send maxTotalCredits to cap everything the request charges, the options included; see meta.creditsCharged for the total, and data.credits for what each part charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.query.search({
+	query: '("social fetch" OR socialfetch) AND (api OR scraping) -hiring',
+	platforms: ['twitter', 'reddit'],
+	since: '2026-11-01T00:00:00Z',
+	maxCredits: 40,
+	noise: ['jobs', 'giveaways'],
+	idempotencyKey: 'example-request-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | Yes | A key you choose for this search, such as a UUID. A retry with the same key and body returns the first response without charging again, for 24 hours. |
+| `query` | `string` | Yes | The Boolean query. Check it for free first with `query.validate`. With `plainLanguage`, a question in plain words instead. |
+| `syntax` | `native \| x \| onclusive \| talkwalker \| brandwatch \| meltwater` | No | Syntax the query is written in: `native` (Social Fetch's Boolean language), or another tool's to import: `x` (X search), `onclusive`, `talkwalker`, `brandwatch` (also Cision Social Listening) or `meltwater`. |
+| `platforms` | `(twitter \| reddit \| youtube \| tiktok \| linkedin \| instagram \| threads \| mastodon \| bluesky \| hackernews \| facebook \| google_news \| web \| dev_to \| substack \| stack_overflow \| lemmy \| spotify)[]` | No | Platforms to search. When omitted, the eight social platforms: `twitter`, `reddit`, `youtube`, `tiktok`, `linkedin`, `instagram`, `threads` and `hackernews`. |
+| `since` | `string` | No | Earliest post time. Overrides a date in an imported query. Web pages (`web`) are kept when dated up to 7 days before it: search engines index a page days after the date they give it. |
+| `until` | `string` | No | Latest post time, not before `since`. Overrides a date in an imported query. |
+| `maxCredits` | `number` | Yes | The most this search's searches may charge, shared between the platforms, Google News's publisher links included: a hard limit. Unused credits aren't charged. Sentiment, insights, plainLanguage and spoken are charged on top, unless `maxTotalCredits` is sent. |
+| `maxTotalCredits` | `number` | No | The most the whole request may charge: the searches and every option charged on top of `maxCredits` (sentiment, insights, plainLanguage, spoken). A hard limit: `meta.creditsCharged` never passes it, and posts it can't cover come back without the option, with a warning. At least `maxCredits` (plus plainLanguage's price when that's asked for). Left out, the options are limited only by your balance. |
+| `strict` | `boolean` | No | Drop posts whose match can't be confirmed (`outcome: unknown`). Default false. |
+| `sentiment` | `boolean` | No | Label each post positive, neutral or negative, for 1 credit per 10 posts labelled, on top of maxCredits. Skipped, uncharged, when the balance can't cover it. Default false. |
+| `insights` | `object` | No | Judge each post's relevance, kind, need for a reply and risk, plus up to 3 yes/no questions of your own, for 1 credit per 10 posts judged, on top of maxCredits. Not available with zero data retention. |
+| `spoken` | `object` | No | Find spoken mentions: read the transcripts of the top YouTube and TikTok videos found (matched or not) and match the query against what's said, for up to 5 credits a video, on top of maxCredits. A video with no transcript on YouTube is free. Skipped, uncharged, when the balance can't cover it. |
+| `pages` | `object` | No | Read the web pages found (platform `web`) and confirm the query is in each page's main text, for 1 credit a page and 1 more for one that links to a site the query names (to say follow or nofollow), on top of maxCredits. A page that can't be read (blocked, too heavy) is free. Skipped, uncharged, when the balance can't cover it. |
+| `noise` | `(jobs \| giveaways \| crypto-spam \| spam \| copies)[]` | No | Kinds of post to drop from the matches, such as job ads. Doesn't change what's searched or charged; counts are in `filtered`. |
+| `platformSearches` | `object` | No | Your own searches for a platform, replacing the planned ones. Posts are still checked against the whole query. |
+| `plainLanguage` | `object` | No | Read `query` as a question in plain words, such as "what are people saying about Notion's new pricing?", up to 500 characters. The query is written for you (see `plan`), posts are ranked by how well they answer the question (`relevance`), and grouped into `themes`. 10 credits on top of maxCredits, only when the posts are ranked. Can't be used with `syntax` other than `native`. |
+| `countries` | `(AD \| AE \| AF \| AG \| AI \| AL \| AM \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AX \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BL \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BV \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CR \| CU \| CV \| CW \| CX \| CY \| CZ \| DE \| DJ \| DK \| DM \| DO \| DZ \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| FI \| FJ \| FK \| FM \| FO \| FR \| GA \| GB \| GD \| GE \| GF \| GG \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GU \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IE \| IL \| IM \| IN \| IO \| IQ \| IR \| IS \| IT \| JE \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KP \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MF \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PR \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SD \| SE \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SV \| SX \| SY \| SZ \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| XK \| YE \| YT \| ZA \| ZM \| ZW)[]` | No | Countries the posts must come from, as two-letter ISO 3166-1 codes in capitals, such as `GB` (not `UK`) or `US`. A post placed in another country is left out. Few posts can be placed: X's are placed by the author's profile location where it names one country, TikTok's by the region TikTok gives each video, Instagram's by a tagged place; Reddit, YouTube, LinkedIn, Threads, Hacker News and Facebook give no country. With one country, YouTube and TikTok are also searched for it. Empty or absent: anywhere. |
+| `unknownCountry` | `keep \| exclude` | No | With `countries`: `keep` (the default) keeps posts whose country isn't known, marked `countryMatch: unknown`; `exclude` leaves them out, which leaves out every post from a platform that gives no country. |
+| `excludeAuthors` | `string[]` | No | Accounts whose posts are left out, such as your own: `@handle` (the `@` is optional) on every platform, or `platform:handle` on one (`x:`, `twitter:`, `reddit:`, `youtube:`, `tiktok:`, `linkedin:`, `instagram:`, `threads:`, `hackernews:`, `facebook:`, `mastodon:`, `bluesky:` or `bsky:`; a Bluesky account named without its domain, such as `@acme`, also leaves out `acme.bsky.social`; a Mastodon account without its server, such as `@ada` or `mastodon:ada`, is left out on every server, and `mastodon:ada@fosstodon.org` only on that one). Compared without case. |
+| `resume` | `string` | No | Carries on an earlier search that `maxCredits` stopped: the `resume.token` from its response, sent with the same `query`, `platforms` and other options. Only the searches it stopped run, each from its next page, so this call charges for the further pages and never for the first ones again. The response holds only the posts these pages found that no earlier response of the search returned, so none is given sentiment or insights twice: add them to the earlier ones. The token is signed for the query and your workspace, so send it unchanged, and always the newest one. |
+
+<AccordionGroup>
+<Accordion title="insights full type">
+
+```text
+{
+  about: string,
+  questions?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="spoken full type">
+
+```text
+{
+  maxVideos?: number
+}
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  maxPages?: number
+}
+```
+</Accordion>
+
+<Accordion title="platformSearches full type">
+
+```text
+{
+  twitter?: string[],
+  reddit?: string[],
+  youtube?: string[],
+  tiktok?: string[],
+  linkedin?: string[],
+  instagram?: string[],
+  threads?: string[],
+  mastodon?: string[],
+  bluesky?: string[],
+  hackernews?: string[],
+  google_news?: string[],
+  web?: string[],
+  dev_to?: string[],
+  substack?: string[],
+  stack_overflow?: string[],
+  lemmy?: string[],
+  spotify?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="plainLanguage full type">
+
+```text
+{
+  enrich?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  normalizedQuery?: string | null,
+  mentions?: {
+    key?: string | null,
+    platform?: string | null,
+    id?: string | null,
+    url?: string | null,
+    title?: string | null,
+    texts?: {
+      field?: string | null,
+      text?: string | null
+    }[] | null,
+    text?: string | null,
+    evaluatedFields?: string[] | null,
+    createdAt?: string | null,
+    createdAtIsEstimate?: boolean | null,
+    author?: {
+      id?: string | null,
+      handle?: string | null,
+      name?: string | null,
+      followers?: number | null,
+      verified?: boolean | null,
+      bot?: boolean | null
+    } | null,
+    community?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    language?: string | null,
+    languageIsDetected?: boolean | null,
+    country?: string | null,
+    countryMatch?: string | null,
+    types?: string[] | null,
+    thread?: {
+      parentId?: string | null,
+      conversationId?: string | null,
+      quotedId?: string | null,
+      repostedId?: string | null
+    } | null,
+    metrics?: {
+      likes?: number | null,
+      views?: number | null,
+      comments?: number | null,
+      shares?: number | null
+    } | null,
+    reach?: {
+      estimate?: number | null,
+      basis?: string | null
+    } | null,
+    hashtags?: string[] | null,
+    mentions?: string[] | null,
+    links?: string[] | null,
+    matchedFrom?: string[] | null,
+    outcome?: string | null,
+    matchedTerms?: string[] | null,
+    unevaluableFields?: string[] | null,
+    categories?: string[] | null,
+    uncertainCategories?: string[] | null,
+    duplicateOf?: {
+      key?: string | null,
+      reason?: string | null
+    } | null,
+    sentiment?: {
+      label?: string | null,
+      source?: string | null
+    } | null,
+    insights?: {
+      relevance?: string | null,
+      kind?: string | string | string | string | string | string | null | null,
+      emotion?: string | string | string | string | string | null | null,
+      needsReply?: boolean | null,
+      risk?: boolean | null,
+      answers?: {
+        question?: string | null,
+        yes?: boolean | null
+      }[] | null,
+      scores?: {
+        unrelated?: number | null,
+        needsReply?: number | null,
+        risk?: number | null
+      } | null,
+      source?: string | null
+    } | null,
+    spoken?: {
+      snippets?: {
+        text?: string | null,
+        startMs?: number | null
+      }[] | null,
+      transcriptOnly?: boolean | null
+    } | null,
+    page?: {
+      kind?: string | null,
+      listSize?: number | null,
+      searchRank?: number | null,
+      own?: boolean | null,
+      checked?: string | null,
+      checkedAt?: string | null,
+      quotes?: string[] | null,
+      publishedAt?: string | null,
+      updatedAt?: string | null,
+      byline?: string | null,
+      siteName?: string | null,
+      canonicalUrl?: string | null,
+      position?: number | null,
+      items?: string[] | null,
+      linksToYou?: string | string | string | string | null | null
+    } | null,
+    relevance?: number | null
+  }[] | null,
+  filtered?: {
+    jobs?: number | null,
+    giveaways?: number | null,
+    crypto-spam?: number | null,
+    spam?: number | null,
+    copies?: number | null
+  } | null,
+  platforms?: {
+    platform?: string | null,
+    status?: string | null,
+    coverage?: string | null,
+    notes?: string[] | null,
+    searchTerms?: string[] | null,
+    fetched?: number | null,
+    matched?: number | null,
+    filtered?: number | null,
+    excludedByAuthor?: number | null,
+    excludedByCountry?: number | null,
+    withCountry?: number | null,
+    creditsCharged?: number | null,
+    creditsPerPage?: number | null,
+    creditsToInclude?: number | null,
+    linkCredits?: number | null,
+    errors?: {
+    } | null,
+    unevaluableFields?: string[] | null
+  }[] | null,
+  warnings?: string[] | null,
+  plan?: {
+    question?: string | null,
+    query?: string | null,
+    source?: string | null,
+    note?: string | null,
+    reads?: {
+      posts?: number | null,
+      creditsCharged?: number | null
+    } | null
+  } | null,
+  themes?: {
+    label?: string | null,
+    summary?: string | null,
+    keys?: string[] | null
+  }[] | null,
+  credits?: {
+    searches?: number | null,
+    newsLinks?: number | null,
+    sentiment?: number | null,
+    insights?: number | null,
+    spoken?: number | null,
+    pages?: number | null,
+    plainLanguage?: number | null,
+    extras?: number | null,
+    total?: number | null,
+    maxCredits?: number | null,
+    maxTotalCredits?: number | null
+  } | null,
+  resume?: {
+    token?: string | null,
+    platforms?: string[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggest
+
+`query.suggest`
+
+Write a Boolean query with AI from a plain-language description. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.query.suggest({
+	brief: 'Complaints about Lumora Foods: recalls, lawsuits and food poisoning, in English and Spanish. Not job ads.',
+	examples: {
+		shouldMatch: ['Lumora Foods is recalling its peanut butter after salmonella was found'],
+		shouldNotMatch: ['Lumora Foods is hiring drivers in Leeds'],
+	},
+	languages: ['en', 'es'],
+	platforms: ['twitter', 'reddit'],
+	maxCredits: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brief` | `string` | Yes | What to monitor, in plain words and any language: brands, people, topics, places, what to leave out. With `previousQuery`, the change to make to that query, such as `also exclude job ads`. |
+| `examples` | `object` | No | Example posts, to check the query against and to help write it. |
+| `languages` | `string[]` | No | Languages the posts should be in, as two-letter ISO 639-1 codes. Any language when omitted. |
+| `platforms` | `(twitter \| reddit \| youtube \| tiktok \| linkedin \| threads \| instagram \| mastodon \| bluesky \| hackernews \| facebook \| google_news \| web \| dev_to \| substack \| stack_overflow \| lemmy \| spotify)[]` | No | Platforms to plan for. Every platform when omitted. |
+| `previousQuery` | `string` | No | A query in Social Fetch's syntax to refine as `brief` asks, instead of writing a new one. |
+| `explainIn` | `en \| es` | No | Language of the explanation, the note and the refusal: `en` (default) or `es`. |
+| `maxCredits` | `number` | No | Credits a search would be allowed, for the plan and its estimate. Default 100. |
+
+<AccordionGroup>
+<Accordion title="examples full type">
+
+```text
+{
+  shouldMatch?: string[],
+  shouldNotMatch?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  refusal?: {
+    reason?: string | null,
+    message?: string | null
+  } | null,
+  query?: string | null,
+  normalizedQuery?: string | null,
+  explanation?: string | null,
+  platformSearches?: {
+    twitter?: string[] | null,
+    reddit?: string[] | null,
+    youtube?: string[] | null,
+    tiktok?: string[] | null,
+    linkedin?: string[] | null,
+    instagram?: string[] | null,
+    threads?: string[] | null,
+    mastodon?: string[] | null,
+    bluesky?: string[] | null,
+    hackernews?: string[] | null,
+    google_news?: string[] | null,
+    web?: string[] | null,
+    dev_to?: string[] | null,
+    substack?: string[] | null,
+    stack_overflow?: string[] | null,
+    lemmy?: string[] | null,
+    spotify?: string[] | null
+  } | null,
+  note?: string | null,
+  examples?: {
+    shouldMatch?: {
+      outcome?: string | null,
+      agrees?: boolean | null,
+      matchedTerms?: string[] | null,
+      unevaluableFields?: string[] | null
+    }[] | null,
+    shouldNotMatch?: {
+      outcome?: string | null,
+      agrees?: boolean | null,
+      matchedTerms?: string[] | null,
+      unevaluableFields?: string[] | null
+    }[] | null
+  } | null,
+  platforms?: {
+    platform?: string | null,
+    coverage?: string | null,
+    notes?: string[] | null,
+    searchTerms?: string[] | null,
+    estimatedCredits?: number | null,
+    creditsPerPage?: number | null,
+    creditsToInclude?: number | null,
+    linkCredits?: number | null,
+    custom?: boolean | null
+  }[] | null,
+  estimatedCredits?: number | null,
+  warnings?: string[] | null,
+  aiGenerated?: true | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`query.validate`
+
+Check, explain and plan a Boolean query before searching. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.query.validate({
+	query: 'from:nasa OR from:esa -filter:replies',
+	syntax: 'x',
+	platforms: ['twitter', 'reddit'],
+	since: '2026-11-01T00:00:00Z',
+	maxCredits: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The Boolean query to check. |
+| `syntax` | `native \| x \| onclusive \| talkwalker \| brandwatch \| meltwater \| auto` | No | Syntax the query is written in: `native` (Social Fetch's Boolean language), another tool's to import (`x`, `onclusive`, `talkwalker`, `brandwatch` or `meltwater`), or `auto` to detect it from the query. With `auto`, `detected` says which was used and why. |
+| `platforms` | `(twitter \| reddit \| youtube \| tiktok \| linkedin \| threads \| instagram \| mastodon \| bluesky \| hackernews \| facebook \| google_news \| web \| dev_to \| substack \| stack_overflow \| lemmy \| spotify)[]` | No | Platforms to plan for. When omitted, the social platforms: `twitter`, `reddit`, `youtube`, `tiktok`, `linkedin`, `threads`, `instagram`, `hackernews` and `facebook`. |
+| `since` | `string` | No | Earliest post time. Overrides a date in an imported query. |
+| `until` | `string` | No | Latest post time, not before `since`. Overrides a date in an imported query. |
+| `maxCredits` | `number` | No | Credits a search would be allowed, which shapes the plan and estimate. Default 100. |
+| `language` | `en \| es` | No | Language of the explanation: `en` (default) or `es`. |
+| `platformSearches` | `object` | No | Your own searches for a platform, planned as search would run them. |
+| `countries` | `(AD \| AE \| AF \| AG \| AI \| AL \| AM \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AX \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BL \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BV \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CR \| CU \| CV \| CW \| CX \| CY \| CZ \| DE \| DJ \| DK \| DM \| DO \| DZ \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| FI \| FJ \| FK \| FM \| FO \| FR \| GA \| GB \| GD \| GE \| GF \| GG \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GU \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IE \| IL \| IM \| IN \| IO \| IQ \| IR \| IS \| IT \| JE \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KP \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MF \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PR \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SD \| SE \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SV \| SX \| SY \| SZ \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| XK \| YE \| YT \| ZA \| ZM \| ZW)[]` | No | Countries the posts must come from, as on `query.search`: each platform's notes say how its posts are placed, and YouTube and TikTok are planned for the country when there's one. |
+| `unknownCountry` | `keep \| exclude` | No | With `countries`: `keep` (the default) keeps posts whose country isn't known, marked `countryMatch: unknown`; `exclude` leaves them out, which leaves out every post from a platform that gives no country. |
+
+<AccordionGroup>
+<Accordion title="platformSearches full type">
+
+```text
+{
+  twitter?: string[],
+  reddit?: string[],
+  youtube?: string[],
+  tiktok?: string[],
+  linkedin?: string[],
+  instagram?: string[],
+  threads?: string[],
+  mastodon?: string[],
+  bluesky?: string[],
+  hackernews?: string[],
+  google_news?: string[],
+  web?: string[],
+  dev_to?: string[],
+  substack?: string[],
+  stack_overflow?: string[],
+  lemmy?: string[],
+  spotify?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  valid?: boolean | null,
+  error?: {
+    reason?: string | null,
+    message?: string | null,
+    start?: number | null,
+    end?: number | null
+  } | null,
+  normalizedQuery?: string | null,
+  explanation?: string | null,
+  detected?: {
+    syntax?: string | null,
+    marks?: string[] | null
+  } | null,
+  import?: {
+    syntax?: string | null,
+    fidelity?: string | null,
+    clauses?: {
+      start?: number | null,
+      end?: number | null,
+      text?: string | null,
+      status?: string | null,
+      note?: string | null,
+      translatedTo?: string | null
+    }[] | null,
+    since?: string | null,
+    until?: string | null
+  } | null,
+  platforms?: {
+    platform?: string | null,
+    coverage?: string | null,
+    notes?: string[] | null,
+    searchTerms?: string[] | null,
+    estimatedCredits?: number | null,
+    creditsPerPage?: number | null,
+    creditsToInclude?: number | null,
+    linkCredits?: number | null,
+    custom?: boolean | null
+  }[] | null,
+  estimatedCredits?: number | null,
+  linkCredits?: number | null,
+  warnings?: string[] | null,
+  breadth?: {
+    level?: string | null,
+    commonWords?: string[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

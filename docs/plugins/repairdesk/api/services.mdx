@@ -1,0 +1,534 @@
+---
+title: "RepairDesk API: Services"
+sidebarTitle: "Services"
+description: "RepairDesk API reference for Services: 7 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addDevice
+
+`services.addDevice`
+
+Offer a repair service for another model.
+
+**Risk:** `write`
+
+```ts
+await corsair.repairdesk.api.services.addDevice({ service_id: 25, deviceId: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string \| number` | Yes | — |
+| `retail_price` | `number` | No | Retail price of the service for this device. |
+| `tax_class` | `number` | No | Tax class id of the business. |
+| `warranty` | `number` | No | Warranty length, in warranty_timeframe units. |
+| `warranty_timeframe` | `0 \| 1 \| 2 \| 3` | No | 0 no warranty, 1 days, 2 months, 3 years. |
+| `deviceId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`services.create`
+
+Create a repair service for one or several models. on_widget 1 shows it to everyone in the booking widget of the store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.services.create({
+	name: 'Screen replacement',
+	devices: [{
+		device_id: 12017984,
+		manufacturer_id: 838531,
+		category_id: 128108,
+		retail_price: 120,
+		cost_price: 45,
+		tax_class: 56013,
+		warranty: 90,
+		warranty_timeframe: 1,
+		part_ids: [113527298],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Can't be blank. |
+| `description` | `string` | No | — |
+| `is_multiple_devices` | `0 \| 1` | No | 1: one service offered for several models, listed in devices. 0 (default): a service for one model. Can't change on update. |
+| `on_pos` | `0 \| 1` | No | Shown on POS. Defaults to 0. |
+| `on_widget` | `0 \| 1` | No | Shown on the booking widget. Defaults to 0. |
+| `devices` | `object[]` | Yes | One entry, without id, for a one-model service; one entry per model for a multi-device service. Each device can be in the list once. |
+| `suggestive_item_ids` | `(string \| number)[]` | No | Accessories (available in the store) suggested at POS with this service. On update, left out keeps the current ones. |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+{
+  id?: string | number,
+  device_id: string | number,
+  manufacturer_id: string | number,
+  category_id: string | number,
+  retail_price?: number,
+  cost_price?: number,
+  tax_class?: number,
+  warranty?: number,
+  warranty_timeframe?: 0 | 1 | 2 | 3,
+  part_ids?: (string | number)[],
+  customer_group_price?: Record<string, number>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  item_no?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  is_general_service?: boolean | number | string | null,
+  is_multiple_devices?: boolean | number | string | null,
+  on_pos?: boolean | number | string | null,
+  on_widget?: boolean | number | string | null,
+  on_customer_portal?: boolean | number | string | null,
+  category_ids?: (string | number)[] | null,
+  devices?: {
+    id?: string | number | null,
+    device_id?: string | number | null,
+    manufacturer_id?: string | number | null,
+    category_id?: string | number | null,
+    retail_price?: string | number | null,
+    sale_price?: string | number | null,
+    online_price?: string | number | null,
+    tax_class?: number | string | null,
+    tax_class_2?: number | string | null,
+    tax_inclusive?: boolean | number | string | null,
+    warranty?: string | number | null,
+    warranty_timeframe?: number | string | null,
+    average_job_time?: number | string | null,
+    part_ids?: (string | number)[] | null,
+    on_pos?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findForDevice
+
+`services.findForDevice`
+
+Find the repair services for a device, with their prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.services.findForDevice({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `(string \| number)[]` | No | Device IDs: device_id[]=1&device_id[]=2. |
+| `manufacturer_id` | `(string \| number)[]` | No | Manufacturer IDs: manufacturer_id[]=1&manufacturer_id[]=2. |
+| `category_id` | `string \| number` | No | Repair category ID. |
+| `keyword` | `string` | No | Partial match on the service name. |
+| `customer_group_id` | `string \| number` | No | Customer group ID, for its prices. |
+| `hide_bundles` | `0 \| 1` | No | 1 leaves out repair bundles. |
+| `service_id` | `(string \| number)[]` | No | Service IDs to include: service_id[]=1&service_id[]=2. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  item_no?: string | number | null,
+  name?: string | number | null,
+  sku?: string | number | null,
+  description?: string | number | null,
+  device_id?: string | number | null,
+  manufacturer_id?: string | number | null,
+  category_id?: string | number | null,
+  retail_price?: string | number | null,
+  sale_price?: string | number | null,
+  tax_class?: number | string | null,
+  tax_inclusive?: boolean | number | string | null,
+  warranty?: string | number | null,
+  warranty_timeframe?: number | string | null,
+  is_general_service?: boolean | number | string | null,
+  is_bundle?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`services.get`
+
+Get one repair service.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.services.get({ service_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  item_no?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  is_general_service?: boolean | number | string | null,
+  is_multiple_devices?: boolean | number | string | null,
+  on_pos?: boolean | number | string | null,
+  on_widget?: boolean | number | string | null,
+  on_customer_portal?: boolean | number | string | null,
+  category_ids?: (string | number)[] | null,
+  devices?: {
+    id?: string | number | null,
+    device_id?: string | number | null,
+    manufacturer_id?: string | number | null,
+    category_id?: string | number | null,
+    retail_price?: string | number | null,
+    sale_price?: string | number | null,
+    online_price?: string | number | null,
+    tax_class?: number | string | null,
+    tax_class_2?: number | string | null,
+    tax_inclusive?: boolean | number | string | null,
+    warranty?: string | number | null,
+    warranty_timeframe?: number | string | null,
+    average_job_time?: number | string | null,
+    part_ids?: (string | number)[] | null,
+    on_pos?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`services.list`
+
+List repair services.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.services.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_column` | `name \| item_no` | No | — |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `keyword` | `string` | No | Matches name, item number or SKU. |
+| `category` | `number` | No | Repair category ID. |
+| `manufacturer` | `number` | No | Manufacturer ID. |
+| `device` | `number` | No | Device ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    item_no?: string | number | null,
+    name?: string | number | null,
+    sku?: string | number | null,
+    description?: string | number | null,
+    device_id?: string | number | null,
+    manufacturer_id?: string | number | null,
+    category_id?: string | number | null,
+    retail_price?: string | number | null,
+    sale_price?: string | number | null,
+    tax_class?: number | string | null,
+    tax_inclusive?: boolean | number | string | null,
+    warranty?: string | number | null,
+    warranty_timeframe?: number | string | null,
+    is_general_service?: boolean | number | string | null,
+    is_bundle?: boolean | number | string | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`services.replace`
+
+Save a whole repair service. Fields you leave out are cleared, bundled parts and group prices included. services.get does not show customer_group_price or cost_price, so take them from the person: they cannot be read back. Models and suggested accessories you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.services.replace({
+	service_id: 25,
+	name: 'Screen replacement',
+	devices: [{
+		device_id: 12017984,
+		manufacturer_id: 838531,
+		category_id: 128108,
+		retail_price: 120,
+		tax_class: 56013,
+		warranty: 90,
+		warranty_timeframe: 1,
+		part_ids: [113527298],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | Can't be blank. |
+| `description` | `string` | No | — |
+| `is_multiple_devices` | `0 \| 1` | No | 1: one service offered for several models, listed in devices. 0 (default): a service for one model. Can't change on update. |
+| `on_pos` | `0 \| 1` | No | Shown on POS. Defaults to 0. |
+| `on_widget` | `0 \| 1` | No | Shown on the booking widget. Defaults to 0. |
+| `devices` | `object[]` | Yes | One entry, without id, for a one-model service; one entry per model for a multi-device service. Each device can be in the list once. |
+| `suggestive_item_ids` | `(string \| number)[]` | No | Accessories (available in the store) suggested at POS with this service. On update, left out keeps the current ones. |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+{
+  id?: string | number,
+  device_id: string | number,
+  manufacturer_id: string | number,
+  category_id: string | number,
+  retail_price?: number,
+  cost_price?: number,
+  tax_class?: number,
+  warranty?: number,
+  warranty_timeframe?: 0 | 1 | 2 | 3,
+  part_ids?: (string | number)[],
+  customer_group_price?: Record<string, number>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  item_no?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  is_general_service?: boolean | number | string | null,
+  is_multiple_devices?: boolean | number | string | null,
+  on_pos?: boolean | number | string | null,
+  on_widget?: boolean | number | string | null,
+  on_customer_portal?: boolean | number | string | null,
+  category_ids?: (string | number)[] | null,
+  devices?: {
+    id?: string | number | null,
+    device_id?: string | number | null,
+    manufacturer_id?: string | number | null,
+    category_id?: string | number | null,
+    retail_price?: string | number | null,
+    sale_price?: string | number | null,
+    online_price?: string | number | null,
+    tax_class?: number | string | null,
+    tax_class_2?: number | string | null,
+    tax_inclusive?: boolean | number | string | null,
+    warranty?: string | number | null,
+    warranty_timeframe?: number | string | null,
+    average_job_time?: number | string | null,
+    part_ids?: (string | number)[] | null,
+    on_pos?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setParts
+
+`services.setParts`
+
+Replace the parts bundled with a repair service.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.repairdesk.api.services.setParts({
+	service_id: 25,
+	part_ids: [25],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string \| number` | Yes | — |
+| `part_ids` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  statusString?: string | number | number | string | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

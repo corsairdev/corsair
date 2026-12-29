@@ -1,0 +1,377 @@
+---
+title: "Circle API: Segments"
+sidebarTitle: "Segments"
+description: "Circle API reference for Segments: 5 `circleso.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`segments.create`
+
+Creates a community segment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.segments.create({
+	title: 'example',
+	visible: true,
+	rules: {
+		rule_type: 'all_contacts',
+		rules: [{ key: 'example', value: 'example' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Segment title, up to 140 characters. Required for segments saved to the Segments page. |
+| `visible` | `boolean` | Yes | Set to true for a segment saved to the Segments page; false is used for audiences that belong to a broadcast or workflow. Only applied when creating a segment. |
+| `rules` | `object` | Yes | Who the segment includes. The selected_members rule type isn't supported through the API. |
+| `community_segment_consumer_attributes` | `object` | No | Links the segment to the resource that uses it as its audience. Only applied when creating a segment. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  rule_type: all_contacts | all_members | custom_filters,
+  rules: {
+    key: string,
+    value: string | boolean,
+    id?: string,
+    filter_type?: is | is_not | contains | does_not_contain | gt | lt | eq
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="community_segment_consumer_attributes full type">
+
+```text
+{
+  consumer_id?: string,
+  consumer_type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null | null,
+  rules?: {
+    rule_type?: string | null,
+    rules?: {
+      key?: string | null,
+      value?: string | boolean | null,
+      id?: string | null,
+      filter_type?: string | null
+    }[] | {
+      email?: string | null,
+      community_member_id?: number | null
+    }[] | null
+  } | null,
+  visible?: boolean | null,
+  audience_count?: number | null | null,
+  archived_at?: string | null | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null | null,
+    public_uid?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Permanently deletes a community segment. Deletion is blocked when the segment is referenced in another audience's filters or a bot's member filters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.segments.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the community segment to delete |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## duplicate
+
+`segments.duplicate`
+
+Creates a copy of a community segment with the same rules under the given title. The authenticated community member becomes the author of the copy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.segments.duplicate({ id: 'doc_8f2k1x9q', title: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the community segment to duplicate |
+| `title` | `string` | Yes | Title for the duplicated community segment |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null | null,
+  rules?: {
+    rule_type?: string | null,
+    rules?: {
+      key?: string | null,
+      value?: string | boolean | null,
+      id?: string | null,
+      filter_type?: string | null
+    }[] | {
+      email?: string | null,
+      community_member_id?: number | null
+    }[] | null
+  } | null,
+  visible?: boolean | null,
+  audience_count?: number | null | null,
+  archived_at?: string | null | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null | null,
+    public_uid?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`segments.list`
+
+Lists the segments shown on the community's Segments page, newest first, optionally filtered by a case-insensitive partial match on title. Audiences built inside broadcasts or workflows are not included. Results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.segments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page. Defaults to 10, max 100 |
+| `title` | `string` | No | Filter by title |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null | null,
+  rules?: {
+    rule_type?: string | null,
+    rules?: {
+      key?: string | null,
+      value?: string | boolean | null,
+      id?: string | null,
+      filter_type?: string | null
+    }[] | {
+      email?: string | null,
+      community_member_id?: number | null
+    }[] | null
+  } | null,
+  visible?: boolean | null,
+  audience_count?: number | null | null,
+  archived_at?: string | null | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null | null,
+    public_uid?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`segments.update`
+
+Updates an existing community segment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.segments.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the community segment to update |
+| `title` | `string` | No | Segment title, up to 140 characters. |
+| `rules` | `object` | No | Who the segment includes. The selected_members rule type isn't supported through the API. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  rule_type: all_contacts | all_members | custom_filters,
+  rules: {
+    key: string,
+    value: string | boolean,
+    id?: string,
+    filter_type?: is | is_not | contains | does_not_contain | gt | lt | eq
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null | null,
+  rules?: {
+    rule_type?: string | null,
+    rules?: {
+      key?: string | null,
+      value?: string | boolean | null,
+      id?: string | null,
+      filter_type?: string | null
+    }[] | {
+      email?: string | null,
+      community_member_id?: number | null
+    }[] | null
+  } | null,
+  visible?: boolean | null,
+  audience_count?: number | null | null,
+  archived_at?: string | null | null,
+  created_by?: {
+    id?: number | null,
+    name?: string | null,
+    email?: string | null,
+    avatar_url?: string | null | null,
+    public_uid?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

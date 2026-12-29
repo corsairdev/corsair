@@ -1,0 +1,377 @@
+displayName: Nylas
+description: "Manage Nylas v3 mail, drafts, calendars, events, contacts, scheduling and notetakers across connected grants."
+category: email
+domain: nylas.com
+recommendedAuth: api_key
+connect:
+  check:
+    op: grants.list
+overviewNote: |
+  For [Hosted Authentication](https://developer.nylas.com/docs/v3/auth/hosted-oauth-accesstoken/), select oauth_2 and the same region as the app. Use the default connector scopes, offline access and a registered redirect. Exchange the code as JSON with the application client ID and API key as client secret. Store the access and refresh tokens on the account. Use the grant ID for each mailbox call. Application management still requires an API key.
+  Store a Nylas v3 API key. Use set_region to store us (default) or eu per API key account. For OAuth, select the application region when configuring the plugin. Supply grant_id on each mailbox call. Use page_token with the previous next_cursor. Pass Idempotency-Key for message sends. Register an uncompressed JSON webhook and save its secret with set_webhook_signature. Forward the exact bytes and X-Nylas-Signature.
+  Supports API-key JSON routes and HMAC-SHA256 notifications. Omits IAM and credential management, migration, webhook provisioning, binary downloads, multipart uploads and token-only sessions. Compressed deliveries cannot be verified through a string body.
+  See the [API reference](https://developer.nylas.com/openapi.json). Store credentials separately for each account. Configuration options apply only to the default tenant without an explicit account.
+examples:
+  read:
+    path: messages.list
+    args: {"grant_id": "grant_1", "limit": 1}
+  write:
+    path: drafts.create
+    args: {"grant_id": "grant_1", "body": {"subject": "Meeting", "body": "Confirm the meeting time."}}
+apiExamples:
+  activity.getMessageSendEvents:
+    args: {"message_id": "message_1"}
+  activity.getMessageTrackingEvents:
+    args: {"message_id": "message_1"}
+  activity.getSendEvent:
+    args: {"event_id": "event_1"}
+  activity.getTrackingEvent:
+    args: {"event_id": "event_1"}
+  activity.listSendEvents:
+    args: {"limit": 1}
+  activity.listTrackingEvents:
+    args: {"limit": 1}
+  alerts.createSendAlertRule:
+    args: {"body": {"metric": "bounce_rate", "threshold": 1, "window_hours": 1}}
+  alerts.deleteSendAlertRule:
+    args: {"rule_id": "rule_1"}
+  alerts.getSendAlertRule:
+    args: {"rule_id": "rule_1"}
+  alerts.listSendAlertRules:
+    args: {}
+  alerts.updateSendAlertRule:
+    args: {"rule_id": "rule_1", "body": {"metric": "bounce_rate"}}
+  appNotetakers.cancelStandaloneNotetaker:
+    args: {"notetaker_id": "notetaker_1"}
+  appNotetakers.createNotetakerConfig:
+    args: {"body": {"application_id": "application_1"}}
+  appNotetakers.deleteNotetakerConfig:
+    args: {"config_id": "config_1"}
+  appNotetakers.deleteStandaloneNotetaker:
+    args: {"notetaker_id": "notetaker_1"}
+  appNotetakers.getAllNotetakerConfigs:
+    args: {"limit": 1, "offset": 1}
+  appNotetakers.getAllStandaloneNotetakers:
+    args: {"limit": 1}
+  appNotetakers.getNotetakerConfig:
+    args: {"config_id": "config_1"}
+  appNotetakers.getStandaloneNotetaker:
+    args: {"notetaker_id": "notetaker_1"}
+  appNotetakers.getStandaloneNotetakerHistory:
+    args: {"notetaker_id": "notetaker_1"}
+  appNotetakers.getStandaloneNotetakerMedia:
+    args: {"notetaker_id": "notetaker_1"}
+  appNotetakers.inviteStandaloneNotetaker:
+    args: {"body": {"meeting_link": "meeting_link_1"}}
+  appNotetakers.postStandaloneNotetakerLeave:
+    args: {"notetaker_id": "notetaker_1"}
+  appNotetakers.updateNotetakerConfig:
+    args: {"config_id": "config_1", "body": {"display_name": "display_name_1"}}
+  appNotetakers.updateStandaloneNotetaker:
+    args: {"notetaker_id": "notetaker_1", "body": {"name": "Example"}}
+  appTemplates.createAppLevelTemplate:
+    args: {"body": {"body": "Example", "name": "Example", "subject": "subject_1"}}
+  appTemplates.deleteAppLevelTemplate:
+    args: {"template_id": "template_1"}
+  appTemplates.getAppLevelTemplate:
+    args: {"template_id": "template_1"}
+  appTemplates.listAppLevelTemplates:
+    args: {"limit": 1}
+  appTemplates.renderAppLevelTemplate:
+    args: {"template_id": "template_1", "body": {"variables": {}}}
+  appTemplates.renderTemplateHtml:
+    args: {"body": {"body": "Example"}}
+  appTemplates.updateAppLevelTemplate:
+    args: {"template_id": "template_1", "body": {"name": "Example"}}
+  appWorkflows.createWorkflow:
+    args: {"body": {"name": "Example", "template_id": "template_1", "trigger_event": "booking.cancelled"}}
+  appWorkflows.deleteWorkflow:
+    args: {"workflow_id": "workflow_1"}
+  appWorkflows.getWorkflow:
+    args: {"workflow_id": "workflow_1"}
+  appWorkflows.listWorkflows:
+    args: {"limit": 1}
+  appWorkflows.updateWorkflow:
+    args: {"workflow_id": "workflow_1", "body": {"name": "Example"}}
+  attachments.getAttachmentsId:
+    args: {"grant_id": "grant_1", "attachment_id": "attachment_1", "message_id": "message_1"}
+  calendars.create:
+    args: {"grant_id": "grant_1", "body": {"name": "Example"}}
+  calendars.deleteCalendarsId:
+    args: {"grant_id": "grant_1", "calendar_id": "calendar_1"}
+  calendars.getCalendarsId:
+    args: {"grant_id": "grant_1", "calendar_id": "calendar_1"}
+  calendars.list:
+    args: {"grant_id": "grant_1", "limit": 1}
+  calendars.postAvailability:
+    args: {"body": {"duration_minutes": 1, "end_time": 1, "participants": [{"calendar_ids": ["calendars_1"]}], "start_time": 1}}
+  calendars.postCalendarsFreeBusy:
+    args: {"grant_id": "grant_1", "body": {"start_time": 1, "end_time": 1, "emails": ["member@example.com"]}}
+  calendars.putCalendarsId:
+    args: {"grant_id": "grant_1", "calendar_id": "calendar_1", "body": {"name": "Example"}}
+  contacts.create:
+    args: {"grant_id": "grant_1", "body": {"birthday": "birthday_1"}}
+  contacts.deleteContact:
+    args: {"grant_id": "grant_1", "contact_id": "contact_1"}
+  contacts.getContact:
+    args: {"grant_id": "grant_1", "contact_id": "contact_1"}
+  contacts.list:
+    args: {"grant_id": "grant_1", "limit": 1}
+  contacts.listContactGroups:
+    args: {"grant_id": "grant_1", "limit": 1}
+  contacts.putContact:
+    args: {"grant_id": "grant_1", "contact_id": "contact_1", "body": {"birthday": "birthday_1"}}
+  domains.createDomain:
+    args: {"body": {"name": "Example", "domain_address": "domain_address_1"}}
+  domains.deleteDomain:
+    args: {"domain_id": "domain_1"}
+  domains.getDomain:
+    args: {"domain_id": "domain_1"}
+  domains.getDomainInfo:
+    args: {"domain_id": "domain_1", "body": {"type": "ownership"}}
+  domains.listDomains:
+    args: {"limit": 1}
+  domains.sendTransactionalEmail:
+    args: {"domain_name": "domain_name_1", "body": {"from": {"name": "Example"}}}
+  domains.updateDomain:
+    args: {"domain_id": "domain_1", "body": {"name": "Example"}}
+  domains.verifyDomain:
+    args: {"domain_id": "domain_1", "body": {"type": "ownership"}}
+  drafts.create:
+    args: {"grant_id": "grant_1", "body": {"subject": "Meeting", "body": "Confirm the meeting time."}}
+  drafts.deleteDraftsId:
+    args: {"grant_id": "grant_1", "draft_id": "draft_1"}
+  drafts.getDraftId:
+    args: {"grant_id": "grant_1", "draft_id": "draft_1"}
+  drafts.list:
+    args: {"grant_id": "grant_1", "limit": 1}
+  drafts.putDraftsId:
+    args: {"grant_id": "grant_1", "draft_id": "draft_1", "body": {"bcc": [{"email": "member@example.com"}]}}
+  drafts.send:
+    args: {"grant_id": "grant_1", "draft_id": "draft_1"}
+  events.batchEvents:
+    args: {"grant_id": "grant_1", "calendar_id": "calendar_1", "body": {"operations": [{"method": "create"}]}}
+  events.create:
+    args: {"grant_id": "grant_1", "calendar_id": "calendar_1", "body": {"when": {"time": 1}}}
+  events.deleteEventsId:
+    args: {"grant_id": "grant_1", "event_id": "event_1", "calendar_id": "calendar_1"}
+  events.getEventsId:
+    args: {"grant_id": "grant_1", "event_id": "event_1", "calendar_id": "calendar_1"}
+  events.importEvents:
+    args: {"grant_id": "grant_1", "limit": 1, "calendar_id": "calendar_1"}
+  events.list:
+    args: {"grant_id": "grant_1", "calendar_id": "calendar_1", "limit": 1}
+  events.putEventsId:
+    args: {"grant_id": "grant_1", "event_id": "event_1", "calendar_id": "calendar_1", "body": {"busy": false}}
+  events.sendRsvp:
+    args: {"grant_id": "grant_1", "event_id": "event_1", "calendar_id": "calendar_1", "body": {"status": "yes"}}
+  folders.create:
+    args: {"grant_id": "grant_1", "body": {"name": "Example"}}
+  folders.deleteFoldersId:
+    args: {"grant_id": "grant_1", "folder_id": "folder_1"}
+  folders.getFoldersId:
+    args: {"grant_id": "grant_1", "folder_id": "folder_1"}
+  folders.list:
+    args: {"grant_id": "grant_1", "limit": 1}
+  folders.putFoldersId:
+    args: {"grant_id": "grant_1", "folder_id": "folder_1", "body": {"name": "Example"}}
+  grants.deleteGrantById:
+    args: {"grant_id": "grant_1"}
+  grants.getGrantById:
+    args: {"grant_id": "grant_1"}
+  grants.list:
+    args: {"limit": 1, "offset": 1}
+  grants.patchGrantById:
+    args: {"grant_id": "grant_1", "body": {"name": "Example"}}
+  lists.addListItems:
+    args: {"list_id": "list_1", "body": {"items": ["items_1"]}}
+  lists.createList:
+    args: {"body": {"name": "Example", "type": "domain"}}
+  lists.deleteList:
+    args: {"list_id": "list_1"}
+  lists.getList:
+    args: {"list_id": "list_1"}
+  lists.listListItems:
+    args: {"list_id": "list_1", "limit": 1}
+  lists.listLists:
+    args: {"limit": 1}
+  lists.removeListItems:
+    args: {"list_id": "list_1", "body": {"items": ["items_1"]}}
+  lists.updateList:
+    args: {"list_id": "list_1", "body": {"name": "Example"}}
+  messages.cleanMessages:
+    args: {"grant_id": "grant_1", "body": {"message_id": ["message_1"]}}
+  messages.deleteAScheduledMessage:
+    args: {"grant_id": "grant_1", "scheduleId": "scheduleid_1"}
+  messages.deleteMessage:
+    args: {"grant_id": "grant_1", "message_id": "message_1"}
+  messages.getMessagesId:
+    args: {"grant_id": "grant_1", "message_id": "message_1"}
+  messages.getScheduleById:
+    args: {"grant_id": "grant_1", "scheduleId": "scheduleid_1"}
+  messages.getSchedules:
+    args: {"grant_id": "grant_1"}
+  messages.list:
+    args: {"grant_id": "grant_1", "limit": 1}
+  messages.postSmartCompose:
+    args: {"grant_id": "grant_1", "body": {"prompt": "prompt_1"}}
+  messages.postSmartComposeReply:
+    args: {"grant_id": "grant_1", "message_id": "message_1", "body": {"prompt": "prompt_1"}}
+  messages.putMessagesId:
+    args: {"grant_id": "grant_1", "message_id": "message_1", "body": {"starred": false}}
+  messages.send:
+    args: {"grant_id": "grant_1", "Idempotency-Key": "sample-send-1", "body": {"to": [{"email": "reader@example.com"}], "subject": "Hello", "body": "Welcome"}}
+  metrics.getSendBreakdown:
+    args: {"limit": 1}
+  metrics.getSendSummary:
+    args: {}
+  metrics.getSendTimeseries:
+    args: {}
+  metrics.getTrackingBreakdown:
+    args: {"limit": 1}
+  metrics.getTrackingSummary:
+    args: {}
+  metrics.getTrackingTimeseries:
+    args: {}
+  notetakers.cancelNotetaker:
+    args: {"grant_id": "grant_1", "notetaker_id": "notetaker_1"}
+  notetakers.deleteNotetaker:
+    args: {"grant_id": "grant_1", "notetaker_id": "notetaker_1"}
+  notetakers.getAllNotetakers:
+    args: {"grant_id": "grant_1", "limit": 1}
+  notetakers.getNotetaker:
+    args: {"grant_id": "grant_1", "notetaker_id": "notetaker_1"}
+  notetakers.getNotetakerHistory:
+    args: {"grant_id": "grant_1", "notetaker_id": "notetaker_1"}
+  notetakers.getNotetakerMedia:
+    args: {"grant_id": "grant_1", "notetaker_id": "notetaker_1"}
+  notetakers.inviteNotetaker:
+    args: {"grant_id": "grant_1", "body": {"meeting_link": "meeting_link_1"}}
+  notetakers.postNotetakerLeave:
+    args: {"grant_id": "grant_1", "notetaker_id": "notetaker_1"}
+  notetakers.updateNotetaker:
+    args: {"grant_id": "grant_1", "notetaker_id": "notetaker_1", "body": {"name": "Example"}}
+  policies.createPolicy:
+    args: {"body": {"name": "Example"}}
+  policies.deletePolicy:
+    args: {"policy_id": "policy_1"}
+  policies.getPolicy:
+    args: {"policy_id": "policy_1"}
+  policies.listPolicies:
+    args: {"limit": 1}
+  policies.updatePolicy:
+    args: {"policy_id": "policy_1", "body": {"name": "Example"}}
+  providers.detectProviderByEmail:
+    args: {"email": "member@example.com"}
+  resources.listRoomResources:
+    args: {"grant_id": "grant_1", "limit": 1}
+  ruleEvaluations.listRuleEvaluations:
+    args: {"grant_id": "grant_1", "limit": 1}
+  rules.createRule:
+    args: {"body": {"name": "Example", "match": {"conditions": [{"field": "from.address", "operator": "is", "value": "value_1"}]}, "actions": [{"type": "block"}]}}
+  rules.deleteRule:
+    args: {"rule_id": "rule_1"}
+  rules.getRule:
+    args: {"rule_id": "rule_1"}
+  rules.listRules:
+    args: {"limit": 1}
+  rules.updateRule:
+    args: {"rule_id": "rule_1", "body": {"name": "Example"}}
+  scheduling.createGroupEvent:
+    args: {"grant_id": "grant_1", "configuration_id": "configuration_1", "body": {"calendar_id": "calendar_1", "participants": [{"email": "member@example.com"}], "title": "title_1", "when": {"start_time": 1}}}
+  scheduling.deleteBookingsId:
+    args: {"booking_id": "booking_1", "body": {"cancellation_reason": "cancellation_reason_1"}}
+  scheduling.deleteConfigurationsId:
+    args: {"grant_id": "grant_1", "configuration_id": "configuration_1"}
+  scheduling.deleteGroupEvent:
+    args: {"grant_id": "grant_1", "configuration_id": "configuration_1", "event_id": "event_1", "calendar_id": "calendar_1"}
+  scheduling.getAvailability:
+    args: {"start_time": 1, "end_time": 1}
+  scheduling.getBookingsId:
+    args: {"booking_id": "booking_1"}
+  scheduling.getConfigurations:
+    args: {"grant_id": "grant_1", "limit": 1}
+  scheduling.getConfigurationsId:
+    args: {"grant_id": "grant_1", "configuration_id": "configuration_1"}
+  scheduling.getGroupEvents:
+    args: {"grant_id": "grant_1", "configuration_id": "configuration_1", "calendar_id": "calendar_1", "start_time": 1, "end_time": 1}
+  scheduling.importGroupEvents:
+    args: {"grant_id": "grant_1", "configuration_id": "configuration_1", "body": [{"calendar_id": "calendar_1", "capacity": 5, "event_id": "event_1"}]}
+  scheduling.patchBookingsId:
+    args: {"booking_id": "booking_1", "body": {"start_time": 1, "end_time": 1}}
+  scheduling.postBookings:
+    args: {"body": {"start_time": 1, "end_time": 1, "guest": {"name": "Example"}}}
+  scheduling.postConfigurations:
+    args: {"grant_id": "grant_1", "body": {"availability": {"duration_minutes": 1}, "event_booking": {"title": "title_1"}, "participants": [{"availability": {"calendar_ids": ["calendars_1"]}, "booking": {"calendar_id": "calendar_1"}, "email": "member@example.com"}]}}
+  scheduling.putBookingsId:
+    args: {"booking_id": "booking_1", "body": {"salt": "salt_1", "status": "confirmed"}}
+  scheduling.putConfigurationsId:
+    args: {"grant_id": "grant_1", "configuration_id": "configuration_1", "body": {"name": "Example"}}
+  scheduling.putGroupEvent:
+    args: {"grant_id": "grant_1", "configuration_id": "configuration_1", "event_id": "event_1", "body": {"calendar_id": "calendar_1"}}
+  scheduling.validateTimeSlot:
+    args: {"configuration_id": "configuration_1", "body": {"calendar_id": "calendar_1", "end_time": 1, "event_id": "event_1", "start_time": 1}}
+  settings.deleteGrantSetting:
+    args: {"grant_id": "grant_1", "setting_name": "synced-calendars"}
+  settings.getGrantSetting:
+    args: {"grant_id": "grant_1", "setting_name": "synced-calendars"}
+  settings.getGrantSettings:
+    args: {"grant_id": "grant_1"}
+  settings.putGrantSetting:
+    args: {"grant_id": "grant_1", "setting_name": "synced-calendars", "body": {"synced-calendars": ["synced-calendars_1"]}}
+  signatures.deleteSignature:
+    args: {"grant_id": "grant_1", "signature_id": "signature_1"}
+  signatures.getSignature:
+    args: {"grant_id": "grant_1", "signature_id": "signature_1"}
+  signatures.listSignatures:
+    args: {"grant_id": "grant_1", "limit": 1}
+  signatures.postSignature:
+    args: {"grant_id": "grant_1", "body": {"name": "Example", "body": "Example"}}
+  signatures.putSignature:
+    args: {"grant_id": "grant_1", "signature_id": "signature_1", "body": "_1"}
+  templates.createGrantLevelTemplate:
+    args: {"grant_id": "grant_1", "body": {"body": "Example", "name": "Example", "subject": "subject_1"}}
+  templates.deleteGrantLevelTemplate:
+    args: {"grant_id": "grant_1", "template_id": "template_1"}
+  templates.getGrantLevelTemplate:
+    args: {"grant_id": "grant_1", "template_id": "template_1"}
+  templates.getGrantLevelTemplates:
+    args: {"grant_id": "grant_1", "limit": 1}
+  templates.renderGrantLevelTemplate:
+    args: {"grant_id": "grant_1", "template_id": "template_1", "body": {"variables": {}}}
+  templates.renderGrantLevelTemplateHtml:
+    args: {"grant_id": "grant_1", "body": {"body": "Example"}}
+  templates.updateGrantLevelTemplate:
+    args: {"grant_id": "grant_1", "template_id": "template_1", "body": {"name": "Example"}}
+  threads.deleteThreadsId:
+    args: {"grant_id": "grant_1", "thread_id": "thread_1"}
+  threads.getThreadsId:
+    args: {"grant_id": "grant_1", "thread_id": "thread_1"}
+  threads.list:
+    args: {"grant_id": "grant_1", "limit": 1}
+  threads.putThreadsId:
+    args: {"grant_id": "grant_1", "thread_id": "thread_1", "body": {"starred": false}}
+  workflows.createGrantWorkflow:
+    args: {"grant_id": "grant_1", "body": {"name": "Example", "template_id": "template_1", "trigger_event": "booking.cancelled"}}
+  workflows.deleteGrantWorkflow:
+    args: {"grant_id": "grant_1", "workflow_id": "workflow_1"}
+  workflows.getGrantWorkflow:
+    args: {"grant_id": "grant_1", "workflow_id": "workflow_1"}
+  workflows.listGrantWorkflows:
+    args: {"grant_id": "grant_1", "limit": 1}
+  workflows.updateGrantWorkflow:
+    args: {"grant_id": "grant_1", "workflow_id": "workflow_1", "body": {"name": "Example"}}
+  workspaces.autogroupWorkspace:
+    args: {"body": {"after_created_at": 1}}
+  workspaces.createWorkspace:
+    args: {"body": {"name": "Example"}}
+  workspaces.deleteWorkspace:
+    args: {"workspace_id": "workspace_1"}
+  workspaces.getAllWorkspaces:
+    args: {}
+  workspaces.getWorkspace:
+    args: {"workspace_id": "workspace_1"}
+  workspaces.manuallyAssignWorkspace:
+    args: {"workspace_id": "workspace_1", "body": {"assign_grants": ["assign_grants_1"]}}
+  workspaces.updateWorkspace:
+    args: {"workspace_id": "workspace_1", "body": {"name": "Example"}}

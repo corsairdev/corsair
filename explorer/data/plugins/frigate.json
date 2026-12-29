@@ -1,0 +1,4786 @@
+{
+  "id": "frigate",
+  "displayName": "Frigate",
+  "description": "Look after your own cameras with Frigate: see what was detected and when, search it in plain words, get pictures and videos, go through alerts, save recordings, teach it faces, switch detection, recording or alerts of a camera on and off, and check that everything runs.",
+  "npmPackageName": "@corsair-dev/frigate",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 73,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "home",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url", "username"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://frigate.example.org"
+      },
+      "username": {
+        "required": true,
+        "label": "Username",
+        "placeholder": "The one you sign in with"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Password",
+        "placeholder": "The password of this user"
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "frigate.api.account.get",
+      "shortPath": "account.get",
+      "description": "Reads which user is connected, what role it has and which cameras it may see.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "cameras",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.cameras.delete",
+      "shortPath": "cameras.delete",
+      "description": "Removes a camera from the configuration file and DELETES its recordings, detections, snapshots and review items. Refused while a user has a role that sees only this camera: Frigate deletes that role too, and the user would then see EVERY camera. cameras.updateSettings with enabled false only switches it off.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "camera",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the camera, as cameras.list shows it"
+          },
+          {
+            "key": "delete_exports",
+            "optional": false,
+            "type": "boolean",
+            "description": "true also deletes the exports of this camera. false keeps their files, but Frigate no longer lists them"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "frigate.api.cameras.get",
+      "shortPath": "cameras.get",
+      "description": "Reads one camera: how it runs, all its switches, its zones and masks, what it looks for and how long recordings are kept. Addresses of the camera are not shown, because they hold its password.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "camera",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the camera, as cameras.list shows it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "health",
+            "optional": true,
+            "type": "{ online?: boolean | number | string | null, fps?: number | string | null, expected_fps?: number | string | null, skipped_fps?: number | string | null, detection_fps?: number | string | null, connection_quality?: string | number | null, reconnects_last_hour?: number | string | null, stalls_last_hour?: number | string | null } | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ enabled?: boolean | number | string | null, detect?: boolean | number | string | null, motion?: boolean | number | string | null, recordings?: boolean | number | string | null, snapshots?: boolean | number | string | null, audio?: boolean | number | string | null, audio_transcription?: boolean | number | string | null, notifications?: boolean | number | string | null, review_alerts?: boolean | number | string | null, review_detections?: boolean | number | string | null, object_descriptions?: boolean | number | string | null, review_descriptions?: boolean | number | string | null, ptz_autotracker?: boolean | number | string | null, improve_contrast?: boolean | number | string | null, birdseye?: boolean | number | string | null, birdseye_mode?: string | number | null, motion_threshold?: number | string | null, motion_contour_area?: number | string | null } | null"
+          },
+          {
+            "key": "off_in_configuration_file",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "{ name?: string | number | null, enabled?: boolean | number | string | null, can_be_switched_on?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "motion_masks",
+            "optional": true,
+            "type": "{ name?: string | number | null, friendly_name?: string | number | null, enabled?: boolean | number | string | null, can_be_switched_on?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "object_masks",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "alert_labels",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "alert_zones",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "detection_zones",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "detect_size",
+            "optional": true,
+            "type": "{ width?: number | string | null, height?: number | string | null, fps?: number | string | null } | null"
+          },
+          {
+            "key": "days_kept",
+            "optional": true,
+            "type": "{ continuous?: number | string | null, motion?: number | string | null, alerts?: number | string | null, detections?: number | string | null, snapshots?: number | string | null } | null"
+          },
+          {
+            "key": "profiles",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "friendly_name",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.cameras.getLatestImage",
+      "shortPath": "cameras.getLatestImage",
+      "description": "Gives the picture that a camera shows now, if you want with boxes around what is detected.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "camera",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the camera, as cameras.list shows it"
+          },
+          {
+            "key": "boxes",
+            "optional": true,
+            "type": "boolean",
+            "description": "Draws a box around each object"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "boolean",
+            "description": "Writes the time into it"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "boolean",
+            "description": "Draws the zones"
+          },
+          {
+            "key": "masks",
+            "optional": true,
+            "type": "boolean",
+            "description": "Draws the masks"
+          },
+          {
+            "key": "motion",
+            "optional": true,
+            "type": "boolean",
+            "description": "Draws boxes around motion"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number",
+            "description": "Height in pixels. The width follows"
+          },
+          {
+            "key": "quality",
+            "optional": true,
+            "type": "number",
+            "description": "JPEG quality from 1 to 100, 70 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.cameras.list",
+      "shortPath": "cameras.list",
+      "description": "Lists the cameras, with whether each gives pictures now and whether it detects, records and takes snapshots.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cameras",
+            "optional": false,
+            "type": "{ name?: string | number | null, enabled?: boolean | number | string | null, online?: boolean | number | string | null, detect?: boolean | number | string | null, recordings?: boolean | number | string | null, snapshots?: boolean | number | string | null, zones?: (string | number)[] | null, friendly_name?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.cameras.setAreaEnabled",
+      "shortPath": "cameras.setAreaEnabled",
+      "description": "Switches a zone, a motion mask or an object mask of a camera on or off, until the next restart.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "camera",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the camera, as cameras.list shows it"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "zone | motion_mask | object_mask",
+            "description": "zone, motion_mask or object_mask"
+          },
+          {
+            "key": "area",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the zone or mask, as cameras.get shows it"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "false makes it stop working. Without a mask, motion or objects are found there again"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "camera",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "area",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.cameras.updateSettings",
+      "shortPath": "cameras.updateSettings",
+      "description": "Switches parts of a camera on or off: the camera itself, detection, recording, snapshots, alerts, notifications and more. What you switch off STAYS OFF, also after a restart, until someone switches it on: the camera, detection, recording, snapshots and sound. The other changes go back with a restart. Fields left out stay, and so does the configuration file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "camera",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the camera, as cameras.list shows it"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "false switches the whole camera off: no picture, no recording, no detection. true needs it to be on in the configuration file"
+          },
+          {
+            "key": "detect",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it looks for objects. true also switches motion on. false can END RECORDING too: with 0 for continuous and motion in days_kept of cameras.get, only recordings of an alert or a detection are kept"
+          },
+          {
+            "key": "recordings",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it records. false leaves a gap that nothing fills later, and it also ends alerts, items on the Review page and notifications for this camera. true needs it to be on in the configuration file"
+          },
+          {
+            "key": "snapshots",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether pictures of detections are kept"
+          },
+          {
+            "key": "motion",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it looks for motion. It can only be off while detect is off"
+          },
+          {
+            "key": "audio",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it listens for sounds such as barking. true needs it to be on in the configuration file"
+          },
+          {
+            "key": "audio_transcription",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether speech is written down as it is heard. true needs it to be on in the configuration file"
+          },
+          {
+            "key": "notifications",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it sends notifications to phones. Both values also end a pause. true needs it to be on in the configuration file"
+          },
+          {
+            "key": "review_alerts",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it makes alerts. With review_detections off too, recording can end as with detect false. true needs it to be on in the configuration file"
+          },
+          {
+            "key": "review_detections",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it makes detections on the Review page. With review_alerts off too, recording can end as with detect false. true needs it to be on in the configuration file"
+          },
+          {
+            "key": "object_descriptions",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the AI model describes detections. Pictures then go to the AI provider. true needs it to be on in the configuration file"
+          },
+          {
+            "key": "review_descriptions",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the AI model describes items of the Review page. Pictures then go to the AI provider. true needs it to be on in the configuration file"
+          },
+          {
+            "key": "ptz_autotracker",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether a camera that can turn follows objects. true needs it to be on in the configuration file"
+          },
+          {
+            "key": "improve_contrast",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the contrast is raised for finding motion"
+          },
+          {
+            "key": "birdseye",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it is shown in the common picture of all cameras"
+          },
+          {
+            "key": "birdseye_mode",
+            "optional": true,
+            "type": "objects | motion | continuous",
+            "description": "When it is shown there: objects while something is detected, motion while something moves, continuous always"
+          },
+          {
+            "key": "motion_threshold",
+            "optional": true,
+            "type": "number",
+            "description": "How much a pixel has to change to count as motion, from 1 to 255. A higher number finds less"
+          },
+          {
+            "key": "motion_contour_area",
+            "optional": true,
+            "type": "number",
+            "description": "How big a change has to be to count as motion. A higher number finds less"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ enabled?: boolean | number | string | null, detect?: boolean | number | string | null, motion?: boolean | number | string | null, recordings?: boolean | number | string | null, snapshots?: boolean | number | string | null, audio?: boolean | number | string | null, audio_transcription?: boolean | number | string | null, notifications?: boolean | number | string | null, review_alerts?: boolean | number | string | null, review_detections?: boolean | number | string | null, object_descriptions?: boolean | number | string | null, review_descriptions?: boolean | number | string | null, ptz_autotracker?: boolean | number | string | null, improve_contrast?: boolean | number | string | null, birdseye?: boolean | number | string | null, birdseye_mode?: string | number | null, motion_threshold?: number | string | null, motion_contour_area?: number | string | null } | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.cases.create",
+      "shortPath": "cases.create",
+      "description": "Makes a case.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is about"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "case_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.cases.delete",
+      "shortPath": "cases.delete",
+      "description": "Deletes a case. Its exports stay without one, or are deleted too with delete_exports true.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "case_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the case"
+          },
+          {
+            "key": "delete_exports",
+            "optional": false,
+            "type": "boolean",
+            "description": "true also deletes all exports in it with their videos, false keeps them without a case"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "frigate.api.cases.list",
+      "shortPath": "cases.list",
+      "description": "Lists cases, which are folders for exports that belong together.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cases",
+            "optional": false,
+            "type": "{ case_id?: string | number | null, name?: string | number | null, description?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.cases.update",
+      "shortPath": "cases.update",
+      "description": "Changes the name or the description of a case. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "case_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the case"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "New description. An empty text takes it away"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "case_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.create",
+      "shortPath": "events.create",
+      "description": "Makes a detection by hand, such as when a doorbell rings, and records it. It counts as an alert, so people can get a notification.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "camera",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the camera, as cameras.list shows it"
+          },
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string",
+            "description": "What it is, in a word such as doorbell"
+          },
+          {
+            "key": "duration_seconds",
+            "optional": false,
+            "type": "number | null",
+            "description": "How long it lasts. null lets it go on, and record, until events.end"
+          },
+          {
+            "key": "sub_label",
+            "optional": true,
+            "type": "string",
+            "description": "Name for it"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number",
+            "description": "Score from 0 to 1, 0 if left out"
+          },
+          {
+            "key": "include_recording",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the recording of that time is kept with it, true if left out"
+          },
+          {
+            "key": "pre_capture_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "How many seconds before now it begins. The setting of the camera if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "camera",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_progress",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "top_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "parts",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "has_clip",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "has_snapshot",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "kept",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_label_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "license_plate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "license_plate_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "average_speed",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.delete",
+      "shortPath": "events.delete",
+      "description": "Deletes detections with their snapshots and history. The recordings stay. All ids have to exist, and none may still be going on.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Ids of the detections"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "frigate.api.events.end",
+      "shortPath": "events.end",
+      "description": "Ends a detection that events.create made without a duration. Its alert can end with it, and people can get a notification about that.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the detection"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "camera",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_progress",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "top_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "parts",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "has_clip",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "has_snapshot",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "kept",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "sub_label_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "license_plate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "license_plate_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "average_speed",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.get",
+      "shortPath": "events.get",
+      "description": "Reads one detection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the detection"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "camera",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_progress",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "top_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "parts",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "box",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "has_clip",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "has_snapshot",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "kept",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_label_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "license_plate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "license_plate_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "average_speed",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.getClip",
+      "shortPath": "events.getClip",
+      "description": "Gives the video of a detection with sound, as long as the recording is still there. Up to 25 MB, so ask for a long one in pieces with recordings.getClip.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the detection"
+          },
+          {
+            "key": "padding_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "How many seconds to add before and after"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.getSnapshot",
+      "shortPath": "events.getSnapshot",
+      "description": "Gives the best picture of a detection, if you want cut to the object or with a box around it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the detection"
+          },
+          {
+            "key": "box",
+            "optional": true,
+            "type": "boolean",
+            "description": "Draws a box around the object"
+          },
+          {
+            "key": "crop",
+            "optional": true,
+            "type": "boolean",
+            "description": "Cuts it to the object"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "boolean",
+            "description": "Writes the time into it"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number",
+            "description": "Height in pixels. The width follows"
+          },
+          {
+            "key": "quality",
+            "optional": true,
+            "type": "number",
+            "description": "JPEG quality from 1 to 100, 70 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.getThumbnail",
+      "shortPath": "events.getThumbnail",
+      "description": "Gives the small picture of a detection. There is one even where no snapshot was kept.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the detection"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.getTimeline",
+      "shortPath": "events.getTimeline",
+      "description": "Tells step by step what happened in detections: appeared, entered a zone, stood still, left.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Ids of the detections"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "steps",
+            "optional": false,
+            "type": "{ time?: string | number | null, event_id?: string | number | null, camera?: string | number | null, what?: string | number | null, label?: string | number | null, score?: number | string | null, box?: (number | string)[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.keep",
+      "shortPath": "events.keep",
+      "description": "Keeps a detection and its snapshot for good. The recording itself still goes after its usual time, so save it with exports.create.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the detection"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "camera",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_progress",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "top_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "parts",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "box",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "has_clip",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "has_snapshot",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "kept",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_label_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "license_plate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "license_plate_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "average_speed",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.list",
+      "shortPath": "events.list",
+      "description": "Lists detections, newest first: what was seen, by which camera, when and for how long. Filter by camera, kind, name, zone, plate, time, score and more. It shows who came and went, so treat it as personal data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cameras",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these cameras"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these kinds, such as person or car. labels.list shows them"
+          },
+          {
+            "key": "sub_labels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only those with these names, letter by letter as labels.listSubLabels shows them. None finds those without a name"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only those with these values of custom classification models"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only those that were in one of these zones. None finds those that were in no zone"
+          },
+          {
+            "key": "license_plates",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these plates. A regular expression is taken too, such as ^B-., and None finds those without a plate"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that began after that"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that began before that"
+          },
+          {
+            "key": "daily_from",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that began from this time of the day on, together with daily_to and time_zone"
+          },
+          {
+            "key": "daily_to",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that began up to this time of the day. An earlier one than daily_from goes over midnight"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone of daily_from and daily_to, such as Europe/Berlin. UTC if left out"
+          },
+          {
+            "key": "has_clip",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only those with or without a recording"
+          },
+          {
+            "key": "has_snapshot",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only those with or without a snapshot"
+          },
+          {
+            "key": "min_score",
+            "optional": true,
+            "type": "number",
+            "description": "Lowest score, from 0 to 1. It tells how sure the detector was"
+          },
+          {
+            "key": "max_score",
+            "optional": true,
+            "type": "number",
+            "description": "Highest score, from 0 to 1"
+          },
+          {
+            "key": "min_speed",
+            "optional": true,
+            "type": "number",
+            "description": "Lowest average speed, in the unit of the zone"
+          },
+          {
+            "key": "max_speed",
+            "optional": true,
+            "type": "number",
+            "description": "Highest average speed, in the unit of the zone"
+          },
+          {
+            "key": "in_progress",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only those still going on, or only those that are over"
+          },
+          {
+            "key": "kept",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only those that events.keep keeps for good, or only the others"
+          },
+          {
+            "key": "min_length",
+            "optional": true,
+            "type": "number",
+            "description": "Shortest length in seconds"
+          },
+          {
+            "key": "max_length",
+            "optional": true,
+            "type": "number",
+            "description": "Longest length in seconds"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "date_desc | date_asc | score_desc | score_asc | speed_desc | speed_asc",
+            "description": "date_desc if left out: newest first"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most detections to give, 50 if left out"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ event_id?: string | number | null, camera?: string | number | null, label?: string | number | null, description?: string | number | null, start_time?: string | number | null, end_time?: string | number | null, in_progress?: boolean | number | string | null, zones?: (string | number)[] | null, type?: string | number | null, score?: number | string | null, top_score?: number | string | null, attributes?: Record<string, JsonValue> | null, parts?: JsonValue[] | null, box?: (number | string)[] | null, has_clip?: boolean | number | string | null, has_snapshot?: boolean | number | string | null, kept?: boolean | number | string | null, sub_label?: string | number | null, sub_label_score?: number | string | null, license_plate?: string | number | null, license_plate_score?: number | string | null, average_speed?: number | string | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.listLatest",
+      "shortPath": "events.listLatest",
+      "description": "Gives the newest detections of each kind, with how many there are of each.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_label",
+            "optional": true,
+            "type": "number",
+            "description": "How many of each kind, 5 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "labels",
+            "optional": false,
+            "type": "{ label?: string | number | null, total?: number | string | null, events?: { event_id?: string | number | null, camera?: string | number | null, label?: string | number | null, start_time?: string | number | null, in_progress?: boolean | number | string | null, zones?: (string | number)[] | null, type?: string | number | null, score?: number | string | null, top_score?: number | string | null, attributes?: Record<string, JsonValue> | null, parts?: JsonValue[] | null, has_clip?: boolean | number | string | null, has_snapshot?: boolean | number | string | null, kept?: boolean | number | string | null, end_time?: string | number | null, description?: string | number | null, sub_label?: string | number | null, sub_label_score?: number | string | null, license_plate?: string | number | null, license_plate_score?: number | string | null, average_speed?: number | string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.search",
+      "shortPath": "events.search",
+      "description": "Searches detections by meaning, with words such as red car at the gate, or for those that look like a given one. Semantic search has to be on in Frigate.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "What to look for, in plain words"
+          },
+          {
+            "key": "similar_to",
+            "optional": true,
+            "type": "string",
+            "description": "Finds those that look like this detection, in the place of query"
+          },
+          {
+            "key": "search_in",
+            "optional": true,
+            "type": "(thumbnail | description)[]",
+            "description": "Whether to compare with the picture or with the description. Both if left out"
+          },
+          {
+            "key": "cameras",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these cameras"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these kinds, such as person or car. labels.list shows them"
+          },
+          {
+            "key": "sub_labels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only those with these names, letter by letter as labels.listSubLabels shows them. None finds those without a name"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only those with these values of custom classification models"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only those that were in one of these zones. None finds those that were in no zone"
+          },
+          {
+            "key": "license_plates",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these plates. A regular expression is taken too, such as ^B-., and None finds those without a plate"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that began after that"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that began before that"
+          },
+          {
+            "key": "daily_from",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that began from this time of the day on, together with daily_to and time_zone"
+          },
+          {
+            "key": "daily_to",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that began up to this time of the day. An earlier one than daily_from goes over midnight"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone of daily_from and daily_to, such as Europe/Berlin. UTC if left out"
+          },
+          {
+            "key": "has_clip",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only those with or without a recording"
+          },
+          {
+            "key": "has_snapshot",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only those with or without a snapshot"
+          },
+          {
+            "key": "min_score",
+            "optional": true,
+            "type": "number",
+            "description": "Lowest score, from 0 to 1. It tells how sure the detector was"
+          },
+          {
+            "key": "max_score",
+            "optional": true,
+            "type": "number",
+            "description": "Highest score, from 0 to 1"
+          },
+          {
+            "key": "min_speed",
+            "optional": true,
+            "type": "number",
+            "description": "Lowest average speed, in the unit of the zone"
+          },
+          {
+            "key": "max_speed",
+            "optional": true,
+            "type": "number",
+            "description": "Highest average speed, in the unit of the zone"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most detections to give, 20 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ event_id?: string | number | null, camera?: string | number | null, label?: string | number | null, start_time?: string | number | null, end_time?: string | number | null, in_progress?: boolean | number | string | null, zones?: (string | number)[] | null, type?: string | number | null, score?: number | string | null, top_score?: number | string | null, attributes?: Record<string, JsonValue> | null, parts?: JsonValue[] | null, has_clip?: boolean | number | string | null, has_snapshot?: boolean | number | string | null, found_by?: string | number | null, description?: string | number | null, sub_label?: string | number | null, sub_label_score?: number | string | null, license_plate?: string | number | null, license_plate_score?: number | string | null, average_speed?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.setAttributes",
+      "shortPath": "events.setAttributes",
+      "description": "Corrects what custom classification models said about a detection. Models left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the detection"
+          },
+          {
+            "key": "attributes",
+            "optional": false,
+            "type": "Record<string, string | null>",
+            "description": "For each model the value it should have, as labels.listAttributes shows them. null takes the value away"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "camera",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_progress",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "top_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "parts",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "box",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "has_clip",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "has_snapshot",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "kept",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_label_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "license_plate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "license_plate_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "average_speed",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.setDescription",
+      "shortPath": "events.setDescription",
+      "description": "Writes the description of a detection in the place of the present one, or takes it away. events.search finds it by this text.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the detection"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string | null",
+            "description": "The text. null takes the present one away"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "camera",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_progress",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "top_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "parts",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "box",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "has_clip",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "has_snapshot",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "kept",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "sub_label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_label_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "license_plate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "license_plate_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "average_speed",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.setPlate",
+      "shortPath": "events.setPlate",
+      "description": "Corrects the license plate of a detection, or takes it away.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the detection"
+          },
+          {
+            "key": "license_plate",
+            "optional": false,
+            "type": "string | null",
+            "description": "The plate. null takes the present one away"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "camera",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_progress",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "top_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "license_plate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "license_plate_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "parts",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "box",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "has_clip",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "has_snapshot",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "kept",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_label_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "average_speed",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.setSubLabel",
+      "shortPath": "events.setSubLabel",
+      "description": "Gives a detection a name, such as the name of the person, in the place of the present one, or takes it away.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the detection"
+          },
+          {
+            "key": "sub_label",
+            "optional": false,
+            "type": "string | null",
+            "description": "The name. null takes the present one away"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "camera",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_label_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_progress",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "top_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "parts",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "box",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "has_clip",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "has_snapshot",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "kept",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "license_plate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "license_plate_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "average_speed",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.summary",
+      "shortPath": "events.summary",
+      "description": "Counts detections for each day, camera, kind and name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "days",
+            "optional": true,
+            "type": "number",
+            "description": "How many days back, with today. 30 if left out"
+          },
+          {
+            "key": "cameras",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these cameras"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these kinds"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone that decides where a day begins, such as Europe/Berlin. UTC if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "counts",
+            "optional": true,
+            "type": "{ day?: string | number | null, camera?: string | number | null, label?: string | number | null, count?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.unkeep",
+      "shortPath": "events.unkeep",
+      "description": "Lets a kept detection be deleted again after its usual time. If that has passed, it goes with the next cleanup.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the detection"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "camera",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_progress",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "top_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "parts",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "box",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "has_clip",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "has_snapshot",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "kept",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_label_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "license_plate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "license_plate_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "average_speed",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.events.writeDescription",
+      "shortPath": "events.writeDescription",
+      "description": "Has the AI model of the server look at a detection and write its description anew. The pictures go to the AI provider that is set up in Frigate, which can cost money.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the detection"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "thumbnails | snapshot",
+            "description": "thumbnails sends the small pictures of the whole time, snapshot the one best picture. thumbnails if left out"
+          },
+          {
+            "key": "even_if_off",
+            "optional": true,
+            "type": "boolean",
+            "description": "true does it even when descriptions are off for this camera"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "camera",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_progress",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "top_score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "parts",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "box",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "has_clip",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "has_snapshot",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "kept",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "written",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.exports.create",
+      "shortPath": "exports.create",
+      "description": "Saves the recording of a camera between two times as a video that stays. It is made in the background, and exports.get tells when it is ready.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "camera",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the camera, as cameras.list shows it"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Start of the time, such as 2027-01-15T10:00:00Z"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "End of the time"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "case_id",
+            "optional": true,
+            "type": "string",
+            "description": "Case to put it into, from cases.list"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "recordings | preview",
+            "description": "recordings is the full video. preview is a small one at a high speed. recordings if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "export_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.exports.delete",
+      "shortPath": "exports.delete",
+      "description": "Deletes exports with their videos. All ids have to exist, and none may still be being made.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "export_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Ids of the exports"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "frigate.api.exports.get",
+      "shortPath": "exports.get",
+      "description": "Reads one export, and how far it is while it is being made.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "export_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the export"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "export_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "camera",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "case_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "progress_percent",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.exports.getVideo",
+      "shortPath": "exports.getVideo",
+      "description": "Gives the video of an export, up to 25 MB.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "export_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the export"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.exports.list",
+      "shortPath": "exports.list",
+      "description": "Lists exports, which are videos that were saved from recordings and stay until someone deletes them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "case_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Only exports in this case, from cases.list. null gives those without one"
+          },
+          {
+            "key": "cameras",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these cameras"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Only those whose recording began after that"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Only those whose recording began before that"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most exports to give, 50 if left out"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "exports",
+            "optional": false,
+            "type": "{ export_id?: string | number | null, name?: string | number | null, camera?: string | number | null, start_time?: string | number | null, in_progress?: boolean | number | string | null, case_id?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.exports.move",
+      "shortPath": "exports.move",
+      "description": "Puts exports into a case, or takes them out of theirs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "export_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Ids of the exports"
+          },
+          {
+            "key": "case_id",
+            "optional": false,
+            "type": "string | null",
+            "description": "Case to put them into, from cases.list. null takes them out of theirs"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exports",
+            "optional": true,
+            "type": "{ export_id?: string | number | null, name?: string | number | null, camera?: string | number | null, start_time?: string | number | null, case_id?: string | number | null, in_progress?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.exports.rename",
+      "shortPath": "exports.rename",
+      "description": "Renames an export.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "export_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the export"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "New name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "export_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "camera",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "case_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_progress",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.faces.addImage",
+      "shortPath": "faces.addImage",
+      "description": "Teaches Frigate the face of a person with a picture. A name that is new makes a new person. Ask the person first: this is biometric data.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the person, as faces.list shows it"
+          },
+          {
+            "key": "image",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "Picture with the face of this person, as JPEG, PNG or WebP. The face is cut out of it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "images",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "new_person",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.faces.deleteImages",
+      "shortPath": "faces.deleteImages",
+      "description": "Deletes pictures of a known person. Without its last picture Frigate forgets the person. It can go on recognizing them until the next change of a face or a restart.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the person, as faces.list shows it"
+          },
+          {
+            "key": "images",
+            "optional": false,
+            "type": "string[]",
+            "description": "Names of the pictures, as faces.list shows them"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "frigate.api.faces.list",
+      "shortPath": "faces.list",
+      "description": "Lists the people whose faces Frigate knows, with the pictures of each.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "people",
+            "optional": false,
+            "type": "{ name?: string | number | null, images?: (string | number)[] | null }[]"
+          },
+          {
+            "key": "unsorted_images",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.faces.recognize",
+      "shortPath": "faces.recognize",
+      "description": "Tells which known person is in a picture. Nothing is kept.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "Picture with one face, as JPEG, PNG or WebP"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recognized",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.faces.rename",
+      "shortPath": "faces.rename",
+      "description": "Renames a known person. Detections of the past keep the old name.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the person, as faces.list shows it"
+          },
+          {
+            "key": "new_name",
+            "optional": false,
+            "type": "string",
+            "description": "New name. It must not be the name of another person"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "images",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.labels.list",
+      "shortPath": "labels.list",
+      "description": "Lists the kinds of object that were seen so far, such as person or car.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "camera",
+            "optional": true,
+            "type": "string",
+            "description": "Only what this camera saw"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "labels",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.labels.listAttributes",
+      "shortPath": "labels.listAttributes",
+      "description": "Lists the custom classification models that sort objects by an attribute, and the values each of them knows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string",
+            "description": "Only models for this kind of object"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "models",
+            "optional": false,
+            "type": "{ name?: string | number | null, values?: (string | number)[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.labels.listPlates",
+      "shortPath": "labels.listPlates",
+      "description": "Lists the license plates that were read so far. They can tell who was there, so treat them as personal data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "license_plates",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.labels.listSubLabels",
+      "shortPath": "labels.listSubLabels",
+      "description": "Lists the names that detections carry beside their kind, such as the name of a person or of a delivery company.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sub_labels",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.motionSearch.cancel",
+      "shortPath": "motionSearch.cancel",
+      "description": "Stops a search for movement.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "camera",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the camera, as cameras.list shows it"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the search, from motionSearch.start"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "searched_until",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "found",
+            "optional": true,
+            "type": "{ time?: string | number | null, changed_percent?: number | string | null }[] | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.motionSearch.get",
+      "shortPath": "motionSearch.get",
+      "description": "Reads how far a search for movement is, and the times it has found.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "camera",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the camera, as cameras.list shows it"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the search, from motionSearch.start"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "searched_until",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "found",
+            "optional": false,
+            "type": "{ time?: string | number | null, changed_percent?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.motionSearch.start",
+      "shortPath": "motionSearch.start",
+      "description": "Starts a search for movement in one part of the picture, through the recordings between two times, such as for who moved a bicycle. motionSearch.get gives what it finds.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "camera",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the camera, as cameras.list shows it"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Start of the time, such as 2027-01-15T10:00:00Z"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "End of the time. A long one takes minutes"
+          },
+          {
+            "key": "area",
+            "optional": false,
+            "type": "[number, number][]",
+            "description": "Corners of the part of the picture to look at, each as [x, y] from 0 to 1. [0, 0] is top left, [1, 1] bottom right"
+          },
+          {
+            "key": "threshold",
+            "optional": true,
+            "type": "number",
+            "description": "How much a pixel has to change to count, from 1 to 255. 30 if left out"
+          },
+          {
+            "key": "min_area",
+            "optional": true,
+            "type": "number",
+            "description": "Share of the area that has to change, in percent. 5 if left out"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most times to find, 25 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.profiles.activate",
+      "shortPath": "profiles.activate",
+      "description": "Switches all cameras to a profile, or to none. That can switch cameras, recording or alerts off, and it undoes what cameras.updateSettings changed, also when the profile is the active one already. The profile stays after a restart.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile",
+            "optional": false,
+            "type": "string | null",
+            "description": "Name of the profile, as profiles.list shows it. null goes back to the settings without a profile"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "active",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.profiles.list",
+      "shortPath": "profiles.list",
+      "description": "Lists the profiles, which are sets of camera settings such as Home and Away, and which one is active.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profiles",
+            "optional": false,
+            "type": "{ name?: string | number | null, friendly_name?: string | number | null, last_activated?: string | number | null }[]"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.recordings.delete",
+      "shortPath": "recordings.delete",
+      "description": "Deletes the recordings of cameras between two times. Pieces that reach into that time go whole. Exports, detections and snapshots stay.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Start of the time, such as 2027-01-15T10:00:00Z"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "End of the time"
+          },
+          {
+            "key": "cameras",
+            "optional": false,
+            "type": "string[]",
+            "description": "The cameras to delete from"
+          },
+          {
+            "key": "keep",
+            "optional": true,
+            "type": "(motion | object | audio)[]",
+            "description": "Keeps pieces with motion, with objects or with sound. Everything goes if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.recordings.getClip",
+      "shortPath": "recordings.getClip",
+      "description": "Gives the recording of a camera between two times as a video, up to 25 MB. That is some seconds to some minutes, depending on the camera.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "camera",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the camera, as cameras.list shows it"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Start of the time, such as 2027-01-15T10:00:00Z"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "End of the time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.recordings.getImage",
+      "shortPath": "recordings.getImage",
+      "description": "Gives a picture from the recording of a camera at a given time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "camera",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the camera, as cameras.list shows it"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "string",
+            "description": "Time of the picture"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number",
+            "description": "Height in pixels. The width follows"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.recordings.getStorage",
+      "shortPath": "recordings.getStorage",
+      "description": "Reads how much disk space the recordings of each camera take.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cameras",
+            "optional": false,
+            "type": "{ name?: string | number | null, used_mb?: number | string | null, mb_per_hour?: number | string | null, percent_of_disk?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.recordings.list",
+      "shortPath": "recordings.list",
+      "description": "Lists the pieces of a recording between two times, with how much moved in each.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "camera",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the camera, as cameras.list shows it"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Start of the time, such as 2027-01-15T10:00:00Z"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "End of the time"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most pieces to give, 100 if left out"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "recordings",
+            "optional": false,
+            "type": "{ start_time?: string | number | null, end_time?: string | number | null, size_mb?: number | string | null, motion?: number | string | null, objects?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.recordings.listDays",
+      "shortPath": "recordings.listDays",
+      "description": "Lists the days that have recordings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cameras",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these cameras"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone that decides where a day begins, such as Europe/Berlin. UTC if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "days",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.recordings.listGaps",
+      "shortPath": "recordings.listGaps",
+      "description": "Lists the times without any recording between two times.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Start of the time, such as 2027-01-15T10:00:00Z"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "End of the time"
+          },
+          {
+            "key": "cameras",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only gaps of these cameras. With several, a time counts as recorded when one of them recorded"
+          },
+          {
+            "key": "min_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "Gaps shorter than that are left out, 30 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "gaps",
+            "optional": false,
+            "type": "{ start_time?: string | number | null, end_time?: string | number | null, seconds?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.recordings.listHours",
+      "shortPath": "recordings.listHours",
+      "description": "Lists the hours of each day that a camera has recordings of, with how much moved and was detected in each.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "camera",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the camera, as cameras.list shows it"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone that decides where a day begins, such as Europe/Berlin. UTC if left out"
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "number",
+            "description": "How many of the newest days to give, 7 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "days",
+            "optional": false,
+            "type": "{ day?: string | number | null, events?: number | string | null, hours?: { hour?: number | string | null, events?: number | string | null, motion?: number | string | null, objects?: number | string | null, recorded_seconds?: number | string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.reviews.delete",
+      "shortPath": "reviews.delete",
+      "description": "Deletes items of the Review page AND ALL RECORDINGS of their cameras from that time. The detections stay.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "review_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Ids of the items"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "frigate.api.reviews.get",
+      "shortPath": "reviews.get",
+      "description": "Reads one item of the Review page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "review_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the item"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "review_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "camera",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_progress",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "sub_labels",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "sounds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "event_ids",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "{ title?: string | number | null, scene?: string | number | null, short_summary?: string | number | null, confidence?: number | string | null, threat_level?: number | string | null, other_concerns?: (string | number)[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.reviews.getByEvent",
+      "shortPath": "reviews.getByEvent",
+      "description": "Finds the item of the Review page that a detection belongs to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the detection"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "review_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "camera",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_progress",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "sub_labels",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "sounds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "event_ids",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "{ title?: string | number | null, scene?: string | number | null, short_summary?: string | number | null, confidence?: number | string | null, threat_level?: number | string | null, other_concerns?: (string | number)[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.reviews.getClip",
+      "shortPath": "reviews.getClip",
+      "description": "Gives the video of an item of the Review page, up to 25 MB.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "review_id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the item"
+          },
+          {
+            "key": "padding_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "How many seconds to add before and after"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.reviews.list",
+      "shortPath": "reviews.list",
+      "description": "Lists alerts and detections as the Review page shows them: each one groups what happened at a camera at one time. The last 24 hours if you give no time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cameras",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these cameras"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only those with one of these kinds"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only those in one of these zones"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "alert | detection",
+            "description": "Only alerts or only detections"
+          },
+          {
+            "key": "reviewed",
+            "optional": true,
+            "type": "boolean",
+            "description": "false gives only what the connected user has not looked at, true only what it has"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that ended after that. 24 hours ago if left out"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that began before that. Now if left out"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most items to give, 50 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reviews",
+            "optional": false,
+            "type": "{ review_id?: string | number | null, camera?: string | number | null, severity?: string | number | null, start_time?: string | number | null, in_progress?: boolean | number | string | null, reviewed?: boolean | number | string | null, labels?: (string | number)[] | null, sub_labels?: JsonValue[] | null, zones?: (string | number)[] | null, sounds?: JsonValue[] | null, event_ids?: (string | number)[] | null, end_time?: string | number | null, description?: { title?: string | number | null, scene?: string | number | null, short_summary?: string | number | null, confidence?: number | string | null, threat_level?: number | string | null, other_concerns?: (string | number)[] | null } | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.reviews.setReviewed",
+      "shortPath": "reviews.setReviewed",
+      "description": "Marks items of the Review page as looked at or as new, for the connected user alone.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "review_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Ids of the items"
+          },
+          {
+            "key": "reviewed",
+            "optional": false,
+            "type": "boolean",
+            "description": "true marks them as looked at, false as new"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reviews",
+            "optional": true,
+            "type": "{ review_id?: string | number | null, camera?: string | number | null, severity?: string | number | null, start_time?: string | number | null, end_time?: string | number | null, in_progress?: boolean | number | string | null, reviewed?: boolean | number | string | null, labels?: (string | number)[] | null, sub_labels?: JsonValue[] | null, zones?: (string | number)[] | null, sounds?: JsonValue[] | null, event_ids?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.reviews.summarize",
+      "shortPath": "reviews.summarize",
+      "description": "Has the AI model of the server sum up what happened in a time. What was noted goes to the AI provider that is set up in Frigate, which can cost money.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Start of the time, such as 2027-01-15T10:00:00Z"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "End of the time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.reviews.summary",
+      "shortPath": "reviews.summary",
+      "description": "Counts alerts and detections of the last 24 hours and of each day, and how many of them you have looked at.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cameras",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these cameras"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only those with one of these kinds"
+          },
+          {
+            "key": "zones",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only those in one of these zones"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone that decides where a day begins, such as Europe/Berlin. UTC if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "last_24_hours",
+            "optional": true,
+            "type": "{ alerts?: number | string | null, alerts_reviewed?: number | string | null, detections?: number | string | null, detections_reviewed?: number | string | null } | null"
+          },
+          {
+            "key": "days",
+            "optional": true,
+            "type": "{ day?: string | number | null, alerts?: number | string | null, alerts_reviewed?: number | string | null, detections?: number | string | null, detections_reviewed?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.server.getLogs",
+      "shortPath": "server.getLogs",
+      "description": "Reads the last lines of a log. Of an address only the host is shown. Passwords, keys and logins are shown as [hidden] where they can be recognised, so read a log before you pass it on.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service",
+            "optional": false,
+            "type": "frigate | go2rtc | nginx",
+            "description": "frigate is the program itself, go2rtc the part that talks to the cameras, nginx the web server"
+          },
+          {
+            "key": "lines",
+            "optional": true,
+            "type": "number",
+            "description": "How many of the last lines to give, 100 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lines",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.server.getStats",
+      "shortPath": "server.getStats",
+      "description": "Reads how the server is doing: version, uptime, load, disk space, speed of the detectors, and how each camera runs. Start here when a camera seems to be down.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "latest_version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "uptime_seconds",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_updated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "cpu_percent",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "memory_percent",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "detection_fps",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "detectors",
+            "optional": true,
+            "type": "{ name?: string | number | null, inference_ms?: number | string | null }[] | null"
+          },
+          {
+            "key": "gpus",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "{ path?: string | number | null, total_mb?: number | string | null, used_mb?: number | string | null, free_mb?: number | string | null }[] | null"
+          },
+          {
+            "key": "cameras",
+            "optional": true,
+            "type": "{ name?: string | number | null, online?: boolean | number | string | null, fps?: number | string | null, expected_fps?: number | string | null, skipped_fps?: number | string | null, detection_fps?: number | string | null, connection_quality?: string | number | null, reconnects_last_hour?: number | string | null, stalls_last_hour?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.server.restart",
+      "shortPath": "server.restart",
+      "description": "Stops Frigate, and Docker starts it again. A container that is not set up to restart by itself STAYS OFF. For up to a minute nothing is recorded or detected. A camera, detection, recording, snapshots or sound that cameras.updateSettings switched off STAY OFF; its other changes are gone. It is refused while an export is being made.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "restarting",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Deletes a user, who cannot sign in again. Where they are signed in already, THEY STILL GET IN until that session ends, a day later if auth has no other time. Not for the connected user and not for admin.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Username, as users.list shows it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "frigate.api.users.list",
+      "shortPath": "users.list",
+      "description": "Lists the users of Frigate with their roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ username?: string | number | null, role?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigate.api.users.setRole",
+      "shortPath": "users.setRole",
+      "description": "Gives a user another role, which counts from their next sign-in. The role viewer sees EVERY camera, which is more than a role for some cameras. Where they are signed in already, THEY KEEP THE OLD RIGHTS until they sign out. Not for the connected user and not for admin.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Username, as users.list shows it"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string",
+            "description": "admin, viewer or a role of your own from the configuration file. viewer sees every camera"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

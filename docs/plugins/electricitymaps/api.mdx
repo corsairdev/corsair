@@ -1,0 +1,467 @@
+---
+title: "Electricity Maps API reference"
+sidebarTitle: "API"
+description: "API reference for Electricity Maps: every `electricitymaps.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Carbon Free Energy
+
+### getLatest
+
+`carbonFreeEnergy.getLatest`
+
+Read the freshest available carbon-free energy share measurement.
+
+**Risk:** `read`
+
+```ts
+await corsair.electricitymaps.api.carbonFreeEnergy.getLatest({ lat: 41.877, lon: -88.0703, flowTraced: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | No | — |
+| `lat` | `number` | No | — |
+| `lon` | `number` | No | — |
+| `flowTraced` | `boolean` | No | — |
+| `disableEstimations` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | — |
+| `unit` | `string` | Yes | — |
+| `temporalGranularity` | `string` | Yes | — |
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  datetime: string,
+  value: number | null,
+  source?: string | null,
+  isEstimated?: boolean | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getRange
+
+`carbonFreeEnergy.getRange`
+
+Read carbon-free energy share over an inclusive time range. Missing measurements have null values.
+
+**Risk:** `read`
+
+```ts
+await corsair.electricitymaps.api.carbonFreeEnergy.getRange({
+	zone: 'DK-DK2',
+	start: '2026-10-29T08:00:00Z',
+	end: '2026-10-29T10:00:00Z',
+	temporalGranularity: 'hourly',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | No | — |
+| `lat` | `number` | No | — |
+| `lon` | `number` | No | — |
+| `flowTraced` | `boolean` | No | — |
+| `disableEstimations` | `boolean` | No | — |
+| `temporalGranularity` | `5_minutes \| 10_minutes \| 15_minutes \| 20_minutes \| 30_minutes \| hourly \| daily \| monthly \| quarterly \| yearly` | No | — |
+| `resamplingMethod` | `FFILL \| NONE` | No | — |
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | — |
+| `unit` | `string` | Yes | — |
+| `temporalGranularity` | `string` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  datetime: string,
+  value: number | null,
+  source?: string | null,
+  isEstimated?: boolean | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Carbon Intensity
+
+### getForecast
+
+`carbonIntensity.getForecast`
+
+Get a carbon intensity forecast for the selected horizon.
+
+**Risk:** `read`
+
+```ts
+await corsair.electricitymaps.api.carbonIntensity.getForecast({ zone: 'DK-DK2', horizonHours: 24 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | No | — |
+| `lat` | `number` | No | — |
+| `lon` | `number` | No | — |
+| `flowTraced` | `boolean` | No | — |
+| `emissionFactorType` | `direct \| lifecycle` | No | — |
+| `temporalGranularity` | `5_minutes \| 10_minutes \| 15_minutes \| 20_minutes \| 30_minutes \| hourly` | No | — |
+| `resamplingMethod` | `FFILL \| NONE` | No | — |
+| `horizonHours` | `6 \| 24 \| 48 \| 72` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | — |
+| `unit` | `string` | Yes | — |
+| `temporalGranularity` | `string` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  datetime: string,
+  value: number | null,
+  source?: string | null,
+  isEstimated?: boolean | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getLatest
+
+`carbonIntensity.getLatest`
+
+Read the freshest available carbon intensity measurement.
+
+**Risk:** `read`
+
+```ts
+await corsair.electricitymaps.api.carbonIntensity.getLatest({ zone: 'DK-DK2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | No | — |
+| `lat` | `number` | No | — |
+| `lon` | `number` | No | — |
+| `flowTraced` | `boolean` | No | — |
+| `disableEstimations` | `boolean` | No | — |
+| `emissionFactorType` | `direct \| lifecycle` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | — |
+| `unit` | `string` | Yes | — |
+| `temporalGranularity` | `string` | Yes | — |
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  datetime: string,
+  value: number | null,
+  source?: string | null,
+  isEstimated?: boolean | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getPast
+
+`carbonIntensity.getPast`
+
+Read grid intensity at a specific time.
+
+**Risk:** `read`
+
+```ts
+await corsair.electricitymaps.api.carbonIntensity.getPast({ zone: 'DK-DK2', datetime: '2026-10-29T08:00:00Z', emissionFactorType: 'direct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | No | — |
+| `lat` | `number` | No | — |
+| `lon` | `number` | No | — |
+| `flowTraced` | `boolean` | No | — |
+| `disableEstimations` | `boolean` | No | — |
+| `temporalGranularity` | `5_minutes \| 10_minutes \| 15_minutes \| 20_minutes \| 30_minutes \| hourly \| daily \| monthly \| quarterly \| yearly` | No | — |
+| `resamplingMethod` | `FFILL \| NONE` | No | — |
+| `emissionFactorType` | `direct \| lifecycle` | No | — |
+| `datetime` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | — |
+| `unit` | `string` | Yes | — |
+| `temporalGranularity` | `string` | Yes | — |
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  datetime: string,
+  value: number | null,
+  source?: string | null,
+  isEstimated?: boolean | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getRange
+
+`carbonIntensity.getRange`
+
+Read carbon intensity over an inclusive time range. Missing measurements have null values.
+
+**Risk:** `read`
+
+```ts
+await corsair.electricitymaps.api.carbonIntensity.getRange({
+	zone: 'DK-DK2',
+	start: '2026-10-29T08:00:00Z',
+	end: '2026-10-29T10:00:00Z',
+	temporalGranularity: 'hourly',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | No | — |
+| `lat` | `number` | No | — |
+| `lon` | `number` | No | — |
+| `flowTraced` | `boolean` | No | — |
+| `disableEstimations` | `boolean` | No | — |
+| `temporalGranularity` | `5_minutes \| 10_minutes \| 15_minutes \| 20_minutes \| 30_minutes \| hourly \| daily \| monthly \| quarterly \| yearly` | No | — |
+| `resamplingMethod` | `FFILL \| NONE` | No | — |
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `emissionFactorType` | `direct \| lifecycle` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | — |
+| `unit` | `string` | Yes | — |
+| `temporalGranularity` | `string` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  datetime: string,
+  value: number | null,
+  source?: string | null,
+  isEstimated?: boolean | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Renewable Energy
+
+### getLatest
+
+`renewableEnergy.getLatest`
+
+Read the freshest available renewable energy share measurement.
+
+**Risk:** `read`
+
+```ts
+await corsair.electricitymaps.api.renewableEnergy.getLatest({ lat: 41.877, lon: -88.0703, flowTraced: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | No | — |
+| `lat` | `number` | No | — |
+| `lon` | `number` | No | — |
+| `flowTraced` | `boolean` | No | — |
+| `disableEstimations` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | — |
+| `unit` | `string` | Yes | — |
+| `temporalGranularity` | `string` | Yes | — |
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  datetime: string,
+  value: number | null,
+  source?: string | null,
+  isEstimated?: boolean | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getRange
+
+`renewableEnergy.getRange`
+
+Read renewable energy share over an inclusive time range. Missing measurements have null values.
+
+**Risk:** `read`
+
+```ts
+await corsair.electricitymaps.api.renewableEnergy.getRange({
+	zone: 'DK-DK2',
+	start: '2026-10-29T08:00:00Z',
+	end: '2026-10-29T10:00:00Z',
+	temporalGranularity: 'hourly',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | No | — |
+| `lat` | `number` | No | — |
+| `lon` | `number` | No | — |
+| `flowTraced` | `boolean` | No | — |
+| `disableEstimations` | `boolean` | No | — |
+| `temporalGranularity` | `5_minutes \| 10_minutes \| 15_minutes \| 20_minutes \| 30_minutes \| hourly \| daily \| monthly \| quarterly \| yearly` | No | — |
+| `resamplingMethod` | `FFILL \| NONE` | No | — |
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | — |
+| `unit` | `string` | Yes | — |
+| `temporalGranularity` | `string` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  datetime: string,
+  value: number | null,
+  source?: string | null,
+  isEstimated?: boolean | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

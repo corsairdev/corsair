@@ -1,0 +1,696 @@
+---
+title: "Firstbase API: Bundles"
+sidebarTitle: "Bundles"
+description: "Firstbase API reference for Bundles: 7 `firstbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`bundles.archive`
+
+Archives a bundle and removes it from any packages that include it. Memberships are detached first, then the bundle is archived (HTTP 200). Returns 403 when bundles are not enabled for your organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.bundles.archive({ productGroupId: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productGroupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Bundle UUID |
+| `type` | `string \| null` | No | — |
+| `friendlyId` | `string \| null` | No | Human-friendly identifier (GRP-*) |
+| `name` | `string \| null` | No | Display name |
+| `description` | `string \| null` | No | Optional short description; null when unset |
+| `coverSkuId` | `string \| null` | No | Cover image SKU id (a current member); null when unset (default icon) |
+| `primaryCategoryCode` | `string \| null` | No | Catalog category code this bundle sits under in a package |
+| `region` | `object \| null` | No | Region a bundle is scoped to |
+| `status` | `string \| null` | No | — |
+| `components` | `object[] \| null` | No | — |
+| `referencedPackageCount` | `number \| null` | No | Distinct packages currently including this bundle. Archiving detaches the bundle from all of them, so this is the number of packages that will lose it. |
+| `createdBy` | `object \| null` | No | Person who created or last updated the bundle |
+| `updatedBy` | `object \| null` | No | Person who created or last updated the bundle |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  id?: string | null,
+  sku?: {
+    id?: string | null,
+    mpn?: string | null,
+    productTitle?: string | null,
+    categoryCode?: string | null
+  } | null,
+  quantity?: number | null,
+  required?: boolean | null,
+  fulfillmentMode?: string | null,
+  warehouseCondition?: string | null,
+  sortOrder?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null,
+  surname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedBy full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null,
+  surname?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`bundles.create`
+
+Creates a bundle (product group of type BUNDLE) for the caller's organization. Same validation rules as the admin UI. Returns 403 when bundles are not enabled for your organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.firstbase.api.bundles.create({
+	components: [{ fulfillmentMode: 'WAREHOUSE_ONLY', skuId: '9c3efafb-101b-4279-a080-74d9ca231598' }],
+	name: 'example',
+	regionId: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name |
+| `regionId` | `string` | Yes | Region UUID the bundle is scoped to |
+| `components` | `object[]` | Yes | Member SKU lines (at least one) |
+| `description` | `string` | No | Optional short description (max 120 characters). Null/omit keeps the stored value on update; an empty or blank string clears it. |
+| `coverSkuId` | `string` | No | Optional cover image: SKU id of a current member whose product image is used as the bundle cover. Must be one of the supplied member SKUs. Null/omit keeps the stored value on update; once set it can be replaced but not removed. |
+| `primaryCategoryCode` | `string` | No | Catalog category code this bundle sits under in a package. Valid codes are open-ended; list them via GET /api/v1/categories. Null/omit derives from members on create and keeps the stored value on update. Blank is rejected. |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  skuId: string,
+  quantity?: number,
+  required?: boolean,
+  fulfillmentMode: WAREHOUSE_ONLY | WAREHOUSE_FIRST_THEN_PROCURE | ALWAYS_PROCURE_NEW,
+  warehouseCondition?: NEW_ONLY | NEW_FIRST | USED_FIRST,
+  sortOrder?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Bundle UUID |
+| `type` | `string \| null` | No | — |
+| `friendlyId` | `string \| null` | No | Human-friendly identifier (GRP-*) |
+| `name` | `string \| null` | No | Display name |
+| `description` | `string \| null` | No | Optional short description; null when unset |
+| `coverSkuId` | `string \| null` | No | Cover image SKU id (a current member); null when unset (default icon) |
+| `primaryCategoryCode` | `string \| null` | No | Catalog category code this bundle sits under in a package |
+| `region` | `object \| null` | No | Region a bundle is scoped to |
+| `status` | `string \| null` | No | — |
+| `components` | `object[] \| null` | No | — |
+| `referencedPackageCount` | `number \| null` | No | Distinct packages currently including this bundle. Archiving detaches the bundle from all of them, so this is the number of packages that will lose it. |
+| `createdBy` | `object \| null` | No | Person who created or last updated the bundle |
+| `updatedBy` | `object \| null` | No | Person who created or last updated the bundle |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  id?: string | null,
+  sku?: {
+    id?: string | null,
+    mpn?: string | null,
+    productTitle?: string | null,
+    categoryCode?: string | null
+  } | null,
+  quantity?: number | null,
+  required?: boolean | null,
+  fulfillmentMode?: string | null,
+  warehouseCondition?: string | null,
+  sortOrder?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null,
+  surname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedBy full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null,
+  surname?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## duplicate
+
+`bundles.duplicate`
+
+Creates a copy of a bundle with a new friendly ID and '(Copy)' name suffix. Returns 403 when bundles are not enabled for your organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.firstbase.api.bundles.duplicate({ productGroupId: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productGroupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Bundle UUID |
+| `type` | `string \| null` | No | — |
+| `friendlyId` | `string \| null` | No | Human-friendly identifier (GRP-*) |
+| `name` | `string \| null` | No | Display name |
+| `description` | `string \| null` | No | Optional short description; null when unset |
+| `coverSkuId` | `string \| null` | No | Cover image SKU id (a current member); null when unset (default icon) |
+| `primaryCategoryCode` | `string \| null` | No | Catalog category code this bundle sits under in a package |
+| `region` | `object \| null` | No | Region a bundle is scoped to |
+| `status` | `string \| null` | No | — |
+| `components` | `object[] \| null` | No | — |
+| `referencedPackageCount` | `number \| null` | No | Distinct packages currently including this bundle. Archiving detaches the bundle from all of them, so this is the number of packages that will lose it. |
+| `createdBy` | `object \| null` | No | Person who created or last updated the bundle |
+| `updatedBy` | `object \| null` | No | Person who created or last updated the bundle |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  id?: string | null,
+  sku?: {
+    id?: string | null,
+    mpn?: string | null,
+    productTitle?: string | null,
+    categoryCode?: string | null
+  } | null,
+  quantity?: number | null,
+  required?: boolean | null,
+  fulfillmentMode?: string | null,
+  warehouseCondition?: string | null,
+  sortOrder?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null,
+  surname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedBy full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null,
+  surname?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`bundles.get`
+
+Returns a bundle and its members for the authenticated organization. Returns 403 when bundles are not enabled for your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.bundles.get({ productGroupId: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productGroupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Bundle UUID |
+| `type` | `string \| null` | No | — |
+| `friendlyId` | `string \| null` | No | Human-friendly identifier (GRP-*) |
+| `name` | `string \| null` | No | Display name |
+| `description` | `string \| null` | No | Optional short description; null when unset |
+| `coverSkuId` | `string \| null` | No | Cover image SKU id (a current member); null when unset (default icon) |
+| `primaryCategoryCode` | `string \| null` | No | Catalog category code this bundle sits under in a package |
+| `region` | `object \| null` | No | Region a bundle is scoped to |
+| `status` | `string \| null` | No | — |
+| `components` | `object[] \| null` | No | — |
+| `referencedPackageCount` | `number \| null` | No | Distinct packages currently including this bundle. Archiving detaches the bundle from all of them, so this is the number of packages that will lose it. |
+| `createdBy` | `object \| null` | No | Person who created or last updated the bundle |
+| `updatedBy` | `object \| null` | No | Person who created or last updated the bundle |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  id?: string | null,
+  sku?: {
+    id?: string | null,
+    mpn?: string | null,
+    productTitle?: string | null,
+    categoryCode?: string | null
+  } | null,
+  quantity?: number | null,
+  required?: boolean | null,
+  fulfillmentMode?: string | null,
+  warehouseCondition?: string | null,
+  sortOrder?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null,
+  surname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedBy full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null,
+  surname?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bundles.list`
+
+Returns a paginated list of bundles (product groups of type BUNDLE) for the caller's organization. Returns 403 when bundles are not enabled for your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.bundles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `status` | `ACTIVE \| ARCHIVED` | No | — |
+| `regionId` | `string` | No | — |
+| `categoryCode` | `string` | No | — |
+| `fulfillmentMode` | `WAREHOUSE_ONLY \| WAREHOUSE_FIRST_THEN_PROCURE \| ALWAYS_PROCURE_NEW` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  friendlyId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  coverSkuId?: string | null,
+  primaryCategoryCode?: string | null,
+  region?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  status?: string | null,
+  components?: {
+    id?: string | null,
+    sku?: {
+      id?: string | null,
+      mpn?: string | null,
+      productTitle?: string | null,
+      categoryCode?: string | null
+    } | null,
+    quantity?: number | null,
+    required?: boolean | null,
+    fulfillmentMode?: string | null,
+    warehouseCondition?: string | null,
+    sortOrder?: number | null
+  }[] | null,
+  referencedPackageCount?: number | null,
+  createdBy?: {
+    id?: string | null,
+    forename?: string | null,
+    surname?: string | null
+  } | null,
+  updatedBy?: {
+    id?: string | null,
+    forename?: string | null,
+    surname?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`bundles.replace`
+
+Fully replaces bundle fields and members. Same validation rules as the admin UI. Returns 403 when bundles are not enabled for your organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.bundles.replace({
+	productGroupId: '9c3efafb-101b-4279-a080-74d9ca231598',
+	components: [{ fulfillmentMode: 'WAREHOUSE_ONLY', skuId: '9c3efafb-101b-4279-a080-74d9ca231598' }],
+	name: 'example',
+	regionId: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productGroupId` | `string` | Yes | — |
+| `name` | `string` | Yes | Display name |
+| `regionId` | `string` | Yes | Region UUID the bundle is scoped to |
+| `components` | `object[]` | Yes | Member SKU lines (at least one) |
+| `description` | `string` | No | Optional short description (max 120 characters). Null/omit keeps the stored value on update; an empty or blank string clears it. |
+| `coverSkuId` | `string` | No | Optional cover image: SKU id of a current member whose product image is used as the bundle cover. Must be one of the supplied member SKUs. Null/omit keeps the stored value on update; once set it can be replaced but not removed. |
+| `primaryCategoryCode` | `string` | No | Catalog category code this bundle sits under in a package. Valid codes are open-ended; list them via GET /api/v1/categories. Null/omit derives from members on create and keeps the stored value on update. Blank is rejected. |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  skuId: string,
+  quantity?: number,
+  required?: boolean,
+  fulfillmentMode: WAREHOUSE_ONLY | WAREHOUSE_FIRST_THEN_PROCURE | ALWAYS_PROCURE_NEW,
+  warehouseCondition?: NEW_ONLY | NEW_FIRST | USED_FIRST,
+  sortOrder?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Bundle UUID |
+| `type` | `string \| null` | No | — |
+| `friendlyId` | `string \| null` | No | Human-friendly identifier (GRP-*) |
+| `name` | `string \| null` | No | Display name |
+| `description` | `string \| null` | No | Optional short description; null when unset |
+| `coverSkuId` | `string \| null` | No | Cover image SKU id (a current member); null when unset (default icon) |
+| `primaryCategoryCode` | `string \| null` | No | Catalog category code this bundle sits under in a package |
+| `region` | `object \| null` | No | Region a bundle is scoped to |
+| `status` | `string \| null` | No | — |
+| `components` | `object[] \| null` | No | — |
+| `referencedPackageCount` | `number \| null` | No | Distinct packages currently including this bundle. Archiving detaches the bundle from all of them, so this is the number of packages that will lose it. |
+| `createdBy` | `object \| null` | No | Person who created or last updated the bundle |
+| `updatedBy` | `object \| null` | No | Person who created or last updated the bundle |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  id?: string | null,
+  sku?: {
+    id?: string | null,
+    mpn?: string | null,
+    productTitle?: string | null,
+    categoryCode?: string | null
+  } | null,
+  quantity?: number | null,
+  required?: boolean | null,
+  fulfillmentMode?: string | null,
+  warehouseCondition?: string | null,
+  sortOrder?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null,
+  surname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedBy full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null,
+  surname?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolve
+
+`bundles.resolve`
+
+Evaluates fulfillability for a bundle using the person's shipping country, the same order-time rules used when placing an order. Returns 403 when bundles are not enabled for your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.bundles.resolve({ productGroupId: '9c3efafb-101b-4279-a080-74d9ca231598', personId: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productGroupId` | `string` | Yes | — |
+| `personId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productGroupId` | `string \| null` | No | Bundle UUID |
+| `regionId` | `string \| null` | No | Region used for fulfillability |
+| `status` | `string \| null` | No | — |
+| `previewCopy` | `string \| null` | No | — |
+| `components` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  componentId?: string | null,
+  skuId?: string | null,
+  quantity?: number | null,
+  required?: boolean | null,
+  fulfillmentMode?: string | null,
+  warehouseCondition?: string | null,
+  sortOrder?: number | null,
+  status?: string | null,
+  source?: string | null,
+  warehouseQuantity?: number | null,
+  procurementQuantity?: number | null,
+  unfulfillableReason?: string | null,
+  previewCopy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,229 @@
+---
+title: "Rocket.Chat API: Livechat Slas"
+sidebarTitle: "Livechat Slas"
+description: "Rocket.Chat API reference for Livechat Slas: 5 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`livechatSlas.create`
+
+Create an SLA policy. Its name and due time must differ from the other policies. It needs a paid plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.livechatSlas.create({ name: 'Optimum', description: 'OPtimum SLA', dueTimeInMinutes: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the SLA policy. |
+| `description` | `string` | Yes | The SLA description. |
+| `dueTimeInMinutes` | `number` | Yes | The SLA due time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sla` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sla full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  dueTimeInMinutes?: number | null,
+  _id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`livechatSlas.get`
+
+Read one SLA policy. It needs a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatSlas.get({ slaId: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slaId` | `string` | Yes | The ID of the SLA. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `dueTimeInMinutes` | `number \| null` | No | — |
+| `_updatedAt` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`livechatSlas.list`
+
+List the SLA policies. It needs a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatSlas.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | The text with which you want to filter the result. |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `offset` | `number` | No | How many to skip, from the start |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sla` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sla full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  dueTimeInMinutes?: number | null,
+  _updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`livechatSlas.remove`
+
+Delete an SLA policy. Conversations with it lose their due time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatSlas.remove({ slaId: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slaId` | `string` | Yes | The ID of the SLA. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`livechatSlas.update`
+
+Change an SLA policy. Open conversations with it get the new due time. An unknown ID changes nothing and gives no error. It needs a paid plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.livechatSlas.update({
+	slaId: 'a1b2c3d4',
+	name: 'Fast',
+	description: 'For paying customers',
+	dueTimeInMinutes: 15,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slaId` | `string` | Yes | The ID of the SLA. |
+| `name` | `string` | Yes | The name of the SLA policy. |
+| `description` | `string` | Yes | The SLA description. |
+| `dueTimeInMinutes` | `number` | Yes | The SLA due time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sla` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sla full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  dueTimeInMinutes?: number | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

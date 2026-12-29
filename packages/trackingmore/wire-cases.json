@@ -1,0 +1,303 @@
+[
+  {
+    "id": "couriers.list",
+    "args": {},
+    "method": "GET",
+    "path": "/couriers/all",
+    "body": null,
+    "response": {
+      "meta": {
+        "code": 200
+      },
+      "data": [
+        {
+          "courier_name": "USPS",
+          "courier_code": "usps"
+        }
+      ]
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "List supported couriers and required tracking fields."
+  },
+  {
+    "id": "couriers.detect",
+    "args": {
+      "body": {
+        "tracking_number": "9400111899562537624656"
+      }
+    },
+    "method": "POST",
+    "path": "/couriers/detect",
+    "body": {
+      "tracking_number": "9400111899562537624656"
+    },
+    "response": {
+      "meta": {
+        "code": 200
+      },
+      "data": [
+        {
+          "courier_name": "USPS",
+          "courier_code": "usps"
+        }
+      ]
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Find couriers matching a tracking number."
+  },
+  {
+    "id": "trackings.create",
+    "args": {
+      "body": {
+        "tracking_number": "9400111899562537624656",
+        "courier_code": "usps",
+        "title": "Replacement parts"
+      }
+    },
+    "method": "POST",
+    "path": "/trackings/create",
+    "body": {
+      "tracking_number": "9400111899562537624656",
+      "courier_code": "usps",
+      "title": "Replacement parts"
+    },
+    "response": {
+      "meta": {
+        "code": 200
+      },
+      "data": {
+        "id": "a12bc3",
+        "tracking_number": "9400111899562537624656",
+        "courier_code": "usps",
+        "title": "Replacement parts"
+      }
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Start tracking a package. Costs one credit per new tracking number and courier combination."
+  },
+  {
+    "id": "trackings.batch",
+    "args": {
+      "body": [
+        {
+          "tracking_number": "9400111899562537624656",
+          "courier_code": "usps"
+        },
+        {
+          "tracking_number": "LX123456789CN",
+          "courier_code": "china-post"
+        }
+      ]
+    },
+    "method": "POST",
+    "path": "/trackings/batch",
+    "body": [
+      {
+        "tracking_number": "9400111899562537624656",
+        "courier_code": "usps"
+      },
+      {
+        "tracking_number": "LX123456789CN",
+        "courier_code": "china-post"
+      }
+    ],
+    "response": {
+      "meta": {
+        "code": 200
+      },
+      "data": {
+        "success": [
+          {
+            "id": "a12bc3",
+            "tracking_number": "9400111899562537624656",
+            "courier_code": "usps",
+            "title": null
+          }
+        ],
+        "error": [
+          {
+            "tracking_number": "LX123456789CN",
+            "courier_code": "china-post",
+            "errorCode": 4101
+          }
+        ]
+      }
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Register up to 40 packages at one credit per new pair. Inspect the error array for partial failures."
+  },
+  {
+    "id": "trackings.list",
+    "args": {
+      "tracking_numbers": "9400111899562537624656",
+      "items_amount": 20,
+      "pages_amount": 1
+    },
+    "method": "GET",
+    "path": "/trackings/get?tracking_numbers=9400111899562537624656&items_amount=20&pages_amount=1",
+    "body": null,
+    "response": {
+      "meta": {
+        "code": 200
+      },
+      "data": [
+        {
+          "id": "a12bc3",
+          "tracking_number": "9400111899562537624656",
+          "courier_code": "usps",
+          "title": "Replacement parts"
+        }
+      ]
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "List tracking results. Separate up to 40 tracking numbers with commas."
+  },
+  {
+    "id": "trackings.update",
+    "args": {
+      "id": "a12bc3",
+      "body": {
+        "order_number": "ORD-21"
+      }
+    },
+    "method": "PUT",
+    "path": "/trackings/update/a12bc3",
+    "body": {
+      "order_number": "ORD-21"
+    },
+    "response": {
+      "meta": {
+        "code": 200
+      },
+      "data": {
+        "id": "a12bc3",
+        "tracking_number": "9400111899562537624656",
+        "courier_code": "usps"
+      }
+    },
+    "status": 200,
+    "risk": "write",
+    "desc": "Update order metadata for a tracking."
+  },
+  {
+    "id": "trackings.delete",
+    "args": {
+      "id": "a12bc3"
+    },
+    "method": "DELETE",
+    "path": "/trackings/delete/a12bc3",
+    "body": null,
+    "response": {
+      "meta": {
+        "code": 200
+      },
+      "data": {
+        "id": "a12bc3",
+        "tracking_number": "9400111899562537624656",
+        "courier_code": "usps"
+      }
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Permanently delete a tracking. Re-registering costs one credit."
+  },
+  {
+    "id": "trackings.retrack",
+    "args": {
+      "id": "a12bc3"
+    },
+    "method": "POST",
+    "path": "/trackings/retrack/a12bc3",
+    "body": null,
+    "response": {
+      "meta": {
+        "code": 200
+      },
+      "data": {
+        "id": "a12bc3",
+        "tracking_number": "9400111899562537624656",
+        "courier_code": "usps"
+      }
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Resume an expired tracking. Check your credit balance before resubmitting."
+  },
+  {
+    "id": "airlines.list",
+    "args": {},
+    "method": "GET",
+    "path": "/awb/airlines",
+    "body": null,
+    "response": {
+      "meta": {
+        "code": 200
+      },
+      "data": [
+        {
+          "airline_name": "American Airlines",
+          "airline_three_digit_code": "001"
+        }
+      ]
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "List airlines and cargo prefixes."
+  },
+  {
+    "id": "waybills.create",
+    "args": {
+      "body": {
+        "awb_number": "071-32830041"
+      }
+    },
+    "method": "POST",
+    "path": "/awb",
+    "body": {
+      "awb_number": "071-32830041"
+    },
+    "response": {
+      "meta": {
+        "code": 200
+      },
+      "data": {
+        "awb_number": "071-32830041",
+        "awb_status": "Delivered"
+      }
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Create and track an air waybill for 50 credits."
+  },
+  {
+    "id": "waybills.get",
+    "args": {
+      "awb_numbers": "071-32830041"
+    },
+    "method": "GET",
+    "path": "/awb/get?awb_numbers=071-32830041",
+    "body": null,
+    "response": {
+      "meta": {
+        "code": 200
+      },
+      "data": {
+        "success": [
+          {
+            "awb_number": "071-32830041",
+            "awb_status": "Delivered"
+          }
+        ],
+        "error": []
+      }
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Look up a registered air waybill."
+  }
+]

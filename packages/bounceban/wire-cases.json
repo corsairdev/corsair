@@ -1,0 +1,264 @@
+[
+  {
+    "id": "account.get",
+    "args": {},
+    "url": "https://api.bounceban.com/v1/account",
+    "response": {
+      "owner_email": "owner@example.org",
+      "available_credits": 123,
+      "rate_limit": [
+        {
+          "api": "/account",
+          "limit": "5 per second"
+        }
+      ]
+    },
+    "method": "GET",
+    "headers": {
+      "authorization": "stored-fixture"
+    },
+    "risk": "read",
+    "file": false
+  },
+  {
+    "id": "email.check",
+    "args": {
+      "email": "reader@example.org"
+    },
+    "url": "https://api.bounceban.com/v1/check?email=reader%40example.org",
+    "response": {
+      "status": "success",
+      "domain_type": "work",
+      "username_type": "personal",
+      "syntax_valid": true,
+      "credits_consumed": 1,
+      "credits_remaining": 10
+    },
+    "method": "GET",
+    "headers": {
+      "authorization": "stored-fixture"
+    },
+    "risk": "read",
+    "file": false
+  },
+  {
+    "id": "email.verify",
+    "args": {
+      "email": "reader@example.org",
+      "mode": "deepverify",
+      "disable_catchall_verify": "0"
+    },
+    "url": "https://api.bounceban.com/v1/verify/single?email=reader%40example.org&mode=deepverify&disable_catchall_verify=0",
+    "response": {
+      "id": "single123",
+      "status": "verifying",
+      "try_again_at": 1800000000
+    },
+    "method": "GET",
+    "headers": {
+      "authorization": "stored-fixture"
+    },
+    "risk": "read",
+    "file": false
+  },
+  {
+    "id": "email.getResult",
+    "args": {
+      "id": "single123"
+    },
+    "url": "https://api.bounceban.com/v1/verify/single/status?id=single123",
+    "response": {
+      "status": "success",
+      "email": "reader@example.org",
+      "result": "deliverable",
+      "score": 99,
+      "is_disposable": false,
+      "is_accept_all": false,
+      "is_role": false,
+      "is_free": false,
+      "mx_records": ["mx.example.org"],
+      "smtp_provider": "Example",
+      "verify_at": "2026-03-04T12:00:00.000Z",
+      "id": "single123",
+      "credits_consumed": 1,
+      "credits_remaining": 2
+    },
+    "method": "GET",
+    "headers": {
+      "authorization": "stored-fixture"
+    },
+    "risk": "read",
+    "file": false
+  },
+  {
+    "id": "bulk.create",
+    "args": {
+      "emails": ["reader@example.org"],
+      "name": "Contacts",
+      "mode": "regular",
+      "greylisting_bypass": "robust",
+      "disable_catchall_verify": "1"
+    },
+    "url": "https://api.bounceban.com/v1/verify/bulk",
+    "response": {
+      "id": "batch123",
+      "credits_remaining": 123
+    },
+    "method": "POST",
+    "headers": {
+      "authorization": "stored-fixture",
+      "content-type": "application/json"
+    },
+    "risk": "destructive",
+    "file": false,
+    "body": "{\"emails\":[\"reader@example.org\"],\"name\":\"Contacts\",\"mode\":\"regular\",\"greylisting_bypass\":\"robust\",\"disable_catchall_verify\":\"1\"}"
+  },
+  {
+    "id": "bulk.upload",
+    "args": {
+      "filename": "readers.csv",
+      "content": "reader@example.org",
+      "name": "Readers",
+      "email_column": 0
+    },
+    "url": "https://api.bounceban.com/v1/verify/bulk/file",
+    "response": {
+      "id": "batch123",
+      "credits_remaining": 123
+    },
+    "method": "POST",
+    "headers": {
+      "authorization": "stored-fixture"
+    },
+    "risk": "destructive",
+    "file": true
+  },
+  {
+    "id": "bulk.getStatus",
+    "args": {
+      "id": "batch123"
+    },
+    "url": "https://api.bounceban.com/v1/verify/bulk/status?id=batch123",
+    "response": {
+      "id": "batch123",
+      "status": "finished",
+      "total_count": 1,
+      "deliverable_count": 1,
+      "credits_consumed": 1
+    },
+    "method": "GET",
+    "headers": {
+      "authorization": "stored-fixture"
+    },
+    "risk": "read",
+    "file": false
+  },
+  {
+    "id": "bulk.getResults",
+    "args": {
+      "id": "batch123",
+      "emails": ["reader@example.org"]
+    },
+    "url": "https://api.bounceban.com/v1/verify/bulk/emails",
+    "response": {
+      "result": "ok",
+      "items": [
+        {
+          "status": "success",
+          "email": "reader@example.org",
+          "result": "deliverable",
+          "score": 99,
+          "is_disposable": false,
+          "is_accept_all": false,
+          "is_role": false,
+          "is_free": false,
+          "mx_records": ["mx.example.org"],
+          "smtp_provider": "Example",
+          "verify_at": "2026-03-04T12:00:00.000Z"
+        }
+      ]
+    },
+    "method": "POST",
+    "headers": {
+      "authorization": "stored-fixture",
+      "content-type": "application/json"
+    },
+    "risk": "read",
+    "file": false,
+    "body": "{\"id\":\"batch123\",\"emails\":[\"reader@example.org\"]}"
+  },
+  {
+    "id": "bulk.listResults",
+    "args": {
+      "id": "batch123",
+      "state": "deliverable",
+      "cursor": "page+2",
+      "page_size": 100
+    },
+    "url": "https://api.bounceban.com/v1/verify/bulk/dump?id=batch123&state=deliverable&cursor=page%2B2&page_size=100",
+    "response": {
+      "result": "ok",
+      "items": [
+        {
+          "status": "success",
+          "email": "reader@example.org",
+          "result": "deliverable",
+          "score": 99,
+          "is_disposable": false,
+          "is_accept_all": false,
+          "is_role": false,
+          "is_free": false,
+          "mx_records": ["mx.example.org"],
+          "smtp_provider": "Example",
+          "verify_at": "2026-03-04T12:00:00.000Z"
+        }
+      ],
+      "cursor": null
+    },
+    "method": "GET",
+    "headers": {
+      "authorization": "stored-fixture"
+    },
+    "risk": "read",
+    "file": false
+  },
+  {
+    "id": "bulk.stop",
+    "args": {
+      "id": "batch123"
+    },
+    "url": "https://api.bounceban.com/v1/verify/bulk/stop",
+    "response": {
+      "id": "batch123",
+      "result": "ok",
+      "status": "verifying",
+      "stopped": true
+    },
+    "method": "POST",
+    "headers": {
+      "authorization": "stored-fixture",
+      "content-type": "application/json"
+    },
+    "risk": "destructive",
+    "file": false,
+    "body": "{\"id\":\"batch123\"}"
+  },
+  {
+    "id": "bulk.delete",
+    "args": {
+      "id": "batch123"
+    },
+    "url": "https://api.bounceban.com/v1/verify/bulk/destroy",
+    "response": {
+      "result": "ok"
+    },
+    "method": "POST",
+    "headers": {
+      "authorization": "stored-fixture",
+      "content-type": "application/json"
+    },
+    "risk": "destructive",
+    "file": false,
+    "body": "{\"id\":\"batch123\"}"
+  }
+]

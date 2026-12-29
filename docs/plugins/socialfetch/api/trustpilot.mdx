@@ -1,0 +1,344 @@
+---
+title: "Social Fetch API: Trustpilot"
+sidebarTitle: "Trustpilot"
+description: "Social Fetch API reference for Trustpilot: 3 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBusiness
+
+`trustpilot.getBusiness`
+
+Get a business's Trustpilot profile by domain. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.trustpilot.getBusiness({ domain: 'www.amazon.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The business's Trustpilot domain, e.g. `www.amazon.com` (`domain` in search results), or its Trustpilot page URL. Trustpilot moves a domain to the form it lists, so `amazon.com` answers as `www.amazon.com`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  domain?: string | null,
+  business?: {
+    id?: string | null,
+    domain?: string | null,
+    name?: string | null,
+    url?: string | null,
+    logoUrl?: string | null,
+    trustScore?: number | null,
+    stars?: number | null,
+    reviewCount?: number | null,
+    websiteUrl?: string | null,
+    description?: string | null,
+    reviewCountLast12Months?: number | null,
+    ratingDistribution?: {
+      one?: number | null,
+      two?: number | null,
+      three?: number | null,
+      four?: number | null,
+      five?: number | null
+    } | null,
+    languages?: {
+      code?: string | null,
+      name?: string | null,
+      reviewCount?: number | null
+    }[] | null,
+    categories?: {
+      id?: string | null,
+      name?: string | null,
+      isPrimary?: boolean | null
+    }[] | null,
+    countryCode?: string | null,
+    contact?: {
+      address?: string | null,
+      city?: string | null,
+      zipCode?: string | null,
+      country?: string | null,
+      email?: string | null,
+      phone?: string | null
+    } | null,
+    isClaimed?: boolean | null,
+    claimedAt?: string | null,
+    isClosed?: boolean | null,
+    isTemporarilyClosed?: boolean | null,
+    isCollectingReviews?: boolean | null,
+    verification?: {
+      identity?: boolean | null,
+      paymentMethod?: boolean | null,
+      google?: boolean | null
+    } | null,
+    replyBehavior?: {
+      replyPercentage?: number | null,
+      averageDaysToReply?: number | null,
+      negativeReviewCount?: number | null,
+      negativeReviewsRepliedCount?: number | null,
+      lastReplyToNegativeReviewAt?: string | null
+    } | null,
+    alerts?: string[] | null,
+    reviewSummary?: string | null,
+    topics?: {
+      id?: string | null,
+      name?: string | null,
+      summary?: string | null
+    }[] | null,
+    similarBusinesses?: {
+      id?: string | null,
+      domain?: string | null,
+      name?: string | null,
+      url?: string | null,
+      logoUrl?: string | null,
+      trustScore?: number | null,
+      stars?: number | null,
+      reviewCount?: number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBusinessReviews
+
+`trustpilot.listBusinessReviews`
+
+List a business's Trustpilot reviews. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.trustpilot.listBusinessReviews({ domain: 'www.revolut.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The business's Trustpilot domain, e.g. `www.amazon.com` (`domain` in search results), or its Trustpilot page URL. Trustpilot moves a domain to the form it lists, so `amazon.com` answers as `www.amazon.com`. |
+| `sort` | `recency \| relevance` | No | `recency` (default): newest first. `relevance`: the order the site shows first. |
+| `language` | `string` | No | Only reviews written in this language, e.g. `en` or `de`. Omit for every language. The business endpoint's `languages` lists the codes with counts. |
+| `stars` | `number[] \| string` | No | Only reviews with these star ratings, e.g. `5` or `1,2`. Omit for every rating. |
+| `date` | `last30days \| last3months \| last6months \| last12months` | No | Only reviews from this period: `last30days`, `last3months`, `last6months` or `last12months`. Omit for all time. |
+| `query` | `string` | No | Only reviews that mention this text, e.g. `refund`. |
+| `topic` | `string` | No | Only reviews about this topic, e.g. `delivery_service`: an `id` from the business endpoint's `topics`. |
+| `verified` | `boolean` | No | `true`: only reviews Trustpilot verified as from a real customer. |
+| `withReplies` | `boolean` | No | `true`: only reviews the business replied to. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. It only works with the same parameters. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  domain?: string | null,
+  businessId?: string | null,
+  businessName?: string | null,
+  totalResults?: number | null,
+  reviews?: {
+    id?: string | null,
+    url?: string | null,
+    title?: string | null,
+    text?: string | null,
+    rating?: number | null,
+    language?: string | null,
+    publishedAt?: string | null,
+    experiencedAt?: string | null,
+    updatedAt?: string | null,
+    likes?: number | null,
+    isVerified?: boolean | null,
+    verificationLevel?: string | null,
+    source?: string | null,
+    author?: {
+      id?: string | null,
+      name?: string | null,
+      countryCode?: string | null,
+      reviewCount?: number | null,
+      imageUrl?: string | null,
+      isVerified?: boolean | null
+    } | null,
+    reply?: {
+      text?: string | null,
+      publishedAt?: string | null,
+      updatedAt?: string | null
+    } | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchBusinesses
+
+`trustpilot.searchBusinesses`
+
+Search Trustpilot for businesses by name or keyword. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.trustpilot.searchBusinesses({ query: 'coffee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Business name or keyword, e.g. `coffee` or `nike`, up to 100 characters. A domain such as `amazon.com` answers with that business. |
+| `minTrustScore` | `3 \| 4 \| 4.5` | No | Only businesses with at least this TrustScore: `3`, `4` or `4.5`. |
+| `minReviews` | `25 \| 50 \| 100 \| 250 \| 500` | No | Only businesses with at least this many reviews: `25`, `50`, `100`, `250` or `500`. |
+| `claimed` | `boolean` | No | `true`: only businesses that have claimed their profile. |
+| `location` | `string` | No | Only businesses in this place, e.g. `London`. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. It only works with the same parameters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  query?: string | null,
+  totalResults?: number | null,
+  businesses?: {
+    id?: string | null,
+    domain?: string | null,
+    name?: string | null,
+    url?: string | null,
+    logoUrl?: string | null,
+    trustScore?: number | null,
+    stars?: number | null,
+    reviewCount?: number | null,
+    websiteUrl?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    location?: {
+      address?: string | null,
+      city?: string | null,
+      zipCode?: string | null,
+      country?: string | null
+    } | null,
+    categories?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    isRecommended?: boolean | null
+  }[] | null,
+  categories?: {
+    id?: string | null,
+    name?: string | null,
+    parentName?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

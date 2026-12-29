@@ -1,0 +1,710 @@
+---
+title: "Dotdigital API: Conversations"
+sidebarTitle: "Conversations"
+description: "Dotdigital API reference for Conversations: 12 `dotdigital.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addParticipants
+
+`conversations.addParticipants`
+
+Give profiles access to a conversation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.conversations.addParticipants({
+	conversationId: 'support-1',
+	participants: [{ id: 'alex', role: 'participant' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| number` | Yes | The id of the conversation |
+| `participants` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  id: string | number,
+  role?: owner | participant
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`conversations.create`
+
+Create a conversation. It can be public, and its participants get access at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.conversations.create({
+	id: 'support-1',
+	name: 'Support',
+	roles: {
+		owner: { canSend: true, canAddParticipants: true, canRemoveParticipants: true },
+		participant: { canSend: true, canAddParticipants: false, canRemoveParticipants: false },
+	},
+	isPublic: false,
+	participants: [{ id: 'alex', role: 'owner' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The unique identifier of the conversation |
+| `name` | `string` | Yes | The name of the conversation |
+| `description` | `string` | No | The description of the conversation |
+| `roles` | `object` | Yes | Describes the roles belonging to the conversation |
+| `isPublic` | `boolean` | Yes | Determines whether the conversation is publically visible |
+| `participants` | `object[]` | No | — |
+| `messageScope` | `a2p \| p2p` | No | Indicates if a conversation is A2P or P2P |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  owner: {
+    canSend: boolean,
+    canAddParticipants: boolean,
+    canRemoveParticipants: boolean
+  },
+  participant: {
+    canSend: boolean,
+    canAddParticipants: boolean,
+    canRemoveParticipants: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  id: string | number,
+  role?: owner | participant
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `description` | `string \| number \| boolean \| null` | No | — |
+| `roles` | `object \| null` | No | — |
+| `isPublic` | `boolean \| number \| string \| null` | No | — |
+| `messageScope` | `string \| number \| boolean \| null` | No | — |
+| `_createdOn` | `string \| number \| boolean \| null` | No | — |
+| `_createdBy` | `string \| number \| boolean \| null` | No | — |
+| `_updatedOn` | `string \| number \| boolean \| null` | No | — |
+| `_updatedBy` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  owner?: {
+    canSend?: boolean | number | string | null,
+    canAddParticipants?: boolean | number | string | null,
+    canRemoveParticipants?: boolean | number | string | null
+  } | null,
+  participant?: {
+    canSend?: boolean | number | string | null,
+    canAddParticipants?: boolean | number | string | null,
+    canRemoveParticipants?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`conversations.delete`
+
+Delete a conversation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.conversations.delete({ conversationId: 'support-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| number` | Yes | The id of the conversation |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`conversations.get`
+
+Get a conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.conversations.get({ conversationId: 'support-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| number` | Yes | The id of the conversation |
+| `includeDeleted` | `boolean` | No | Indicates whether deleted conversations should be returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `description` | `string \| number \| boolean \| null` | No | — |
+| `roles` | `object \| null` | No | — |
+| `isPublic` | `boolean \| number \| string \| null` | No | — |
+| `messageScope` | `string \| number \| boolean \| null` | No | — |
+| `_createdOn` | `string \| number \| boolean \| null` | No | — |
+| `_createdBy` | `string \| number \| boolean \| null` | No | — |
+| `_updatedOn` | `string \| number \| boolean \| null` | No | — |
+| `_updatedBy` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  owner?: {
+    canSend?: boolean | number | string | null,
+    canAddParticipants?: boolean | number | string | null,
+    canRemoveParticipants?: boolean | number | string | null
+  } | null,
+  participant?: {
+    canSend?: boolean | number | string | null,
+    canAddParticipants?: boolean | number | string | null,
+    canRemoveParticipants?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+List App Messaging conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.conversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `public \| participant` | No | Defines the scope of the conversations to be returned - either all public conversations, |
+| `profileId` | `string \| number` | No | Indicates whether only conversations the profile is a participant of should be returned |
+| `includeDeleted` | `boolean` | No | Indicates whether deleted conversations should be returned |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  roles?: {
+    owner?: {
+      canSend?: boolean | number | string | null,
+      canAddParticipants?: boolean | number | string | null,
+      canRemoveParticipants?: boolean | number | string | null
+    } | null,
+    participant?: {
+      canSend?: boolean | number | string | null,
+      canAddParticipants?: boolean | number | string | null,
+      canRemoveParticipants?: boolean | number | string | null
+    } | null
+  } | null,
+  isPublic?: boolean | number | string | null,
+  participantCount?: number | string | null,
+  latestSentEventId?: string | number | null,
+  messageScope?: string | number | boolean | null,
+  _createdOn?: string | number | boolean | null,
+  _createdBy?: string | number | boolean | null,
+  _updatedOn?: string | number | boolean | null,
+  _updatedBy?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`conversations.listEvents`
+
+List a conversation's events in order.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.conversations.listEvents({ conversationId: 'support-1', from: 0, limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| number` | Yes | The id of the conversation |
+| `from` | `number` | Yes | The event id to start from |
+| `limit` | `number` | Yes | The number of events to read forward |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  data?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMessages
+
+`conversations.listMessages`
+
+List a conversation's messages, newest events first.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.conversations.listMessages({ conversationId: 'support-1', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| number` | Yes | The id of the conversation |
+| `from` | `number` | No | The event id to work backwards from |
+| `limit` | `number` | Yes | The number of messages to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `earliestEventId` | `string \| number \| null` | No | — |
+| `latestEventId` | `string \| number \| null` | No | — |
+| `messages` | `object[]` | Yes | — |
+| `orphanedEvents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | number | null,
+  sentEventId?: string | number | null,
+  metadata?: Record<string, any> | null,
+  context?: {
+    from?: {
+      id?: string | number | null,
+      name?: string | number | boolean | null,
+      avatarUrl?: string | number | boolean | null
+    } | null,
+    conversationId?: string | number | null,
+    sentBy?: string | number | boolean | null,
+    sentOn?: string | number | boolean | null,
+    scope?: string | number | boolean | null,
+    direction?: string | number | boolean | null
+  } | null,
+  parts?: {
+    name?: string | number | boolean | null,
+    type?: string | number | boolean | null,
+    url?: string | number | boolean | null,
+    data?: string | number | boolean | null,
+    size?: number | string | null
+  }[] | null,
+  statusUpdates?: Record<string, any> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="orphanedEvents full type">
+
+```text
+{
+  id?: string | number | null,
+  data?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listParticipants
+
+`conversations.listParticipants`
+
+List who is in a conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.conversations.listParticipants({ conversationId: 'support-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| number` | Yes | The id of the conversation |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  role?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markMessages
+
+`conversations.markMessages`
+
+Mark a conversation's messages as delivered or read.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.conversations.markMessages({
+	conversationId: 'support-1',
+	updates: [{
+		messageIds: ['e5da0d77-7249-4d18-886d-c2d3b1126a50'],
+		status: 'read',
+		timestamp: '2026-11-04T12:00:00Z',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| number` | Yes | The id of the conversation |
+| `updates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  messageIds: (string | number)[],
+  status: delivered | read,
+  timestamp: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeParticipants
+
+`conversations.removeParticipants`
+
+Remove profiles from a conversation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.conversations.removeParticipants({
+	conversationId: 'support-1',
+	id: ['alex', 'sam'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| number` | Yes | The id of the conversation |
+| `id` | `(string \| number)[]` | Yes | The profile ids of participants to remove from the conversation |
+
+
+
+**Output:** `null`
+
+
+---
+
+## sendMessage
+
+`conversations.sendMessage`
+
+Send a message to a conversation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.conversations.sendMessage({
+	conversationId: 'support-1',
+	parts: [{ name: 'body', type: 'text/plain', data: 'How can we help?' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| number` | Yes | The id of the conversation |
+| `from` | `object` | No | Set of identifiers for the message sender. |
+| `metadata` | `Record<string, any>` | No | Custom metadata relating to the message |
+| `parts` | `object[]` | Yes | — |
+| `alert` | `object` | No | Details of the alert to be displayed on receipt of the message |
+| `direction` | `inbound \| outbound` | No | Indicates the direction of the message (only applicable to a2p messages) |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  profileId: string | number,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="parts full type">
+
+```text
+{
+  name?: string,
+  type?: string,
+  url?: string,
+  data?: string,
+  size?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="alert full type">
+
+```text
+{
+  title?: string,
+  body?: string,
+  platforms?: {
+    apns?: {
+      badge?: number,
+      sound?: string,
+      alert?: string,
+      payload?: Record<string, any>
+    },
+    fcm?: {
+      collapse_key?: string,
+      data?: Record<string, any>,
+      notification?: {
+        title?: string,
+        body?: string,
+        icon?: string
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `eventId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`conversations.update`
+
+Change a conversation, including what its roles may do. Send every value you want to keep, since one you leave out can be reset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.conversations.update({
+	conversationId: 'support-1',
+	name: 'Support',
+	roles: {
+		owner: { canSend: true, canAddParticipants: true, canRemoveParticipants: true },
+		participant: { canSend: true, canAddParticipants: false, canRemoveParticipants: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| number` | Yes | The id of the conversation |
+| `name` | `string` | Yes | The name of the conversation |
+| `description` | `string` | No | The description of the conversation |
+| `roles` | `object` | Yes | Describes the roles belonging to the conversation |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  owner: {
+    canSend: boolean,
+    canAddParticipants: boolean,
+    canRemoveParticipants: boolean
+  },
+  participant: {
+    canSend: boolean,
+    canAddParticipants: boolean,
+    canRemoveParticipants: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `description` | `string \| number \| boolean \| null` | No | — |
+| `roles` | `object \| null` | No | — |
+| `isPublic` | `boolean \| number \| string \| null` | No | — |
+| `messageScope` | `string \| number \| boolean \| null` | No | — |
+| `_createdOn` | `string \| number \| boolean \| null` | No | — |
+| `_createdBy` | `string \| number \| boolean \| null` | No | — |
+| `_updatedOn` | `string \| number \| boolean \| null` | No | — |
+| `_updatedBy` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  owner?: {
+    canSend?: boolean | number | string | null,
+    canAddParticipants?: boolean | number | string | null,
+    canRemoveParticipants?: boolean | number | string | null
+  } | null,
+  participant?: {
+    canSend?: boolean | number | string | null,
+    canAddParticipants?: boolean | number | string | null,
+    canRemoveParticipants?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

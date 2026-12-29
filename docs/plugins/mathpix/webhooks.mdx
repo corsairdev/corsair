@@ -1,0 +1,236 @@
+---
+title: "Mathpix webhooks"
+sidebarTitle: "Webhooks"
+description: "Mathpix incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Mathpix plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/mathpix/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `file`
+  - `completed` (`file.completed`)
+  - `error` (`file.error`)
+- `job`
+  - `completed` (`job.completed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## File
+
+### Completed
+
+`file.completed`
+
+Self-hosted SDK only. A document and its requested formats have finished. Check individual format states before downloading.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+| `job_id` | `string` | No | — |
+| `custom_id` | `string` | No | — |
+| `event` | `file.completed` | Yes | — |
+| `status` | `completed` | Yes | — |
+| `num_pages` | `number` | No | — |
+| `num_pages_completed` | `number` | No | — |
+| `formats` | `Record<string, string>` | No | — |
+| `destination_uri` | `string` | No | — |
+| `destination_basename` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  file_id: string,
+  job_id?: string,
+  custom_id?: string,
+  event: file.completed,
+  status: completed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mathpix({
+    webhookHooks: {
+        file: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Error
+
+`file.error`
+
+Self-hosted SDK only. OCR failed for a document. Look up the file ID for details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+| `job_id` | `string` | No | — |
+| `custom_id` | `string` | No | — |
+| `event` | `file.error` | Yes | — |
+| `status` | `error` | Yes | — |
+| `error` | `string` | No | — |
+| `num_pages` | `number` | No | — |
+| `num_pages_completed` | `number` | No | — |
+| `error_info` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="error_info full type">
+
+```text
+{
+  id: string,
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  file_id: string,
+  job_id?: string,
+  custom_id?: string,
+  event: file.error,
+  status: error,
+  error?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mathpix({
+    webhookHooks: {
+        file: {
+            error: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Job
+
+### Completed
+
+`job.completed`
+
+Self-hosted SDK only. A finalized batch finished. Inspect jobs.get for failure counts.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `job.completed` | Yes | — |
+| `job_id` | `string` | Yes | — |
+| `status` | `completed` | Yes | — |
+| `file_count` | `number` | No | — |
+| `files_completed` | `number` | No | — |
+| `files_errored` | `number` | No | — |
+| `num_pages_sent` | `number` | No | — |
+| `num_pages_completed` | `number` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: job.completed,
+  job_id: string,
+  status: completed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+mathpix({
+    webhookHooks: {
+        job: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

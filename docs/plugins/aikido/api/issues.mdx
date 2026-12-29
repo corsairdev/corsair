@@ -1,0 +1,1095 @@
+---
+title: "Aikido Security API: Issues"
+sidebarTitle: "Issues"
+description: "Aikido Security API reference for Issues: 22 `aikido.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aikido Security API reference](/plugins/aikido/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNoteToIssueGroup
+
+`issues.addNoteToIssueGroup`
+
+Add note to issue group Requires issues:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.issues.addNoteToIssueGroup({
+	issue_group_id: 1,
+	body: { note: 'Note added via public API', cve_id: 'CVE-2025-12345' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_group_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  note: string,
+  cve_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## adjustGroupSeverity
+
+`issues.adjustGroupSeverity`
+
+Adjust severity of an issue group to 'critical', 'high', 'medium' or 'low' Requires issues:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.issues.adjustGroupSeverity({
+	issue_group_id: 1,
+	body: { adjusted_severity: 'medium', reason: 'Not too harmful' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_group_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  adjusted_severity: string,
+  reason: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## adjustSeverity
+
+`issues.adjustSeverity`
+
+Adjust severity of a single issue to 'critical', 'high', 'medium' or 'low' Requires issues:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.issues.adjustSeverity({
+	issue_id: 1,
+	body: { adjusted_severity: 'medium', reason: 'Not too harmful' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  adjusted_severity: string,
+  reason: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## counts
+
+`issues.counts`
+
+Returns the total number of open issues Requires issues:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.issues.counts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_code_repo_id` | `number \| string` | No | — |
+| `filter_external_code_repo_id` | `number \| string` | No | — |
+| `filter_code_repo_name` | `string` | No | — |
+| `filter_container_repo_id` | `number \| string` | No | — |
+| `filter_team_id` | `number \| string` | No | — |
+| `since_timestamp` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issues` | `Record<string, JsonValue>` | Yes | — |
+| `issue_groups` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## export
+
+`issues.export`
+
+Returns a list of all issues (open, ignored, snoozed, closed,..) in your account in JSON or CSV format Requires issues:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.issues.export({ format: 'json', page: 0, per_page: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `json \| csv` | No | — |
+| `filter_status` | `string` | No | — |
+| `filter_team_id` | `number \| string` | No | — |
+| `filter_issue_group_id` | `number \| string` | No | — |
+| `filter_code_repo_id` | `number \| string` | No | — |
+| `filter_code_repo_name` | `string` | No | — |
+| `filter_container_repo_id` | `number \| string` | No | — |
+| `filter_container_repo_name` | `string` | No | — |
+| `filter_container_repo_ids` | `string` | No | — |
+| `filter_domain_id` | `number \| string` | No | — |
+| `filter_virtual_machine_id` | `number \| string` | No | — |
+| `filter_issue_type` | `string` | No | — |
+| `filter_assessment_id` | `number \| string` | No | — |
+| `filter_cve_id` | `number \| string` | No | — |
+| `filter_severities` | `string` | No | — |
+| `sla_remediate_by_after` | `number` | No | — |
+| `sla_remediate_by_before` | `number` | No | — |
+| `filter_language` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  group_id?: number | string | null,
+  status?: string | null,
+  severity?: string | null,
+  severity_score?: number | null,
+  type?: string | null
+}[] | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`issues.get`
+
+Returns the details of a single issue Requires issues:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.issues.get({ issue_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `number \| string` | Yes | — |
+| `include_epss_score` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `group_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `severity` | `string \| null` | No | — |
+| `severity_score` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+## getCveExploitability
+
+`issues.getCveExploitability`
+
+Read existing CVE triage decisions and severity changes for an issue. Requires issues:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.issues.getCveExploitability({ issue_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cve_exploitability_results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cve_exploitability_results full type">
+
+```text
+{
+  issue_id: number | string,
+  cve_id?: string | null,
+  proposed_action?: string | null,
+  action_executed?: boolean,
+  target_severity?: string | null,
+  from_severity?: string | null,
+  created_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCveExploitabilityBulk
+
+`issues.getCveExploitabilityBulk`
+
+Read existing CVE triage decisions and severity changes for up to 100 issues. Requires issues:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.issues.getCveExploitabilityBulk({
+	issue_ids: [1, 2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_ids` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cve_exploitability_results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cve_exploitability_results full type">
+
+```text
+{
+  issue_id: number | string,
+  cve_id?: string | null,
+  proposed_action?: string | null,
+  action_executed?: boolean,
+  target_severity?: string | null,
+  from_severity?: string | null,
+  created_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIssueGroupDetails
+
+`issues.getIssueGroupDetails`
+
+Returns the details of an issue group Requires issues:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.issues.getIssueGroupDetails({ issue_group_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_group_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locations` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## getMany
+
+`issues.getMany`
+
+Returns the details of multiple issues. This feature needs to be enabled by Aikido support before it can be used. Requires issues:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.issues.getMany({ issue_ids: '1,2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_ids` | `string \| (number \| string)[]` | Yes | — |
+| `include_epss_score` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  group_id?: number | string | null,
+  status?: string | null,
+  severity?: string | null,
+  severity_score?: number | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getReachability
+
+`issues.getReachability`
+
+Read existing package reachability evidence for an issue. Requires issues:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.issues.getReachability({ issue_id: 1, include_dev_deps: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `number \| string` | Yes | — |
+| `include_dev_deps` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  package_name?: string | null,
+  package_version?: string | null,
+  files?: {
+    file_path: string,
+    line_numbers: number[]
+  }[] | null
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## ignoreIssue
+
+`issues.ignoreIssue`
+
+Ignore an issue Requires issues:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.issues.ignoreIssue({
+	issue_id: 1,
+	body: { reason: 'issue is not relevant here', apply_for_all_tags: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason?: string,
+  apply_for_all_tags?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## ignoreIssueGroup
+
+`issues.ignoreIssueGroup`
+
+Ignore an issue group Requires issues:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.issues.ignoreIssueGroup({
+	issue_group_id: 1,
+	body: { reason: 'issue is not relevant here' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_group_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNotesForIssueGroup
+
+`issues.listNotesForIssueGroup`
+
+List notes for an issue group Requires issues:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.issues.listNotesForIssueGroup({ issue_group_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_group_id` | `number \| string` | Yes | — |
+| `include_personal_notes` | `boolean` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  name?: string | null
+}[] | {
+  id: number | string,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOpenGroups
+
+`issues.listOpenGroups`
+
+Returns a list of all the open issue groups in your account, as seen in the feed. Follow nextPage even when data contains fewer rows than requested. Requires issues:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.issues.listOpenGroups({ page: 0, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `filter_code_repo_id` | `number \| string` | No | — |
+| `filter_external_code_repo_id` | `number \| string` | No | — |
+| `filter_code_repo_name` | `string` | No | — |
+| `filter_container_repo_id` | `number \| string` | No | — |
+| `filter_team_id` | `number \| string` | No | — |
+| `filter_issue_type` | `string` | No | — |
+| `filter_status` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `hasNextPage` | `boolean` | No | — |
+| `nextPage` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## snoozeIssue
+
+`issues.snoozeIssue`
+
+Snooze an issue for a given period Requires issues:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.issues.snoozeIssue({
+	issue_id: 1,
+	body: { snooze_until: 1716376571, reason: 'Waiting for patch', apply_for_all_tags: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  snooze_until: number,
+  reason?: string,
+  apply_for_all_tags?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## snoozeIssueGroup
+
+`issues.snoozeIssueGroup`
+
+Snooze an issue group for a given period Requires issues:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.issues.snoozeIssueGroup({
+	issue_group_id: 1,
+	body: { snooze_until: 1716376571 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_group_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  snooze_until: number,
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## solveIssue
+
+`issues.solveIssue`
+
+Solve an issue Requires issues:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.issues.solveIssue({ issue_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unignoreIssue
+
+`issues.unignoreIssue`
+
+Unignore an issue Requires issues:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.issues.unignoreIssue({
+	issue_id: 1,
+	body: { reason: 'issue is relevant again', apply_for_all_tags: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason?: string,
+  apply_for_all_tags?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unignoreIssueGroup
+
+`issues.unignoreIssueGroup`
+
+Unignore an issue group Requires issues:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.issues.unignoreIssueGroup({
+	issue_group_id: 1,
+	body: { reason: 'issue is has become relevant' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_group_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unsnoozeIssue
+
+`issues.unsnoozeIssue`
+
+Unsnooze an issue for a given period Requires issues:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.issues.unsnoozeIssue({
+	issue_id: 1,
+	body: { apply_for_all_tags: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  apply_for_all_tags?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unsnoozeIssueGroup
+
+`issues.unsnoozeIssueGroup`
+
+Unsnooze an issue group Requires issues:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.issues.unsnoozeIssueGroup({ issue_group_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_group_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

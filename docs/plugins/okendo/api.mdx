@@ -1,0 +1,2115 @@
+---
+title: "Okendo API reference"
+sidebarTitle: "API"
+description: "API reference for the Okendo plugin in Corsair: every `okendo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Customers
+
+### get
+
+`customers.get`
+
+Retrieve a customer
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.customers.get({ customerId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dateFirstActive` | `string` | Yes | — |
+| `dateLastActive` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `givenName` | `string \| null` | No | — |
+| `familyName` | `string \| null` | No | — |
+| `avatarUrl` | `string \| null` | No | — |
+| `location` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  country?: JsonValue | null,
+  zoneCode?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listActivities
+
+`customers.listActivities`
+
+List customer activities
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.customers.listActivities({ limit: 1, customerId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `lastEvaluated` | `string` | No | — |
+| `customerId` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activities` | `object[]` | Yes | — |
+| `nextUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  activityId?: string | null,
+  namespace?: string | null,
+  date?: string | null,
+  title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listProfiles
+
+`customers.listProfiles`
+
+List customer profiles
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.customers.listProfiles({ limit: 1, customerId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `lastEvaluated` | `string` | No | — |
+| `customerId` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `object[]` | Yes | — |
+| `nextUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  namespace?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### lookup
+
+`customers.lookup`
+
+Look up a customer
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.customers.lookup({
+	body: { email: 'person@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+
+
+
+---
+
+## Groups
+
+### create
+
+`groups.create`
+
+Create a group
+
+**Risk:** `write`
+
+```ts
+await corsair.okendo.api.groups.create({
+	body: { name: 'Winter', isAutoAssignProductsEnabled: true, shopifyCollectionId: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  isAutoAssignProductsEnabled: boolean,
+  shopifyCollectionId: string
+} | {
+  name: string,
+  isAutoAssignProductsEnabled: boolean,
+  includeMode: all | any,
+  includeTags: string[],
+  excludeMode?: all | any,
+  excludeTags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `JsonValue` | Yes | — |
+
+
+
+---
+
+### list
+
+`groups.list`
+
+List groups
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.groups.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `lastEvaluated` | `string` | No | — |
+| `text` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `JsonValue[]` | Yes | — |
+| `nextUrl` | `string \| null` | No | — |
+
+
+
+---
+
+## Loyalty
+
+### activateCustomer
+
+`loyalty.activateCustomer`
+
+Activate a loyalty customer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okendo.api.loyalty.activateCustomer({
+	body: {
+		customerIdentifier: { loyaltyCustomerId: '11111111-1111-4111-8111-111111111111' },
+		legalPoliciesVersionAccepted: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customerIdentifier: {
+    loyaltyCustomerId: string
+  } | {
+    email: string
+  },
+  legalPoliciesVersionAccepted: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loyaltyCustomer` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="loyaltyCustomer full type">
+
+```text
+{
+  loyaltyCustomerId?: string | null,
+  dateEnrolled?: string | null,
+  status?: string | null,
+  vipTierId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### adjustPoints
+
+`loyalty.adjustPoints`
+
+Adjust a loyalty customers points
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okendo.api.loyalty.adjustPoints({
+	body: {
+		customerIdentifier: { loyaltyCustomerId: '11111111-1111-4111-8111-111111111111' },
+		amount: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customerIdentifier: {
+    loyaltyCustomerId: string
+  } | {
+    email: string
+  },
+  amount: number,
+  internalReason?: string,
+  notificationText?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loyaltyCustomer` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="loyaltyCustomer full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getCustomer
+
+`loyalty.getCustomer`
+
+Retrieve a loyalty customer
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.loyalty.getCustomer({ email: 'person@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loyaltyCustomerId` | `string` | No | — |
+| `email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loyaltyCustomer` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="loyaltyCustomer full type">
+
+```text
+{
+  loyaltyCustomerId?: string | null,
+  minimumVipTierName?: string | null,
+  dateMinimumVipTierExpires?: string | null,
+  status?: string | null,
+  vipTierName?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listActiveCoupons
+
+`loyalty.listActiveCoupons`
+
+List active coupons
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.loyalty.listActiveCoupons({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `lastEvaluated` | `string` | No | — |
+| `loyaltyCustomerId` | `string` | No | — |
+| `email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupons` | `object[]` | Yes | — |
+| `nextUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coupons full type">
+
+```text
+{
+  code?: string | null,
+  description?: string | null,
+  displayType?: string | null,
+  expiryDate?: string | null,
+  maximumShipping?: number | null,
+  minimumPurchase?: number | null,
+  purchaseType?: string | null,
+  recurringCycleLimit?: number | null,
+  value?: number | null,
+  valueType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listEarningRules
+
+`loyalty.listEarningRules`
+
+List earning rules
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.loyalty.listEarningRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loyaltyCustomerId` | `string` | No | — |
+| `email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+### listRedemptionRules
+
+`loyalty.listRedemptionRules`
+
+List redemption rules
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.loyalty.listRedemptionRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loyaltyCustomerId` | `string` | No | — |
+| `email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+### redeemReward
+
+`loyalty.redeemReward`
+
+Redeem a reward
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okendo.api.loyalty.redeemReward({
+	body: {
+		customerIdentifier: { loyaltyCustomerId: '11111111-1111-4111-8111-111111111111' },
+		redemptionRuleId: '11111111-1111-4111-8111-111111111111',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customerIdentifier: {
+    loyaltyCustomerId: string
+  } | {
+    email: string
+  },
+  redemptionRuleId: string,
+  variableValue?: {
+    points: number,
+    value: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loyaltyCustomer` | `object` | Yes | — |
+| `transactionDetails` | `object` | Yes | — |
+| `reward` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="loyaltyCustomer full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="transactionDetails full type">
+
+```text
+{
+  amount?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setMinimumVipTier
+
+`loyalty.setMinimumVipTier`
+
+Set a loyalty customers minimum vip tier
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okendo.api.loyalty.setMinimumVipTier({
+	body: {
+		customerIdentifier: { loyaltyCustomerId: '11111111-1111-4111-8111-111111111111' },
+		minimumVipTierName: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customerIdentifier: {
+    loyaltyCustomerId: string
+  } | {
+    email: string
+  },
+  minimumVipTierName: string,
+  dateMinimumVipTierExpires?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `minimumVipTierName` | `string` | Yes | — |
+| `dateMinimumVipTierExpires` | `string \| null` | No | — |
+| `vipTierName` | `string \| null` | No | — |
+
+
+
+---
+
+### trackProgress
+
+`loyalty.trackProgress`
+
+Track achievement progress
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okendo.api.loyalty.trackProgress({
+	body: {
+		actionId: 'sample',
+		customerIdentifier: { loyaltyCustomerId: '11111111-1111-4111-8111-111111111111' },
+		progress: { type: 'delta', value: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  actionId: string,
+  customerIdentifier: {
+    loyaltyCustomerId: string
+  } | {
+    email: string
+  },
+  progress: {
+    type: delta | exact,
+    value: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `201` | Yes | — |
+
+
+
+---
+
+### triggerEarningRule
+
+`loyalty.triggerEarningRule`
+
+Trigger a custom earning rule
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okendo.api.loyalty.triggerEarningRule({
+	body: {
+		actionId: 'sample',
+		customerIdentifier: { loyaltyCustomerId: '11111111-1111-4111-8111-111111111111' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  actionId: string,
+  customerIdentifier: {
+    loyaltyCustomerId: string
+  } | {
+    email: string
+  },
+  value?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pointsEarned` | `number` | Yes | — |
+| `loyaltyCustomer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="loyaltyCustomer full type">
+
+```text
+{
+  loyaltyCustomerId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Product Blocklist
+
+### append
+
+`productBlocklist.append`
+
+Append to a product blocklist
+
+**Risk:** `write`
+
+```ts
+await corsair.okendo.api.productBlocklist.append({
+	productId: 'sample 42',
+	body: {
+		blocklistedTerms: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  blocklistedTerms?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocklistedTerms` | `string[]` | Yes | — |
+
+
+
+---
+
+### delete
+
+`productBlocklist.delete`
+
+Delete a product blocklist
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okendo.api.productBlocklist.delete({ productId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### get
+
+`productBlocklist.get`
+
+Retrieve a product blocklist
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.productBlocklist.get({ productId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocklistedTerms` | `string[]` | Yes | — |
+
+
+
+---
+
+### set
+
+`productBlocklist.set`
+
+Set a product blocklist
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okendo.api.productBlocklist.set({
+	productId: 'sample 42',
+	body: {
+		blocklistedTerms: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  blocklistedTerms?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocklistedTerms` | `string[]` | Yes | — |
+
+
+
+---
+
+## Questions
+
+### get
+
+`questions.get`
+
+Retrieve a question
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.questions.get({ questionId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `questionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="question full type">
+
+```text
+{
+  questionId?: string | null,
+  subscriberId?: string | null,
+  productId?: string | null,
+  productName?: string | null,
+  productImageUrl?: string | null,
+  productUrl?: string | null,
+  customerId?: string | null,
+  body?: string | null,
+  status?: string | null,
+  dateCreated?: string | null,
+  dateUpdated?: string | null,
+  helpfulCount?: number | null,
+  unhelpfulCount?: number | null,
+  author?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`questions.list`
+
+List questions
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.questions.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `lastEvaluated` | `string` | No | — |
+| `orderBy` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `status` | `approved \| pending \| rejected` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `questions` | `object[]` | Yes | — |
+| `nextUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  questionId?: string | null,
+  subscriberId?: string | null,
+  productId?: string | null,
+  productName?: string | null,
+  productImageUrl?: string | null,
+  productUrl?: string | null,
+  customerId?: string | null,
+  body?: string | null,
+  status?: string | null,
+  dateCreated?: string | null,
+  dateUpdated?: string | null,
+  helpfulCount?: number | null,
+  unhelpfulCount?: number | null,
+  author?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Quizzes
+
+### list
+
+`quizzes.list`
+
+List quizzes
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.quizzes.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `lastEvaluated` | `string` | No | — |
+| `orderBy` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quizzes` | `object[]` | Yes | — |
+| `nextUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quizzes full type">
+
+```text
+{
+  quizId?: string | null,
+  name?: string | null,
+  status?: string | null,
+  responseCount?: number | null,
+  dateCreated?: string | null,
+  dateUpdated?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listResponses
+
+`quizzes.listResponses`
+
+List quiz responses
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.quizzes.listResponses({ quizId: 'sample 42', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quizId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `lastEvaluated` | `string` | No | — |
+| `orderBy` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quizResponses` | `object[]` | Yes | — |
+| `nextUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quizResponses full type">
+
+```text
+{
+  subscriberId?: string | null,
+  quizResponseId?: string | null,
+  quizId?: string | null,
+  quizName?: string | null,
+  channel?: string | null,
+  dateCreated?: string | null,
+  emailMarketingOptIn?: boolean | null,
+  recommendation?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Reviews
+
+### get
+
+`reviews.get`
+
+Retrieve a review
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.reviews.get({ reviewId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="review full type">
+
+```text
+{
+  subscriberId?: string | null,
+  reviewId?: string | null,
+  productId?: string | null,
+  body?: string | null,
+  containsProfanity?: boolean | null,
+  dateCreated?: string | null,
+  helpfulCount?: number | null,
+  isIncentivized?: boolean | null,
+  isRecommended?: boolean | null,
+  productName?: string | null,
+  rating?: number | null,
+  reward?: JsonValue | null,
+  source?: string | null,
+  sentiment?: string | null,
+  status?: string | null,
+  syndicatedFromSubscriberId?: string | null,
+  title?: string | null,
+  unhelpfulCount?: number | null,
+  variantId?: string | null,
+  variantName?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`reviews.list`
+
+List reviews
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.reviews.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `lastEvaluated` | `string` | No | — |
+| `orderBy` | `string` | No | — |
+| `status` | `approved \| pending \| rejected` | No | — |
+| `tags` | `string[]` | No | — |
+| `productId` | `string` | No | — |
+| `groupId` | `string` | No | — |
+| `ratings` | `number[]` | No | — |
+| `sentiments` | `(positive \| negative \| neutral \| mixed)[]` | No | — |
+| `dateFrom` | `string` | No | — |
+| `dateTo` | `string` | No | — |
+| `hasMedia` | `boolean` | No | — |
+| `hasReply` | `boolean` | No | — |
+| `containsProfanity` | `boolean` | No | — |
+| `isSyndicated` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviews` | `object[]` | Yes | — |
+| `nextUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+{
+  subscriberId?: string | null,
+  reviewId?: string | null,
+  productId?: string | null,
+  body?: string | null,
+  containsProfanity?: boolean | null,
+  dateCreated?: string | null,
+  helpfulCount?: number | null,
+  isIncentivized?: boolean | null,
+  isRecommended?: boolean | null,
+  productName?: string | null,
+  rating?: number | null,
+  reward?: JsonValue | null,
+  source?: string | null,
+  sentiment?: string | null,
+  status?: string | null,
+  syndicatedFromSubscriberId?: string | null,
+  title?: string | null,
+  unhelpfulCount?: number | null,
+  variantId?: string | null,
+  variantName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### reply
+
+`reviews.reply`
+
+Reply to a review
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okendo.api.reviews.reply({
+	reviewId: 'sample 42',
+	body: {
+		reply: { body: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reply: {
+    body: string,
+    isPrivate?: boolean
+  },
+  shouldEmailReply?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="review full type">
+
+```text
+{
+  subscriberId?: string | null,
+  reviewId?: string | null,
+  productId?: string | null,
+  body?: string | null,
+  containsProfanity?: boolean | null,
+  dateCreated?: string | null,
+  helpfulCount?: number | null,
+  isIncentivized?: boolean | null,
+  isRecommended?: boolean | null,
+  productName?: string | null,
+  rating?: number | null,
+  reward?: JsonValue | null,
+  source?: string | null,
+  sentiment?: string | null,
+  status?: string | null,
+  syndicatedFromSubscriberId?: string | null,
+  title?: string | null,
+  unhelpfulCount?: number | null,
+  variantId?: string | null,
+  variantName?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`reviews.update`
+
+Update a review
+
+**Risk:** `write`
+
+```ts
+await corsair.okendo.api.reviews.update({
+	reviewId: 'sample 42',
+	body: { status: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviewId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="review full type">
+
+```text
+{
+  subscriberId?: string | null,
+  reviewId?: string | null,
+  productId?: string | null,
+  body?: string | null,
+  containsProfanity?: boolean | null,
+  dateCreated?: string | null,
+  helpfulCount?: number | null,
+  isIncentivized?: boolean | null,
+  isRecommended?: boolean | null,
+  productName?: string | null,
+  rating?: number | null,
+  reward?: JsonValue | null,
+  source?: string | null,
+  sentiment?: string | null,
+  status?: string | null,
+  syndicatedFromSubscriberId?: string | null,
+  title?: string | null,
+  unhelpfulCount?: number | null,
+  variantId?: string | null,
+  variantName?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscriber Blocklist
+
+### append
+
+`subscriberBlocklist.append`
+
+Append to a subscriber blocklist
+
+**Risk:** `write`
+
+```ts
+await corsair.okendo.api.subscriberBlocklist.append({
+	body: {
+		blocklistedTerms: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  blocklistedTerms?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocklistedTerms` | `string[]` | Yes | — |
+
+
+
+---
+
+### delete
+
+`subscriberBlocklist.delete`
+
+Delete a subscriber blocklist
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okendo.api.subscriberBlocklist.delete({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### get
+
+`subscriberBlocklist.get`
+
+Retrieve a subscriber blocklist
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.subscriberBlocklist.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocklistedTerms` | `string[]` | Yes | — |
+
+
+
+---
+
+### set
+
+`subscriberBlocklist.set`
+
+Set a subscriber blocklist
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okendo.api.subscriberBlocklist.set({
+	body: {
+		blocklistedTerms: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  blocklistedTerms?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocklistedTerms` | `string[]` | Yes | — |
+
+
+
+---
+
+## Surveys
+
+### list
+
+`surveys.list`
+
+List surveys
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.surveys.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `lastEvaluated` | `string` | No | — |
+| `orderBy` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveys` | `object[]` | Yes | — |
+| `nextUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="surveys full type">
+
+```text
+{
+  surveyId?: string | null,
+  name?: string | null,
+  isArchived?: boolean | null,
+  responseCount?: number | null,
+  dateCreated?: string | null,
+  dateUpdated?: string | null,
+  dateLastResponse?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listResponses
+
+`surveys.listResponses`
+
+List survey responses
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.surveys.listResponses({ surveyId: 'sample 42', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `lastEvaluated` | `string` | No | — |
+| `orderBy` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyResponses` | `object[]` | Yes | — |
+| `nextUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="surveyResponses full type">
+
+```text
+{
+  subscriberId?: string | null,
+  surveyResponseId?: string | null,
+  surveyId?: string | null,
+  surveyName?: string | null,
+  channelSurveyId?: string | null,
+  channelSurveyDescription?: string | null,
+  channel?: string | null,
+  dateCreated?: string | null,
+  emailMarketingOptIn?: boolean | null,
+  isArchived?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tags
+
+### add
+
+`tags.add`
+
+Add tags
+
+**Risk:** `write`
+
+```ts
+await corsair.okendo.api.tags.add({
+	body: {
+		target: { type: 'review', id: '42' },
+		tags: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  target: {
+    type: review,
+    id: string
+  },
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[]` | Yes | — |
+
+
+
+---
+
+### list
+
+`tags.list`
+
+List tags
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.tags.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `lastEvaluated` | `string` | No | — |
+| `prefix` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[]` | Yes | — |
+| `nextUrl` | `string \| null` | No | — |
+
+
+
+---
+
+### remove
+
+`tags.remove`
+
+Remove tags
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okendo.api.tags.remove({
+	body: {
+		target: { type: 'review', id: '42' },
+		tags: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  target: {
+    type: review,
+    id: string
+  },
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[]` | Yes | — |
+
+
+
+---
+
+## Translations
+
+### update
+
+`translations.update`
+
+Update translation settings
+
+**Risk:** `write`
+
+```ts
+await corsair.okendo.api.translations.update({
+	body: { isGlobalTermsBlocklistEnabled: true, isProductTermsBlocklistEnabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  isGlobalTermsBlocklistEnabled: boolean,
+  isProductTermsBlocklistEnabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isGlobalTermsBlocklistEnabled` | `boolean` | Yes | — |
+| `isProductTermsBlocklistEnabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Webhook Subscriptions
+
+### delete
+
+`webhookSubscriptions.delete`
+
+Delete a webhook subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okendo.api.webhookSubscriptions.delete({ webhookSubscriptionId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookSubscriptionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### get
+
+`webhookSubscriptions.get`
+
+Retrieve a webhook subscription
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.webhookSubscriptions.get({ webhookSubscriptionId: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookSubscriptionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookSubscription` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhookSubscription full type">
+
+```text
+{
+  subscriberId?: string | null,
+  webhookSubscriptionId: string,
+  version?: string | null,
+  isEnabled?: boolean | null,
+  dateCreated?: string | null,
+  dateModified?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`webhookSubscriptions.list`
+
+List webhook subscriptions
+
+**Risk:** `read`
+
+```ts
+await corsair.okendo.api.webhookSubscriptions.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `lastEvaluated` | `string` | No | — |
+| `orderBy` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookSubscriptions` | `object[]` | Yes | — |
+| `nextUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhookSubscriptions full type">
+
+```text
+{
+  subscriberId?: string | null,
+  webhookSubscriptionId: string,
+  version?: string | null,
+  isEnabled?: boolean | null,
+  dateCreated?: string | null,
+  dateModified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`webhookSubscriptions.update`
+
+Update a webhook subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okendo.api.webhookSubscriptions.update({
+	webhookSubscriptionId: 'sample 42',
+	body: { endpointUrl: 'https://example.org/hook' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookSubscriptionId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  endpointUrl?: string,
+  subscriptions?: {
+    resourceType?: review | loyalty_adjustment_transaction | loyalty_customer | loyalty_earning_transaction | loyalty_redemption_transaction | quiz_response | survey_response,
+    topic?: create | update | delete
+  }[],
+  version?: 2025-02-01,
+  isEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookSubscription` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhookSubscription full type">
+
+```text
+{
+  subscriberId?: string | null,
+  webhookSubscriptionId: string,
+  version?: string | null,
+  isEnabled?: boolean | null,
+  dateCreated?: string | null,
+  dateModified?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

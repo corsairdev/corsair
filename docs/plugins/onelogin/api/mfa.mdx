@@ -1,0 +1,583 @@
+---
+title: "OneLogin API: Mfa"
+sidebarTitle: "Mfa"
+description: "OneLogin API reference for Mfa: 11 `onelogin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OneLogin API reference](/plugins/onelogin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkCode
+
+`mfa.checkCode`
+
+Check the code a person read out after mfa.sendChallenge. A wrong one is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.onelogin.api.mfa.checkCode({
+	user_id: 'example-user-id',
+	challenge_id: 'example-challenge-id',
+	body: { otp: '123456', device_id: 'example-device-id' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `challenge_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  otp: string,
+  device_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  type?: string | null,
+  code?: number | string | null,
+  message?: string | null,
+  error?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## confirmEnrollment
+
+`mfa.confirmEnrollment`
+
+Finish an enrolment with the code the person got. The factor works from then on. A code is good for 2 minutes unless mfa.enroll said more in expires_in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.mfa.confirmEnrollment({
+	user_id: 'example-user-id',
+	registration_id: 'example-registration-id',
+	body: { otp: 58959 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `registration_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  otp: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  device_id?: number | string | null,
+  auth_factor_name?: string | null,
+  type_display_name?: string | null,
+  user_display_name?: string | null,
+  expires_at?: string | null
+} | {
+  id?: number | string | null,
+  status?: string | null,
+  device_id?: number | string | null,
+  auth_factor_name?: string | null,
+  type_display_name?: string | null,
+  user_display_name?: string | null,
+  expires_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enroll
+
+`mfa.enroll`
+
+Enrol a person in a factor that gets its code by text message or email. OneLogin sends it, and mfa.confirmEnrollment takes it. Give expires_in 900, because that call can wait for an approval. An authenticator app, OneLogin Protect and a phone call need mfa.enrollAndShow. verified true skips the check that the phone or mailbox is really theirs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.mfa.enroll({
+	user_id: 'example-user-id',
+	body: { factor_id: 999999999, display_name: 'Work phone', expires_in: 900 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  factor_id: number,
+  display_name: string,
+  verified?: boolean,
+  expires_in?: number,
+  redirect_to?: string,
+  custom_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  device_id?: number | string | null,
+  auth_factor_name?: string | null,
+  type_display_name?: string | null,
+  user_display_name?: string | null,
+  expires_at?: string | null
+} | {
+  id?: number | string | null,
+  status?: string | null,
+  device_id?: number | string | null,
+  auth_factor_name?: string | null,
+  type_display_name?: string | null,
+  user_display_name?: string | null,
+  expires_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enrollAndShow
+
+`mfa.enrollAndShow`
+
+Enrol a person in an authenticator app, OneLogin Protect or a phone call, and show what they need to finish it in factor_data: the address behind the QR code, or the number to type into the phone. Whoever has it can set up the factor in their place, so give it to this person only. mfa.getEnrollment shows when they are done. An authenticator app also needs its first code in mfa.confirmEnrollment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.mfa.enrollAndShow({
+	user_id: 'example-user-id',
+	body: { factor_id: 999999999, display_name: 'Authenticator', expires_in: 900 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  factor_id: number,
+  display_name: string,
+  verified?: boolean,
+  expires_in?: number,
+  redirect_to?: string,
+  custom_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  device_id?: number | string | null,
+  auth_factor_name?: string | null,
+  type_display_name?: string | null,
+  user_display_name?: string | null,
+  expires_at?: string | null,
+  factor_data?: {
+    verification_token?: string | null,
+    totp_url?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  status?: string | null,
+  device_id?: number | string | null,
+  auth_factor_name?: string | null,
+  type_display_name?: string | null,
+  user_display_name?: string | null,
+  expires_at?: string | null,
+  factor_data?: {
+    verification_token?: string | null,
+    totp_url?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getChallenge
+
+`mfa.getChallenge`
+
+See whether a person has answered a prompt or call after mfa.sendChallenge.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.mfa.getChallenge({ user_id: '87735981', challenge_id: 'afc1a96d-2006-452a-a484-b2d084b00d76' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `challenge_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  status: string,
+  device_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEnrollment
+
+`mfa.getEnrollment`
+
+See whether a person has confirmed an enrolment by phone call or app. The status goes from pending to accepted.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.mfa.getEnrollment({ user_id: '87735981', registration_id: 'a89ea78d-59fd-4ec2-8b62-b6796ff9e7b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `registration_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  device_id?: number | string | null,
+  auth_factor_name?: string | null,
+  type_display_name?: string | null,
+  user_display_name?: string | null,
+  expires_at?: string | null
+} | {
+  id?: number | string | null,
+  status?: string | null,
+  device_id?: number | string | null,
+  auth_factor_name?: string | null,
+  type_display_name?: string | null,
+  user_display_name?: string | null,
+  expires_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAvailable
+
+`mfa.listAvailable`
+
+List the factors a person can still enrol in.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.mfa.listAvailable({ user_id: '87735981' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  factor_id?: number | string | null,
+  name?: string | null,
+  auth_factor_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDevices
+
+`mfa.listDevices`
+
+List the factors a person has enrolled in.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.mfa.listDevices({ user_id: '87735981' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  device_id?: number | string | null,
+  user_display_name?: string | null,
+  type_display_name?: string | null,
+  auth_factor_name?: string | null,
+  default?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFactors
+
+`mfa.listFactors`
+
+List the kinds of second factor that are set up for the account. Their IDs go into a policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.mfa.listFactors({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeDevice
+
+`mfa.removeDevice`
+
+Remove a factor from a person. Without another one they may sign in with the password alone or have to enrol again, as their policy says. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.mfa.removeDevice({ user_id: 'example-user-id', device_id: 'example-device-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `device_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## sendChallenge
+
+`mfa.sendChallenge`
+
+Ask a person to prove who they are: OneLogin sends a code or a prompt to their device. A phone call asks them to type a number that is not shown here, so take another device.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.mfa.sendChallenge({
+	user_id: 'example-user-id',
+	body: { device_id: 999999999 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  device_id: number | string,
+  expires_in?: number,
+  redirect_to?: string,
+  custom_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  device_id?: number | string | null,
+  user_id?: number | string | null,
+  auth_factor_name?: string | null,
+  type_display_name?: string | null,
+  user_display_name?: string | null,
+  expires_at?: string | null
+} | {
+  id: number | string,
+  device_id?: number | string | null,
+  user_id?: number | string | null,
+  auth_factor_name?: string | null,
+  type_display_name?: string | null,
+  user_display_name?: string | null,
+  expires_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

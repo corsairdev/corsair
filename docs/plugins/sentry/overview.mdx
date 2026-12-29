@@ -1,13 +1,20 @@
 ---
-title: Overview
+title: "Sentry plugin"
+sidebarTitle: "Overview"
 description: "Application monitoring for error tracking, performance tracing, and release health insights."
 ---
 
 Use **Sentry** through Corsair: one client, typed API calls, local DB sync, and incoming webhooks.
 
+The plugin covers Sentry's public API: 295 operations. The first 29 (organizations, projects, teams, issues, events, releases, deploys, ownership, alert workflows) take and return camelCase fields, and most keep their results in the plugin's tables. The other 266 are generated from [Sentry's OpenAPI schema](https://github.com/getsentry/sentry-api-schema) and take Sentry's own field names, as in Sentry's docs: `issues.listEvents({ organization_id_or_slug, issue_id, full: true })`. They cover members, dashboards, monitors, alert workflows and detectors, replays, traces, stats, client keys, integrations, SCIM and the rest.
+
+A generated call that takes a `cursor` reads the next cursor from Sentry's Link header. A list comes back as `{ items, nextCursor, hasMore }`; an object (`events.query`, `replays.list`, `traces.listLogs`) keeps its own fields and gets `nextCursor` and `hasMore` added. Pass `nextCursor` back as `cursor` for the next page. A list field in the query (`environment`, `project`, `field`) takes one value or several. With `download` set, release files and event attachments come back as files. Errors carry the HTTP status and, when Sentry sends one, its `detail` sentence with emails and key-like values cut out: `Sentry request failed (HTTP 403): You do not have permission to perform this action.` A rejected body names only the fields (`rejected url, events`), since Sentry's field messages can quote the values sent. A non-JSON error body adds no reason.
+
+Each generated operation's description lists the token scopes that can call it. The OAuth sign-in asks for all of them: org, project, team, event and member scopes, `org:integrations` and `org:admin`. Sentry gives a token only the scopes the signed-in person's role has, so a Member's token still gets 403 from admin calls such as `scim.deleteUser` or `sentryApps.delete`; an Owner or Manager can call them. SCIM also needs a Business plan with SCIM turned on.
+
 **What you get:**
 
-- 25 typed API operations
+- 295 typed API operations
 - 7 synced entities (`comments`, `events`, `issues`, `organizations`, `projects`, `releases`, and 1 more) for fast `.search()` / `.list()`
 - 9 incoming webhook event types
 
@@ -18,16 +25,20 @@ Use **Sentry** through Corsair: one client, typed API calls, local DB sync, and 
 <Step title="Install">
 <CodeGroup>
 ```bash npm
-npm install corsair @corsair-dev/sentry
+npm install corsair @corsair-dev/sentry better-sqlite3
+npm install --save-dev @types/better-sqlite3
 ```
 ```bash yarn
-yarn add corsair @corsair-dev/sentry
+yarn add corsair @corsair-dev/sentry better-sqlite3
+yarn add --dev @types/better-sqlite3
 ```
 ```bash pnpm
-pnpm install corsair @corsair-dev/sentry
+pnpm install corsair @corsair-dev/sentry better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
 ```
 ```bash bun
-bun add corsair @corsair-dev/sentry
+bun add corsair @corsair-dev/sentry better-sqlite3
+bun add --dev @types/better-sqlite3
 ```
 </CodeGroup>
 
@@ -45,6 +56,7 @@ export const corsair = createCorsair({
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
 	hub: {
 		projectApiKey: process.env.CORSAIR_API_KEY!,
 		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
@@ -52,7 +64,7 @@ export const corsair = createCorsair({
 });
 ```
 
-Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
 
 </Step>
 
@@ -60,7 +72,7 @@ Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See 
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-No setup required yet. When you make your first request as a tenant, Corsair prompts for the API key.
+Store the Sentry API key before the first call: `pnpm corsair setup --plugin=sentry --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
 
 Provider walkthrough: [Get Credentials](/plugins/sentry/get-credentials).
 
@@ -69,6 +81,36 @@ sentry()
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Sentry** — your tenants connect through Hub when they sign in.
+
+Provider walkthrough: [Get Credentials](/plugins/sentry/get-credentials).
+
+```ts
+sentry({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Sentry OAuth app.
+
+Provider walkthrough: [Get Credentials](/plugins/sentry/get-credentials).
+
+```ts
+sentry({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
 
 </Tab>
 </Tabs>
@@ -92,19 +134,19 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**`events.get`**
+**List an issue's events**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.sentry.api.events.get({});
+await tenant.sentry.api.issues.listEvents({ organization_id_or_slug: 'my-org', issue_id: '1234567890', full: true });
 ```
 
 
-**`issues.delete`**
+**Record a deploy for a release**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.sentry.api.issues.delete({});
+await tenant.sentry.api.deploys.create({ organization_id_or_slug: 'my-org', version: 'web@1.4.0', environment: 'production' });
 ```
 
 

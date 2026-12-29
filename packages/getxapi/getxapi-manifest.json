@@ -1,0 +1,3313 @@
+{
+  "source": "https://docs.getxapi.com/openapi.json",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "account.get",
+      "method": "GET",
+      "path": "/account/me",
+      "tag": "Account",
+      "summary": "Account Info",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "AccountInfoResponse"
+      }
+    },
+    {
+      "id": "account.listPayments",
+      "method": "GET",
+      "path": "/account/payments",
+      "tag": "Account",
+      "summary": "Payment History",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PaymentHistoryResponse"
+      }
+    },
+    {
+      "id": "articles.get",
+      "method": "GET",
+      "path": "/twitter/article/get",
+      "tag": "Articles",
+      "summary": "Get Article",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ID of the public post that wraps the article.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "ArticleResponse"
+      }
+    },
+    {
+      "id": "communities.get",
+      "method": "GET",
+      "path": "/twitter/community/info",
+      "tag": "Community",
+      "summary": "Community Info",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "communityId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Numeric community ID (from x.com/i/communities/<id>).",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["communityId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string",
+                "nullable": true
+              },
+              "createdAt": {
+                "type": "string",
+                "nullable": true
+              },
+              "memberCount": {
+                "type": "integer"
+              },
+              "moderatorCount": {
+                "type": "integer"
+              },
+              "bannerUrl": {
+                "type": "string",
+                "nullable": true
+              },
+              "joinPolicy": {
+                "type": "string",
+                "nullable": true
+              },
+              "invitesPolicy": {
+                "type": "string",
+                "nullable": true
+              },
+              "isNsfw": {
+                "type": "boolean"
+              },
+              "role": {
+                "type": "string",
+                "nullable": true
+              },
+              "primaryTopic": {
+                "type": "string",
+                "nullable": true
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "searchTags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "question": {
+                "type": "string",
+                "nullable": true
+              },
+              "admin": {
+                "type": "object",
+                "nullable": true
+              },
+              "creator": {
+                "type": "object",
+                "nullable": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "feedback.get",
+      "method": "GET",
+      "path": "/feedback/{id}",
+      "tag": "Account",
+      "summary": "Feedback Status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "minLength": 1,
+            "description": "Feedback id returned by POST /feedback.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "FeedbackStatusResponse"
+      }
+    },
+    {
+      "id": "feedback.list",
+      "method": "GET",
+      "path": "/feedback",
+      "tag": "Account",
+      "summary": "List Feedback",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["new", "triaged", "shipped", "declined"],
+            "description": "Only reports in this state.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20,
+            "description": "Max reports to return, 1-50.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "FeedbackListResponse"
+      }
+    },
+    {
+      "id": "feedback.send",
+      "method": "POST",
+      "path": "/feedback",
+      "tag": "Account",
+      "summary": "Send Feedback",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["bug", "idea", "missing_capability"],
+            "description": "`bug` when an existing endpoint misbehaves. `missing_capability` when you need data or an action GetXAPI does not expose. `idea` for anything else."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "A single line, up to 120 characters. Say what is wrong."
+          },
+          "details": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000,
+            "description": "Up to 8000 characters. The exact request, the response you got, the response you expected, and how often it happens. No secrets."
+          },
+          "area": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Which endpoint or feature, e.g. `user/followers` or `monitoring`."
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "A small JSON object of identifiers we can look up: tweet ids, user ids, status codes, timestamps, client version. 4 KB max. Never credentials."
+          },
+          "client": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "The tool sending the report, e.g. `getxapi-mcp/0.1.1` or `acme-crawler/3.2`."
+          },
+          "images": {
+            "type": "array",
+            "maxItems": 3,
+            "description": "Up to 3 screenshots, inline. Each item is `{ \"data\": \"<base64>\" }` (a `data:image/...;base64,` URL is accepted too). PNG, JPEG, WebP, or GIF, 2 MB each, detected from the file bytes. 30 MB per account per day.",
+            "items": {
+              "type": "object",
+              "required": ["data"],
+              "properties": {
+                "data": {
+                  "type": "string",
+                  "description": "Base64 of the image file."
+                },
+                "content_type": {
+                  "type": "string",
+                  "description": "Optional hint; the stored type comes from the file bytes."
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["type", "title", "details"]
+      },
+      "output": {
+        "$ref": "FeedbackCreatedResponse"
+      }
+    },
+    {
+      "id": "lists.listMembers",
+      "method": "GET",
+      "path": "/twitter/list/members",
+      "tag": "Lists",
+      "summary": "List Members",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "listId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Twitter list ID.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["listId"]
+      },
+      "output": {
+        "$ref": "ListMembersResponse"
+      }
+    },
+    {
+      "id": "monitors.create",
+      "method": "POST",
+      "path": "/twitter/monitor/add",
+      "tag": "Monitoring",
+      "summary": "Add monitor",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "description": "X handle without @, e.g. elonmusk"
+          },
+          "webhook_id": {
+            "type": "string",
+            "description": "UUID of an existing GetXAPI webhook destination."
+          },
+          "tier": {
+            "type": "string",
+            "enum": ["standard", "fast"],
+            "default": "standard",
+            "description": "standard is ~10s detection, fast is ~1s"
+          },
+          "include_replies": {
+            "type": "boolean",
+            "description": "Also deliver the account's replies. Default false."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["userName", "webhook_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "monitor_id": {
+            "type": "string"
+          },
+          "target_user_id": {
+            "type": "string"
+          },
+          "current_username": {
+            "type": "string"
+          },
+          "requested_tier": {
+            "type": "string"
+          },
+          "effective_tier": {
+            "type": "string"
+          },
+          "include_replies": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "webhook_id": {
+            "type": "string"
+          },
+          "last_tweet_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "match_count_24h": {
+            "type": "number"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string"
+          },
+          "reactivated": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true,
+        "required": ["monitor_id"]
+      }
+    },
+    {
+      "id": "monitors.delete",
+      "method": "POST",
+      "path": "/twitter/monitor/remove",
+      "tag": "Monitoring",
+      "summary": "Remove monitor",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "monitor_id": {
+            "type": "string",
+            "description": "UUID of the monitor to remove"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["monitor_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "monitor_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "required": ["monitor_id"]
+      }
+    },
+    {
+      "id": "monitors.getHealth",
+      "method": "GET",
+      "path": "/twitter/monitor/health",
+      "tag": "Monitoring",
+      "summary": "Monitor health",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "monitors.list",
+      "method": "GET",
+      "path": "/twitter/monitor/list",
+      "tag": "Monitoring",
+      "summary": "List monitors",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "monitors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "monitor_id": {
+                  "type": "string"
+                },
+                "target_user_id": {
+                  "type": "string"
+                },
+                "current_username": {
+                  "type": "string"
+                },
+                "requested_tier": {
+                  "type": "string"
+                },
+                "effective_tier": {
+                  "type": "string"
+                },
+                "include_replies": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "webhook_id": {
+                  "type": "string"
+                },
+                "last_tweet_id": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "match_count_24h": {
+                  "type": "number"
+                },
+                "created_at": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true,
+              "required": []
+            }
+          }
+        },
+        "additionalProperties": true,
+        "required": ["monitors"]
+      }
+    },
+    {
+      "id": "monitors.update",
+      "method": "POST",
+      "path": "/twitter/monitor/update",
+      "tag": "Monitoring",
+      "summary": "Update monitor",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "monitor_id": {
+            "type": "string",
+            "description": "UUID of the monitor to change"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["pause", "resume"],
+            "description": "Pause or resume delivery"
+          },
+          "tier": {
+            "type": "string",
+            "enum": ["standard", "fast"]
+          },
+          "webhook_id": {
+            "type": "string",
+            "description": "Repoint deliveries to a different webhook"
+          },
+          "include_replies": {
+            "type": "boolean",
+            "description": "Turn reply delivery on or off"
+          }
+        },
+        "anyOf": [
+          {
+            "required": ["action"]
+          },
+          {
+            "required": ["tier"]
+          },
+          {
+            "required": ["webhook_id"]
+          },
+          {
+            "required": ["include_replies"]
+          }
+        ],
+        "additionalProperties": false,
+        "required": ["monitor_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "monitor_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "requested_tier": {
+            "type": "string"
+          },
+          "include_replies": {
+            "type": "boolean"
+          },
+          "webhook_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "required": ["monitor_id"]
+      }
+    },
+    {
+      "id": "posts.get",
+      "method": "GET",
+      "path": "/twitter/tweet/detail",
+      "tag": "Tweets",
+      "summary": "Tweet Detail",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Tweet ID (snowflake).",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "TweetDetailResponse"
+      }
+    },
+    {
+      "id": "posts.getMany",
+      "method": "GET",
+      "path": "/twitter/tweet/batch_detail",
+      "tag": "Tweets",
+      "summary": "Batch Tweet Detail",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "tweet_ids": {
+            "type": "array",
+            "minLength": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?:\\d+|https?://(?:www\\.|mobile\\.)?(?:x|twitter)\\.com/(?:[A-Za-z0-9_]+|i/web)/status/\\d+(?:[/?#][^,\\s]*)?)$"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Provide one numeric post ID or X post URL per array entry.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          }
+        },
+        "additionalProperties": false,
+        "required": ["tweet_ids"]
+      },
+      "output": {
+        "$ref": "TweetBatchResponse"
+      }
+    },
+    {
+      "id": "posts.getThread",
+      "method": "GET",
+      "path": "/twitter/tweet/thread",
+      "tag": "Tweets",
+      "summary": "Tweet Thread",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Numeric tweet ID. Can be the root tweet or any tweet in the thread.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "TweetThreadResponse"
+      }
+    },
+    {
+      "id": "posts.listReplies",
+      "method": "GET",
+      "path": "/twitter/tweet/replies",
+      "tag": "Tweets",
+      "summary": "Tweet Replies",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Tweet ID whose replies to fetch.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "TweetRepliesResponse"
+      }
+    },
+    {
+      "id": "posts.listReposters",
+      "method": "GET",
+      "path": "/twitter/tweet/retweeters",
+      "tag": "Tweets",
+      "summary": "Tweet Retweeters",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Tweet ID whose retweeters to fetch (numeric).",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "RetweetersResponse"
+      }
+    },
+    {
+      "id": "posts.search",
+      "method": "GET",
+      "path": "/twitter/tweet/advanced_search",
+      "tag": "Tweets",
+      "summary": "Advanced Search",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Search query (supports Twitter advanced search operators).",
+            "x-corsair-in": "query"
+          },
+          "product": {
+            "type": "string",
+            "enum": ["Latest", "Top"],
+            "default": "Latest",
+            "description": "Search product filter. `Latest` sorts by recency; `Top` by relevance/engagement.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from the previous response's `next_cursor`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["q"]
+      },
+      "output": {
+        "$ref": "AdvancedSearchResponse"
+      }
+    },
+    {
+      "id": "posts.searchSuccessful",
+      "method": "GET",
+      "path": "/twitter/tweet/advanced_search_v2",
+      "tag": "Tweets",
+      "summary": "Advanced Search V2",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Search query (supports Twitter advanced search operators).",
+            "x-corsair-in": "query"
+          },
+          "product": {
+            "type": "string",
+            "enum": ["Latest", "Top"],
+            "default": "Latest",
+            "description": "Search product filter. `Latest` sorts by recency; `Top` by relevance/engagement.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from the previous response's `next_cursor`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["q"]
+      },
+      "output": {
+        "$ref": "AdvancedSearchResponse"
+      }
+    },
+    {
+      "id": "spaces.get",
+      "method": "GET",
+      "path": "/twitter/spaces/info",
+      "tag": "Spaces",
+      "summary": "Space Info",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "space_url": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A Space URL or ID, e.g. https://x.com/i/spaces/1mrGmBvwaBqJy",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["space_url"]
+      },
+      "output": {
+        "$ref": "SpaceInfoResponse"
+      }
+    },
+    {
+      "id": "trends.list",
+      "method": "GET",
+      "path": "/twitter/trends",
+      "tag": "Trends",
+      "summary": "Get Trends",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "A location name (country or city) or ISO country code, e.g. US, india, tokyo, london. ~530 locations resolvable. Defaults to worldwide.",
+            "x-corsair-in": "query"
+          },
+          "woeid": {
+            "type": "string",
+            "description": "Numeric Yahoo WOEID (1 = worldwide, 23424977 = USA). Overrides country when both are given.",
+            "x-corsair-in": "query"
+          },
+          "count": {
+            "type": "integer",
+            "description": "Cap the number of trends returned (X returns up to 50).",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "TrendsResponse"
+      }
+    },
+    {
+      "id": "trends.listLocations",
+      "method": "GET",
+      "path": "/twitter/trends/locations",
+      "tag": "Trends",
+      "summary": "Trend Locations",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "TrendLocationsResponse"
+      }
+    },
+    {
+      "id": "users.checkRelationship",
+      "method": "GET",
+      "path": "/twitter/user/check_follow_relationship",
+      "tag": "Users",
+      "summary": "Check Relationship",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source_user_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Screen name of the source user (without @).",
+            "x-corsair-in": "query"
+          },
+          "target_user_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Screen name of the target user (without @).",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["source_user_name", "target_user_name"]
+      },
+      "output": {
+        "$ref": "CheckFollowRelationshipResponse"
+      }
+    },
+    {
+      "id": "users.get",
+      "method": "GET",
+      "path": "/twitter/user/info",
+      "tag": "Users",
+      "summary": "User Info",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Screen name (without @).",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["userName"]
+      },
+      "output": {
+        "$ref": "UserFullResponse"
+      }
+    },
+    {
+      "id": "users.getAbout",
+      "method": "GET",
+      "path": "/twitter/user/user_about",
+      "tag": "Users",
+      "summary": "User About",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Screen name (without @).",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["userName"]
+      },
+      "output": {
+        "$ref": "UserAboutResponse"
+      }
+    },
+    {
+      "id": "users.getById",
+      "method": "GET",
+      "path": "/twitter/user/info_by_id",
+      "tag": "Users",
+      "summary": "User Info by ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Numeric Twitter user ID.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["userId"]
+      },
+      "output": {
+        "$ref": "UserFullResponse"
+      }
+    },
+    {
+      "id": "users.getMany",
+      "method": "GET",
+      "path": "/twitter/user/batch_info_by_ids",
+      "tag": "Users",
+      "summary": "Batch User Info by IDs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "user_ids": {
+            "type": "array",
+            "minLength": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^\\d+$"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Provide one numeric user ID per array entry.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          }
+        },
+        "additionalProperties": false,
+        "required": ["user_ids"]
+      },
+      "output": {
+        "$ref": "UserBatchResponse"
+      }
+    },
+    {
+      "id": "users.getStatus",
+      "method": "GET",
+      "path": "/twitter/user/status",
+      "tag": "Users",
+      "summary": "User Status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Screen name (without @).",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["userName"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "userName": {
+                "type": "string",
+                "description": "The screen name that was checked."
+              },
+              "status": {
+                "type": "string",
+                "enum": ["alive", "suspended", "not_found", "unavailable"],
+                "description": "Account state."
+              },
+              "id": {
+                "type": "string",
+                "nullable": true,
+                "description": "User ID (present when alive)."
+              },
+              "reason": {
+                "type": "string",
+                "nullable": true,
+                "description": "Unavailability reason from Twitter (e.g. Suspended), else null."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "users.listAffiliates",
+      "method": "GET",
+      "path": "/twitter/user/affiliates",
+      "tag": "Users",
+      "summary": "User Affiliates",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Username of the organization.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["userName"]
+      },
+      "output": {
+        "$ref": "UserAffiliatesResponse"
+      }
+    },
+    {
+      "id": "users.listExpandedPosts",
+      "method": "GET",
+      "path": "/twitter/user/tweets/complete",
+      "tag": "Users",
+      "summary": "User Tweets Complete",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Screen name (without @).",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["userName"]
+      },
+      "output": {
+        "$ref": "UserTweetsCompleteResponse"
+      }
+    },
+    {
+      "id": "users.listFollowers",
+      "method": "GET",
+      "path": "/twitter/user/followers",
+      "tag": "Users",
+      "summary": "User Followers",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Screen name (without @).",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["userName"]
+      },
+      "output": {
+        "$ref": "FollowersResponse"
+      }
+    },
+    {
+      "id": "users.listFollowersWithMessaging",
+      "method": "GET",
+      "path": "/twitter/user/followers_v2",
+      "tag": "Users",
+      "summary": "User Followers v2",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Screen name (without @).",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["userName"]
+      },
+      "output": {
+        "$ref": "FollowersResponse"
+      }
+    },
+    {
+      "id": "users.listFollowing",
+      "method": "GET",
+      "path": "/twitter/user/following",
+      "tag": "Users",
+      "summary": "User Following",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Screen name (without @).",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["userName"]
+      },
+      "output": {
+        "$ref": "FollowingResponse"
+      }
+    },
+    {
+      "id": "users.listFollowingWithMessaging",
+      "method": "GET",
+      "path": "/twitter/user/following_v2",
+      "tag": "Users",
+      "summary": "User Following v2",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Screen name (without @).",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["userName"]
+      },
+      "output": {
+        "$ref": "FollowingResponse"
+      }
+    },
+    {
+      "id": "users.listMedia",
+      "method": "GET",
+      "path": "/twitter/user/media",
+      "tag": "Users",
+      "summary": "User Media",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Screen name (without @).",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["userName"]
+      },
+      "output": {
+        "$ref": "UserMediaResponse"
+      }
+    },
+    {
+      "id": "users.listMentions",
+      "method": "GET",
+      "path": "/twitter/user/mentions",
+      "tag": "Users",
+      "summary": "User Mentions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Screen name (without @) — fetches tweets that mention this user.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["userName"]
+      },
+      "output": {
+        "$ref": "UserMentionsResponse"
+      }
+    },
+    {
+      "id": "users.listPosts",
+      "method": "GET",
+      "path": "/twitter/user/tweets",
+      "tag": "Users",
+      "summary": "User Tweets",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Screen name (without @). Required if `userId` is not provided.",
+            "x-corsair-in": "query"
+          },
+          "userId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Numeric Twitter user ID. Required if `userName` is not provided. Faster than `userName`.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "anyOf": [
+          {
+            "required": ["userName"]
+          },
+          {
+            "required": ["userId"]
+          }
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "UserTweetsResponse"
+      }
+    },
+    {
+      "id": "users.listPostsAndReplies",
+      "method": "GET",
+      "path": "/twitter/user/tweets_and_replies",
+      "tag": "Users",
+      "summary": "User Tweets and Replies",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Screen name (without @).",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["userName"]
+      },
+      "output": {
+        "$ref": "UserTweetsResponse"
+      }
+    },
+    {
+      "id": "users.listVerifiedFollowers",
+      "method": "GET",
+      "path": "/twitter/user/verified_followers",
+      "tag": "Users",
+      "summary": "Verified Followers",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Screen name (without @).",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["userName"]
+      },
+      "output": {
+        "$ref": "VerifiedFollowersResponse"
+      }
+    },
+    {
+      "id": "users.search",
+      "method": "GET",
+      "path": "/twitter/user/search",
+      "tag": "Users",
+      "summary": "Search Users",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Search query (username, keyword, or topic).",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Pagination cursor from previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["q"]
+      },
+      "output": {
+        "$ref": "UserSearchResponse"
+      }
+    },
+    {
+      "id": "webhooks.delete",
+      "method": "DELETE",
+      "path": "/twitter/monitor/webhook/delete",
+      "tag": "Monitoring",
+      "summary": "Delete webhook",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "webhook_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "UUID of the webhook to delete. Body is also accepted.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["webhook_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "webhook_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "required": ["status", "webhook_id"]
+      }
+    },
+    {
+      "id": "webhooks.list",
+      "method": "GET",
+      "path": "/twitter/monitor/webhook/list",
+      "tag": "Monitoring",
+      "summary": "List webhooks",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "webhooks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "webhook_id": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true,
+              "required": []
+            }
+          }
+        },
+        "additionalProperties": true,
+        "required": ["webhooks"]
+      }
+    },
+    {
+      "id": "webhooks.sendTest",
+      "method": "POST",
+      "path": "/twitter/monitor/webhook/test",
+      "tag": "Monitoring",
+      "summary": "Test webhook",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "webhook_id": {
+            "type": "string",
+            "description": "UUID of the webhook to test"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["webhook_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "delivered": {
+            "type": "boolean"
+          },
+          "http_status": {
+            "type": "number"
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": true,
+        "required": ["delivered", "http_status"]
+      }
+    }
+  ],
+  "definitions": {
+    "AccountInfoResponse": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Account email."
+        },
+        "name": {
+          "type": "string",
+          "description": "Account name."
+        },
+        "credits_remaining": {
+          "type": "number",
+          "description": "Permanent top-up wallet balance in USD. Never expires."
+        },
+        "credits_used": {
+          "type": "number",
+          "description": "Total credits spent ($)."
+        },
+        "total_requests": {
+          "type": "integer",
+          "description": "Total API calls made."
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Account registration date (ISO 8601)."
+        },
+        "plan_name": {
+          "type": ["string", "null"],
+          "description": "Active subscription plan id, or null when there is no plan."
+        },
+        "plan_credits_total": {
+          "type": "number",
+          "description": "OPENING plan-credit balance for the current cycle. A renewal stacks unused credits under the new grant, so this can exceed the plan's advertised allowance; plan_credits_total - plan_credits_remaining is spend this cycle."
+        },
+        "plan_credits_remaining": {
+          "type": "number",
+          "description": "Plan credits left this cycle, in USD. Spent BEFORE the wallet."
+        },
+        "plan_credits_expires_at": {
+          "type": ["string", "null"],
+          "format": "date",
+          "description": "Date the plan credits lapse. Null when there is no plan."
+        },
+        "plan_credits_expired": {
+          "type": "boolean",
+          "description": "True when plan credits are past expiry and no longer spendable."
+        },
+        "balance_total": {
+          "type": "number",
+          "description": "credits_remaining plus UNEXPIRED plan_credits_remaining — what can actually be spent right now."
+        }
+      }
+    },
+    "AdvancedSearchResponse": {
+      "allOf": [
+        {
+          "$ref": "PaginationMeta"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            },
+            "tweet_count": {
+              "type": "integer"
+            },
+            "tweets": {
+              "type": "array",
+              "items": {
+                "$ref": "Tweet"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Article": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "author": {
+          "$ref": "TweetAuthor"
+        },
+        "replyCount": {
+          "type": "integer"
+        },
+        "likeCount": {
+          "type": "integer"
+        },
+        "quoteCount": {
+          "type": "integer"
+        },
+        "viewCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "preview_text": {
+          "type": "string"
+        },
+        "cover_media_img_url": {
+          "type": ["string", "null"]
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "ArticleContentBlock"
+          }
+        },
+        "tweet_id": {
+          "type": "string",
+          "nullable": true,
+          "description": "Wrapper tweet ID. Only returned on owner-only reads (when called with `article_id` + `auth_token`). `null` if the article is a draft."
+        },
+        "lifecycle": {
+          "type": "string",
+          "enum": ["Draft", "Published"],
+          "description": "Article state. Only returned on owner-only reads (when called with `article_id` + `auth_token`)."
+        }
+      }
+    },
+    "ArticleContentBlock": {
+      "type": "object",
+      "description": "Rich text block within an article. Type varies.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "unstyled",
+            "header-two",
+            "header-three",
+            "image",
+            "divider",
+            "blockquote",
+            "ordered-list-item",
+            "unordered-list-item"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "description": "Image URL, for `image` blocks."
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "inlineStyleRanges": {
+          "type": "array",
+          "items": {
+            "$ref": "ArticleInlineStyleRange"
+          }
+        }
+      },
+      "required": ["type"]
+    },
+    "ArticleInlineStyleRange": {
+      "type": "object",
+      "properties": {
+        "length": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "style": {
+          "type": "string",
+          "enum": ["Bold", "Italic"]
+        }
+      }
+    },
+    "ArticleResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "msg": {
+          "type": "string"
+        },
+        "article": {
+          "$ref": "Article"
+        }
+      }
+    },
+    "CheckFollowRelationshipResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "msg": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "sourceUserName": {
+              "type": "string"
+            },
+            "targetUserName": {
+              "type": "string"
+            },
+            "sourceFollowsTarget": {
+              "type": "boolean"
+            },
+            "targetFollowsSource": {
+              "type": "boolean"
+            },
+            "canDm": {
+              "type": "boolean"
+            },
+            "blocking": {
+              "type": "boolean",
+              "nullable": true,
+              "description": "true/false when authenticated as the source account; null (unknown) otherwise."
+            },
+            "blockedBy": {
+              "type": "boolean",
+              "nullable": true,
+              "description": "true/false when authenticated as the source account; null (unknown) otherwise."
+            },
+            "muting": {
+              "type": "boolean",
+              "nullable": true,
+              "description": "true/false when authenticated as the source account; null (unknown) otherwise."
+            },
+            "note": {
+              "type": "string",
+              "description": "Present only when blocking/blockedBy/muting are null; explains how to obtain them."
+            }
+          }
+        }
+      }
+    },
+    "Entities": {
+      "type": "object",
+      "description": "Tweet entities — pre-parsed hashtags, symbols, timestamps, URLs, and mentions. Every `indices` pair points into the `text` returned with the post (t.co links already expanded).",
+      "properties": {
+        "hashtags": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "symbols": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "timestamps": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "urls": {
+          "type": "array",
+          "items": {
+            "$ref": "EntityUrl"
+          }
+        },
+        "user_mentions": {
+          "type": "array",
+          "items": {
+            "$ref": "EntityUserMention"
+          }
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "$ref": "EntityMedia"
+          }
+        }
+      }
+    },
+    "EntityMedia": {
+      "type": "object",
+      "description": "Where a media attachment sits in `text`: the t.co placeholder x.com hides at the end of a post.",
+      "properties": {
+        "id_str": {
+          "type": ["string", "null"]
+        },
+        "media_key": {
+          "type": ["string", "null"]
+        },
+        "type": {
+          "type": ["string", "null"],
+          "description": "`photo`, `video` or `animated_gif`."
+        },
+        "url": {
+          "type": "string",
+          "description": "The t.co link in `text`."
+        },
+        "display_url": {
+          "type": ["string", "null"]
+        },
+        "expanded_url": {
+          "type": ["string", "null"]
+        },
+        "media_url_https": {
+          "type": ["string", "null"]
+        },
+        "indices": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "description": "[start, end) offsets into the returned `text`, in Unicode code points (as X does, not UTF-16 units). Empty when the entity is not part of `text` (e.g. the leading @reply that X leaves out of a long post)."
+        }
+      }
+    },
+    "EntityUrl": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "expanded_url": {
+          "type": "string"
+        },
+        "display_url": {
+          "type": "string"
+        },
+        "indices": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "description": "[start, end) offsets into the returned `text`, in Unicode code points (as X does, not UTF-16 units). Empty when the entity is not part of `text` (e.g. the leading @reply that X leaves out of a long post)."
+        }
+      }
+    },
+    "EntityUserMention": {
+      "type": "object",
+      "properties": {
+        "id_str": {
+          "type": "string"
+        },
+        "indices": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "description": "[start, end) offsets into the returned `text`, in Unicode code points (as X does, not UTF-16 units). Empty when the entity is not part of `text` (e.g. the leading @reply that X leaves out of a long post)."
+        },
+        "name": {
+          "type": "string"
+        },
+        "screen_name": {
+          "type": "string"
+        }
+      }
+    },
+    "FeedbackCreatedResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Report id. GET /feedback lists it too if you lose it."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new"],
+          "description": "Always `new` on creation."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "attachments": {
+          "type": "array",
+          "description": "Screenshots stored with the report: type and size only. The files themselves are private.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "content_type": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "FeedbackListResponse": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "feedback": {
+          "type": "array",
+          "items": {
+            "$ref": "FeedbackStatusResponse"
+          }
+        }
+      }
+    },
+    "FeedbackStatusResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["bug", "idea", "missing_capability"]
+        },
+        "title": {
+          "type": "string"
+        },
+        "area": {
+          "type": "string",
+          "nullable": true
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "triaged", "shipped", "declined"],
+          "description": "`new`: received, not yet read. `triaged`: read and on the list. `shipped`: done, live. `declined`: not doing this one, see `response`."
+        },
+        "response": {
+          "type": "string",
+          "nullable": true,
+          "description": "A short note from us, when there is something worth saying."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last time the status or response changed."
+        },
+        "attachments": {
+          "type": "array",
+          "description": "Screenshots stored with the report: type and size only. The files themselves are private.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "content_type": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "FollowersResponse": {
+      "allOf": [
+        {
+          "$ref": "PaginationMeta"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "userName": {
+              "type": "string"
+            },
+            "user_count": {
+              "type": "integer"
+            },
+            "followers": {
+              "type": "array",
+              "items": {
+                "$ref": "User"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "FollowingResponse": {
+      "allOf": [
+        {
+          "$ref": "PaginationMeta"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "userName": {
+              "type": "string"
+            },
+            "user_count": {
+              "type": "integer"
+            },
+            "following": {
+              "type": "array",
+              "items": {
+                "$ref": "User"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ListMembersResponse": {
+      "allOf": [
+        {
+          "$ref": "PaginationMeta"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "listId": {
+              "type": "string"
+            },
+            "user_count": {
+              "type": "integer"
+            },
+            "members": {
+              "type": "array",
+              "items": {
+                "$ref": "User"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Media": {
+      "type": "object",
+      "description": "Media item attached to a tweet.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Media type, e.g. `photo`, `video`, `animated_gif`."
+        },
+        "url": {
+          "type": "string",
+          "description": "Media URL (image or video poster)."
+        },
+        "expanded_url": {
+          "type": "string",
+          "description": "Expanded URL on x.com/twitter.com."
+        },
+        "video_url": {
+          "type": "string",
+          "description": "mp4 URL for videos and GIFs (animated_gif), else null."
+        },
+        "id": {
+          "type": ["string", "null"],
+          "description": "Media id."
+        },
+        "media_key": {
+          "type": ["string", "null"]
+        },
+        "short_url": {
+          "type": ["string", "null"],
+          "description": "The t.co link for this media in the post text."
+        },
+        "display_url": {
+          "type": ["string", "null"]
+        },
+        "width": {
+          "type": ["integer", "null"],
+          "description": "Original width in pixels."
+        },
+        "height": {
+          "type": ["integer", "null"],
+          "description": "Original height in pixels."
+        },
+        "sizes": {
+          "type": "object",
+          "description": "Size variants (`thumb`, `small`, `medium`, `large`).",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "w": {
+                "type": "integer"
+              },
+              "h": {
+                "type": "integer"
+              },
+              "resize": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "alt_text": {
+          "type": ["string", "null"]
+        },
+        "video_info": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "aspect_ratio": {
+                  "type": ["array", "null"],
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "duration_millis": {
+                  "type": ["integer", "null"]
+                },
+                "variants": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "content_type": {
+                        "type": "string"
+                      },
+                      "bitrate": {
+                        "type": ["integer", "null"]
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Videos and GIFs only: every variant with bitrate and content type, and the duration."
+        },
+        "indices": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "description": "[start, end) offsets into the returned `text`, in Unicode code points (as X does, not UTF-16 units). Empty when the entity is not part of `text` (e.g. the leading @reply that X leaves out of a long post)."
+        }
+      }
+    },
+    "PaginationMeta": {
+      "type": "object",
+      "description": "Standard cursor pagination fields.",
+      "properties": {
+        "has_more": {
+          "type": "boolean",
+          "description": "Whether another page exists."
+        },
+        "next_cursor": {
+          "type": ["string", "null"],
+          "description": "Cursor to pass as `cursor` on the next request. `null` when `has_more` is false."
+        }
+      }
+    },
+    "Payment": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "description": "Payment amount ($)."
+        },
+        "credits_added": {
+          "type": "number",
+          "description": "Permanent WALLET credits added. Always 0 on plan payments — a plan grants plan credits instead."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "partial",
+            "completed",
+            "expired",
+            "failed",
+            "refunded"
+          ],
+          "description": "Payment status. Only `completed` grants anything: `pending` is a checkout awaiting payment (crypto creates the row up front), `partial` an underpayment, and `expired`/`failed`/`refunded` are terminal without credit."
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Payment date (ISO 8601)."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["topup", "plan", "monitoring"],
+          "description": "topup adds wallet credits; plan grants expiring plan credits; monitoring buys monitor slots."
+        },
+        "plan": {
+          "type": ["string", "null"],
+          "description": "Plan id for plan and monitoring payments, else null."
+        },
+        "plan_credits_added": {
+          "type": ["number", "null"],
+          "description": "Expiring PLAN credits granted, including any crypto bonus. Null when the payment did not complete, and on top-ups."
+        },
+        "plan_credits_added_estimated": {
+          "type": "boolean",
+          "description": "True when plan_credits_added was derived from the plan tier rather than recorded at activation. Derived figures reflect current plan pricing."
+        }
+      }
+    },
+    "PaymentHistoryResponse": {
+      "type": "object",
+      "properties": {
+        "payments": {
+          "type": "array",
+          "items": {
+            "$ref": "Payment"
+          }
+        }
+      }
+    },
+    "QuotedTweet": {
+      "description": "The quoted post, with the same fields as a top-level post. `user` is kept for older integrations. A quoted post that is deleted or hidden comes back as `{ id, text: null, unavailable: true }`.",
+      "allOf": [
+        {
+          "$ref": "Tweet"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "user": {
+              "$ref": "QuotedTweetUser"
+            },
+            "unavailable": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "QuotedTweetUser": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "screen_name": {
+          "type": "string"
+        }
+      }
+    },
+    "RetweetersResponse": {
+      "allOf": [
+        {
+          "$ref": "PaginationMeta"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "tweetId": {
+              "type": "string"
+            },
+            "user_count": {
+              "type": "integer"
+            },
+            "users": {
+              "type": "array",
+              "items": {
+                "$ref": "User"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SpaceInfoResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "msg": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "space_id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "description": "Running | Ended | NotStarted | TimedOut (ended by timing out; treat like Ended)"
+            },
+            "host_username": {
+              "type": "string"
+            },
+            "host_name": {
+              "type": "string"
+            },
+            "started_at": {
+              "type": "string",
+              "nullable": true
+            },
+            "ended_at": {
+              "type": "string",
+              "nullable": true
+            },
+            "is_live": {
+              "type": "boolean"
+            },
+            "is_replay_available": {
+              "type": "boolean"
+            },
+            "total_live_listeners": {
+              "type": "integer"
+            },
+            "total_replay_watched": {
+              "type": "integer"
+            },
+            "downloadable": {
+              "type": "boolean",
+              "description": "Whether the Space's audio can be downloaded right now (true when Running, or Ended with replay enabled by the host)."
+            }
+          }
+        }
+      }
+    },
+    "TrendLocationsResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "woeid": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string"
+              },
+              "country_code": {
+                "type": "string",
+                "nullable": true
+              },
+              "type": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "TrendsResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "woeid": {
+          "type": "integer"
+        },
+        "location": {
+          "type": "string"
+        },
+        "as_of": {
+          "type": "string"
+        },
+        "trends_count": {
+          "type": "integer"
+        },
+        "trends": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rank": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "is_hashtag": {
+                "type": "boolean"
+              },
+              "tweet_volume": {
+                "type": "integer",
+                "nullable": true
+              },
+              "query": {
+                "type": "string"
+              },
+              "search_url": {
+                "type": "string"
+              },
+              "promoted": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Tweet": {
+      "type": "object",
+      "description": "Tweet object returned by scraping endpoints.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["tweet"]
+        },
+        "id": {
+          "type": "string",
+          "description": "Tweet ID (snowflake)."
+        },
+        "url": {
+          "type": "string",
+          "description": "Canonical x.com URL."
+        },
+        "twitterUrl": {
+          "type": "string",
+          "description": "Canonical twitter.com URL."
+        },
+        "text": {
+          "type": "string",
+          "description": "Tweet text with `t.co` links already replaced by `expanded_url`."
+        },
+        "display_text_range": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "integer"
+          },
+          "description": "[start, end) of the part of `text` x.com displays (no leading @replies, no trailing media link), in code points."
+        },
+        "source": {
+          "type": ["string", "null"],
+          "description": "Client name (e.g. `Twitter for iPhone`). X no longer sends this for original posts, so it is usually null; on a repost it names the app used to repost."
+        },
+        "retweetCount": {
+          "type": "integer"
+        },
+        "replyCount": {
+          "type": "integer"
+        },
+        "likeCount": {
+          "type": "integer"
+        },
+        "quoteCount": {
+          "type": "integer"
+        },
+        "viewCount": {
+          "type": "integer"
+        },
+        "bookmarkCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "RFC date string."
+        },
+        "lang": {
+          "type": "string",
+          "description": "Language code."
+        },
+        "isReply": {
+          "type": "boolean"
+        },
+        "inReplyToId": {
+          "type": ["string", "null"]
+        },
+        "inReplyToUserId": {
+          "type": ["string", "null"]
+        },
+        "inReplyToUsername": {
+          "type": ["string", "null"],
+          "description": "Handle of the user being replied to."
+        },
+        "conversationId": {
+          "type": ["string", "null"]
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "$ref": "Media"
+          }
+        },
+        "entities": {
+          "$ref": "Entities"
+        },
+        "card": {
+          "type": ["object", "null"],
+          "description": "Link preview shown under the post, or null.",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Card type, e.g. summary_large_image."
+            },
+            "url": {
+              "type": ["string", "null"]
+            },
+            "title": {
+              "type": ["string", "null"]
+            },
+            "description": {
+              "type": ["string", "null"]
+            },
+            "domain": {
+              "type": ["string", "null"]
+            },
+            "image": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "poll": {
+          "type": ["object", "null"],
+          "description": "The post's poll, or null.",
+          "properties": {
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "position": {
+                    "type": "integer"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "votes": {
+                    "type": "integer"
+                  }
+                }
+              }
+            },
+            "totalVotes": {
+              "type": "integer"
+            },
+            "endsAt": {
+              "type": ["string", "null"],
+              "description": "ISO 8601"
+            },
+            "isFinal": {
+              "type": "boolean"
+            },
+            "durationMinutes": {
+              "type": ["integer", "null"]
+            },
+            "lastUpdatedAt": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "author": {
+          "$ref": "TweetAuthor"
+        },
+        "quoted_tweet": {
+          "oneOf": [
+            {
+              "$ref": "QuotedTweet"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retweeted_tweet": {
+          "oneOf": [
+            {
+              "$ref": "Tweet"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "For a repost, the original post with all the same fields."
+        }
+      }
+    },
+    "TweetAuthor": {
+      "type": "object",
+      "description": "Rich author object embedded inside tweets.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["user"]
+        },
+        "userName": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "description": "The user's x.com profile link. Their declared website is `website`."
+        },
+        "twitterUrl": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "isVerified": {
+          "type": "boolean"
+        },
+        "isBlueVerified": {
+          "type": "boolean"
+        },
+        "verifiedType": {
+          "type": ["string", "null"]
+        },
+        "profilePicture": {
+          "type": ["string", "null"]
+        },
+        "coverPicture": {
+          "type": ["string", "null"]
+        },
+        "description": {
+          "type": ["string", "null"]
+        },
+        "location": {
+          "type": ["string", "null"]
+        },
+        "followers": {
+          "type": "integer"
+        },
+        "following": {
+          "type": "integer"
+        },
+        "tweets": {
+          "type": "integer",
+          "description": "Number of posts the author has made (same as `tweets` in follower and repost lists)."
+        },
+        "listed": {
+          "type": "integer",
+          "description": "Number of public lists the author is on."
+        },
+        "favouritesCount": {
+          "type": "integer",
+          "description": "Posts the user has liked."
+        },
+        "statusesCount": {
+          "type": "integer"
+        },
+        "mediaCount": {
+          "type": "integer"
+        },
+        "canDm": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "pinnedTweetIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "website": {
+          "type": ["string", "null"],
+          "description": "The website the user set on their profile (t.co expanded), or null."
+        },
+        "protected": {
+          "type": "boolean"
+        }
+      }
+    },
+    "TweetBatchResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "msg": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "tweets": {
+              "type": "array",
+              "items": {
+                "$ref": "Tweet"
+              },
+              "description": "Found tweets, in request order. Same fields as tweet/detail."
+            },
+            "not_found": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Requested ids that could not be returned (deleted, protected, suspended author, or never existed)."
+            }
+          }
+        }
+      }
+    },
+    "TweetDetailResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "msg": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "Tweet"
+        }
+      }
+    },
+    "TweetRepliesResponse": {
+      "allOf": [
+        {
+          "$ref": "PaginationMeta"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "tweetId": {
+              "type": "string"
+            },
+            "reply_count": {
+              "type": "integer"
+            },
+            "replies": {
+              "type": "array",
+              "items": {
+                "$ref": "Tweet"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "TweetThreadResponse": {
+      "type": "object",
+      "properties": {
+        "conversationId": {
+          "type": "string"
+        },
+        "author": {
+          "$ref": "TweetAuthor"
+        },
+        "thread_length": {
+          "type": "integer"
+        },
+        "complete": {
+          "type": "boolean",
+          "description": "False only when the internal pagination cap is reached before all replies are scanned."
+        },
+        "tweets": {
+          "type": "array",
+          "items": {
+            "$ref": "Tweet"
+          }
+        }
+      }
+    },
+    "User": {
+      "type": "object",
+      "description": "Simpler user object returned by list/search endpoints.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["user"]
+        },
+        "id": {
+          "type": "string"
+        },
+        "userName": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "isVerified": {
+          "type": "boolean"
+        },
+        "isBlueVerified": {
+          "type": "boolean"
+        },
+        "protected": {
+          "type": "boolean",
+          "description": "True for protected (private) accounts."
+        },
+        "profilePicture": {
+          "type": ["string", "null"]
+        },
+        "coverPicture": {
+          "type": ["string", "null"]
+        },
+        "description": {
+          "type": ["string", "null"]
+        },
+        "location": {
+          "type": ["string", "null"]
+        },
+        "followers": {
+          "type": "integer"
+        },
+        "following": {
+          "type": "integer"
+        },
+        "tweets": {
+          "type": "integer"
+        },
+        "listed": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "canDm": {
+          "type": "boolean"
+        }
+      }
+    },
+    "UserAbout": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "userName": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "profilePicture": {
+          "type": ["string", "null"]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "isVerified": {
+          "type": "boolean"
+        },
+        "isBlueVerified": {
+          "type": "boolean"
+        },
+        "isIdentityVerified": {
+          "type": "boolean"
+        },
+        "verifiedSince": {
+          "type": ["string", "null"]
+        },
+        "accountBasedIn": {
+          "type": ["string", "null"]
+        },
+        "createdVia": {
+          "type": ["string", "null"],
+          "description": "Signup source (Web, iOS, Android)."
+        },
+        "usernameChanges": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer"
+            },
+            "lastChangedAt": {
+              "type": ["string", "null"]
+            }
+          }
+        }
+      }
+    },
+    "UserAboutResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "msg": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "UserAbout"
+        }
+      }
+    },
+    "UserAffiliatesResponse": {
+      "allOf": [
+        {
+          "$ref": "PaginationMeta"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "userName": {
+              "type": "string"
+            },
+            "user_count": {
+              "type": "integer"
+            },
+            "affiliates": {
+              "type": "array",
+              "items": {
+                "$ref": "User"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "UserBatchResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "msg": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "users": {
+              "type": "array",
+              "items": {
+                "$ref": "UserFull"
+              },
+              "description": "Found users, in request order. Same fields as user/info_by_id."
+            },
+            "unavailable": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "description": "e.g. suspended"
+                  },
+                  "message": {
+                    "type": ["string", "null"]
+                  }
+                }
+              },
+              "description": "Suspended or otherwise unavailable accounts."
+            },
+            "not_found": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Requested ids that don't belong to any account."
+            }
+          }
+        }
+      }
+    },
+    "UserFull": {
+      "type": "object",
+      "description": "Full user profile returned by `/twitter/user/info` and `/twitter/user/info_by_id`.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "userName": {
+          "type": "string"
+        },
+        "location": {
+          "type": ["string", "null"]
+        },
+        "url": {
+          "type": ["string", "null"]
+        },
+        "description": {
+          "type": ["string", "null"]
+        },
+        "protected": {
+          "type": "boolean"
+        },
+        "isVerified": {
+          "type": "boolean"
+        },
+        "isBlueVerified": {
+          "type": "boolean"
+        },
+        "verifiedType": {
+          "type": ["string", "null"]
+        },
+        "followers": {
+          "type": "integer"
+        },
+        "following": {
+          "type": "integer"
+        },
+        "favouritesCount": {
+          "type": "integer"
+        },
+        "statusesCount": {
+          "type": "integer"
+        },
+        "mediaCount": {
+          "type": "integer"
+        },
+        "listedCount": {
+          "type": ["integer", "null"],
+          "description": "Number of public lists the account is on. null if X didn't return it."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO 8601 date."
+        },
+        "coverPicture": {
+          "type": ["string", "null"]
+        },
+        "profilePicture": {
+          "type": ["string", "null"]
+        },
+        "canDm": {
+          "type": "boolean"
+        },
+        "pinnedTweetIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unavailable": {
+          "type": "boolean",
+          "description": "Present and true when the account is suspended or deactivated. Then only the id or userName you asked for, `reason` and `message` are returned, no profile fields."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why the account is unavailable, lowercase (e.g. `suspended`). Only with `unavailable: true`."
+        },
+        "message": {
+          "type": ["string", "null"],
+          "description": "X's message for the unavailable account (e.g. `User is suspended`). Only with `unavailable: true`."
+        }
+      },
+      "required": ["id", "userName", "name"]
+    },
+    "UserFullResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "msg": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "UserFull"
+        }
+      }
+    },
+    "UserMediaResponse": {
+      "allOf": [
+        {
+          "$ref": "PaginationMeta"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "userName": {
+              "type": "string"
+            },
+            "userId": {
+              "type": "string"
+            },
+            "tweet_count": {
+              "type": "integer"
+            },
+            "media": {
+              "type": "array",
+              "items": {
+                "$ref": "Tweet"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "UserMentionsResponse": {
+      "type": "object",
+      "properties": {
+        "userName": {
+          "type": "string"
+        },
+        "tweet_count": {
+          "type": "integer"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "type": ["string", "null"]
+        },
+        "tweets": {
+          "type": "array",
+          "items": {
+            "$ref": "Tweet"
+          }
+        }
+      },
+      "required": ["userName", "tweet_count", "has_more", "tweets"]
+    },
+    "UserSearchResponse": {
+      "allOf": [
+        {
+          "$ref": "PaginationMeta"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            },
+            "user_count": {
+              "type": "integer"
+            },
+            "users": {
+              "type": "array",
+              "items": {
+                "$ref": "User"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "UserTweetsCompleteResponse": {
+      "allOf": [
+        {
+          "$ref": "UserTweetsResponse"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "expanded_threads": {
+              "type": "integer",
+              "description": "Number of self-threads expanded into this page."
+            },
+            "complete": {
+              "type": "boolean",
+              "description": "False if the self-thread expansion cap was reached or an expansion could not finish."
+            }
+          }
+        }
+      ]
+    },
+    "UserTweetsResponse": {
+      "allOf": [
+        {
+          "$ref": "PaginationMeta"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "userName": {
+              "type": "string"
+            },
+            "userId": {
+              "type": "string"
+            },
+            "tweet_count": {
+              "type": "integer"
+            },
+            "tweets": {
+              "type": "array",
+              "items": {
+                "$ref": "Tweet"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "VerifiedFollowersResponse": {
+      "allOf": [
+        {
+          "$ref": "PaginationMeta"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "userName": {
+              "type": "string"
+            },
+            "user_count": {
+              "type": "integer"
+            },
+            "verified_followers": {
+              "type": "array",
+              "items": {
+                "$ref": "User"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

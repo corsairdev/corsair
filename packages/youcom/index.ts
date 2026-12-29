@@ -13,6 +13,11 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
+import { tryGetStoredKey } from './client';
 import { YouSearch } from './endpoints';
 import type {
 	YoucomEndpointInputs,
@@ -26,7 +31,12 @@ import { errorHandlers } from './error-handlers';
 import { YoucomSchema } from './schema';
 
 export type YoucomPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `managed_pricing` runs searches on Corsair's You.com key, billed in
+	 * Corsair credits per search. `livecrawl` needs your own key.
+	 */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
+	/** You.com API key, sent as `X-API-Key`. */
 	key?: string;
 	hooks?: InternalYoucomPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -69,6 +79,10 @@ export const youcomEndpointSchemas = {
 
 const defaultAuthType: AuthTypes = 'api_key' as const;
 
+// Short-lived keys Hub mints for Corsair's own You.com account, one per
+// metered operation, cached until they expire.
+const youcomManagedPricingCache = createManagedPricingCredentialCache();
+
 const youcomEndpointMeta = {
 	'yousearch.youSearch': {
 		riskLevel: 'read',
@@ -104,6 +118,14 @@ export function youcom<const T extends YoucomPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	// managed_pricing runs on Corsair's key, which core gets from Hub without
+	// asking the keyBuilder, so an explicit key would be dropped silently and
+	// the call billed to Corsair credits. The two can't both apply.
+	if (options.authType === 'managed_pricing' && options.key) {
+		throw new Error(
+			"youcom: `key` can't be used with authType 'managed_pricing', which runs on Corsair's You.com key. Drop `key`, or use authType 'api_key' to call You.com with your own key.",
+		);
+	}
 	return {
 		id: 'youcom',
 		authConfig: youcomAuthConfig,
@@ -117,20 +139,32 @@ export function youcom<const T extends YoucomPluginOptions>(
 		pluginWebhookMatcher: () => false,
 		pluginTenantWebhookMatcher: () => null,
 		oauthWebhookTenantLinkResolver: () => null,
-		errorHandlers: {
-			...errorHandlers,
-			...options.errorHandlers,
-		},
+		errorHandlers: (() => {
+			// The caller's handlers go before the built-in catch-all, so a
+			// caller-specific handler is checked before DEFAULT matches everything.
+			const { DEFAULT: builtInDefault, ...specific } = errorHandlers;
+			const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
+			return {
+				...specific,
+				...caller,
+				DEFAULT: callerDefault ?? builtInDefault,
+			};
+		})(),
+		// Returns the explicit option, a key Hub mints on Corsair's account
+		// (managed_pricing), or the stored You.com key. You.com has no webhooks,
+		// so a webhook gets no key.
 		keyBuilder: async (ctx: YoucomKeyBuilderContext, source) => {
-			if (source === 'endpoint' && options.key) {
-				return options.key;
+			if (source !== 'endpoint') return '';
+			if (options.key?.trim()) return options.key;
+			if (ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'youcom',
+					cache: youcomManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
 			}
-
-			if (source === 'endpoint' && ctx.authType === 'api_key') {
-				const res = await ctx.keys.get_api_key();
-				if (res) return res;
-			}
-
+			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
+			if (stored) return stored;
 			throw new AuthMissingError('youcom', 'api_key');
 		},
 	} satisfies InternalYoucomPlugin;

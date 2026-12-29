@@ -1,0 +1,387 @@
+---
+title: "Lark API: Reservation Settings"
+sidebarTitle: "Reservation Settings"
+description: "Lark API reference for Reservation Settings: 6 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAdmins
+
+`reservationSettings.getAdmins`
+
+Get reserve admin. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.reservationSettings.getAdmins({ scope_type: 2, reserve_config_id: 'omm_3c5dd7e09bac0c1758fcf9511bd1a771' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope_type` | `number` | Yes | 1 means room level, 2 means room |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `reserve_config_id` | `string` | Yes | Room ID or room level ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reserve_admin_config` | `object \| null` | No | Reserve admin configuration |
+
+<AccordionGroup>
+<Accordion title="reserve_admin_config full type">
+
+```text
+{
+  depts?: {
+    department_id?: string | null
+  }[] | null,
+  users?: {
+    user_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForm
+
+`reservationSettings.getForm`
+
+Get reserve form. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.reservationSettings.getForm({ scope_type: 2, reserve_config_id: 'omm_3c5dd7e09bac0c1758fcf9511bd1a771' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope_type` | `number` | Yes | 1 means room level, 2 means room |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `reserve_config_id` | `string` | Yes | room or room level ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reserve_form_config` | `object \| null` | No | Reserve form config |
+
+<AccordionGroup>
+<Accordion title="reserve_form_config full type">
+
+```text
+{
+  reserve_form?: boolean | null,
+  notified_users?: {
+    user_id?: string | null
+  }[] | null,
+  notified_time?: number | null,
+  time_unit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScope
+
+`reservationSettings.getScope`
+
+Get reserve limitation. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.reservationSettings.getScope({ scope_id: 'omm_3c5dd7e09bac0c1758fcf9511bd1a771', scope_type: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope_id` | `string` | Yes | room id or room level id |
+| `scope_type` | `string` | Yes | 1 means room level, 2 means room |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approve_config` | `object \| null` | No | reservation approval settings |
+| `time_config` | `object \| null` | No | reservation time settings |
+| `reserve_scope_config` | `object \| null` | No | reservation range settings |
+
+<AccordionGroup>
+<Accordion title="approve_config full type">
+
+```text
+{
+  approval_switch?: number | null,
+  approval_condition?: number | null,
+  meeting_duration?: number | null,
+  approvers?: {
+    user_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_config full type">
+
+```text
+{
+  time_switch?: number | null,
+  days_in_advance?: number | null,
+  opening_hour?: string | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  max_duration?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reserve_scope_config full type">
+
+```text
+{
+  allow_all_users?: number | null,
+  allow_users?: {
+    user_id?: string | null
+  }[] | null,
+  allow_depts?: {
+    department_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAdmins
+
+`reservationSettings.updateAdmins`
+
+Update reserve admin. It changes who manages the room's bookings. Scopes (any one): `vc:room`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.reservationSettings.updateAdmins({
+	reserve_config_id: 'omm_3c5dd7e09bac0c1758fcf9511bd1a771',
+	scope_type: 2,
+	reserve_admin_config: {
+		depts: [{ department_id: 'od-47d8b570b0a011e9679a755efcc5f61a' }],
+		users: [{ user_id: 'ou_a27b07a9071d90577c0177bcec98f856' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `reserve_config_id` | `string` | Yes | Room level ID or Room ID |
+| `scope_type` | `number` | Yes | 1 means room level, 2 means room |
+| `reserve_admin_config` | `object` | Yes | Reserve admin configuration |
+
+<AccordionGroup>
+<Accordion title="reserve_admin_config full type">
+
+```text
+{
+  depts?: {
+    department_id: string
+  }[],
+  users?: {
+    user_id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateForm
+
+`reservationSettings.updateForm`
+
+Update reserve form. Scopes (any one): `vc:room`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.reservationSettings.updateForm({
+	reserve_config_id: 'omm_3c5dd7e09bac0c1758fcf9511bd1a771',
+	scope_type: 2,
+	reserve_form_config: {
+		reserve_form: false,
+		notified_users: [{ user_id: 'ou_a27b07a9071d90577c0177bcec98f856' }],
+		notified_time: 3,
+		time_unit: 3,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `reserve_config_id` | `string` | Yes | Room ID or room level ID |
+| `scope_type` | `number` | Yes | 1 means room level, 2 means room |
+| `reserve_form_config` | `object` | Yes | Reserve form configuration |
+
+<AccordionGroup>
+<Accordion title="reserve_form_config full type">
+
+```text
+{
+  reserve_form: boolean,
+  notified_users?: {
+    user_id: string
+  }[],
+  notified_time?: number,
+  time_unit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateScope
+
+`reservationSettings.updateScope`
+
+Update reserve limitation. It changes who may book the room. Scopes (any one): `vc:room`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.reservationSettings.updateScope({
+	reserve_config_id: 'omm_3c5dd7e09bac0c1758fcf9511bd1a771',
+	scope_type: '2',
+	approval_config: {
+		approval_switch: 1,
+		approval_condition: 1,
+		meeting_duration: 3,
+		approvers: [{ user_id: 'ou_a27b07a9071d90577c0177bcec98f856' }],
+	},
+	time_config: {
+		time_switch: 1,
+		days_in_advance: 30,
+		opening_hour: '27900',
+		start_time: '0',
+		end_time: '86400',
+		max_duration: 24,
+	},
+	reserve_scope_config: {
+		allow_all_users: 0,
+		allow_users: [{ user_id: 'ou_a27b07a9071d90577c0177bcec98f856' }],
+		allow_depts: [{ department_id: 'od-47d8b570b0a011e9679a755efcc5f61a' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `reserve_config_id` | `string` | Yes | room id or room level id |
+| `scope_type` | `string` | Yes | 1 means level, 2 means room |
+| `approval_config` | `object` | No | reservation approval settings |
+| `time_config` | `object` | No | reservation time settings |
+| `reserve_scope_config` | `object` | No | reservation range settings |
+
+<AccordionGroup>
+<Accordion title="approval_config full type">
+
+```text
+{
+  approval_switch?: number,
+  approval_condition?: number,
+  meeting_duration?: number,
+  approvers?: {
+    user_id: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="time_config full type">
+
+```text
+{
+  time_switch: number,
+  days_in_advance?: number,
+  opening_hour?: string,
+  start_time?: string,
+  end_time?: string,
+  max_duration?: number
+}
+```
+</Accordion>
+
+<Accordion title="reserve_scope_config full type">
+
+```text
+{
+  allow_all_users?: number,
+  allow_users?: {
+    user_id: string
+  }[],
+  allow_depts?: {
+    department_id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

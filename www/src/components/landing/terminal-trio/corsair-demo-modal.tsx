@@ -31,22 +31,24 @@ function ModalFrame({
 	children: React.ReactNode;
 }) {
 	return (
-		<div className="overflow-hidden rounded-[20px] border border-[#1c1c1c1a] bg-white shadow-[var(--landing-shadow-elevated)]">
-			<div className="flex items-center gap-3 border-b border-[#1c1c1c1a] px-4 py-3 sm:px-5">
+		<div className="overflow-hidden rounded-[20px] border border-border bg-card shadow-[var(--landing-shadow-elevated)]">
+			<div className="flex items-center gap-3 border-b border-border px-4 py-3 sm:px-5">
 				<TrafficLights />
 				<div className="min-w-0 flex-1 text-center">
-					<p className="truncate text-[13px] font-semibold text-[#1c1c1c]">
+					<p className="truncate text-[13px] font-semibold text-foreground">
 						{title}
 					</p>
 					{subtitle ? (
-						<p className="truncate text-[11px] text-[#1c1c1c66]">{subtitle}</p>
+						<p className="truncate text-[11px] text-foreground/40">
+							{subtitle}
+						</p>
 					) : null}
 				</div>
 				{onClose ? (
 					<button
 						type="button"
 						onClick={onClose}
-						className="flex size-7 shrink-0 items-center justify-center rounded-md text-[#737373] hover:bg-[#f4f4f4]"
+						className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-background"
 						aria-label="Close"
 					>
 						<svg
@@ -134,25 +136,25 @@ export function OAuthModalContent({
 						size={52}
 					/>
 					<div className="space-y-2">
-						<p className="text-xl font-semibold tracking-[-0.01em] text-[#1c1c1c]">
+						<p className="text-xl font-semibold tracking-[-0.01em] text-foreground">
 							Sign in to {integration.label}
 						</p>
-						<p className="max-w-[360px] text-sm leading-relaxed text-[#1c1c1c80]">
+						<p className="max-w-[360px] text-sm leading-relaxed text-muted-foreground">
 							Corsair needs read access to pull your records. This secure link
 							expires in 30 minutes.
 						</p>
 					</div>
 				</div>
 
-				<div className="mb-8 rounded-xl border border-[#1c1c1c0d] bg-[#fafafa] px-5 py-4">
-					<p className="mb-3 text-xs font-medium uppercase tracking-[0.04em] text-[#1c1c1c66]">
+				<div className="mb-8 rounded-xl border border-border bg-muted/50 px-5 py-4">
+					<p className="mb-3 text-xs font-medium uppercase tracking-[0.04em] text-foreground/40">
 						Requested permissions
 					</p>
 					<ul className="space-y-2.5">
 						{['Read records', 'List bases', 'View schema'].map((scope) => (
 							<li
 								key={scope}
-								className="flex items-center gap-2.5 text-sm text-[#1c1c1c]"
+								className="flex items-center gap-2.5 text-sm text-foreground"
 							>
 								<span className="size-1.5 shrink-0 rounded-full bg-[#1a7f4b]" />
 								{scope}
@@ -164,7 +166,7 @@ export function OAuthModalContent({
 				<button
 					type="button"
 					onClick={onConnect}
-					className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#1c1c1c] px-4 py-3.5 text-sm font-medium text-white transition-colors hover:bg-[#333]"
+					className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-foreground px-4 py-3.5 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
 				>
 					<FaviconLogo
 						domain={integration.iconDomain}
@@ -205,24 +207,24 @@ export function PermissionModalContent({
 						size={28}
 					/>
 					<div>
-						<p className="text-base font-semibold text-[#1c1c1c]">
+						<p className="text-base font-semibold text-foreground">
 							Send via {integration.label}?
 						</p>
-						<p className="text-sm text-[#1c1c1c80]">
+						<p className="text-sm text-muted-foreground">
 							Your agent drafted this message. Approve to send.
 						</p>
 					</div>
 				</div>
 
-				<div className="mb-8 rounded-xl border border-[#1c1c1c12] bg-[#fafafa] px-5 py-4">
-					<p className="mb-1 text-xs text-[#1c1c1c66]">
+				<div className="mb-8 rounded-xl border border-border bg-muted/50 px-5 py-4">
+					<p className="mb-1 text-xs text-foreground/40">
 						To{' '}
-						<span className="font-medium text-[#1c1c1c]">dev@corsair.dev</span>
+						<span className="font-medium text-foreground">dev@corsair.dev</span>
 					</p>
-					<p className="mb-3 text-[15px] font-medium text-[#1c1c1c]">
+					<p className="mb-3 text-[15px] font-medium text-foreground">
 						Re: Corsair agreement
 					</p>
-					<p className="text-sm leading-relaxed text-[#1c1c1c99]">
+					<p className="text-sm leading-relaxed text-muted-foreground">
 						Hi Dev — we&apos;d like to start using Corsair this week. Could you
 						send over the agreement when you get a chance?
 					</p>
@@ -232,14 +234,14 @@ export function PermissionModalContent({
 					<button
 						type="button"
 						onClick={onDeny}
-						className="rounded-lg border border-[#1c1c1c1a] bg-white px-5 py-2.5 text-sm font-medium text-[#1c1c1c99] hover:bg-[#f4f4f4]"
+						className="rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-medium text-muted-foreground hover:bg-background"
 					>
 						Deny
 					</button>
 					<button
 						type="button"
 						onClick={onApprove}
-						className="rounded-lg bg-[#4a38f5] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#3d2ee0]"
+						className="rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/85"
 					>
 						Approve & send
 					</button>
@@ -269,8 +271,8 @@ export function TriggersModalContent({
 							key={item.id}
 							className={`rounded-xl border px-4 py-3.5 ${
 								item.highlight
-									? 'border-[#4a38f533] bg-[#4a38f508]'
-									: 'border-[#1c1c1c12] bg-[#fafafa]'
+									? 'border-primary/20 bg-primary/5'
+									: 'border-border bg-muted/50'
 							}`}
 						>
 							<div className="mb-2 flex items-center gap-2">
@@ -285,17 +287,19 @@ export function TriggersModalContent({
 										/>
 									))}
 								</div>
-								<span className="rounded-md bg-[#1c1c1c0d] px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.04em] text-[#1c1c1c80]">
+								<span className="rounded-md bg-foreground/5 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.04em] text-muted-foreground">
 									{item.kind}
 								</span>
 								{item.highlight ? (
-									<span className="ml-auto rounded-full bg-[#4a38f5] px-2 py-0.5 text-[10px] font-medium text-white">
+									<span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium text-primary-foreground">
 										New
 									</span>
 								) : null}
 							</div>
-							<p className="text-sm font-medium text-[#1c1c1c]">{item.title}</p>
-							<p className="mt-0.5 text-[13px] leading-snug text-[#1c1c1c80]">
+							<p className="text-sm font-medium text-foreground">
+								{item.title}
+							</p>
+							<p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">
 								{item.description}
 							</p>
 						</li>

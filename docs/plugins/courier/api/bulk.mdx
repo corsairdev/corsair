@@ -1,0 +1,257 @@
+---
+title: "Courier API: Bulk"
+sidebarTitle: "Bulk"
+description: "Courier API reference for Bulk: 5 `courier.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Courier API reference](/plugins/courier/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createJob
+
+`bulk.createJob`
+
+Create a bulk job.
+
+**Risk:** `write`
+
+```ts
+await corsair.courier.api.bulk.createJob({
+	body: {
+		message: { event: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message: {
+    brand?: string | null,
+    data?: Record<string, JsonValue> | null,
+    event: string,
+    message?: {
+      template?: string,
+      content?: Record<string, JsonValue>,
+      brand_id?: string | number,
+      channels?: Record<string, JsonValue>,
+      data?: Record<string, JsonValue>,
+      metadata?: Record<string, JsonValue>,
+      providers?: Record<string, JsonValue>,
+      routing?: Record<string, JsonValue>
+    },
+    template?: string | null,
+    content?: Record<string, JsonValue>,
+    locale?: Record<string, JsonValue> | null,
+    override?: Record<string, JsonValue> | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getJob
+
+`bulk.getJob`
+
+Get a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.bulk.getJob({ job_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  definition?: {
+    message?: Record<string, JsonValue> | null
+  } | null,
+  enqueued?: string | number | null,
+  failures?: string | number | null,
+  received?: string | number | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsers
+
+`bulk.getUsers`
+
+Get users.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.bulk.getUsers({ job_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ingestUsers
+
+`bulk.ingestUsers`
+
+Add users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.bulk.ingestUsers({
+	job_id: '123456789',
+	body: {
+		users: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: {
+    preferences?: Record<string, JsonValue>,
+    profile?: Record<string, JsonValue> | null,
+    recipient?: string | null,
+    data?: JsonValue | null,
+    to?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## runJob
+
+`bulk.runJob`
+
+Run a job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.bulk.runJob({ job_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

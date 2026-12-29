@@ -1,0 +1,1103 @@
+{
+  "id": "feedbin",
+  "displayName": "Feedbin",
+  "description": "Read and organize Feedbin subscriptions, articles, and saved searches.",
+  "npmPackageName": "@corsair-dev/feedbin",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 37,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "web",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "api_email"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_email": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "icons.list"
+    }
+  },
+  "api": [
+    {
+      "path": "feedbin.api.account.verify",
+      "shortPath": "account.verify",
+      "description": "Verify the connected Feedbin credentials using the authentication status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "responseVerified",
+            "optional": true,
+            "type": "false"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "feedbin.api.entries.get",
+      "shortPath": "entries.get",
+      "description": "Read one entry and request original, enclosure, or diff metadata when needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "extended"
+          },
+          {
+            "key": "include_original",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_enclosure",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_content_diff",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "feed_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "extracted_content_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content_diff",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "original",
+            "optional": true,
+            "type": "{ id?: number, title?: string | null, content?: string | null } | null"
+          },
+          {
+            "key": "images",
+            "optional": true,
+            "type": "JsonValue"
+          },
+          {
+            "key": "enclosure",
+            "optional": true,
+            "type": "JsonValue"
+          },
+          {
+            "key": "json_feed",
+            "optional": true,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "feedbin.api.entries.list",
+      "shortPath": "entries.list",
+      "description": "Retrieve a page of account entries. Repeat the same filters with nextPage to continue. A conditional request can return notModified.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "modifiedSince",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "read",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "starred",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "extended"
+          },
+          {
+            "key": "include_original",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_enclosure",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_content_diff",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ nextPage?: number, lastPage?: number, recordCount?: number, etag?: string, lastModified?: string, entries: { id: number, feed_id: number, title?: string | null, author?: string | null, summary?: string | null, content?: string | null, url?: string | null, extracted_content_url?: string | null, published?: string | null, created_at?: string | null, content_diff?: string | null, original?: { id?: number, title?: string | null, content?: string | null } | null, images?: JsonValue, enclosure?: JsonValue, json_feed?: JsonValue }[] } | { nextPage?: number, lastPage?: number, recordCount?: number, etag?: string, lastModified?: string, notModified: true }"
+      }
+    },
+    {
+      "path": "feedbin.api.entries.listByFeed",
+      "shortPath": "entries.listByFeed",
+      "description": "Retrieve a page of entries for a single subscribed feed, optionally limiting the date or reading state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "modifiedSince",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "read",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "starred",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "extended"
+          },
+          {
+            "key": "include_original",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_enclosure",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_content_diff",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ nextPage?: number, lastPage?: number, recordCount?: number, etag?: string, lastModified?: string, entries: { id: number, feed_id: number, title?: string | null, author?: string | null, summary?: string | null, content?: string | null, url?: string | null, extracted_content_url?: string | null, published?: string | null, created_at?: string | null, content_diff?: string | null, original?: { id?: number, title?: string | null, content?: string | null } | null, images?: JsonValue, enclosure?: JsonValue, json_feed?: JsonValue }[] } | { nextPage?: number, lastPage?: number, recordCount?: number, etag?: string, lastModified?: string, notModified: true }"
+      }
+    },
+    {
+      "path": "feedbin.api.feeds.get",
+      "shortPath": "feeds.get",
+      "description": "Read feed metadata by its feed ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "feed_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "site_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "feedbin.api.icons.list",
+      "shortPath": "icons.list",
+      "description": "List icons for the account subscriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ host: string, url: string }[]"
+      }
+    },
+    {
+      "path": "feedbin.api.imports.create",
+      "shortPath": "imports.create",
+      "description": "Submit an OPML document and return the import ID for status polling.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "opml",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, complete: boolean, created_at?: string | null, import_items?: { title?: string | null, feed_url?: string | null, status: pending | complete | failed }[] } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.imports.get",
+      "shortPath": "imports.get",
+      "description": "Read an OPML import and the pending, complete, or failed status of its entries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "complete",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "import_items",
+            "optional": true,
+            "type": "{ title?: string | null, feed_url?: string | null, status: pending | complete | failed }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "feedbin.api.imports.list",
+      "shortPath": "imports.list",
+      "description": "List OPML imports and whether they have finished.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, complete: boolean, created_at?: string | null, import_items?: { title?: string | null, feed_url?: string | null, status: pending | complete | failed }[] }[]"
+      }
+    },
+    {
+      "path": "feedbin.api.pages.create",
+      "shortPath": "pages.create",
+      "description": "Save an article URL as an entry. The title is used if Feedbin cannot find a title.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, feed_id: number, title?: string | null, author?: string | null, summary?: string | null, content?: string | null, url?: string | null, extracted_content_url?: string | null, published?: string | null, created_at?: string | null, content_diff?: string | null, original?: { id?: number, title?: string | null, content?: string | null } | null, images?: JsonValue, enclosure?: JsonValue, json_feed?: JsonValue } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.pages.delete",
+      "shortPath": "pages.delete",
+      "description": "Remove the saved page with the specified entry ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, responseVerified?: false, response?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.recentlyReadEntries.list",
+      "shortPath": "recentlyReadEntries.list",
+      "description": "List recently read entries by entry ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "feedbin.api.recentlyReadEntries.record",
+      "shortPath": "recentlyReadEntries.record",
+      "description": "Record the entries in the recently-read history. The response contains the IDs that were changed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recently_read_entries",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[] | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.savedSearches.create",
+      "shortPath": "savedSearches.create",
+      "description": "Create a saved search with a name and query.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name: string, query?: string | null } | { ok: true, status: number, id: number } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.savedSearches.delete",
+      "shortPath": "savedSearches.delete",
+      "description": "Remove the selected saved search.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, responseVerified?: false, response?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.savedSearches.list",
+      "shortPath": "savedSearches.list",
+      "description": "List the saved search definitions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name: string, query?: string | null }[]"
+      }
+    },
+    {
+      "path": "feedbin.api.savedSearches.results",
+      "shortPath": "savedSearches.results",
+      "description": "Page through matching entry IDs or retrieve the full matching entries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "modifiedSince",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "include_entries",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ nextPage?: number, lastPage?: number, recordCount?: number, etag?: string, lastModified?: string, entries: number[] | { id: number, feed_id: number, title?: string | null, author?: string | null, summary?: string | null, content?: string | null, url?: string | null, extracted_content_url?: string | null, published?: string | null, created_at?: string | null, content_diff?: string | null, original?: { id?: number, title?: string | null, content?: string | null } | null, images?: JsonValue, enclosure?: JsonValue, json_feed?: JsonValue }[] } | { nextPage?: number, lastPage?: number, recordCount?: number, etag?: string, lastModified?: string, notModified: true }"
+      }
+    },
+    {
+      "path": "feedbin.api.savedSearches.update",
+      "shortPath": "savedSearches.update",
+      "description": "Change the name or query of a saved search.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name: string, query?: string | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.starredEntries.list",
+      "shortPath": "starredEntries.list",
+      "description": "List starred entries by entry ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "feedbin.api.starredEntries.star",
+      "shortPath": "starredEntries.star",
+      "description": "Star the entry IDs. The response contains the IDs that were changed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "starred_entries",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[] | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.starredEntries.unstar",
+      "shortPath": "starredEntries.unstar",
+      "description": "Remove the stars from the entry IDs. The response contains the IDs that were changed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "starred_entries",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[] | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.subscriptions.create",
+      "shortPath": "subscriptions.create",
+      "description": "Subscribe to a feed by URL or look up feed choices by hostname or search text. Multiple candidates are returned as a list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feed_url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, feed_url?: string | null, site_url?: string | null, title?: string | null, feed_id: number, created_at?: string | null } | { feed_url: string, title?: string | null }[] | { ok: true, status: number, id: number } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.subscriptions.delete",
+      "shortPath": "subscriptions.delete",
+      "description": "Remove a subscription by its subscription ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, responseVerified?: false, response?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.subscriptions.get",
+      "shortPath": "subscriptions.get",
+      "description": "Read the subscription with the specified subscription ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "feed_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "site_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "feed_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "feedbin.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "List subscriptions and optionally return feed metadata from extended mode.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "extended"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, feed_url?: string | null, site_url?: string | null, title?: string | null, feed_id: number, created_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "feedbin.api.subscriptions.update",
+      "shortPath": "subscriptions.update",
+      "description": "Change the display title of an existing subscription.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, feed_url?: string | null, site_url?: string | null, title?: string | null, feed_id: number, created_at?: string | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.taggings.create",
+      "shortPath": "taggings.create",
+      "description": "Tag a feed. For an existing association, read the returned ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feed_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, feed_id: number, name: string } | { ok: true, status: number, id: number } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.taggings.delete",
+      "shortPath": "taggings.delete",
+      "description": "Remove a tag association without altering other associations.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, responseVerified?: false, response?: any } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.taggings.get",
+      "shortPath": "taggings.get",
+      "description": "Read a specific tag association.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "feed_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "feedbin.api.taggings.list",
+      "shortPath": "taggings.list",
+      "description": "List feed-to-tag associations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, feed_id: number, name: string }[]"
+      }
+    },
+    {
+      "path": "feedbin.api.tags.delete",
+      "shortPath": "tags.delete",
+      "description": "Delete a tag and return the remaining associations.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, feed_id: number, name: string }[] | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.tags.rename",
+      "shortPath": "tags.rename",
+      "description": "Rename a tag and return the resulting associations.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "old_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "new_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, feed_id: number, name: string }[] | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.unreadEntries.list",
+      "shortPath": "unreadEntries.list",
+      "description": "List unread entries by entry ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "feedbin.api.unreadEntries.markRead",
+      "shortPath": "unreadEntries.markRead",
+      "description": "Mark the entry IDs as read. The response contains the IDs that were changed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unread_entries",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[] | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.unreadEntries.markUnread",
+      "shortPath": "unreadEntries.markUnread",
+      "description": "Mark the entry IDs as unread. The response contains the IDs that were changed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unread_entries",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[] | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "feedbin.api.updatedEntries.list",
+      "shortPath": "updatedEntries.list",
+      "description": "List updated entries by entry ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "feedbin.api.updatedEntries.markRead",
+      "shortPath": "updatedEntries.markRead",
+      "description": "Acknowledge the specified updated entry IDs. The response contains the IDs that were changed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updated_entries",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[] | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

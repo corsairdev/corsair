@@ -1,0 +1,1328 @@
+{
+  "id": "tidycal",
+  "displayName": "TidyCal",
+  "description": "Manage TidyCal bookings and booking types and receive signed booking events.",
+  "npmPackageName": "@corsair-dev/tidycal",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 23,
+    "webhooks": 4,
+    "db": 0
+  },
+  "category": "calendar",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "teams.list"
+    }
+  },
+  "api": [
+    {
+      "path": "tidycal.api.bookings.addGuest",
+      "shortPath": "bookings.addGuest",
+      "description": "Add a guest to an existing booking.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "contact_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "booking_type_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "starts_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ends_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cancelled_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "seats",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.bookings.approve",
+      "shortPath": "bookings.approve",
+      "description": "Approve a pending booking and email the booker.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "contact_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "booking_type_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "starts_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ends_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cancelled_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "seats",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "approved_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "warning",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.bookings.cancel",
+      "shortPath": "bookings.cancel",
+      "description": "Cancel a booking and optionally notify the host and booker.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "notify",
+            "optional": true,
+            "type": "boolean",
+            "description": "Defaults to true."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "contact_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "booking_type_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "starts_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ends_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cancelled_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "seats",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.bookings.create",
+      "shortPath": "bookings.create",
+      "description": "Book a single available time slot and notify participants.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookingType",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "starts_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timezone",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "seats",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "coupon_code",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, contact_id?: number | null, booking_type_id?: number | null, starts_at: string, ends_at: string, cancelled_at?: string | null, timezone?: string | null, seats?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.bookings.delete",
+      "shortPath": "bookings.delete",
+      "description": "Archive an eligible booking.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.bookings.get",
+      "shortPath": "bookings.get",
+      "description": "Read the current time and cancellation status of a booking.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "contact_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "booking_type_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "starts_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ends_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cancelled_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "seats",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.bookings.list",
+      "shortPath": "bookings.list",
+      "description": "List bookings in a date range and optionally include team calendars.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "starts_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ends_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cancelled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_teams",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, contact_id?: number | null, booking_type_id?: number | null, starts_at: string, ends_at: string, cancelled_at?: string | null, timezone?: string | null, seats?: number | null }[]"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, last_page?: number | null, per_page?: number | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.bookings.reschedule",
+      "shortPath": "bookings.reschedule",
+      "description": "Move a booking to an available UTC time.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "starts_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "notify",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "contact_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "booking_type_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "starts_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ends_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cancelled_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "seats",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.bookings.reschedules",
+      "shortPath": "bookings.reschedules",
+      "description": "List previous start times for moved bookings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, booking_id: number, previous_starts_at: string, booking?: { id: number, contact_id?: number | null, booking_type_id?: number | null, starts_at: string, ends_at: string, cancelled_at?: string | null, timezone?: string | null, seats?: number | null } | null }[]"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, last_page?: number | null, per_page?: number | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.bookingTypes.create",
+      "shortPath": "bookingTypes.create",
+      "description": "Create a personal booking type.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "duration_minutes",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "url_slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "padding_minutes",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "approval_required",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, title: string, duration_minutes: number, disabled_at?: string | null, price?: number | null, currency_code?: string | null, url_slug?: string | null, private?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.bookingTypes.delete",
+      "shortPath": "bookingTypes.delete",
+      "description": "Delete a personal booking type.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookingType",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.bookingTypes.get",
+      "shortPath": "bookingTypes.get",
+      "description": "Read a booking type by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookingType",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, title: string, duration_minutes: number, disabled_at?: string | null, price?: number | null, currency_code?: string | null, url_slug?: string | null, private?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.bookingTypes.list",
+      "shortPath": "bookingTypes.list",
+      "description": "List personal booking types and durations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, title: string, duration_minutes: number, disabled_at?: string | null, price?: number | null, currency_code?: string | null, url_slug?: string | null, private?: boolean | null }[]"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, last_page?: number | null, per_page?: number | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.bookingTypes.timeslots",
+      "shortPath": "bookingTypes.timeslots",
+      "description": "Find free slots in a UTC window of up to 90 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookingType",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "starts_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ends_at",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ starts_at: string, ends_at: string, available_bookings?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.bookingTypes.update",
+      "shortPath": "bookingTypes.update",
+      "description": "Change selected settings on a booking type.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration_minutes",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "url_slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "padding_minutes",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "approval_required",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "bookingType",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, title: string, duration_minutes: number, disabled_at?: string | null, price?: number | null, currency_code?: string | null, url_slug?: string | null, private?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.schedules.get",
+      "shortPath": "schedules.get",
+      "description": "Check the windows and default status of a schedule.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schedule",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name: string, is_default?: boolean | null, booking_types_count?: number | null, windows?: { weekday?: number | null, start_at: string, end_at: string, available: boolean, recurrence_rule?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.schedules.list",
+      "shortPath": "schedules.list",
+      "description": "List availability schedules and their time windows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name: string, is_default?: boolean | null, booking_types_count?: number | null, windows?: { weekday?: number | null, start_at: string, end_at: string, available: boolean, recurrence_rule?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.teams.bookings",
+      "shortPath": "teams.bookings",
+      "description": "Filter team bookings by day, host or cancellation status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "host_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cancelled",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, contact_id?: number | null, booking_type_id?: number | null, starts_at: string, ends_at: string, cancelled_at?: string | null, timezone?: string | null, seats?: number | null }[]"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, last_page?: number | null, per_page?: number | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.teams.bookingType",
+      "shortPath": "teams.bookingType",
+      "description": "Read the selected team booking type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "bookingType",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, title: string, duration_minutes: number, disabled_at?: string | null, price?: number | null, currency_code?: string | null, url_slug?: string | null, private?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.teams.bookingTypes",
+      "shortPath": "teams.bookingTypes",
+      "description": "List booking types on a team calendar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, title: string, duration_minutes: number, disabled_at?: string | null, price?: number | null, currency_code?: string | null, url_slug?: string | null, private?: boolean | null }[]"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, last_page?: number | null, per_page?: number | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.teams.get",
+      "shortPath": "teams.get",
+      "description": "Read one team by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "List teams visible to the connected account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name: string }[]"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, last_page?: number | null, per_page?: number | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tidycal.api.teams.users",
+      "shortPath": "teams.users",
+      "description": "Find team member IDs for the booking host filter.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name: string }[]"
+          },
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, last_page?: number | null, per_page?: number | null, total?: number | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "tidycal.webhooks.booking.approved",
+      "shortPath": "booking.approved",
+      "description": "A pending booking was approved.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "booking.approved"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, booking_type_id: number, starts_at: string, ends_at: string, created_at: string, cancelled_at?: string | null, approved_at: string }"
+          }
+        ]
+      },
+      "responseType": "{ id: string, created_at: string, type: booking.approved, data: { id: number, booking_type_id: number, starts_at: string, ends_at: string, created_at: string, cancelled_at?: string | null, approved_at: string } }",
+      "usageExample": "tidycal({\n    webhookHooks: {\n        booking: {\n            approved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tidycal.webhooks.booking.cancelled",
+      "shortPath": "booking.cancelled",
+      "description": "A booking was cancelled.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "booking.cancelled"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, booking_type_id: number, starts_at: string, ends_at: string, created_at: string, cancelled_at: string, approved_at?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ id: string, created_at: string, type: booking.cancelled, data: { id: number, booking_type_id: number, starts_at: string, ends_at: string, created_at: string, cancelled_at: string, approved_at?: string | null } }",
+      "usageExample": "tidycal({\n    webhookHooks: {\n        booking: {\n            cancelled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tidycal.webhooks.booking.created",
+      "shortPath": "booking.created",
+      "description": "A booking was confirmed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "booking.created"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, booking_type_id: number, starts_at: string, ends_at: string, created_at: string, cancelled_at?: string | null, approved_at?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ id: string, created_at: string, type: booking.created, data: { id: number, booking_type_id: number, starts_at: string, ends_at: string, created_at: string, cancelled_at?: string | null, approved_at?: string | null } }",
+      "usageExample": "tidycal({\n    webhookHooks: {\n        booking: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tidycal.webhooks.booking.rescheduled",
+      "shortPath": "booking.rescheduled",
+      "description": "A booking moved to a new time.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "booking.rescheduled"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, booking_type_id: number, starts_at: string, ends_at: string, created_at: string, cancelled_at?: string | null, approved_at?: string | null, previous_starts_at: string }"
+          }
+        ]
+      },
+      "responseType": "{ id: string, created_at: string, type: booking.rescheduled, data: { id: number, booking_type_id: number, starts_at: string, ends_at: string, created_at: string, cancelled_at?: string | null, approved_at?: string | null, previous_starts_at: string } }",
+      "usageExample": "tidycal({\n    webhookHooks: {\n        booking: {\n            rescheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

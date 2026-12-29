@@ -1,0 +1,160 @@
+[
+  {
+    "id": "workflows.list",
+    "args": {
+      "page": 1,
+      "limit": 20
+    },
+    "method": "GET",
+    "path": "/v2/workflow/list-workflows?page=1&limit=20",
+    "status": 200,
+    "response": {
+      "page": 1,
+      "limit": 20,
+      "total_pages": 2,
+      "total_count": 21,
+      "items": [
+        {
+          "id": "workflow-example",
+          "name": "Sample catalog check",
+          "description": "Checks a page we own"
+        }
+      ]
+    }
+  },
+  {
+    "id": "workflows.get",
+    "args": {
+      "workflow_id": "workflow-example"
+    },
+    "method": "GET",
+    "path": "/v2/workflow/get-workflow?workflow_id=workflow-example",
+    "status": 200,
+    "response": {
+      "id": "workflow-example",
+      "name": "Sample catalog check",
+      "description": "Checks a page we own",
+      "input_parameters": [
+        {
+          "name": "url",
+          "default_enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "tasks.run",
+    "args": {
+      "workflow_id": "workflow-example",
+      "input_parameters": [
+        {
+          "name": "url",
+          "value": "https://example.com/"
+        }
+      ]
+    },
+    "method": "POST",
+    "path": "/v2/workflow/run-task",
+    "status": 200,
+    "response": {
+      "id": "task-example"
+    },
+    "body": {
+      "workflow_id": "workflow-example",
+      "input_parameters": [
+        {
+          "name": "url",
+          "value": "https://example.com/"
+        }
+      ],
+      "save_browser_data": false
+    }
+  },
+  {
+    "id": "tasks.status",
+    "args": {
+      "task_id": "task-example"
+    },
+    "method": "GET",
+    "path": "/v2/workflow/get-task-status?task_id=task-example",
+    "status": 200,
+    "response": {
+      "status": "running"
+    }
+  },
+  {
+    "id": "tasks.get",
+    "args": {
+      "task_id": "task-example"
+    },
+    "method": "GET",
+    "path": "/v2/workflow/get-task?task_id=task-example",
+    "status": 200,
+    "response": {
+      "id": "task-example",
+      "status": "finished",
+      "output": {
+        "string": "Example Domain",
+        "files": []
+      },
+      "input_parameters": "login=secret-example",
+      "live_url_info": {
+        "live_url": "https://example.com/session-secret"
+      }
+    },
+    "expected": {
+      "id": "task-example",
+      "status": "finished",
+      "output": {
+        "string": "Example Domain",
+        "files": []
+      }
+    }
+  },
+  {
+    "id": "tasks.list",
+    "args": {
+      "workflow_id": "workflow-example",
+      "page": 1,
+      "limit": 20
+    },
+    "method": "GET",
+    "path": "/v2/workflow/list-tasks?workflow_id=workflow-example&page=1&limit=20",
+    "status": 200,
+    "response": {
+      "page": 1,
+      "limit": 20,
+      "total_pages": 2,
+      "total_count": 21,
+      "items": [
+        {
+          "id": "task-example",
+          "status": "finished",
+          "output": {
+            "string": "Example Domain",
+            "files": []
+          },
+          "workflow_id": "workflow-example"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tasks.resume",
+    "args": {
+      "task_id": "task-example"
+    },
+    "method": "PUT",
+    "path": "/v2/workflow/resume-task?task_id=task-example",
+    "status": 200
+  },
+  {
+    "id": "tasks.stop",
+    "args": {
+      "task_id": "task-example"
+    },
+    "method": "PUT",
+    "path": "/v2/workflow/stop-task?task_id=task-example",
+    "status": 200
+  }
+]

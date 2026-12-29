@@ -1,0 +1,307 @@
+---
+title: "Cashfree API: Transfers V2"
+sidebarTitle: "Transfers V2"
+description: "Cashfree API reference for Transfers V2: 4 `cashfree.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cashfree API reference](/plugins/cashfree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## payoutFetchBatchTransfer
+
+`transfersV2.payoutFetchBatchTransfer`
+
+Get Batch Transfer Status V2
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.transfersV2.payoutFetchBatchTransfer({ 'x-api-version': '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2024-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-cf-signature` | `string` | No | — |
+| `cf_batch_transfer_id` | `string` | No | — |
+| `batch_transfer_id` | `string` | No | — |
+| `transfer_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_transfer_id` | `string \| null` | No | — |
+| `cf_batch_transfer_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `transfers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transfers full type">
+
+```text
+{
+  transfer_id?: string | null,
+  cf_transfer_id?: string | null,
+  status?: string | null,
+  beneficiary_details?: {
+    beneficiary_id?: string | null
+  } | null,
+  transfer_amount?: number | null,
+  transfer_service_charge?: number | null,
+  transfer_service_tax?: number | null,
+  transfer_mode?: string | null,
+  transfer_utr?: string | null,
+  fundsource_id?: string | null,
+  added_on?: string | null,
+  updated_on?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## payoutFetchTransfer
+
+`transfersV2.payoutFetchTransfer`
+
+Get Transfer Status V2
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.transfersV2.payoutFetchTransfer({ 'x-api-version': '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2024-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-cf-signature` | `string` | No | — |
+| `cf_transfer_id` | `string` | No | — |
+| `transfer_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_id` | `string \| null` | No | — |
+| `cf_transfer_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `beneficiary_details` | `object \| null` | No | — |
+| `transfer_amount` | `number \| null` | No | — |
+| `transfer_service_charge` | `number \| null` | No | — |
+| `transfer_service_tax` | `number \| null` | No | — |
+| `transfer_mode` | `string \| null` | No | — |
+| `transfer_utr` | `string \| null` | No | — |
+| `fundsource_id` | `string \| null` | No | — |
+| `added_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="beneficiary_details full type">
+
+```text
+{
+  beneficiary_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## payoutInitiateBatchTransfer
+
+`transfersV2.payoutInitiateBatchTransfer`
+
+Batch Transfer V2
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.transfersV2.payoutInitiateBatchTransfer({
+	'x-api-version': '2024-01-01',
+	body: { batch_transfer_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2024-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-cf-signature` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  batch_transfer_id: string,
+  transfers?: {
+    transfer_id: string,
+    transfer_amount: number,
+    transfer_currency?: string,
+    transfer_mode?: banktransfer | imps | neft | rtgs | upi | paytm | amazonpay | card | cardupi,
+    beneficiary_details?: {
+      beneficiary_id?: string,
+      beneficiary_name?: string,
+      beneficiary_instrument_details?: {
+        bank_account_number?: string,
+        bank_ifsc?: string,
+        vpa?: string
+      },
+      beneficiary_contact_details?: {
+        beneficiary_email?: string,
+        beneficiary_phone?: string,
+        beneficiary_country_code?: string,
+        beneficiary_address?: string,
+        beneficiary_city?: string,
+        beneficiary_state?: string,
+        beneficiary_postal_code?: string
+      }
+    },
+    transfer_remarks?: string,
+    fundsource_id?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_transfer_id` | `string \| null` | No | — |
+| `cf_batch_transfer_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## payoutInitiateTransfer
+
+`transfersV2.payoutInitiateTransfer`
+
+Standard Transfer V2
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.transfersV2.payoutInitiateTransfer({
+	'x-api-version': '2024-01-01',
+	body: {
+		transfer_id: 'sample',
+		transfer_amount: 1,
+		beneficiary_details: { beneficiary_id: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2024-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-cf-signature` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  transfer_id: string,
+  transfer_amount: number,
+  transfer_currency?: string,
+  transfer_mode?: banktransfer | imps | neft | rtgs | upi | paytm | amazonpay | card | cardupi,
+  beneficiary_details: {
+    beneficiary_id?: string,
+    beneficiary_name?: string,
+    beneficiary_instrument_details?: {
+      bank_account_number?: string,
+      bank_ifsc?: string,
+      vpa?: string,
+      card_details?: {
+        card_token?: string,
+        card_network_type?: VISA | MASTERCARD,
+        card_cryptogram?: string,
+        card_token_expiry?: string,
+        card_type?: string,
+        card_token_PAN_sequence_number?: string
+      }
+    },
+    beneficiary_contact_details?: {
+      beneficiary_email?: string,
+      beneficiary_phone?: string,
+      beneficiary_country_code?: string,
+      beneficiary_address?: string,
+      beneficiary_city?: string,
+      beneficiary_state?: string,
+      beneficiary_postal_code?: string
+    }
+  },
+  transfer_remarks?: string,
+  fundsource_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_id` | `string \| null` | No | — |
+| `cf_transfer_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `beneficiary_details` | `object \| null` | No | — |
+| `transfer_amount` | `number \| null` | No | — |
+| `transfer_service_charge` | `number \| null` | No | — |
+| `transfer_service_tax` | `number \| null` | No | — |
+| `transfer_mode` | `string \| null` | No | — |
+| `transfer_utr` | `string \| null` | No | — |
+| `fundsource_id` | `string \| null` | No | — |
+| `added_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="beneficiary_details full type">
+
+```text
+{
+  beneficiary_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

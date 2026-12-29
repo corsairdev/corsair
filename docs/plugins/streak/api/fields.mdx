@@ -1,0 +1,374 @@
+---
+title: "Streak API: Fields"
+sidebarTitle: "Fields"
+description: "Streak API reference for Fields: 5 `streak.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Streak API reference](/plugins/streak/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fields.create`
+
+Create pipeline field.
+
+**Risk:** `write`
+
+```ts
+await corsair.streak.api.fields.create({
+	pipelineKey: '123',
+	body: { name: 'example', type: 'TEXT_INPUT' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineKey` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+  defaultValue?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `TEXT_INPUT \| DROPDOWN \| CHECKBOX \| DATE \| PERSON \| FORMULA \| TAG \| TEAM_CONTACT \| TEAM_ORGANIZATION` | Yes | — |
+| `defaultValue` | `JsonValue` | No | — |
+| `lastDefaultValueUpdatedTimestamp` | `number \| null` | No | — |
+| `lastUpdatedTimestamp` | `number \| null` | No | — |
+| `dropdownSettings` | `object \| null` | No | — |
+| `tagSettings` | `object \| null` | No | — |
+| `aiSettings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dropdownSettings full type">
+
+```text
+{
+  items: {
+    key?: string | null,
+    name: string
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="tagSettings full type">
+
+```text
+{
+  tags: {
+    key: string,
+    tag: string
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="aiSettings full type">
+
+```text
+{
+  prompt: string,
+  source: BOX_TIMELINE | WEB_CRAWLING
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`fields.delete`
+
+Delete pipeline field.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.streak.api.fields.delete({ fieldKey: '123', pipelineKey: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldKey` | `string` | Yes | — |
+| `pipelineKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`fields.get`
+
+Get pipeline field.
+
+**Risk:** `read`
+
+```ts
+await corsair.streak.api.fields.get({ fieldKey: '123', pipelineKey: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldKey` | `string` | Yes | — |
+| `pipelineKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `TEXT_INPUT \| DROPDOWN \| CHECKBOX \| DATE \| PERSON \| FORMULA \| TAG \| TEAM_CONTACT \| TEAM_ORGANIZATION` | Yes | — |
+| `defaultValue` | `JsonValue` | No | — |
+| `lastDefaultValueUpdatedTimestamp` | `number \| null` | No | — |
+| `lastUpdatedTimestamp` | `number \| null` | No | — |
+| `dropdownSettings` | `object \| null` | No | — |
+| `tagSettings` | `object \| null` | No | — |
+| `aiSettings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dropdownSettings full type">
+
+```text
+{
+  items: {
+    key?: string | null,
+    name: string
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="tagSettings full type">
+
+```text
+{
+  tags: {
+    key: string,
+    tag: string
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="aiSettings full type">
+
+```text
+{
+  prompt: string,
+  source: BOX_TIMELINE | WEB_CRAWLING
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`fields.list`
+
+List pipeline fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.streak.api.fields.list({ pipelineKey: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineKey` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key: string,
+  name: string,
+  type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+  defaultValue?: JsonValue,
+  lastDefaultValueUpdatedTimestamp?: number | null,
+  lastUpdatedTimestamp?: number | null,
+  dropdownSettings?: {
+    items: {
+      key?: string | null,
+      name: string
+    }[]
+  } | null,
+  tagSettings?: {
+    tags: {
+      key: string,
+      tag: string
+    }[]
+  } | null,
+  aiSettings: {
+    prompt: string,
+    source: BOX_TIMELINE | WEB_CRAWLING
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`fields.update`
+
+Update pipeline field.
+
+**Risk:** `write`
+
+```ts
+await corsair.streak.api.fields.update({
+	fieldKey: '123',
+	pipelineKey: '123',
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldKey` | `string` | Yes | — |
+| `pipelineKey` | `string` | Yes | — |
+| `addOnly` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  defaultValue?: string | null,
+  dropdownSettings?: {
+    items?: {
+      key?: string | null,
+      name?: string | null
+    }[] | null
+  } | null,
+  tagSettings?: {
+    tags?: {
+      key?: string | null,
+      tag?: string | null
+    }[] | null
+  } | null,
+  aiSettings?: {
+    prompt?: string | null,
+    source?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `TEXT_INPUT \| DROPDOWN \| CHECKBOX \| DATE \| PERSON \| FORMULA \| TAG \| TEAM_CONTACT \| TEAM_ORGANIZATION` | Yes | — |
+| `defaultValue` | `JsonValue` | No | — |
+| `lastDefaultValueUpdatedTimestamp` | `number \| null` | No | — |
+| `lastUpdatedTimestamp` | `number \| null` | No | — |
+| `dropdownSettings` | `object \| null` | No | — |
+| `tagSettings` | `object \| null` | No | — |
+| `aiSettings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dropdownSettings full type">
+
+```text
+{
+  items: {
+    key?: string | null,
+    name: string
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="tagSettings full type">
+
+```text
+{
+  tags: {
+    key: string,
+    tag: string
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="aiSettings full type">
+
+```text
+{
+  prompt: string,
+  source: BOX_TIMELINE | WEB_CRAWLING
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

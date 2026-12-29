@@ -1,0 +1,297 @@
+---
+title: "Lark API: Room Scope Configs"
+sidebarTitle: "Room Scope Configs"
+description: "Lark API reference for Room Scope Configs: 2 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`roomScopeConfigs.get`
+
+Query room configuration. This API is used to query a scope of room level or a room configuration. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.roomScopeConfigs.get({ scope_type: 1, scope_id: 'omm_608d34d82d531b27fa993902d350a307' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope_type` | `1 \| 2` | Yes | Scope type Values: `1`: Room level; `2`: Room |
+| `scope_id` | `string` | Yes | Scope ID |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_config` | `object \| null` | No | Configuration of current node |
+| `origin_configs` | `object[] \| null` | No | Configurations of all parent nodes of current node |
+
+<AccordionGroup>
+<Accordion title="current_config full type">
+
+```text
+{
+  scope_type?: number | null,
+  scope_id?: string | null,
+  scope_config?: {
+    room_background?: string | null,
+    display_background?: string | null,
+    digital_signage?: {
+      enable?: boolean | null,
+      mute?: boolean | null,
+      start_display?: number | null,
+      stop_display?: number | null,
+      materials?: {
+        id?: string | null,
+        name?: string | null,
+        material_type?: number | null,
+        url?: string | null,
+        duration?: number | null,
+        cover?: string | null,
+        md5?: string | null,
+        vid?: string | null,
+        size?: string | null
+      }[] | null
+    } | null,
+    room_box_digital_signage?: {
+      enable?: boolean | null,
+      mute?: boolean | null,
+      start_display?: number | null,
+      stop_display?: number | null,
+      materials?: {
+        id?: string | null,
+        name?: string | null,
+        material_type?: number | null,
+        url?: string | null,
+        duration?: number | null,
+        cover?: string | null,
+        md5?: string | null,
+        vid?: string | null,
+        size?: string | null
+      }[] | null
+    } | null,
+    room_status?: {
+      status?: boolean | null,
+      schedule_status?: boolean | null,
+      disable_start_time?: string | null,
+      disable_end_time?: string | null,
+      disable_reason?: string | null,
+      contact_ids?: string[] | null,
+      disable_notice?: boolean | null,
+      resume_notice?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="origin_configs full type">
+
+```text
+{
+  scope_type?: number | null,
+  scope_id?: string | null,
+  scope_config?: {
+    room_background?: string | null,
+    display_background?: string | null,
+    digital_signage?: {
+      enable?: boolean | null,
+      mute?: boolean | null,
+      start_display?: number | null,
+      stop_display?: number | null,
+      materials?: {
+        id?: string | null,
+        name?: string | null,
+        material_type?: number | null,
+        url?: string | null,
+        duration?: number | null,
+        cover?: string | null,
+        md5?: string | null,
+        vid?: string | null,
+        size?: string | null
+      }[] | null
+    } | null,
+    room_box_digital_signage?: {
+      enable?: boolean | null,
+      mute?: boolean | null,
+      start_display?: number | null,
+      stop_display?: number | null,
+      materials?: {
+        id?: string | null,
+        name?: string | null,
+        material_type?: number | null,
+        url?: string | null,
+        duration?: number | null,
+        cover?: string | null,
+        md5?: string | null,
+        vid?: string | null,
+        size?: string | null
+      }[] | null
+    } | null,
+    room_status?: {
+      status?: boolean | null,
+      schedule_status?: boolean | null,
+      disable_start_time?: string | null,
+      disable_end_time?: string | null,
+      disable_reason?: string | null,
+      contact_ids?: string[] | null,
+      disable_notice?: boolean | null,
+      resume_notice?: boolean | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`roomScopeConfigs.set`
+
+Set room configuration. This API is used to set a scope of room level or a room configuration. Scopes (any one): `vc:room`. Rate limit: 20 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.roomScopeConfigs.set({
+	scope_type: 1,
+	scope_id: 'omm_608d34d82d531b27fa993902d350a307',
+	scope_config: {
+		room_background: 'https://lf1-ttcdn-tos.pstatp.com/obj/xxx',
+		display_background: 'https://lf1-ttcdn-tos.pstatp.com/obj/xxx',
+		digital_signage: {
+			enable: true,
+			mute: true,
+			start_display: 3,
+			stop_display: 3,
+			materials: [{
+				id: '7847784676276',
+				name: 'name',
+				material_type: 1,
+				url: 'url',
+				duration: 15,
+				cover: 'url',
+				md5: 'md5',
+				vid: 'vid',
+				size: '100',
+			}],
+		},
+		room_box_digital_signage: {
+			enable: true,
+			mute: true,
+			start_display: 3,
+			stop_display: 3,
+			materials: [{
+				id: '7847784676276',
+				name: 'name',
+				material_type: 1,
+				url: 'url',
+				duration: 15,
+				cover: 'url',
+				md5: 'md5',
+				vid: 'vid',
+				size: '100',
+			}],
+		},
+		room_status: {
+			status: true,
+			schedule_status: true,
+			disable_start_time: '1652356050',
+			disable_end_time: '1652442450',
+			disable_reason: 'TestReason',
+			contact_ids: ['ou_3ec3f6a28a0d08c45d895276e8e5e19b'],
+			disable_notice: true,
+			resume_notice: true,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `scope_type` | `1 \| 2` | Yes | Scope type Values: `1`: Room level; `2`: Room |
+| `scope_id` | `string` | Yes | Scope ID |
+| `scope_config` | `object` | No | Room configuration of a scope |
+
+<AccordionGroup>
+<Accordion title="scope_config full type">
+
+```text
+{
+  room_background?: string,
+  display_background?: string,
+  digital_signage?: {
+    enable?: boolean,
+    mute?: boolean,
+    start_display?: number,
+    stop_display?: number,
+    materials?: {
+      id?: string,
+      name?: string,
+      material_type?: 1 | 2 | 3,
+      url?: string,
+      duration?: number,
+      cover?: string,
+      md5?: string,
+      vid?: string,
+      size?: string
+    }[]
+  },
+  room_box_digital_signage?: {
+    enable?: boolean,
+    mute?: boolean,
+    start_display?: number,
+    stop_display?: number,
+    materials?: {
+      id?: string,
+      name?: string,
+      material_type?: 1 | 2 | 3,
+      url?: string,
+      duration?: number,
+      cover?: string,
+      md5?: string,
+      vid?: string,
+      size?: string
+    }[]
+  },
+  room_status?: {
+    status: boolean,
+    schedule_status?: boolean,
+    disable_start_time?: string,
+    disable_end_time?: string,
+    disable_reason?: string,
+    contact_ids?: string[],
+    disable_notice?: boolean,
+    resume_notice?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

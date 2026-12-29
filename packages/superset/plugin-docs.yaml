@@ -1,0 +1,782 @@
+displayName: Apache Superset
+domain: superset.apache.org
+description: "Explore charts and dashboards, query datasets, run SQL and manage reports in Apache Superset and Preset."
+category: analytics
+readmeAuthLine: "Use a Superset bearer token, a dedicated database or LDAP account, or a Preset Enterprise API token and secret."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: {required: true, label: "Superset password, bearer token or Preset API secret", placeholder: eyJ…}
+    server_url: {required: true, label: Superset server or Preset workspace URL, example: https://analytics.example.com}
+    username: {label: Superset username, placeholder: analyst}
+    provider: {label: Login provider, placeholder: db or ldap}
+    preset_token: {label: Preset API token, placeholder: team-token}
+  check: {op: profile.get, args: {}}
+overviewNote: |
+  Prefer a dedicated Superset username and password (db or ldap). Pasted JWTs expire, often after 15 minutes, and cannot renew. SSO-only sites need an API credential. Superset 6.1 lacks canvases, widgets, semantic layers and views, subjects, time limits, version history, restore, purge, reports.execute and workbook export. Check the local Swagger routes before using these newer APIs.
+
+  Replace each import example URL with your own matching Superset export. Keep credentials out of export bundles. For private files, pass base64 and filename directly instead of hosting them.
+
+  Paste a dashboard or server URL. Bare hosts use HTTPS. HTTP is limited to loopback. Preserve any reverse proxy prefix. Use a trusted server that you control. Redirects are refused. Use the workspace URL for [Preset Enterprise](https://docs.preset.io/docs/the-preset-api), with an API token and secret from team settings. Never enter a Preset login password.
+
+  For Superset supply a JWT without the Bearer prefix, or set username and use the password as the key with provider db or ldap. Grant read access to the datasets and charts you need. SQL Lab requires database access. Grant write and security permissions separately. Some endpoints need feature flags, admin privileges or the Next release. Check /swagger/v1 on your deployment.
+
+  Pass a q object for filters, sorting and zero-based pages. The client encodes Rison. When a thumbnail returns a new digest, call the same operation with that digest. Pass the full etag from a read as If-Match on guarded updates or restores. Use WithAccess variants to publish or change access. Check the status of SQL and report jobs before retrying an interrupted request. ZIP, image, CSV and workbook exports and uploads are limited to 100 MiB per file. Only import trusted bundles. Webhook destinations for alerts do not supply a documented delivery signature.
+
+  [Superset REST API](https://superset.apache.org/developer-docs/api/) · [Preset CLI](https://docs.preset.io/docs/the-preset-cli)
+examples:
+  read:
+    path: dashboards.list
+    title: List dashboards
+    args: {q: {page: 0, page_size: 20}}
+apiExamples:
+  types.convert:
+    args: {"q":{"type":"csv","values":[1]}}
+  types.list:
+    args: {}
+  layers.deleteMany:
+    args: {"q":[1]}
+  layers.list:
+    args: {"q":{"page":0,"page_size":20}}
+  layers.create:
+    args: {"body":{"name":"Revenue"}}
+  layers.info:
+    args: {}
+  layers.related:
+    args: {"column_name":"changed_by","q":{"page":0,"page_size":20}}
+  layers.delete:
+    args: {"pk":1}
+  layers.get:
+    args: {"pk":1}
+  layers.update:
+    args: {"pk":1,"body":{"name":"Revenue"}}
+  annotations.deleteMany:
+    args: {"pk":1,"q":[1]}
+  annotations.list:
+    args: {"pk":1,"q":{"page":0,"page_size":20}}
+  annotations.create:
+    args: {"pk":1,"body":{"end_dttm":"2026-01-01T00:00:00Z","short_descr":"sales","start_dttm":"2026-01-01T00:00:00Z"}}
+  annotations.delete:
+    args: {"pk":1,"annotation_id":1}
+  annotations.get:
+    args: {"pk":1,"annotation_id":1}
+  annotations.update:
+    args: {"pk":1,"annotation_id":1,"body":{"end_dttm":"2026-01-01T00:00:00Z"}}
+  assets.export:
+    args: {}
+  assets.import:
+    args: {"body":{"bundle":{"url":"https://files.example.org/assets-export.zip","filename":"assets-export.zip"}}}
+  domains.list:
+    args: {}
+  cache.invalidate:
+    args: {"body":{"datasource_uids":["sales"]}}
+  canvases.deleteMany:
+    args: {"q":[1]}
+  canvases.list:
+    args: {"q":{"page":0,"page_size":20}}
+  canvases.create:
+    args: {"body":{"title":"sales"}}
+  canvases.createWithAccess:
+    args: {"body":{"title":"sales"}}
+  canvases.info:
+    args: {}
+  canvases.fromDashboard:
+    args: {"id_or_slug":"sales","body":{"title":"sales"}}
+  canvases.related:
+    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+  canvases.schema:
+    args: {}
+  canvases.definition:
+    args: {"id_or_uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  canvases.changes:
+    args: {"id_or_uuid":"eb28eed1-8687-41ad-92ae-3e9674265670","since":0}
+  canvases.data:
+    args: {"id_or_uuid":"eb28eed1-8687-41ad-92ae-3e9674265670","placement_id":"sales","body":{"runtime_filters":[1]}}
+  canvases.delete:
+    args: {"pk":1}
+  canvases.get:
+    args: {"pk":1}
+  canvases.update:
+    args: {"pk":1,"body":{"description":"sales"}}
+  canvases.updateWithAccess:
+    args: {"pk":1,"body":{"description":"sales"}}
+  canvases.versions:
+    args: {"uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  canvases.version:
+    args: {"uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670","version_uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  canvases.restoreVersion:
+    args: {"uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670","version_uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  charts.deleteMany:
+    args: {"q":[1]}
+  charts.list:
+    args: {"q":{"page":0,"page_size":20}}
+  charts.create:
+    args: {"body":{"datasource_id":1,"datasource_type":"table","slice_name":"sales"}}
+  charts.createWithAccess:
+    args: {"body":{"datasource_id":1,"datasource_type":"table","slice_name":"sales"}}
+  charts.info:
+    args: {}
+  charts.query:
+    args: {"body":{"datasource":{"id":1,"type":"table"},"queries":[{"columns":["country"],"row_limit":100}]}}
+  charts.stop:
+    args: {"body":{"client_id":"sales"}}
+  charts.export:
+    args: {"q":[1,2,3]}
+  charts.favoriteStatus:
+    args: {"q":[1,2,3]}
+  charts.import:
+    args: {"body":{"formData":{"url":"https://files.example.org/charts-export.zip","filename":"charts-export.zip"}}}
+  charts.related:
+    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+  charts.warmCache:
+    args: {"body":{"chart_id":1}}
+  charts.get:
+    args: {"id_or_uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  charts.delete:
+    args: {"pk":1}
+  charts.update:
+    args: {"pk":1,"body":{"description":"sales"}}
+  charts.updateWithAccess:
+    args: {"pk":1,"body":{"description":"sales"}}
+  charts.cacheScreenshot:
+    args: {"pk":1}
+  charts.data:
+    args: {"pk":1}
+  charts.deckLayers:
+    args: {"pk":1}
+  charts.unfavorite:
+    args: {"pk":1}
+  charts.favorite:
+    args: {"pk":1}
+  charts.screenshot:
+    args: {"pk":1,"digest":"sales"}
+  charts.thumbnail:
+    args: {"pk":1,"digest":"sales"}
+  charts.activity:
+    args: {"uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  charts.versions:
+    args: {"uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  charts.version:
+    args: {"uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670","version_uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  charts.restoreVersion:
+    args: {"uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670","version_uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  charts.purge:
+    args: {"uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  charts.restore:
+    args: {"uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  styles.deleteMany:
+    args: {"q":[1]}
+  styles.list:
+    args: {"q":{"page":0,"page_size":20}}
+  styles.create:
+    args: {"body":{"css":"sales"}}
+  styles.info:
+    args: {}
+  styles.export:
+    args: {"q":[1,2,3]}
+  styles.import:
+    args: {"body":{"formData":[{"url":"https://files.example.org/styles-export.zip","filename":"styles-export.zip"}]}}
+  styles.related:
+    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+  styles.delete:
+    args: {"pk":1}
+  styles.get:
+    args: {"pk":1}
+  styles.update:
+    args: {"pk":1,"body":{"css":"sales"}}
+  dashboards.deleteMany:
+    args: {"q":[1]}
+  dashboards.list:
+    args: {"q":{"page":0,"page_size":20}}
+  dashboards.create:
+    args: {"body":{"dashboard_title":"sales"}}
+  dashboards.createWithAccess:
+    args: {"body":{"dashboard_title":"sales"}}
+  dashboards.info:
+    args: {}
+  dashboards.export:
+    args: {"q":[1,2,3]}
+  dashboards.downloadWorkbook:
+    args: {"job_id":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  dashboards.workbookStatus:
+    args: {"job_id":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  dashboards.favoriteStatus:
+    args: {"q":[1,2,3]}
+  dashboards.import:
+    args: {"body":{"formData":{"url":"https://files.example.org/dashboards-export.zip","filename":"dashboards-export.zip"}}}
+  dashboards.permalink:
+    args: {"key":"sales"}
+  dashboards.related:
+    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+  dashboards.get:
+    args: {"id_or_slug":"sales"}
+  dashboards.charts:
+    args: {"id_or_slug":"sales"}
+  dashboards.copy:
+    args: {"id_or_slug":"sales","body":{"json_metadata":"{}"}}
+  dashboards.datasets:
+    args: {"id_or_slug":"sales"}
+  dashboards.disableEmbedding:
+    args: {"id_or_slug":"sales"}
+  dashboards.embedding:
+    args: {"id_or_slug":"sales"}
+  dashboards.enableEmbedding:
+    args: {"id_or_slug":"sales","body":{"allowed_domains":["sales"]}}
+  dashboards.updateEmbedding:
+    args: {"id_or_slug":"sales","body":{"allowed_domains":["sales"]}}
+  dashboards.tabs:
+    args: {"id_or_slug":"sales"}
+  dashboards.timeLimits:
+    args: {"id_or_slug":"sales"}
+  dashboards.updateTimeLimits:
+    args: {"id_or_slug":"sales","body":{"policy":1}}
+  dashboards.chartRanges:
+    args: {"id_or_slug":"sales"}
+  dashboards.delete:
+    args: {"pk":1}
+  dashboards.update:
+    args: {"pk":1,"body":{"dashboard_title":"sales"}}
+  dashboards.updateWithAccess:
+    args: {"pk":1,"body":{"dashboard_title":"sales"}}
+  dashboards.cacheScreenshot:
+    args: {"pk":1,"body":{"activeTabs":["sales"]}}
+  dashboards.customizeCharts:
+    args: {"pk":1,"body":{"deleted":["sales"]}}
+  dashboards.updateColors:
+    args: {"pk":1,"body":{"color_namespace":"sales"}}
+  dashboards.exportExample:
+    args: {"pk":1}
+  dashboards.exportWorkbook:
+    args: {"pk":1,"body":{"active_data_mask":{}}}
+  dashboards.unfavorite:
+    args: {"pk":1}
+  dashboards.favorite:
+    args: {"pk":1}
+  dashboards.saveFilters:
+    args: {"pk":1,"body":{"value":"sales"}}
+  dashboards.deleteFilters:
+    args: {"pk":1,"key":"sales"}
+  dashboards.getFilters:
+    args: {"pk":1,"key":"sales"}
+  dashboards.updateFilters:
+    args: {"pk":1,"key":"sales","body":{"value":"sales"}}
+  dashboards.updateNativeFilters:
+    args: {"pk":1,"body":{"deleted":["sales"]}}
+  dashboards.createPermalink:
+    args: {"pk":"sales","body":{"activeTabs":["sales"]}}
+  dashboards.screenshot:
+    args: {"pk":1,"digest":"sales"}
+  dashboards.thumbnail:
+    args: {"pk":1,"digest":"sales"}
+  dashboards.activity:
+    args: {"uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  dashboards.versions:
+    args: {"uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  dashboards.version:
+    args: {"uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670","version_uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  dashboards.restoreVersion:
+    args: {"uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670","version_uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  dashboards.purge:
+    args: {"uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  dashboards.restore:
+    args: {"uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  databases.list:
+    args: {"q":{"page":0,"page_size":20}}
+  databases.create:
+    args: {"body":{"database_name":"sales"}}
+  databases.info:
+    args: {}
+  databases.available:
+    args: {}
+  databases.export:
+    args: {"q":[1,2,3]}
+  databases.import:
+    args: {"body":{"formData":{"url":"https://files.example.org/databases-export.zip","filename":"databases-export.zip"}}}
+  databases.related:
+    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+  databases.testConnection:
+    args: {"body":{"configuration_method":"sqlalchemy_form"}}
+  databases.previewUpload:
+    args: {"body":{"file":{"base64":"YSxiCjEsMgo=","filename":"data.csv"},"type":"csv"}}
+  databases.validate:
+    args: {"body":{"configuration_method":"sqlalchemy_form","engine":"sales"}}
+  databases.delete:
+    args: {"pk":1}
+  databases.get:
+    args: {"pk":1}
+  databases.update:
+    args: {"pk":1,"body":{"allow_ctas":false}}
+  databases.catalogs:
+    args: {"pk":1}
+  databases.extraHints:
+    args: {"pk":1}
+  databases.functions:
+    args: {"pk":1}
+  databases.relatedObjects:
+    args: {"pk":1}
+  databases.schemas:
+    args: {"pk":1}
+  databases.uploadSchemas:
+    args: {"pk":1}
+  databases.selectStar:
+    args: {"pk":1,"table_name":"sales"}
+  databases.selectStarInSchema:
+    args: {"pk":1,"table_name":"sales","schema_name":"public"}
+  databases.syncPermissions:
+    args: {"pk":1}
+  databases.table:
+    args: {"pk":1,"table_name":"sales","schema_name":"public"}
+  databases.tableExtra:
+    args: {"pk":1,"table_name":"sales","schema_name":"public"}
+  databases.tableMetadata:
+    args: {"pk":1,"name":"Revenue"}
+  databases.extraMetadata:
+    args: {"pk":1,"name":"Revenue"}
+  databases.tables:
+    args: {"pk":1,"q":{"schema_name":"public"}}
+  databases.upload:
+    args: {"pk":1,"body":{"file":{"base64":"YSxiCjEsMgo=","filename":"data.csv"},"table_name":"sales","type":"csv"}}
+  databases.validateSql:
+    args: {"pk":1,"body":{"sql":"SELECT 1"}}
+  datasets.deleteMany:
+    args: {"q":[1]}
+  datasets.list:
+    args: {"q":{"page":0,"page_size":20}}
+  datasets.create:
+    args: {"body":{"database":1,"table_name":"sales"}}
+  datasets.createWithAccess:
+    args: {"body":{"database":1,"table_name":"sales"}}
+  datasets.info:
+    args: {}
+  datasets.bulk:
+    args: {"body":{"database":1,"tables":[{"table_name":"sales"}]}}
+  datasets.distinct:
+    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+  datasets.duplicate:
+    args: {"body":{"base_model_id":1,"table_name":"sales"}}
+  datasets.export:
+    args: {"q":[1,2,3]}
+  datasets.getOrCreate:
+    args: {"body":{"database_id":1,"table_name":"sales"}}
+  datasets.import:
+    args: {"body":{"formData":{"url":"https://files.example.org/datasets-export.zip","filename":"datasets-export.zip"}}}
+  datasets.related:
+    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+  datasets.relatedObjects:
+    args: {"q":[1,2,3]}
+  datasets.warmCache:
+    args: {"body":{"db_name":"sales","table_name":"sales"}}
+  datasets.get:
+    args: {"id_or_uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  datasets.dependencies:
+    args: {"id_or_uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  datasets.delete:
+    args: {"pk":1}
+  datasets.update:
+    args: {"pk":1,"body":{"description":"sales"}}
+  datasets.deleteColumn:
+    args: {"pk":1,"column_id":1}
+  datasets.columnUsage:
+    args: {"pk":1,"body":{"columns":["sales"]}}
+  datasets.drillInfo:
+    args: {"pk":1}
+  datasets.deleteMetric:
+    args: {"pk":1,"metric_id":1}
+  datasets.previewPartitions:
+    args: {"pk":1,"body":{"mapped_column":"sales","sample_values":["sales"],"value_transform":"sales"}}
+  datasets.refresh:
+    args: {"pk":1}
+  datasets.timeLimits:
+    args: {"pk":1}
+  datasets.chartRanges:
+    args: {"pk":1}
+  datasets.activity:
+    args: {"uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  datasets.versions:
+    args: {"uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  datasets.version:
+    args: {"uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670","version_uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  datasets.restoreVersion:
+    args: {"uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670","version_uuid_str":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  datasets.purge:
+    args: {"uuid":"eb28eed1-8687-41ad-92ae-3e9674265670","body":{"confirmed_impact_token":"sales"}}
+  datasets.purgeImpact:
+    args: {"uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  datasets.restore:
+    args: {"uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  sources.list:
+    args: {"q":{"page":0,"page_size":20}}
+  sources.get:
+    args: {"datasource_type":"table","datasource_id":1}
+  sources.values:
+    args: {"datasource_type":"table","datasource_id":1,"column_name":"owners"}
+  sources.compatible:
+    args: {"datasource_type":"table","datasource_id":1,"body":{"dimension_grains":{}}}
+  sources.query:
+    args: {"datasource_type":"table","datasource_id":1,"body":{"cache_timeout":-1}}
+  sources.validateExpression:
+    args: {"datasource_type":"table","datasource_id":1,"body":{"expression":"sales"}}
+  embedded.get:
+    args: {"uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  explore.get:
+    args: {}
+  explore.saveForm:
+    args: {"body":{"datasource_id":1,"datasource_type":"table","form_data":"{}"}}
+  explore.deleteForm:
+    args: {"key":"sales"}
+  explore.getForm:
+    args: {"key":"sales"}
+  explore.updateForm:
+    args: {"key":"sales","body":{"datasource_id":1,"datasource_type":"table","form_data":"{}"}}
+  explore.createPermalink:
+    args: {"body":{"formData":{}}}
+  explore.permalink:
+    args: {"key":"sales"}
+  logs.list:
+    args: {"q":{"page":0,"page_size":20}}
+  logs.create:
+    args: {"body":{"id":1}}
+  logs.recent:
+    args: {"user_id":1,"q":{"page":0,"page_size":20}}
+  logs.get:
+    args: {"pk":1}
+  profile.get:
+    args: {}
+  profile.update:
+    args: {"body":{"first_name":"sales"}}
+  profile.updateWithPassword:
+    args: {"body":{"first_name":"sales"}}
+  profile.scopes:
+    args: {}
+  profile.roles:
+    args: {}
+  menu.get:
+    args: {}
+  queries.list:
+    args: {"q":{"page":0,"page_size":20}}
+  queries.distinct:
+    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+  queries.related:
+    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+  queries.stop:
+    args: {"body":{"client_id":"sales"}}
+  queries.updatedSince:
+    args: {"q":{"last_updated_ms":1}}
+  queries.get:
+    args: {"pk":1}
+  reports.deleteMany:
+    args: {"q":[1]}
+  reports.list:
+    args: {"q":{"page":0,"page_size":20}}
+  reports.create:
+    args: {"body":{"crontab":"*/5 * * * *","name":"Daily dashboard email","type":"Alert"}}
+  reports.info:
+    args: {}
+  reports.configuration:
+    args: {}
+  reports.configure:
+    args: {"body":{"alert_minimum_interval":3600}}
+  reports.related:
+    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+  reports.renderedCharts:
+    args: {"q":{"dashboard_id":1}}
+  reports.slackChannels:
+    args: {"q":{"page":0,"page_size":20}}
+  reports.subscribe:
+    args: {"body":{"crontab":"*/5 * * * *","name":"Daily dashboard email","type":"Alert"}}
+  reports.teamsDestinations:
+    args: {}
+  reports.delete:
+    args: {"pk":1}
+  reports.get:
+    args: {"pk":1}
+  reports.update:
+    args: {"pk":1,"body":{"description":"Daily sales dashboard to marketing"}}
+  reports.execute:
+    args: {"pk":1}
+  reports.logs:
+    args: {"pk":1,"q":{"page":0,"page_size":20}}
+  reports.log:
+    args: {"pk":1,"log_id":1}
+  rowSecurity.deleteMany:
+    args: {"q":[1]}
+  rowSecurity.list:
+    args: {"q":{"page":0,"page_size":20}}
+  rowSecurity.create:
+    args: {"body":{"clause":"sales","filter_type":"Regular","name":"Revenue","tables":[1]}}
+  rowSecurity.info:
+    args: {}
+  rowSecurity.related:
+    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+  rowSecurity.delete:
+    args: {"pk":1}
+  rowSecurity.get:
+    args: {"pk":1}
+  rowSecurity.update:
+    args: {"pk":1,"body":{"description":"sales"}}
+  savedQueries.deleteMany:
+    args: {"q":[1]}
+  savedQueries.list:
+    args: {"q":{"page":0,"page_size":20}}
+  savedQueries.create:
+    args: {"body":{"label":"Revenue","sql":"SELECT 1","db_id":1}}
+  savedQueries.info:
+    args: {}
+  savedQueries.distinct:
+    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+  savedQueries.export:
+    args: {"q":[1,2,3]}
+  savedQueries.import:
+    args: {"body":{"formData":{"url":"https://files.example.org/savedQueries-export.zip","filename":"savedQueries-export.zip"}}}
+  savedQueries.related:
+    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+  savedQueries.delete:
+    args: {"pk":1}
+  savedQueries.get:
+    args: {"pk":1}
+  savedQueries.update:
+    args: {"pk":1,"body":{"label":"Revenue","sql":"SELECT 1","db_id":1}}
+  groups.list:
+    args: {"q":{"page":0,"page_size":20}}
+  groups.create:
+    args: {"body":{"name":"Revenue"}}
+  groups.info:
+    args: {}
+  groups.delete:
+    args: {"pk":1}
+  groups.get:
+    args: {"pk":1}
+  groups.update:
+    args: {"pk":1,"body":{"description":"sales"}}
+  permissionResources.list:
+    args: {"q":{"page":0,"page_size":20}}
+  permissionResources.create:
+    args: {"body":{"permission_id":1}}
+  permissionResources.info:
+    args: {}
+  permissionResources.delete:
+    args: {"pk":1}
+  permissionResources.get:
+    args: {"pk":1}
+  permissionResources.update:
+    args: {"pk":1,"body":{"permission_id":1}}
+  permissions.list:
+    args: {"q":{"page":0,"page_size":20}}
+  permissions.info:
+    args: {}
+  permissions.get:
+    args: {"pk":1}
+  resources.list:
+    args: {"q":{"page":0,"page_size":20}}
+  resources.create:
+    args: {"body":{"name":"Revenue"}}
+  resources.info:
+    args: {}
+  resources.delete:
+    args: {"pk":1}
+  resources.get:
+    args: {"pk":1}
+  resources.update:
+    args: {"pk":1,"body":{"name":"Revenue"}}
+  roles.list:
+    args: {"q":{"page":0,"page_size":20}}
+  roles.create:
+    args: {"body":{"name":"Revenue"}}
+  roles.info:
+    args: {}
+  roles.search:
+    args: {"q":{"page":0,"page_size":20}}
+  roles.delete:
+    args: {"pk":1}
+  roles.get:
+    args: {"pk":1}
+  roles.update:
+    args: {"pk":1,"body":{"name":"Revenue"}}
+  roles.setGroups:
+    args: {"role_id":1,"body":{"group_ids":[1]}}
+  roles.setPermissions:
+    args: {"role_id":1,"body":{"permission_view_menu_ids":[1]}}
+  roles.permissions:
+    args: {"role_id":1}
+  roles.setUsers:
+    args: {"role_id":1,"body":{"user_ids":[1]}}
+  subjects.list:
+    args: {"q":{"page":0,"page_size":20}}
+  subjects.info:
+    args: {}
+  subjects.get:
+    args: {"pk":1}
+  users.list:
+    args: {"q":{"page":0,"page_size":20}}
+  users.create:
+    args: {"body":{"email":"analyst@example.com","first_name":"sales","last_name":"sales","password":"<new password>","username":"analyst"}}
+  users.info:
+    args: {}
+  users.delete:
+    args: {"pk":1}
+  users.get:
+    args: {"pk":1}
+  users.update:
+    args: {"pk":1,"body":{"first_name":"sales"}}
+  users.revokeSessions:
+    args: {"pk":1}
+  semanticLayers.list:
+    args: {}
+  semanticLayers.create:
+    args: {"body":{"description":"sales"}}
+  semanticLayers.connections:
+    args: {"q":{"page":0,"page_size":20}}
+  semanticLayers.configuration:
+    args: {"body":{"configuration":{}}}
+  semanticLayers.types:
+    args: {}
+  semanticLayers.delete:
+    args: {"uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  semanticLayers.get:
+    args: {"uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  semanticLayers.update:
+    args: {"uuid":"eb28eed1-8687-41ad-92ae-3e9674265670","body":{"description":"sales"}}
+  semanticLayers.clearCache:
+    args: {"uuid":"eb28eed1-8687-41ad-92ae-3e9674265670","body":{}}
+  semanticLayers.runtime:
+    args: {"uuid":"eb28eed1-8687-41ad-92ae-3e9674265670","body":{"runtime_data":{}}}
+  semanticLayers.views:
+    args: {"uuid":"eb28eed1-8687-41ad-92ae-3e9674265670","body":{"runtime_data":{}}}
+  views.deleteMany:
+    args: {"q":[1]}
+  views.list:
+    args: {"q":{"page":0,"page_size":20}}
+  views.create:
+    args: {"body":{"views":[{}]}}
+  views.info:
+    args: {}
+  views.delete:
+    args: {"pk":1}
+  views.update:
+    args: {"pk":1,"body":{"description":"sales"}}
+  views.relatedObjects:
+    args: {"pk":1}
+  views.structure:
+    args: {"pk":1}
+  views.purge:
+    args: {"uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  views.restore:
+    args: {"uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  sqlLab.state:
+    args: {}
+  sqlLab.estimate:
+    args: {"body":{"database_id":1,"sql":"SELECT 1"}}
+  sqlLab.execute:
+    args: {"body":{"database_id":1,"sql":"SELECT 1"}}
+  sqlLab.export:
+    args: {"client_id":1}
+  sqlLab.exportStreaming:
+    args: {"body":{"client_id":"sales"}}
+  sqlLab.format:
+    args: {"body":{"sql":"SELECT 1"}}
+  sqlLab.createPermalink:
+    args: {"body":{"formData":{}}}
+  sqlLab.permalink:
+    args: {"key":"sales"}
+  sqlLab.results:
+    args: {"q":{"key":"sales"}}
+  tags.deleteMany:
+    args: {"q":["sales"]}
+  tags.list:
+    args: {"q":{"page":0,"page_size":20}}
+  tags.create:
+    args: {"body":{"name":"Revenue"}}
+  tags.info:
+    args: {}
+  tags.createMany:
+    args: {"body":{"tags":[{"name":"Revenue"}]}}
+  tags.favoriteStatus:
+    args: {"q":[1,2,3]}
+  tags.objects:
+    args: {}
+  tags.related:
+    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+  tags.attach:
+    args: {"object_type":1,"object_id":1,"body":{"tags":["sales"]}}
+  tags.detach:
+    args: {"tag":"sales","object_type":1,"object_id":1}
+  tags.delete:
+    args: {"pk":1}
+  tags.get:
+    args: {"pk":1}
+  tags.update:
+    args: {"pk":1,"body":{"name":"Revenue","objects_to_tag":[]}}
+  tags.unfavorite:
+    args: {"pk":1}
+  tags.favorite:
+    args: {"pk":1}
+  themes.deleteMany:
+    args: {"q":[1]}
+  themes.list:
+    args: {"q":{"page":0,"page_size":20}}
+  themes.create:
+    args: {"body":{"json_data":"{}","theme_name":"sales"}}
+  themes.createWithAccess:
+    args: {"body":{"json_data":"{}","theme_name":"sales"}}
+  themes.info:
+    args: {}
+  themes.export:
+    args: {"q":[1,2,3]}
+  themes.import:
+    args: {"body":{"formData":{"url":"https://files.example.org/themes-export.zip","filename":"themes-export.zip"}}}
+  themes.related:
+    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+  themes.system:
+    args: {}
+  themes.unsetDark:
+    args: {}
+  themes.unsetDefault:
+    args: {}
+  themes.delete:
+    args: {"pk":1}
+  themes.get:
+    args: {"pk":1}
+  themes.update:
+    args: {"pk":1,"body":{"json_data":"{}","theme_name":"sales"}}
+  themes.updateWithAccess:
+    args: {"pk":1,"body":{"json_data":"{}","theme_name":"sales"}}
+  themes.setDark:
+    args: {"pk":1}
+  themes.setDefault:
+    args: {"pk":1}
+  timeLimits.list:
+    args: {}
+  timeLimits.chartRanges:
+    args: {"body":{"charts":[1]}}
+  timeLimits.check:
+    args: {"body":{"levels":[{"source":"global"}],"ranges":[{"key":"sales","time_range":"sales"}]}}
+  timeLimits.acknowledge:
+    args: {}
+  avatars.get:
+    args: {"user_id":"sales"}
+  widgets.list:
+    args: {"q":{"page":0,"page_size":20}}
+  widgets.create:
+    args: {"body":{"name":"Revenue","widget_type":"sales"}}
+  widgets.createWithAccess:
+    args: {"body":{"name":"Revenue","widget_type":"sales"}}
+  widgets.info:
+    args: {}
+  widgets.related:
+    args: {"column_name":"owners","q":{"page":0,"page_size":20}}
+  widgets.delete:
+    args: {"widget_uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  widgets.get:
+    args: {"widget_uuid":"eb28eed1-8687-41ad-92ae-3e9674265670"}
+  widgets.update:
+    args: {"widget_uuid":"eb28eed1-8687-41ad-92ae-3e9674265670","body":{"description":"sales"}}
+  widgets.updateWithAccess:
+    args: {"widget_uuid":"eb28eed1-8687-41ad-92ae-3e9674265670","body":{"description":"sales"}}
+  widgets.controls:
+    args: {"widget_type":"sales"}
+  widgets.resolveControls:
+    args: {"widget_type":"sales","body":{"control_values":{}}}
+  widgets.validate:
+    args: {"widget_type":"sales","body":{"control_values":{}}}
+  widgets.types:
+    args: {}

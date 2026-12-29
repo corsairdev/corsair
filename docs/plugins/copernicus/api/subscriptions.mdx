@@ -1,0 +1,321 @@
+---
+title: "Copernicus Data Space API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Copernicus Data Space API reference for Subscriptions: 7 `copernicus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Copernicus Data Space API reference](/plugins/copernicus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acknowledge
+
+`subscriptions.acknowledge`
+
+Remove notifications from a queue alert after handling them. This also removes every older notification in the queue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.copernicus.api.subscriptions.acknowledge({ subscriptionId: '4be60c5f-7687-4a1b-a392-d53685717047', ackId: 'MTc1NjI4NTcwNjU4MS0w' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | — |
+| `ackId` | `string` | Yes | AckId from subscriptions.readNotifications. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AckMessagesNum` | `number \| null` | No | — |
+| `CurrentQueueLength` | `number \| null` | No | — |
+
+
+
+---
+
+## cancel
+
+`subscriptions.cancel`
+
+Delete an alert and its waiting notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.copernicus.api.subscriptions.cancel({ subscriptionId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## create
+
+`subscriptions.create`
+
+Create an alert for products that match a filter. Without an endpoint, notifications wait in a queue for subscriptions.readNotifications. An account can run 2 at once and hold 10.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.subscriptions.create({
+	collection: 'SENTINEL-2',
+	productType: 'S2MSI2A',
+	point: { latitude: 41.89, longitude: 12.49 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | No | For example SENTINEL-1, SENTINEL-2, SENTINEL-3 or SENTINEL-5P. |
+| `productType` | `string` | No | For example S2MSI2A or IW_GRDH_1S. |
+| `nameContains` | `string` | No | — |
+| `sensedFrom` | `string \| string` | No | A date (2026-06-01) or an RFC 3339 time. |
+| `sensedTo` | `string \| string` | No | A date (2026-06-01) or an RFC 3339 time. |
+| `point` | `object` | No | Products that cover this point. |
+| `bbox` | `number[]` | No | Products that overlap this box. |
+| `wkt` | `string` | No | Products that overlap this WKT geometry in EPSG:4326. |
+| `maxCloudCover` | `number` | No | — |
+| `attributes` | `object[]` | No | — |
+| `filter` | `string` | No | A raw OData $filter, combined with the other fields. |
+| `events` | `(created \| modified \| deleted)[]` | No | Defaults to ["created"]. |
+| `endpoint` | `string` | No | Send notifications here instead of holding them in a queue. |
+| `endpointUsername` | `string` | No | — |
+| `endpointPassword` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="point full type">
+
+```text
+{
+  latitude: number,
+  longitude: number
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  op: eq | ne | lt | le | gt | ge,
+  value: string | number | boolean,
+  type?: String | Double | Integer | DateTimeOffset | Boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | — |
+| `Status` | `string \| null` | No | — |
+| `SubscriptionType` | `string \| null` | No | — |
+| `SubscriptionEvent` | `string[] \| null` | No | — |
+| `FilterParam` | `string \| null` | No | — |
+| `NotificationEndpoint` | `string \| null` | No | — |
+| `SubmissionDate` | `string \| null` | No | — |
+| `LastNotificationDate` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Get one alert with its filter and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.subscriptions.get({ subscriptionId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | — |
+| `Status` | `string \| null` | No | — |
+| `SubscriptionType` | `string \| null` | No | — |
+| `SubscriptionEvent` | `string[] \| null` | No | — |
+| `FilterParam` | `string \| null` | No | — |
+| `NotificationEndpoint` | `string \| null` | No | — |
+| `SubmissionDate` | `string \| null` | No | — |
+| `LastNotificationDate` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List your alerts for new, changed or deleted products.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.subscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  Id: string,
+  Status?: string | null,
+  SubscriptionType?: string | null,
+  SubscriptionEvent?: string[] | null,
+  FilterParam?: string | null,
+  NotificationEndpoint?: string | null,
+  SubmissionDate?: string | null,
+  LastNotificationDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## readNotifications
+
+`subscriptions.readNotifications`
+
+Read waiting notifications from a queue alert. They stay in the queue until you acknowledge them.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.subscriptions.readNotifications({ subscriptionId: '4be60c5f-7687-4a1b-a392-d53685717047', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | — |
+| `limit` | `number` | No | Defaults to 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  SubscriptionEvent?: string | null,
+  ProductId?: string | null,
+  ProductName?: string | null,
+  NotificationDate?: string | null,
+  AckId?: string | null,
+  value?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Pause or resume an alert, or change where a push alert is sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.subscriptions.update({ subscriptionId: '4be60c5f-7687-4a1b-a392-d53685717047', status: 'paused' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | — |
+| `status` | `running \| paused` | No | — |
+| `endpoint` | `string` | No | Send notifications here instead of holding them in a queue. |
+| `endpointUsername` | `string` | No | — |
+| `endpointPassword` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | — |
+| `Status` | `string \| null` | No | — |
+| `SubscriptionType` | `string \| null` | No | — |
+| `SubscriptionEvent` | `string[] \| null` | No | — |
+| `FilterParam` | `string \| null` | No | — |
+| `NotificationEndpoint` | `string \| null` | No | — |
+| `SubmissionDate` | `string \| null` | No | — |
+| `LastNotificationDate` | `string \| null` | No | — |
+
+
+
+---
+

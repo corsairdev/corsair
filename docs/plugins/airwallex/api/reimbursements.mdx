@@ -1,0 +1,545 @@
+---
+title: "Airwallex API: Reimbursements"
+sidebarTitle: "Reimbursements"
+description: "Airwallex API reference for Reimbursements: 8 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listReimbursementReports
+
+`reimbursements.listReimbursementReports`
+
+List all Reimbursement Reports
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.reimbursements.listReimbursementReports({ page: 'sample', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `from_updated_at` | `string` | No | — |
+| `to_updated_at` | `string` | No | — |
+| `status` | `(DRAFT \| AWAITING_APPROVAL \| AWAITING_PAYMENT \| PAYMENT_IN_PROGRESS \| PAID \| DELETED \| REJECTED \| MARKED_AS_PAID)[]` | No | — |
+| `sync_status` | `(NOT_SYNCED \| SYNCED \| SYNC_FAILED)[]` | No | — |
+| `legal_entity_id` | `string` | No | — |
+| `approver` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  legal_entity_id: string,
+  name?: string | null,
+  status: DRAFT | AWAITING_APPROVAL | AWAITING_PAYMENT | PAYMENT_IN_PROGRESS | PAID | DELETED | REJECTED | MARKED_AS_PAID,
+  sync_status: NOT_SYNCED | SYNCED | SYNC_FAILED,
+  billing_currency?: string | null,
+  approvers: string[],
+  created_by?: string | null,
+  created_at: string,
+  updated_at: string,
+  beneficiary_id?: string | null,
+  comments?: {
+    content: string,
+    created_by?: string | null,
+    created_at: string
+  }[] | null,
+  reimbursement_report_transfer_ids?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReimbursements
+
+`reimbursements.listReimbursements`
+
+List all Reimbursements
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.reimbursements.listReimbursements({ id: 'sample', page: 'sample', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  description?: string | null,
+  merchant_name?: string | null,
+  transaction_amount: string,
+  transaction_currency?: string | null,
+  billing_amount: string,
+  transaction_date?: string | null,
+  line_items: {
+    id: string,
+    billing_amount?: string | null,
+    transaction_amount: string,
+    tax_amount?: string | null,
+    accounting_field_selections: {
+      source_id: string,
+      type: GENERAL_LEDGER_ACCOUNT | TAX_CODE | OTHER,
+      name?: string | null,
+      external_id?: string | null,
+      value: string,
+      value_label?: string | null
+    }[]
+  }[],
+  attachments: {
+    id: string,
+    content_type: string,
+    file_name: string,
+    created_at: string
+  }[],
+  comments: {
+    content: string,
+    created_by?: string | null,
+    created_at: string
+  }[],
+  accounting_field_selections: {
+    source_id: string,
+    type: GENERAL_LEDGER_ACCOUNT | TAX_CODE | OTHER,
+    name?: string | null,
+    external_id?: string | null,
+    value: string,
+    value_label?: string | null
+  }[],
+  created_at: string,
+  updated_at: string,
+  attendees?: {
+    external: boolean,
+    name: string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveReimbursement
+
+`reimbursements.retrieveReimbursement`
+
+Retrieve a Reimbursement
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.reimbursements.retrieveReimbursement({ id: 'sample', reimbursement_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reimbursement_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `merchant_name` | `string \| null` | No | — |
+| `transaction_amount` | `string` | Yes | — |
+| `transaction_currency` | `string \| null` | No | — |
+| `billing_amount` | `string` | Yes | — |
+| `transaction_date` | `string \| null` | No | — |
+| `line_items` | `object[]` | Yes | — |
+| `attachments` | `object[]` | Yes | — |
+| `comments` | `object[]` | Yes | — |
+| `accounting_field_selections` | `object[]` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `attendees` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  id: string,
+  billing_amount?: string | null,
+  transaction_amount: string,
+  tax_amount?: string | null,
+  accounting_field_selections: {
+    source_id: string,
+    type: GENERAL_LEDGER_ACCOUNT | TAX_CODE | OTHER,
+    name?: string | null,
+    external_id?: string | null,
+    value: string,
+    value_label?: string | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id: string,
+  content_type: string,
+  file_name: string,
+  created_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  content: string,
+  created_by?: string | null,
+  created_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="accounting_field_selections full type">
+
+```text
+{
+  source_id: string,
+  type: GENERAL_LEDGER_ACCOUNT | TAX_CODE | OTHER,
+  name?: string | null,
+  external_id?: string | null,
+  value: string,
+  value_label?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="attendees full type">
+
+```text
+{
+  external: boolean,
+  name: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveReimbursementReports
+
+`reimbursements.retrieveReimbursementReports`
+
+Retrieve a Reimbursement Report
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.reimbursements.retrieveReimbursementReports({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `legal_entity_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `status` | `DRAFT \| AWAITING_APPROVAL \| AWAITING_PAYMENT \| PAYMENT_IN_PROGRESS \| PAID \| DELETED \| REJECTED \| MARKED_AS_PAID` | Yes | — |
+| `sync_status` | `NOT_SYNCED \| SYNCED \| SYNC_FAILED` | Yes | — |
+| `billing_currency` | `string \| null` | No | — |
+| `approvers` | `string[]` | Yes | — |
+| `created_by` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `beneficiary_id` | `string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `reimbursement_report_transfer_ids` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  content: string,
+  created_by?: string | null,
+  created_at: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveTransfers
+
+`reimbursements.retrieveTransfers`
+
+Retrieve a Reimbursement Report Transfer
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.reimbursements.retrieveTransfers({ id: 'sample', transfer_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `transfer_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `sync_status` | `NOT_SYNCED \| SYNCED \| SYNC_FAILED` | Yes | — |
+| `account_id` | `string` | Yes | — |
+| `beneficiary_id` | `string` | Yes | — |
+| `transfer_id` | `string` | Yes | — |
+
+
+
+---
+
+## spendReimbursementReportsMarkAsPaid
+
+`reimbursements.spendReimbursementReportsMarkAsPaid`
+
+Mark Reimbursement Report As Paid
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.reimbursements.spendReimbursementReportsMarkAsPaid({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `legal_entity_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `status` | `DRAFT \| AWAITING_APPROVAL \| AWAITING_PAYMENT \| PAYMENT_IN_PROGRESS \| PAID \| DELETED \| REJECTED \| MARKED_AS_PAID` | Yes | — |
+| `sync_status` | `NOT_SYNCED \| SYNCED \| SYNC_FAILED` | Yes | — |
+| `billing_currency` | `string \| null` | No | — |
+| `approvers` | `string[]` | Yes | — |
+| `created_by` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `beneficiary_id` | `string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `reimbursement_report_transfer_ids` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  content: string,
+  created_by?: string | null,
+  created_at: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## spendReimbursementReportsSync
+
+`reimbursements.spendReimbursementReportsSync`
+
+Update Reimbursement Report Sync Status
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.reimbursements.spendReimbursementReportsSync({
+	id: 'sample',
+	body: { sync_status: 'NOT_SYNCED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sync_status: NOT_SYNCED | SYNCED | SYNC_FAILED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `legal_entity_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `status` | `DRAFT \| AWAITING_APPROVAL \| AWAITING_PAYMENT \| PAYMENT_IN_PROGRESS \| PAID \| DELETED \| REJECTED \| MARKED_AS_PAID` | Yes | — |
+| `sync_status` | `NOT_SYNCED \| SYNCED \| SYNC_FAILED` | Yes | — |
+| `billing_currency` | `string \| null` | No | — |
+| `approvers` | `string[]` | Yes | — |
+| `created_by` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `beneficiary_id` | `string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `reimbursement_report_transfer_ids` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  content: string,
+  created_by?: string | null,
+  created_at: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## spendReimbursementReportsTransfersSync
+
+`reimbursements.spendReimbursementReportsTransfersSync`
+
+Update Reimbursement Report Transfer Sync Status
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.reimbursements.spendReimbursementReportsTransfersSync({
+	id: 'sample',
+	transfer_id: 'sample',
+	body: { sync_status: 'NOT_SYNCED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `transfer_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sync_status: NOT_SYNCED | SYNCED | SYNC_FAILED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `sync_status` | `NOT_SYNCED \| SYNCED \| SYNC_FAILED` | Yes | — |
+| `account_id` | `string` | Yes | — |
+| `beneficiary_id` | `string` | Yes | — |
+| `transfer_id` | `string` | Yes | — |
+
+
+
+---

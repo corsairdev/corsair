@@ -1,0 +1,148 @@
+---
+title: "Zoho Calendar plugin"
+sidebarTitle: "Overview"
+description: "Manage calendars, events, sharing, availability, and notification preferences in Zoho Calendar."
+---
+
+Use **Zoho Calendar** through Corsair: one client, typed API calls.
+
+Events list by date range, with a maximum range of 31 days per call. Organization activity lists accept the returned lastEntityId and lastIndexTime as continuation parameters. Event updates and deletes require the latest etag, in the header or in eventdata. Adding a Zoho Meeting to an event requires the user's separately granted ZohoMeeting.meeting.ALL scope.
+
+**What you get:**
+
+- 27 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zohocalendar better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zohocalendar better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zohocalendar better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zohocalendar better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zohocalendar } from '@corsair-dev/zohocalendar';
+
+export const corsair = createCorsair({
+	plugins: [
+		zohocalendar(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Zoho Calendar OAuth app.
+
+```ts
+zohocalendar()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Zoho Calendar** — your tenants connect through Hub when they sign in.
+
+```ts
+zohocalendar({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zohocalendar',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List personal calendars**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohocalendar.api.calendars.list({ category: 'own', showhiddencal: true });
+```
+
+
+**Create an event**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohocalendar.api.events.create({
+	calendar_uid: '849d6badb4e04acc91860c43db0fb109',
+	eventdata: {
+		title: 'Planning',
+		dateandtime: { start: '20261210T090000Z', end: '20261210T100000Z' },
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/zohocalendar/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zohocalendar/api">
+    Every `zohocalendar.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

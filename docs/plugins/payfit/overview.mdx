@@ -1,0 +1,145 @@
+---
+title: "PayFit plugin"
+sidebarTitle: "Overview"
+description: "Read PayFit payroll and contract data, manage absences and collaborators, and receive signed payroll events."
+---
+
+Use **PayFit** through Corsair: one client, typed API calls, and incoming webhooks.
+
+PayFit issues OAuth 2.0 authorization-code tokens to approved partners. Each connection grants access to the PayFit company that authorized it. PayFit allows one active token per company and app. Set the scopes option to the scopes PayFit approved for your application. Set up callbacks in the PayFit Svix dashboard. Store the endpoint signing secret and the PayFit company ID on the corresponding tenant. Self-hosted processWebhook verifies PayFit webhooks. Hub delivery needs Hub support.
+
+**What you get:**
+
+- 27 typed API operations
+- 3 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/payfit better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/payfit better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/payfit better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/payfit better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { payfit } from '@corsair-dev/payfit';
+
+export const corsair = createCorsair({
+	plugins: [
+		payfit(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your PayFit OAuth app.
+
+```ts
+payfit()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'payfit',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get the authorized company profile**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.payfit.api.companies.get({ companyId: '602e441f3e724b4d74a9cc87' });
+```
+
+
+**Create a contract absence**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.payfit.api.absences.create({
+	companyId: '602e441f3e724b4d74a9cc87',
+	contractId: '5b59e7b282ddef55f860d322',
+	type: 'fr_conges_payes',
+	startDate: { date: '2026-07-01', moment: 'beginning-of-day' },
+	endDate: { date: '2026-07-02', moment: 'end-of-day' },
+});
+```
+
+
+See the full list on the [API](/plugins/payfit/api) page.
+
+## Webhooks
+
+This plugin registers **3** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/payfit/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/payfit/api">
+    Every `payfit.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/payfit/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -258,6 +258,13 @@ export function verifyStripeWebhookSignature(
 	request: WebhookRequest<unknown>,
 	secret?: string,
 ): { valid: boolean; error?: string } {
+	// Hub checked the signature already, and core passes no secret for these
+	// deliveries. Core sets hubVerified only after it has authenticated Hub's
+	// envelope. Managed connections rely on this: the Stripe App's signing
+	// secret stays in Hub.
+	if (request.hubVerified === true) {
+		return { valid: true };
+	}
 	if (!secret) {
 		return { valid: false, error: 'Missing webhook secret' };
 	}

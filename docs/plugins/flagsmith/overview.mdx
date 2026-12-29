@@ -1,0 +1,151 @@
+---
+title: "Flagsmith plugin"
+sidebarTitle: "Overview"
+description: "Manage feature flags, projects, environments, segments, targeting rules and signed change notifications."
+---
+
+Use **Flagsmith** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a Management API token from your organisation settings. This is separate from the environment key used in a flag evaluation SDK. The connection checks `organisations.list`. Use a least-privilege token with access to the projects you intend to manage. Use `page` on paginated lists. Supply a project ID for `environments.list`. The permission definition lists describe available permissions. Flagsmith reserves the current user's permissions for user sessions. An environment reference in a route must identify the relevant environment. Changing flags and targeting can affect production immediately.
+
+Hub can register a signed audit receiver for a token scoped to exactly one organisation. If registration is interrupted, check for an existing receiver before retrying. If you lost the signing secret, remove the orphaned receiver at that URL before retrying. A disabled receiver still occupies the URL.
+
+To receive identity evaluations, configure the webhook integration for the chosen environment manually. For direct webhooks, generate a unique signing secret for every tenant and account. Never reuse one across accounts. Flagsmith signs the request body and the URL selects the tenant, so reusing a secret can let a delivery pass verification for the wrong tenant. Store the secret as `webhook_signature` on its account. The stored secret takes precedence. Only the default tenant without an explicit account can fall back to `webhookSecret`. Signed requests carry no independent replay timestamp. Deduplicate before taking action. Audit events omit author and log contents. Identity events contain counts only. See [audit webhooks](https://docs.flagsmith.com/administration-and-security/governance-and-compliance/audit-logs) and [identity webhooks](https://docs.flagsmith.com/third-party-integrations/webhook).
+
+See the [Flagsmith API reference](https://api.flagsmith.com/api/v1/swagger.json).
+
+Save the returned receiver ID for renewal. Initial setup stops if a webhook already uses the requested URL.
+
+**What you get:**
+
+- 132 typed API operations
+- 11 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/flagsmith better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/flagsmith better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/flagsmith better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/flagsmith better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { flagsmith } from '@corsair-dev/flagsmith';
+
+export const corsair = createCorsair({
+	plugins: [
+		flagsmith({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Flagsmith credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+flagsmith({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'flagsmith',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List organisations.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.flagsmith.api.organisations.list({ page: 1 });
+```
+
+
+**`auditHooks.remove`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.flagsmith.api.auditHooks.remove({ id: 1, organisation_pk: 1 });
+```
+
+
+See the full list on the [API](/plugins/flagsmith/api) page.
+
+## Webhooks
+
+This plugin registers **11** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/flagsmith/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/flagsmith/api">
+    Every `flagsmith.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/flagsmith/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

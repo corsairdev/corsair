@@ -1,0 +1,69 @@
+displayName: Dixa
+description: "Manage Dixa teams and agents and check queue coverage."
+category: support
+domain: dixa.com
+recommendedAuth: api_key
+connect:
+  check:
+    op: teams.list
+overviewNote: |
+  Grant organization.member for agent changes, organization.team for teams, settings.queue:w for queue creation and settings.queue.members for queue members. [Dixa API](https://docs.dixa.io/) agent removal downgrades the agent or admin to an end user. Team and queue membership changes may affect routing. Inspect each queue membership result for a failure.
+  Configure [Dixa conversation webhooks](https://docs.dixa.io/docs/webhooks/webhooks-events) in Integrations → Webhooks. Select conversation lifecycle, queue, assignment, message or note events and set the Corsair HTTPS endpoint. Store the [hex subscription secret](https://docs.dixa.io/docs/webhooks/webhooks-security) unchanged using the account’s set_webhook_signature method. Forward X-Dixa-Signature and the original body within five minutes of the signed timestamp. Deduplicate by event_id. The receiver returns conversation references and available queue and agent IDs. It strips message content, notes and personal details.
+  To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+  Ask a Dixa administrator for a [Dixa API token](https://docs.dixa.io/docs/tutorial-create-an-api-token) with the relevant permissions. Paste the token without a Bearer prefix. For agent lists and team presence, copy the decoded pageKey query value from meta.next into the next call. Respect the limits in your plan.
+  Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+examples:
+  read:
+    path: teams.list
+    title: List all support teams
+    args: {}
+  write:
+    path: agents.create
+    args: {"displayName": "Demo", "email": "agent@example.test"}
+apiExamples:
+  agents.create:
+    args: {"displayName": "Demo", "email": "agent@example.test"}
+  agents.update:
+    args: {"agentId": "5270f181-dd42-49b7-9f69-6de3de88e4bc", "displayName": "Demo"}
+  agents.downgrade:
+    args: {"agentId": "5270f181-dd42-49b7-9f69-6de3de88e4bc"}
+  teams.create:
+    args: {"name": "Support"}
+  teams.delete:
+    args: {"teamId": "5270f181-dd42-49b7-9f69-6de3de88e4bc"}
+  teams.addAgents:
+    args: {"teamId": "5270f181-dd42-49b7-9f69-6de3de88e4bc", "agentIds": ["f13e562a-24a7-4ea0-b186-1adc1e26ff24"]}
+  teams.removeAgents:
+    args: {"teamId": "5270f181-dd42-49b7-9f69-6de3de88e4bc", "agentIds": ["f13e562a-24a7-4ea0-b186-1adc1e26ff24"]}
+  queues.create:
+    args: {"request": {"name": "Demo", "callFunctionality": false, "isDefault": false, "isDoNotOfferEnabled": false}}
+  queues.addMembers:
+    args: {"queueId": "5270f181-dd42-49b7-9f69-6de3de88e4bc", "agentIds": ["f13e562a-24a7-4ea0-b186-1adc1e26ff24"]}
+  queues.removeMembers:
+    args: {"queueId": "5270f181-dd42-49b7-9f69-6de3de88e4bc", "agentIds": ["f13e562a-24a7-4ea0-b186-1adc1e26ff24"]}
+  teams.list:
+    args: {}
+  teams.get:
+    args: {"teamId": "005e7108-c85c-41d1-a945-4a8dc58c4399"}
+  teams.members:
+    args: {"teamId": "005e7108-c85c-41d1-a945-4a8dc58c4399"}
+  teams.presence:
+    args: {"teamId": "005e7108-c85c-41d1-a945-4a8dc58c4399", "pageLimit": 10}
+  agents.list:
+    args: {"pageLimit": 10}
+  agents.get:
+    args: {"agentId": "93b885ad-fe0d-3089-8df6-34904fd59f71"}
+  agents.teams:
+    args: {"agentId": "93b885ad-fe0d-3089-8df6-34904fd59f71"}
+  agents.presence:
+    args: {"agentId": "93b885ad-fe0d-3089-8df6-34904fd59f71"}
+  queues.list:
+    args: {}
+  queues.get:
+    args: {"queueId": "0bf82493-ae46-4c49-aa29-0422136269be"}
+  queues.members:
+    args: {"queueId": "0bf82493-ae46-4c49-aa29-0422136269be"}
+  hours.list:
+    args: {}
+  hours.status:
+    args: {"scheduleId": "99b461a6-89c1-4d4b-8b71-34ba9f812ecc", "timestamp": "2026-07-01T12:00:00Z"}

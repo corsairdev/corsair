@@ -1,0 +1,225 @@
+---
+title: "Little Green Light API: Funds"
+sidebarTitle: "Funds"
+description: "Little Green Light API reference for Funds: 5 `littlegreenlight.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Little Green Light API reference](/plugins/littlegreenlight/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`funds.create`
+
+Add a fund.
+
+**Risk:** `write`
+
+```ts
+await corsair.littlegreenlight.api.funds.create({ name: '2026 Apprenticeship Fund', description: 'The Annual Apprenticeship Fund', financial_goal: '15000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name. |
+| `campaign_id` | `string \| number` | No | Id from campaigns.list. |
+| `campaign_name` | `string` | No | Exact name from campaigns.list. Give this or the id. |
+| `description` | `string` | No | Description. |
+| `code` | `number \| string` | No | Short code. |
+| `financial_goal` | `number \| string` | No | Amount to raise, such as 10000. |
+| `is_active` | `boolean` | No | false closes it: it stays in reports and is no longer offered for new gifts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `campaign_id` | `string \| number \| null` | No | — |
+| `campaign_name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `code` | `number \| string \| null` | No | — |
+| `financial_goal` | `number \| string \| null` | No | — |
+| `is_active` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`funds.delete`
+
+Delete a fund for good. The reference does not say what happens to its gifts. To close it, set is_active to false with funds.update.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.littlegreenlight.api.funds.delete({ id: 2409 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `success` | Yes | — |
+
+
+
+---
+
+## get
+
+`funds.get`
+
+Get one fund.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.funds.get({ id: 2409 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `campaign_id` | `string \| number \| null` | No | — |
+| `campaign_name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `code` | `number \| string \| null` | No | — |
+| `financial_goal` | `number \| string \| null` | No | — |
+| `is_active` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`funds.list`
+
+List funds.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.funds.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many to give. Left out, it is 25. |
+| `offset` | `number` | No | How many to skip: next_item of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `items_count` | `number \| string \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `next_item` | `number \| string \| null` | No | — |
+| `next_link` | `string \| number \| null` | No | — |
+| `item_type` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  campaign_id?: string | number | null,
+  campaign_name?: string | number | null,
+  description?: string | number | null,
+  code?: number | string | null,
+  financial_goal?: number | string | null,
+  is_active?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`funds.update`
+
+Change a fund. What you leave out stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.littlegreenlight.api.funds.update({ id: 2409, financial_goal: '20000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+| `name` | `string` | No | Name. |
+| `campaign_id` | `string \| number` | No | Id from campaigns.list. |
+| `campaign_name` | `string` | No | Exact name from campaigns.list. Give this or the id. |
+| `description` | `string` | No | Description. |
+| `code` | `number \| string` | No | Short code. |
+| `financial_goal` | `number \| string` | No | Amount to raise, such as 10000. |
+| `is_active` | `boolean` | No | false closes it: it stays in reports and is no longer offered for new gifts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `campaign_id` | `string \| number \| null` | No | — |
+| `campaign_name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `code` | `number \| string \| null` | No | — |
+| `financial_goal` | `number \| string \| null` | No | — |
+| `is_active` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

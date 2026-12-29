@@ -1,0 +1,701 @@
+---
+title: "Gem API: Jobs"
+sidebarTitle: "Jobs"
+description: "Gem API reference for Jobs: 4 `gem.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gem API reference](/plugins/gem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobs.create`
+
+Create a new draft job by copying from a template (or other source job). `template_job_id` and `number_of_openings` are required. Optional fields override values copied from the template. `opening_ids`, if provided, sets the customer-facing identifier on each new opening; its length must equal `number_of_openings`. If `job_post_name` is provided, the first job post on the new job is renamed (or one is created if the template has none).
+
+**Risk:** `write`
+
+```ts
+await corsair.gem.api.jobs.create({
+	template_job_id: 'am9iOjow5tPIFVWnI3q3Zt4pFT8',
+	number_of_openings: 2,
+	on_behalf_of: 'dXNlcjp1c3JfMTIzNDU2',
+	job_name: 'Senior Backend Engineer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `on_behalf_of` | `string` | Yes | ID of the Gem user performing the action. Use `GET /ats/v0/users` to retrieve user IDs. Returns `422` if omitted, `404` if the ID does not match an active user. |
+| `template_job_id` | `string` | Yes | Identifier of the source job to copy from. The source's stages, hiring team, custom fields, compensation, and other configuration are duplicated onto the new draft job. |
+| `number_of_openings` | `number` | Yes | How many openings to create on the new job. Must be between 0 and 100 inclusive. |
+| `job_name` | `string` | No | Override for the new job's name. Defaults to the template's name. |
+| `job_post_name` | `string` | No | If provided, the first job post on the new job is renamed to this. If the template has no job posts, one is created with this title. |
+| `requisition_id` | `string` | No | Customer-supplied requisition identifier. Must be unique within the team. |
+| `department_id` | `string` | No | Identifier of the department to assign. Overrides the template's department. |
+| `office_ids` | `string[]` | No | Identifiers of the offices (locations) to assign. Overrides the template's offices. |
+| `opening_ids` | `string[]` | No | Customer-supplied identifiers to assign to the newly-created openings. If provided, length must equal `number_of_openings` and entries must be unique. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identifier for the job. |
+| `name` | `string \| null` | No | Human-readable job title. |
+| `requisition_id` | `string \| null` | No | Customer-supplied requisition identifier. Unique per team. |
+| `confidential` | `boolean \| null` | No | If true, the job is hidden from users without confidential-jobs access. |
+| `status` | `string \| null` | No | Lifecycle state of the job. Jobs created via POST always land in `draft`. |
+| `created_at` | `string \| null` | No | ISO-8601 timestamp of when the job was created. |
+| `opened_at` | `string \| null` | No | ISO-8601 timestamp of when the job was opened. Null while the job is still in `draft`. |
+| `closed_at` | `string \| null` | No | ISO-8601 timestamp of when the job was closed. Null unless the job is `closed`. |
+| `updated_at` | `string \| null` | No | ISO-8601 timestamp of the most recent update to the job. |
+| `is_template` | `boolean \| null` | No | Whether this row represents a job template. Always false for jobs returned from non-template endpoints. |
+| `departments` | `object[] \| null` | No | Departments associated with the job. Currently always 0 or 1 entries. |
+| `offices` | `object[] \| null` | No | Offices (locations) associated with the job. |
+| `location_type` | `string \| null` | No | How employees work at the job's location. |
+| `employment_type` | `string \| null` | No | Employment classification for the job. |
+| `custom_fields` | `object \| null` | No | Free-form team-configured custom fields. Keys are custom-field names; values depend on the field type (string, number, boolean, date, array of strings, etc). |
+| `hiring_team` | `object \| null` | No | Hiring team members on the job, grouped by role. Populated from the source template's hiring team during job creation. |
+| `deleted_at` | `string \| null` | No | ISO-8601 timestamp of when the job was soft-deleted, or null. |
+| `compensation` | `object[] \| null` | No | Compensation tiers. Each entry has a `type` (BASE_PAY, BONUS, EQUITY, SIGNING_BONUS), a `value_type` (NUMBER or RANGE), and either a scalar or two-element [min, max] value. `currency_code` and `interval` apply to most types; `unit` is meaningful only for BONUS and EQUITY. |
+| `openings` | `object[] \| null` | No | Openings attached to the job. Created via the `number_of_openings` and `opening_ids` arguments on POST. |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parent_id?: string | null,
+  child_ids?: string[] | null,
+  parent_department_external_id?: string | null,
+  child_department_external_ids?: string[] | null,
+  deleted_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="offices full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  location?: {
+    name?: string | null
+  } | null,
+  parent_id?: string | null,
+  child_ids?: string[] | null,
+  parent_office_external_id?: string | null,
+  child_office_external_ids?: string[] | null,
+  deleted_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="hiring_team full type">
+
+```text
+{
+  hiring_managers?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  }[] | null,
+  recruiters?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  }[] | null,
+  coordinators?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  }[] | null,
+  sourcers?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compensation full type">
+
+```text
+{
+  type?: string | null,
+  value_type?: string | null,
+  value?: number | number[] | null,
+  currency_code?: string | null | null,
+  interval?: string | null | null,
+  unit?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="openings full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  opening_id?: string | null,
+  status?: string | null,
+  confidential?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  opened_at?: string | null,
+  closed_at?: string | null,
+  application_id?: any | null,
+  deleted_at?: string | null,
+  target_hire_date?: string | null,
+  target_start_date?: string | null,
+  custom_fields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Get a job by its `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.jobs.get({ job_id: 'am9iOqNUDwbKrHcrqzhXuntLcGQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identifier for the job. |
+| `name` | `string \| null` | No | Human-readable job title. |
+| `requisition_id` | `string \| null` | No | Customer-supplied requisition identifier. Unique per team. |
+| `confidential` | `boolean \| null` | No | If true, the job is hidden from users without confidential-jobs access. |
+| `status` | `string \| null` | No | Lifecycle state of the job. Jobs created via POST always land in `draft`. |
+| `created_at` | `string \| null` | No | ISO-8601 timestamp of when the job was created. |
+| `opened_at` | `string \| null` | No | ISO-8601 timestamp of when the job was opened. Null while the job is still in `draft`. |
+| `closed_at` | `string \| null` | No | ISO-8601 timestamp of when the job was closed. Null unless the job is `closed`. |
+| `updated_at` | `string \| null` | No | ISO-8601 timestamp of the most recent update to the job. |
+| `is_template` | `boolean \| null` | No | Whether this row represents a job template. Always false for jobs returned from non-template endpoints. |
+| `departments` | `object[] \| null` | No | Departments associated with the job. Currently always 0 or 1 entries. |
+| `offices` | `object[] \| null` | No | Offices (locations) associated with the job. |
+| `location_type` | `string \| null` | No | How employees work at the job's location. |
+| `employment_type` | `string \| null` | No | Employment classification for the job. |
+| `custom_fields` | `object \| null` | No | Free-form team-configured custom fields. Keys are custom-field names; values depend on the field type (string, number, boolean, date, array of strings, etc). |
+| `hiring_team` | `object \| null` | No | Hiring team members on the job, grouped by role. Populated from the source template's hiring team during job creation. |
+| `deleted_at` | `string \| null` | No | ISO-8601 timestamp of when the job was soft-deleted, or null. |
+| `compensation` | `object[] \| null` | No | Compensation tiers. Each entry has a `type` (BASE_PAY, BONUS, EQUITY, SIGNING_BONUS), a `value_type` (NUMBER or RANGE), and either a scalar or two-element [min, max] value. `currency_code` and `interval` apply to most types; `unit` is meaningful only for BONUS and EQUITY. |
+| `openings` | `object[] \| null` | No | Openings attached to the job. Created via the `number_of_openings` and `opening_ids` arguments on POST. |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parent_id?: string | null,
+  child_ids?: string[] | null,
+  parent_department_external_id?: string | null,
+  child_department_external_ids?: string[] | null,
+  deleted_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="offices full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  location?: {
+    name?: string | null
+  } | null,
+  parent_id?: string | null,
+  child_ids?: string[] | null,
+  parent_office_external_id?: string | null,
+  child_office_external_ids?: string[] | null,
+  deleted_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="hiring_team full type">
+
+```text
+{
+  hiring_managers?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  }[] | null,
+  recruiters?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  }[] | null,
+  coordinators?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  }[] | null,
+  sourcers?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compensation full type">
+
+```text
+{
+  type?: string | null,
+  value_type?: string | null,
+  value?: number | number[] | null,
+  currency_code?: string | null | null,
+  interval?: string | null | null,
+  unit?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="openings full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  opening_id?: string | null,
+  status?: string | null,
+  confidential?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  opened_at?: string | null,
+  closed_at?: string | null,
+  application_id?: any | null,
+  deleted_at?: string | null,
+  target_hire_date?: string | null,
+  target_start_date?: string | null,
+  custom_fields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+Lists all of a team's jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.jobs.list({ page: 1, per_page: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_before` | `string` | No | — |
+| `created_after` | `string` | No | — |
+| `updated_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `requisition_id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `department_id` | `string` | No | — |
+| `office_id` | `string` | No | — |
+| `include_deleted` | `boolean` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  requisition_id?: string | null,
+  confidential?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  opened_at?: string | null,
+  closed_at?: string | null,
+  updated_at?: string | null,
+  is_template?: boolean | null,
+  departments?: {
+    id?: string | null,
+    name?: string | null,
+    parent_id?: string | null,
+    child_ids?: string[] | null,
+    parent_department_external_id?: string | null,
+    child_department_external_ids?: string[] | null,
+    deleted_at?: string | null
+  }[] | null,
+  offices?: {
+    id?: string | null,
+    name?: string | null,
+    location?: {
+      name?: string | null
+    } | null,
+    parent_id?: string | null,
+    child_ids?: string[] | null,
+    parent_office_external_id?: string | null,
+    child_office_external_ids?: string[] | null,
+    deleted_at?: string | null
+  }[] | null,
+  location_type?: string | null,
+  employment_type?: string | null,
+  custom_fields?: {
+  } | null,
+  hiring_team?: {
+    hiring_managers?: {
+      id?: string | null,
+      name?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      employee_id?: string | null
+    }[] | null,
+    recruiters?: {
+      id?: string | null,
+      name?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      employee_id?: string | null
+    }[] | null,
+    coordinators?: {
+      id?: string | null,
+      name?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      employee_id?: string | null
+    }[] | null,
+    sourcers?: {
+      id?: string | null,
+      name?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      employee_id?: string | null
+    }[] | null
+  } | null,
+  deleted_at?: string | null,
+  compensation?: {
+    type?: string | null,
+    value_type?: string | null,
+    value?: number | number[] | null,
+    currency_code?: string | null | null,
+    interval?: string | null | null,
+    unit?: string | null | null
+  }[] | null,
+  openings?: {
+    id?: string | null,
+    name?: string | null,
+    opening_id?: string | null,
+    status?: string | null,
+    confidential?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    opened_at?: string | null,
+    closed_at?: string | null,
+    application_id?: any | null,
+    deleted_at?: string | null,
+    target_hire_date?: string | null,
+    target_start_date?: string | null,
+    custom_fields?: {
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null | null,
+  total_pages?: number | null | null,
+  first_page?: number | null | null,
+  last_page?: number | null | null,
+  page?: number | null | null,
+  previous_page?: number | null | null,
+  next_page?: number | null | null,
+  per_page_served?: number | null | null,
+  max_per_page?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`jobs.update`
+
+Update a job's fields. All body fields are optional; only fields present in the body will be modified.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.jobs.update({ job_id: 'am9iOqNUDwbKrHcrqzhXuntLcGQ', on_behalf_of: 'dXNlcjp1c3JfMTIzNDU2', requisition_id: 'ENG-2026-042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `on_behalf_of` | `string` | Yes | ID of the Gem user performing the action. Use `GET /ats/v0/users` to retrieve user IDs. Returns `422` if omitted, `404` if the ID does not match an active user. |
+| `name` | `string` | No | New job title. Omit to leave unchanged. |
+| `requisition_id` | `string` | No | New customer-supplied requisition identifier. Must be unique within the team — returns 409 if another job already uses it. |
+| `confidential` | `boolean` | No | If true, the job becomes hidden from users without confidential-jobs access. Cannot be set to true if the job has any published job posts. |
+| `department_id` | `string` | No | Identifier of the department to assign. Must be an existing department on this team. Clearing (passing null) is not supported. |
+| `office_ids` | `string[]` | No | Identifiers of offices (locations) to set on the job. Replaces the current set wholesale. Pass an empty list to clear all offices. |
+| `location_type` | `in_office \| hybrid \| remote` | No | How employees work at the job's location. |
+| `employment_type` | `full_time \| part_time \| intern \| contract \| temporary` | No | Employment classification for the job. |
+| `opened_at` | `string` | No | ISO-8601 timestamp marking when the job was opened. Sets the underlying `opened_ts_ms` column without changing `status`. |
+| `closed_at` | `string` | No | ISO-8601 timestamp marking when the job was closed. Sets the underlying `closed_ts_ms` column without changing `status`. |
+| `opening_ids` | `string[]` | No | Identifiers of existing openings to attach to the job. Replaces the current set wholesale. Pass an empty list to detach all openings. (Unlike `POST /jobs` where this field provides customer-supplied IDs for newly-created openings, here it references existing openings.) |
+| `custom_fields` | `object[]` | No | Updates to the job's custom fields. Each item identifies a custom field by its `id` (or `name_key`) and supplies a string `value` that is coerced based on the field's type. Use `unit` for CURRENCY and CURRENCY_RANGE; for range types pass `value` as `"min,max"`. For MULTI_SELECT pass `value` as a comma-separated list of option names. Set `delete_value: "true"` to clear the field. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  identifier: string,
+  value: string,
+  unit?: string,
+  delete_value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identifier for the job. |
+| `name` | `string \| null` | No | Human-readable job title. |
+| `requisition_id` | `string \| null` | No | Customer-supplied requisition identifier. Unique per team. |
+| `confidential` | `boolean \| null` | No | If true, the job is hidden from users without confidential-jobs access. |
+| `status` | `string \| null` | No | Lifecycle state of the job. Jobs created via POST always land in `draft`. |
+| `created_at` | `string \| null` | No | ISO-8601 timestamp of when the job was created. |
+| `opened_at` | `string \| null` | No | ISO-8601 timestamp of when the job was opened. Null while the job is still in `draft`. |
+| `closed_at` | `string \| null` | No | ISO-8601 timestamp of when the job was closed. Null unless the job is `closed`. |
+| `updated_at` | `string \| null` | No | ISO-8601 timestamp of the most recent update to the job. |
+| `is_template` | `boolean \| null` | No | Whether this row represents a job template. Always false for jobs returned from non-template endpoints. |
+| `departments` | `object[] \| null` | No | Departments associated with the job. Currently always 0 or 1 entries. |
+| `offices` | `object[] \| null` | No | Offices (locations) associated with the job. |
+| `location_type` | `string \| null` | No | How employees work at the job's location. |
+| `employment_type` | `string \| null` | No | Employment classification for the job. |
+| `custom_fields` | `object \| null` | No | Free-form team-configured custom fields. Keys are custom-field names; values depend on the field type (string, number, boolean, date, array of strings, etc). |
+| `hiring_team` | `object \| null` | No | Hiring team members on the job, grouped by role. Populated from the source template's hiring team during job creation. |
+| `deleted_at` | `string \| null` | No | ISO-8601 timestamp of when the job was soft-deleted, or null. |
+| `compensation` | `object[] \| null` | No | Compensation tiers. Each entry has a `type` (BASE_PAY, BONUS, EQUITY, SIGNING_BONUS), a `value_type` (NUMBER or RANGE), and either a scalar or two-element [min, max] value. `currency_code` and `interval` apply to most types; `unit` is meaningful only for BONUS and EQUITY. |
+| `openings` | `object[] \| null` | No | Openings attached to the job. Created via the `number_of_openings` and `opening_ids` arguments on POST. |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parent_id?: string | null,
+  child_ids?: string[] | null,
+  parent_department_external_id?: string | null,
+  child_department_external_ids?: string[] | null,
+  deleted_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="offices full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  location?: {
+    name?: string | null
+  } | null,
+  parent_id?: string | null,
+  child_ids?: string[] | null,
+  parent_office_external_id?: string | null,
+  child_office_external_ids?: string[] | null,
+  deleted_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="hiring_team full type">
+
+```text
+{
+  hiring_managers?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  }[] | null,
+  recruiters?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  }[] | null,
+  coordinators?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  }[] | null,
+  sourcers?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compensation full type">
+
+```text
+{
+  type?: string | null,
+  value_type?: string | null,
+  value?: number | number[] | null,
+  currency_code?: string | null | null,
+  interval?: string | null | null,
+  unit?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="openings full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  opening_id?: string | null,
+  status?: string | null,
+  confidential?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  opened_at?: string | null,
+  closed_at?: string | null,
+  application_id?: any | null,
+  deleted_at?: string | null,
+  target_hire_date?: string | null,
+  target_start_date?: string | null,
+  custom_fields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,186 @@
+---
+title: "Less Annoying CRM API: Files"
+sidebarTitle: "Files"
+description: "Less Annoying CRM API reference for Files: 4 `lessannoyingcrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Less Annoying CRM API reference](/plugins/lessannoyingcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`files.download`
+
+Downloads a file of up to 50 MB.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.files.download({ FileId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FileId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Returns the details of a file and a link that works for 5 minutes. files.download returns the file itself.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.files.get({ FileId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FileId` | `string \| number` | Yes | The Id of the file you're trying to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FileId` | `number \| string` | Yes | — |
+| `CreatedBy` | `number \| string \| null` | No | — |
+| `FileType` | `string \| null` | No | — |
+| `DateCreated` | `string \| null` | No | — |
+| `FileName` | `string \| null` | No | — |
+| `DisplayName` | `string \| null` | No | — |
+| `FileSize` | `number \| string \| null` | No | — |
+| `ParentId` | `number \| string \| null` | No | — |
+| `IsPrimary` | `boolean \| null` | No | — |
+| `DateDeleted` | `string \| null` | No | — |
+| `NumVersions` | `number \| string \| null` | No | — |
+| `FileUrl` | `string \| null` | No | — |
+
+
+
+---
+
+## listForContact
+
+`files.listForContact`
+
+Returns all files attached to a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.files.listForContact({ ContactId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactId` | `string \| number` | Yes | Id of the contact whose files we want to get |
+| `ReturnPreviousVersions` | `boolean` | No | If true, will return previous versions of the primary files |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  FileId?: number | string | null,
+  CreatedBy?: number | string | null,
+  FileType?: string | null,
+  DateCreated?: string | null,
+  FileName?: string | null,
+  DisplayName?: string | null,
+  FileSize?: number | string | null,
+  ParentId?: number | string | null,
+  IsPrimary?: boolean | null,
+  DateDeleted?: string | null,
+  NumVersions?: number | string | null,
+  FileUrl?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upload
+
+`files.upload`
+
+Uploads a file of up to 50 MB and attaches it to a contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.files.upload({ ContactId: '4146238435982383232929390227415', File: 'https://example.com/contract.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactId` | `string \| number` | Yes | — |
+| `File` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="File full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FileId` | `number \| string` | Yes | — |
+
+
+
+---
+

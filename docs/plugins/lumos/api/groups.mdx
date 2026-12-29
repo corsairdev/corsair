@@ -1,0 +1,148 @@
+---
+title: "Lumos API: Groups"
+sidebarTitle: "Groups"
+description: "Lumos API reference for Groups: 3 `lumos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getGroup
+
+`groups.getGroup`
+
+Get a group by ID. Returns 404 if the group is unknown in your organization. Reading a group needs permission to read groups. Of the built-in roles, Admin, Read Only Admin, AppStore Read Only Admin, and App Admin have it. Anyone else gets 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.groups.getGroup({ group_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The group's ID, which `GET /v1/groups` returns as `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of this group. |
+| `app_id` | `string \| null \| null` | No | The ID of the app this group is synced from. |
+| `integration_specific_id` | `string \| null \| null` | No | The ID of this group, specific to the integration. |
+| `name` | `string \| null \| null` | No | The name of this group. |
+| `description` | `string \| null \| null` | No | The description of this group. |
+| `group_lifecycle` | `string \| null \| null` | No | The lifecycle of this group. |
+| `source_app_id` | `string \| null \| null` | No | The catalog identifier of the integration this group is synced from, such as `okta.com`. It is the integration's `app_class_id`, not the app's ID. |
+
+
+
+---
+
+## listGroupMembers
+
+`groups.listGroupMembers`
+
+List the users who are members of a group. Returns 404 if the group is unknown in your organization. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.groups.listGroupMembers({ group_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The group's ID, which `GET /v1/groups` returns as `id`. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `users` | `object[] \| null` | No | Group members returned in this page. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null | null,
+  given_name?: string | null | null,
+  family_name?: string | null | null,
+  status?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`groups.listGroups`
+
+List the groups synced from your connected integrations. Returns 404 if `app_id` is not an app in your organization. Listing groups needs permission to read groups across the organization. Of the built-in roles, Admin, Read Only Admin, AppStore Read Only Admin, and App Admin have it. Anyone else gets 403. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.groups.listGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_specific_id` | `string \| null` | No | Filters groups by integration specific ID, e.g. the group's Okta ID. |
+| `name` | `string \| null` | No | Filters groups by name. |
+| `exact_match` | `boolean` | No | Search filter should be an exact match. |
+| `app_id` | `string \| null` | No | Filters groups by the ID of the app to which they belong. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `groups` | `object[] \| null` | No | Groups returned in this page. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  app_id?: string | null | null,
+  integration_specific_id?: string | null | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  group_lifecycle?: string | null | null,
+  source_app_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

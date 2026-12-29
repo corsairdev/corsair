@@ -1,0 +1,345 @@
+---
+title: "OnePageCRM API: Company Fields"
+sidebarTitle: "Company Fields"
+description: "OnePageCRM API reference for Company Fields: 6 `onepagecrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OnePageCRM API reference](/plugins/onepagecrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`companyFields.create`
+
+Creates a custom field for companies. Only admins can.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.companyFields.create({
+	body: { name: 'Company size', type: 'select_box' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: date | multi_line_text | multiple_choice | number | select_box | single_line_text | external_id | section_divider,
+  position?: number,
+  choices?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  company_field?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    position?: number | string | null,
+    choices?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`companyFields.delete`
+
+Deletes a custom field for companies with the values stored in it. Only admins can.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onepagecrm.api.companyFields.delete({ company_field_id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_field_id` | `string \| number` | Yes | Company Field ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`companyFields.get`
+
+Returns one company custom field by ID, including its type and — for select_box and multiple_choice fields — the choices available. Company fields are numbered separately from contact and deal fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.onepagecrm.api.companyFields.get({ company_field_id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_field_id` | `string \| number` | Yes | Company Field ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  company_field?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    position?: number | string | null,
+    choices?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`companyFields.list`
+
+Returns the custom fields defined for companies on your account — id, name, type, position and, for select_box and multiple_choice fields, their choices. These are separate from contact custom fields and deal fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.onepagecrm.api.companyFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_by` | `created_at \| modified_at \| updated_at \| position` | No | Specify field by which to order the results (use in conjunction with order) |
+| `order` | `asc \| desc` | No | Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by) |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Number of records to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  company_fields?: {
+    company_field?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null,
+      position?: number | string | null,
+      choices?: string[] | null
+    } | null
+  }[] | null,
+  total_count?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  max_page?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceChoices
+
+`companyFields.replaceChoices`
+
+Replaces the choices of a custom field. A choice you leave out is removed. Only admins can.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onepagecrm.api.companyFields.replaceChoices({
+	company_field_id: '1201',
+	body: {
+		choices: ['Small', 'Medium', 'Large'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_field_id` | `string \| number` | Yes | Company Field ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  choices: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  company_field?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    position?: number | string | null,
+    choices?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`companyFields.update`
+
+Updates a custom field for companies. Only admins can. Use companyFields.replaceChoices for its choices.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.companyFields.update({
+	company_field_id: '1201',
+	body: { name: 'Company size' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_field_id` | `string \| number` | Yes | Company Field ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  type?: date | multi_line_text | multiple_choice | number | select_box | single_line_text | external_id | section_divider,
+  position?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  company_field?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    position?: number | string | null,
+    choices?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

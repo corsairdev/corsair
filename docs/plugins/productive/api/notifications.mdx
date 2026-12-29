@@ -1,0 +1,386 @@
+---
+title: "Productive API: Notifications"
+sidebarTitle: "Notifications"
+description: "Productive API reference for Notifications: 4 `productive.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Productive API reference](/plugins/productive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`notifications.get`
+
+Get a notification.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.notifications.get({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    agent_session_status?: string | null | null,
+    changeset?: Record<string, JsonValue>[] | null,
+    dismissed?: boolean | null,
+    excerpt?: string | null | null,
+    first_unread_activity_id?: string | number | null | null,
+    important?: boolean | null,
+    last_action_at?: string | null | null,
+    made_by_automation?: boolean | null | null,
+    mention?: boolean | null,
+    new_activities_count?: number | string | null,
+    parent_id?: string | number | null | null,
+    parent_title?: string | null | null,
+    parent_type?: string | null | null,
+    read?: boolean | null,
+    root_id?: string | number | null | null,
+    root_type?: string | null | null,
+    target_id?: string | number | null,
+    target_label?: string | null,
+    target_title?: string | null | null,
+    target_type?: string | null,
+    title?: string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notifications.list`
+
+List notifications of the user of this token.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.notifications.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]> \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>>>` | No | Fields: last_action_at, after, before, date_after, date_before, dismissed, id, important, mention, project_id, type. |
+| `sort` | `string` | No | Field to sort by, with - in front for descending. |
+| `include` | `string[]` | No | Linked records to return in full: organization, actor. |
+| `page` | `number` | No | Page number. The reply then holds the total. |
+| `pageSize` | `number` | No | Records to return, up to 200. 30 if you leave it out. |
+| `nextLink` | `string` | No | links.next from the page before. Send it alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    agent_session_status?: string | null | null,
+    changeset?: Record<string, JsonValue>[] | null,
+    dismissed?: boolean | null,
+    excerpt?: string | null | null,
+    first_unread_activity_id?: string | number | null | null,
+    important?: boolean | null,
+    last_action_at?: string | null | null,
+    made_by_automation?: boolean | null | null,
+    mention?: boolean | null,
+    new_activities_count?: number | string | null,
+    parent_id?: string | number | null | null,
+    parent_title?: string | null | null,
+    parent_type?: string | null | null,
+    read?: boolean | null,
+    root_id?: string | number | null | null,
+    root_type?: string | null | null,
+    target_id?: string | number | null,
+    target_label?: string | null,
+    target_title?: string | null | null,
+    target_type?: string | null,
+    title?: string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markRead
+
+`notifications.markRead`
+
+Mark a notification as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.notifications.markRead({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    agent_session_status?: string | null | null,
+    changeset?: Record<string, JsonValue>[] | null,
+    dismissed?: boolean | null,
+    excerpt?: string | null | null,
+    first_unread_activity_id?: string | number | null | null,
+    important?: boolean | null,
+    last_action_at?: string | null | null,
+    made_by_automation?: boolean | null | null,
+    mention?: boolean | null,
+    new_activities_count?: number | string | null,
+    parent_id?: string | number | null | null,
+    parent_title?: string | null | null,
+    parent_type?: string | null | null,
+    read?: boolean | null,
+    root_id?: string | number | null | null,
+    root_type?: string | null | null,
+    target_id?: string | number | null,
+    target_label?: string | null,
+    target_title?: string | null | null,
+    target_type?: string | null,
+    title?: string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markUnread
+
+`notifications.markUnread`
+
+Mark a notification as unread.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.notifications.markUnread({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    agent_session_status?: string | null | null,
+    changeset?: Record<string, JsonValue>[] | null,
+    dismissed?: boolean | null,
+    excerpt?: string | null | null,
+    first_unread_activity_id?: string | number | null | null,
+    important?: boolean | null,
+    last_action_at?: string | null | null,
+    made_by_automation?: boolean | null | null,
+    mention?: boolean | null,
+    new_activities_count?: number | string | null,
+    parent_id?: string | number | null | null,
+    parent_title?: string | null | null,
+    parent_type?: string | null | null,
+    read?: boolean | null,
+    root_id?: string | number | null | null,
+    root_type?: string | null | null,
+    target_id?: string | number | null,
+    target_label?: string | null,
+    target_title?: string | null | null,
+    target_type?: string | null,
+    title?: string | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

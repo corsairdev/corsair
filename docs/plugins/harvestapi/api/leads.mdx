@@ -1,0 +1,131 @@
+---
+title: "HarvestAPI API: Leads"
+sidebarTitle: "Leads"
+description: "HarvestAPI API reference for Leads: 1 `harvestapi.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HarvestAPI API reference](/plugins/harvestapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`leads.search`
+
+Search LinkedIn profile leads by filters with advanced inclusion and exclusion criteria. Marked destructive for approval in clients that enforce operation permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.harvestapi.api.leads.search({ search: 'Operations Manager', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search query. Fuzzy search, supports LinkedIn's search operators |
+| `currentCompanies` | `string` | No | Filter by current company IDs or URLs. Comma-separated (max 50) |
+| `pastCompanies` | `string` | No | Filter by past company IDs or URLs. Comma-separated (max 50) |
+| `locations` | `string` | No | Filter by location text. Comma-separated (max 70) |
+| `geoIds` | `string` | No | Filter by LinkedIn Geo ID. Comma-separated. Overrides location param. Use /linkedin/geo-id-search to find IDs |
+| `schools` | `string` | No | Filter by school IDs or URLs. Comma-separated (max 50) |
+| `currentJobTitles` | `string` | No | Filter by current job titles. Comma-separated (max 70) |
+| `pastJobTitles` | `string` | No | Filter by past job titles. Comma-separated (max 70) |
+| `firstNames` | `string` | No | Filter by first names. Comma-separated (max 70) |
+| `lastNames` | `string` | No | Filter by last names. Comma-separated (max 70) |
+| `industryIds` | `string` | No | Filter by industry IDs. Comma-separated (max 70). Full list: https://github.com/HarvestAPI/linkedin-industry-codes-v2/blob/main/linkedin_industry_code_v2_all_eng_with_header.csv |
+| `yearsAtCurrentCompanyIds` | `string` | No | Filter by years at current company IDs. Comma-separated. https://github.com/HarvestAPI/harvestapi-sdk/blob/main/packages/scraper/README.md#yearsatcurrentcompanyids |
+| `yearsOfExperienceIds` | `string` | No | Filter by years of experience IDs. Comma-separated. https://github.com/HarvestAPI/harvestapi-sdk/blob/main/packages/scraper/README.md#yearsofexperienceids |
+| `seniorityLevelIds` | `string` | No | Filter by seniority level IDs. Comma-separated. https://github.com/HarvestAPI/harvestapi-sdk/blob/main/packages/scraper/README.md#senioritylevelids |
+| `functionIds` | `string` | No | Filter by job function IDs. Comma-separated. https://github.com/HarvestAPI/harvestapi-sdk/blob/main/packages/scraper/README.md#functionids |
+| `recentlyChangedJobs` | `boolean` | No | Filter leads who recently changed jobs in the last 90 days. |
+| `postedOnLinkedin` | `boolean` | No | Filter leads who posted on LinkedIn in the last 30 days |
+| `profileLanguages` | `string` | No | Filter by profile languages. Comma-separated. https://github.com/HarvestAPI/harvestapi-sdk/blob/main/packages/scraper/README.md#profilelanguages |
+| `companyHeadcount` | `string` | No | Filter by company headcount. Comma-separated. https://github.com/HarvestAPI/harvestapi-sdk/blob/main/packages/scraper/README.md#companyheadcount |
+| `companyHeadquarterLocations` | `string` | No | Filter by company headquarter location text. Comma-separated (max 70) |
+| `excludeLocations` | `string` | No | Locations to exclude from search. Comma-separated (max 70) |
+| `excludeGeoIds` | `string` | No | Geo IDs to exclude from search. Comma-separated (max 70) |
+| `excludeCurrentCompanies` | `string` | No | Current companies to exclude. Comma-separated (max 50) |
+| `excludePastCompanies` | `string` | No | Past companies to exclude. Comma-separated (max 50) |
+| `excludeSchools` | `string` | No | Schools to exclude. Comma-separated (max 50) |
+| `excludeCurrentJobTitles` | `string` | No | Current job titles to exclude. Comma-separated (max 70) |
+| `excludePastJobTitles` | `string` | No | Past job titles to exclude. Comma-separated (max 70) |
+| `excludeIndustryIds` | `string` | No | Industry IDs to exclude. Comma-separated (max 70) |
+| `excludeSeniorityLevelIds` | `string` | No | Seniority level IDs to exclude. Comma-separated (max 20) |
+| `excludeFunctionIds` | `string` | No | Function IDs to exclude. Comma-separated (max 30) |
+| `excludeCompanyHeadquarterLocations` | `string` | No | Company headquarter locations to exclude from search. Comma-separated (max 70) |
+| `salesNavUrl` | `string` | No | LinkedIn Sales Navigator search URL to use for the search. This will override all other search parameters, except the `page` parameter. For pagination, please pass the `page` query parameter separately. Note: the scraper doesn't scrape the URL directly, it will parse the URL, sanitize and validate params. It supports all parameters currently, but if LinkedIn adds new parameters in the future, they might not be supported until we update the API. Please contact us in this case. |
+| `page` | `number` | No | Page number for pagination (clamped at 100) |
+| `sessionId` | `string` | No | Session ID to use for the search. See https://docs.harvestapi.io/linkedin-api-reference/leads/search-leads#session-id for details. |
+| `usePrivatePool` | `boolean` | No | Set to true to use your private pool of resources (if available) |
+| `requiredAccountId` | `string` | No | If we provide you a private pool of accounts, you can use this parameter to specify which account should be used for this request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elements` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id?: string | null,
+  linkedinUrl?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  openProfile?: boolean | null,
+  premium?: boolean | null,
+  location?: {
+    linkedinText?: string | null
+  } | null,
+  pictureUrl?: string | null,
+  currentPositions?: {
+    companyName?: string | null,
+    title?: string | null,
+    description?: string | null,
+    startedOn?: {
+      month?: string | null,
+      year?: number | null
+    } | null,
+    companyId?: string | null,
+    companyLinkedinUrl?: string | null,
+    tenureAtPosition?: {
+      numYears?: string | null,
+      numMonths?: string | null
+    } | null,
+    tenureAtCompany?: {
+      numYears?: string | null,
+      numMonths?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  totalPages?: number | null,
+  totalElements?: number | null,
+  pageNumber?: number | null,
+  previousElements?: number | null,
+  pageSize?: number | null,
+  paginationToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

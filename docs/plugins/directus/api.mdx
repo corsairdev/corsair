@@ -1,0 +1,2584 @@
+---
+title: "Directus API reference"
+sidebarTitle: "API"
+description: "API reference for the Directus plugin in Corsair: every `directus.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getMe
+
+`account.getMe`
+
+Shows the user the token belongs to, with the role, and whether it may use the app and is an administrator.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.account.getMe({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+| `admin_access` | `boolean \| number \| string \| null` | No | — |
+| `app_access` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Activity
+
+### list
+
+`activity.list`
+
+Lists who did what in Directus, newest first: create, update and delete with the item, and sign-ins.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.activity.list({
+	where: {
+		collection: { _eq: 'articles' },
+		action: { _eq: 'delete' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `page` | `number` | No | Page number, from 1 |
+| `where` | `Record<string, JsonValue>` | No | Conditions on action, collection, item, timestamp and user, such as &#123;"action":&#123;"_eq":"delete"&#125;&#125;. Several fields must all match; _and and _or take lists of conditions. Tests: _eq, _neq, _in, _nin, _lt, _lte, _gt, _gte, _between, _null, _nnull, _empty, _nempty, _contains, _icontains, _ncontains, _starts_with, _ends_with. A linked record is reached by its field, such as &#123;"author":&#123;"last_name":&#123;"_eq":"Example"&#125;&#125;&#125;, and $NOW(-7 days) is a date |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="activity full type">
+
+```text
+{
+  id: string | number,
+  action?: string | number | null,
+  timestamp?: string | number | null,
+  collection?: string | number | null,
+  item?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    email?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Collections
+
+### create
+
+`collections.create`
+
+Makes a new, empty collection with its fields. Only administrators can see it until permissions are given in Directus. Needs an administrator.
+
+**Risk:** `write`
+
+```ts
+await corsair.directus.api.collections.create({
+	collection: 'opening_hours',
+	note: 'When the shop is open',
+	status: true,
+	fields: [{ field: 'day', type: 'string', required: true }, { field: 'opens', type: 'time' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name, in small letters, such as opening_hours |
+| `note` | `string` | No | What it is for |
+| `singleton` | `boolean` | No | true for one that holds a single item, such as settings |
+| `uuid` | `boolean` | No | true gives items random ids. Left out, they are counted from 1 |
+| `status` | `boolean` | No | true adds a field status with draft, published and archived. New items are drafts |
+| `versioning` | `boolean` | No | true switches on content versioning, see versions.create |
+| `fields` | `object[]` | No | Its fields. The id is made by itself |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  field: string,
+  type: string | text | integer | bigInteger | float | decimal | boolean | date | dateTime | time | timestamp | json | csv | uuid | hash,
+  note?: string,
+  required?: boolean,
+  default?: string | number | boolean,
+  choices?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | — |
+| `note` | `string \| number \| null` | No | — |
+| `folder` | `boolean \| number \| string \| null` | No | — |
+| `singleton` | `boolean \| number \| string \| null` | No | — |
+| `hidden` | `boolean \| number \| string \| null` | No | — |
+| `versioning` | `boolean \| number \| string \| null` | No | — |
+| `archive_field` | `string \| number \| null` | No | — |
+| `archive_value` | `string \| number \| null` | No | — |
+| `unarchive_value` | `string \| number \| null` | No | — |
+| `sort_field` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`collections.delete`
+
+Deletes a collection with all its items, their history and its permissions for good. Fields in other collections that point to it or list its items are deleted too, and it is refused when a rule of a policy uses one of them. Needs an administrator.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.directus.api.collections.delete({ collection: 'example_collection' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`collections.get`
+
+Shows how a collection is built: its fields with type and allowed values, its links to other collections, and whether visitors may read it. Read this before adding or changing items. Its status field is archive_field, and unarchive_value is the value of a draft.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.collections.get({ collection: 'articles' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | — |
+| `note` | `string \| number \| null` | No | — |
+| `folder` | `boolean \| number \| string \| null` | No | — |
+| `singleton` | `boolean \| number \| string \| null` | No | — |
+| `hidden` | `boolean \| number \| string \| null` | No | — |
+| `versioning` | `boolean \| number \| string \| null` | No | — |
+| `archive_field` | `string \| number \| null` | No | — |
+| `archive_value` | `string \| number \| null` | No | — |
+| `unarchive_value` | `string \| number \| null` | No | — |
+| `sort_field` | `string \| number \| null` | No | — |
+| `public` | `boolean` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  field: string,
+  type?: string | number | null,
+  note?: string | number | null,
+  primary?: boolean | number | string | null,
+  required?: boolean | number | string | null,
+  unique?: boolean | number | string | null,
+  readonly?: boolean | number | string | null,
+  default?: JsonValue | null,
+  choices?: JsonValue[] | null,
+  link?: {
+    kind: one | many | any,
+    collection?: string | number | null,
+    field?: string | number | null,
+    collections?: string[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`collections.list`
+
+Lists the collections with their notes. singleton marks one that holds a single item, folder one that only groups others. Needs a token that may use the app or is an administrator.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.collections.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="collections full type">
+
+```text
+{
+  collection: string,
+  note?: string | number | null,
+  folder?: boolean | number | string | null,
+  singleton?: boolean | number | string | null,
+  hidden?: boolean | number | string | null,
+  versioning?: boolean | number | string | null,
+  archive_field?: string | number | null,
+  archive_value?: string | number | null,
+  unarchive_value?: string | number | null,
+  sort_field?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Comments
+
+### create
+
+`comments.create`
+
+Writes a comment on an item, for people who work in Directus. Nobody is emailed: a mention with @ and an id is refused, use notifications.send.
+
+**Risk:** `write`
+
+```ts
+await corsair.directus.api.comments.create({ collection: 'articles', id: 900012, comment: 'Please check the opening hours' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection |
+| `id` | `string \| number` | Yes | Id of the item |
+| `comment` | `string` | Yes | Text of the comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`comments.list`
+
+Lists the comments people wrote on an item, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.comments.list({ collection: 'articles', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `page` | `number` | No | Page number, from 1 |
+| `collection` | `string` | Yes | Name of the collection |
+| `id` | `string \| number` | Yes | Id of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comments` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id: string,
+  comment?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Fields
+
+### create
+
+`fields.create`
+
+Adds a field to a collection. Items that are there get the default or no value. Needs an administrator.
+
+**Risk:** `write`
+
+```ts
+await corsair.directus.api.fields.create({
+	collection: 'articles',
+	field: 'subtitle',
+	type: 'string',
+	note: 'Shown below the title',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+| `field` | `string` | Yes | Name of the field, such as subtitle |
+| `type` | `string \| text \| integer \| bigInteger \| float \| decimal \| boolean \| date \| dateTime \| time \| timestamp \| json \| csv \| uuid \| hash` | Yes | string is one line, text is long, timestamp a moment with time zone, dateTime one without, csv a list of words, hash a value nobody can read back |
+| `note` | `string` | No | Hint people see below the field |
+| `required` | `boolean` | No | Whether people have to fill it in, in the app. Directus takes items without it from anywhere else |
+| `default` | `string \| number \| boolean` | No | Value when none is given |
+| `choices` | `string[]` | No | Values to choose from in the app. Directus does not refuse others |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```text
+{
+  collection: string,
+  field: string,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createLink
+
+`fields.createLink`
+
+Adds a field that points to one record of another collection, such as the author of an article. When that record is deleted, the field becomes empty. This takes two steps. When it stops in between, collections.get shows whether the link is there, and if not, the same call again adds it. Needs an administrator.
+
+**Risk:** `write`
+
+```ts
+await corsair.directus.api.fields.createLink({ collection: 'articles', field: 'author', to: 'directus_users' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection that gets the field |
+| `field` | `string` | Yes | Name of the field, such as author |
+| `to` | `string \| directus_users \| directus_files` | Yes | Collection it points to. directus_users for people, directus_files for files |
+| `note` | `string` | No | Hint people see below the field |
+| `required` | `boolean` | No | Whether people have to fill it in, in the app. Directus takes items without it from anywhere else |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```text
+{
+  collection: string,
+  field: string,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`fields.delete`
+
+Deletes a field with its values in every item for good. A list in another collection that shows this link goes too. The status field is refused, and so is a field that a rule of a policy uses. Needs an administrator.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.directus.api.fields.delete({ collection: 'articles', field: 'example_field' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+| `field` | `string` | Yes | Name of the field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+### update
+
+`fields.update`
+
+Changes how a field works for everybody: its hint, whether it is required, hidden or read-only, and the values to choose from. The stored values stay. Needs an administrator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.directus.api.fields.update({ collection: 'articles', field: 'subtitle', note: 'Shown below the title' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+| `field` | `string` | Yes | Name of the field |
+| `note` | `string \| null` | No | Hint people see below the field, or null for none |
+| `required` | `boolean` | No | Whether people have to fill it in, in the app. Directus takes items without it from anywhere else |
+| `hidden` | `boolean` | No | true hides it in the app |
+| `readonly` | `boolean` | No | true stops people from changing it in the app |
+| `choices` | `string[]` | No | All values to choose from in the app. Directus does not refuse others |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```text
+{
+  collection: string,
+  field: string,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Files
+
+### delete
+
+`files.delete`
+
+Deletes a file for good. Its address stops working, and items that point to it lose it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.directus.api.files.delete({ id: '4d2f8a3c-1b6e-4f7a-8c9d-0e1f2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+### download
+
+`files.download`
+
+Downloads a file, up to 50 MB.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.files.download({ id: '4d2f8a3c-1b6e-4f7a-8c9d-0e1f2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### get
+
+`files.get`
+
+Shows what is known about a file. files.download gives its content.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.files.get({ id: '4d2f8a3c-1b6e-4f7a-8c9d-0e1f2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`files.list`
+
+Lists or searches the files, with title, type, size in bytes and folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.files.list({
+	where: {
+		type: { _starts_with: 'image/' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words to look for in title, description and file name. Each has to be in one of them |
+| `sort` | `string` | No | Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas. Hidden values, lists and objects are refused |
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `page` | `number` | No | Page number, from 1 |
+| `where` | `Record<string, JsonValue>` | No | Conditions, such as &#123;"status":&#123;"_eq":"published"&#125;&#125;. Several fields must all match; _and and _or take lists of conditions. Tests: _eq, _neq, _in, _nin, _lt, _lte, _gt, _gte, _between, _null, _nnull, _empty, _nempty, _contains, _icontains, _ncontains, _starts_with, _ends_with. A linked record is reached by its field, such as &#123;"author":&#123;"last_name":&#123;"_eq":"Example"&#125;&#125;&#125;, and $NOW(-7 days) is a date |
+| `folder` | `string` | No | Only files in this folder, not in the ones below it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replace
+
+`files.replace`
+
+Puts another content in place of the one a file has. Its address stays, so every page that shows it shows the new one. The old content is gone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.directus.api.files.replace({
+	id: '4d2f8a3c-1b6e-4f7a-8c9d-0e1f2a3b4c5d',
+	file: { base64: 'SGVsbG8=', filename: 'hello.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the file |
+| `file` | `string \| object` | Yes | The new file |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`files.update`
+
+Changes the title, description, tags, download name or folder of a file. Sites that show these show the change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.directus.api.files.update({ id: '4d2f8a3c-1b6e-4f7a-8c9d-0e1f2a3b4c5d', description: 'A greeting on a beach' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the file |
+| `title` | `string` | No | Title |
+| `description` | `string` | No | What the file shows. Many sites use it as the text for a picture |
+| `tags` | `string[]` | No | Tags |
+| `folder` | `string \| null` | No | Id of the folder, or null for none |
+| `filename_download` | `string` | No | Name the file is saved under when somebody downloads it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Uploads a file. It gets the address /assets/&lt;id&gt;, which everyone can open where visitors may read files. A page that lists this folder shows it at once. Automations set up in Directus can run on this and send emails.
+
+**Risk:** `write`
+
+```ts
+await corsair.directus.api.files.upload({
+	title: 'Greeting',
+	tags: ['example'],
+	file: { base64: 'SGVsbG8=', filename: 'hello.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Title |
+| `description` | `string` | No | What the file shows. Many sites use it as the text for a picture |
+| `tags` | `string[]` | No | Tags |
+| `folder` | `string` | No | Id of the folder, from folders.list |
+| `file` | `string \| object` | Yes | The file |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Flows
+
+### list
+
+`flows.list`
+
+Lists the automations with what starts them. One with trigger event runs by itself: scope names what sets it off, such as items.create, and collections where. flows.run starts the ones with trigger webhook or manual.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.flows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `page` | `number` | No | Page number, from 1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flows` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="flows full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  trigger?: string | number | null,
+  collections?: string[] | null,
+  scope?: string[] | null,
+  method?: string | number | null,
+  schedule?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### run
+
+`flows.run`
+
+Starts an automation, which can send emails, call other services or change data. Look it up with flows.list first. result is what it answers, without the token, the headers of the request and the settings of the server. It can hold whatever the automation reads, so start only one you trust.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.directus.api.flows.run({
+	id: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a',
+	collection: 'articles',
+	ids: [12],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the automation, from flows.list |
+| `collection` | `string` | No | For a manual automation: the collection it is started in, one of its collections |
+| `ids` | `(string \| number)[]` | No | For a manual automation: ids of the items it is started for |
+| `data` | `Record<string, JsonValue>` | No | Values it is given. For a manual automation, the answers to what it asks |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `started` | `true` | Yes | — |
+| `result` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## Folders
+
+### create
+
+`folders.create`
+
+Adds a folder for files.
+
+**Risk:** `write`
+
+```ts
+await corsair.directus.api.folders.create({ name: 'Holiday pictures' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `parent` | `string` | No | Id of the folder it goes in. Left out, the top |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  parent?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`folders.delete`
+
+Deletes an empty folder. One with files or folders in it is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.directus.api.folders.delete({ id: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the folder |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+### list
+
+`folders.list`
+
+Lists the folders of the file library with the folder each is in.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.folders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words to look for in the name |
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `page` | `number` | No | Page number, from 1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folders` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  parent?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`folders.update`
+
+Renames a folder or moves it with all that is in it. The addresses of files stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.directus.api.folders.update({ id: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a', parent: '4d2f8a3c-1b6e-4f7a-8c9d-0e1f2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the folder |
+| `name` | `string` | No | New name |
+| `parent` | `string \| null` | No | Id of the folder to move it into, or null for the top |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  parent?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Items
+
+### aggregate
+
+`items.aggregate`
+
+Counts items, or adds up, averages or compares their numbers, for all or for each group.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.items.aggregate({
+	collection: 'articles',
+	aggregate: {
+		count: ['*'],
+		sum: ['price'],
+	},
+	groupBy: ['status'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+| `search` | `string` | No | Words to look for in the text fields. Before Directus 11.17 it is refused where it could look into hidden values |
+| `limit` | `number` | No | The most groups. Left out, 100 |
+| `aggregate` | `object` | Yes | What to work out, each with its fields, such as &#123;"count":["*"],"sum":["price"]&#125; |
+| `groupBy` | `string[]` | No | Work it out for each value of these fields. A date can be grouped as month(date_created) |
+| `where` | `Record<string, JsonValue>` | No | Conditions, such as &#123;"status":&#123;"_eq":"published"&#125;&#125;. Several fields must all match; _and and _or take lists of conditions. Tests: _eq, _neq, _in, _nin, _lt, _lte, _gt, _gte, _between, _null, _nnull, _empty, _nempty, _contains, _icontains, _ncontains, _starts_with, _ends_with. A linked record is reached by its field, such as &#123;"author":&#123;"last_name":&#123;"_eq":"Example"&#125;&#125;&#125;, and $NOW(-7 days) is a date |
+
+<AccordionGroup>
+<Accordion title="aggregate full type">
+
+```text
+{
+  count?: string[],
+  countDistinct?: string[],
+  sum?: string[],
+  avg?: string[],
+  min?: string[],
+  max?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`items.create`
+
+Adds an item. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. That value is sent along, so a policy cannot fill in another one. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.
+
+**Risk:** `write`
+
+```ts
+await corsair.directus.api.items.create({
+	collection: 'articles',
+	data: { title: 'Summer opening hours', status: 'draft' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+| `data` | `Record<string, JsonValue>` | Yes | Fields of the item. A link to one record takes its id. A list of records that belong to this one takes new ones as objects, such as &#123;"tags":[&#123;"tags_id":3&#125;]&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | Yes | — |
+| `notInReply` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createLive
+
+`items.createLive`
+
+Adds one or more items, up to 100, all or none, also where visitors can see them at once. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.directus.api.items.createLive({
+	collection: 'articles',
+	items: [{ title: 'Summer opening hours', status: 'published' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+| `items` | `Record<string, JsonValue>[]` | Yes | Fields of each item. A link to one record takes its id. A list of records that belong to this one takes new ones as objects, such as &#123;"tags":[&#123;"tags_id":3&#125;]&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `notInReply` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createMany
+
+`items.createMany`
+
+Adds up to 100 items, all or none. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. That value is sent along, so a policy cannot fill in another one. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.
+
+**Risk:** `write`
+
+```ts
+await corsair.directus.api.items.createMany({
+	collection: 'articles',
+	items: [{ title: 'Summer opening hours', status: 'draft' }, { title: 'Winter opening hours', status: 'draft' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+| `items` | `Record<string, JsonValue>[]` | Yes | Fields of each item. A link to one record takes its id. A list of records that belong to this one takes new ones as objects, such as &#123;"tags":[&#123;"tags_id":3&#125;]&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `notInReply` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`items.delete`
+
+Deletes an item for good. Records that point to it lose the link or are deleted with it, as each relation is set up.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.directus.api.items.delete({ collection: 'articles', id: '900012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+| `id` | `string \| number` | Yes | Id of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+### deleteMany
+
+`items.deleteMany`
+
+Deletes up to 100 items for good, all or none. Records that point to them lose the link or are deleted with them, as each relation is set up.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.directus.api.items.deleteMany({
+	collection: 'articles',
+	ids: [900001, 900002],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+| `ids` | `(string \| number)[]` | Yes | Ids of the items, up to 100, from items.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+### get
+
+`items.get`
+
+Reads one item.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.items.get({
+	collection: 'articles',
+	id: '12',
+	fields: ['id', 'title', 'author.last_name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+| `id` | `string \| number` | Yes | Id of the item |
+| `fields` | `string[]` | No | Only these fields. A field of a linked record is written author.last_name, and all of them author.*. Left out, every field, with linked records as ids |
+| `version` | `string` | No | Key of a version, such as draft, to read the item with the changes kept in it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`items.list`
+
+Lists or searches the items of a collection, with how many match in all.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.items.list({
+	collection: 'articles',
+	where: {
+		status: { _eq: 'published' },
+	},
+	fields: ['id', 'title', 'author.last_name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+| `search` | `string` | No | Words to look for in the text fields. Before Directus 11.17 it is refused where it could look into hidden values |
+| `sort` | `string` | No | Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas. Hidden values, lists and objects are refused |
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `page` | `number` | No | Page number, from 1 |
+| `where` | `Record<string, JsonValue>` | No | Conditions, such as &#123;"status":&#123;"_eq":"published"&#125;&#125;. Several fields must all match; _and and _or take lists of conditions. Tests: _eq, _neq, _in, _nin, _lt, _lte, _gt, _gte, _between, _null, _nnull, _empty, _nempty, _contains, _icontains, _ncontains, _starts_with, _ends_with. A linked record is reached by its field, such as &#123;"author":&#123;"last_name":&#123;"_eq":"Example"&#125;&#125;&#125;, and $NOW(-7 days) is a date |
+| `fields` | `string[]` | No | Only these fields. A field of a linked record is written author.last_name, and all of them author.*. Left out, every field, with linked records as ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`items.update`
+
+Changes an item. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. That value is sent along, so a policy cannot fill in another one. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. An item that somebody publishes at the same moment is a draft again afterwards. items.updateLive changes and publishes the rest. Automations set up in Directus can run on this and send emails.
+
+**Risk:** `write`
+
+```ts
+await corsair.directus.api.items.update({
+	collection: 'articles',
+	id: '900012',
+	data: { title: 'Summer opening hours' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+| `id` | `string \| number` | Yes | Id of the item |
+| `data` | `Record<string, JsonValue>` | Yes | Fields to change. A link to one record takes its id. A list of records that belong to this one takes only additions, as &#123;"create":[&#123;"tags_id":3&#125;]&#125;; change or delete the others with items.update and items.delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | Yes | — |
+| `notInReply` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateLive
+
+`items.updateLive`
+
+Changes an item also where visitors see the change at once, and publishes one by its status field. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.directus.api.items.updateLive({
+	collection: 'articles',
+	id: '900012',
+	data: { status: 'published' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+| `id` | `string \| number` | Yes | Id of the item |
+| `data` | `Record<string, JsonValue>` | Yes | Fields to change. A link to one record takes its id. A list of records that belong to this one takes only additions, as &#123;"create":[&#123;"tags_id":3&#125;]&#125;; change or delete the others with items.update and items.delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | Yes | — |
+| `notInReply` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateMany
+
+`items.updateMany`
+
+Changes up to 100 items in the same way, all or none. Visitors see it at once where they may read the collection. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.directus.api.items.updateMany({
+	collection: 'articles',
+	ids: [900001, 900002],
+	data: { status: 'archived' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+| `ids` | `(string \| number)[]` | Yes | Ids of the items, up to 100, from items.list |
+| `data` | `Record<string, JsonValue>` | Yes | Fields to change in all of them. A link to one record takes its id. A list of records that belong to this one takes only additions, as &#123;"create":[&#123;"tags_id":3&#125;]&#125;; change or delete the others with items.update and items.delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | Yes | — |
+| `notInReply` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Notifications
+
+### send
+
+`notifications.send`
+
+Sends a user a notification in Directus, and by email unless they switched that off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.directus.api.notifications.send({
+	recipient: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a',
+	subject: 'Please check the opening hours',
+	collection: 'articles',
+	item: 12,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient` | `string` | Yes | Id of the user, from users.list |
+| `subject` | `string` | Yes | Subject |
+| `message` | `string` | No | Text, in Markdown |
+| `collection` | `string` | No | Collection of the item it is about |
+| `item` | `string \| number` | No | Id of the item it is about |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sent` | `true` | Yes | — |
+
+
+
+---
+
+## Revisions
+
+### get
+
+`revisions.get`
+
+Reads one saved state of an item: data is all that was kept, delta what changed then.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.revisions.get({ id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the revision, from revisions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `collection` | `string` | Yes | — |
+| `item` | `string` | Yes | — |
+| `version` | `string \| number \| null` | No | — |
+| `activity` | `object \| null` | No | — |
+| `data` | `object \| null` | Yes | — |
+| `delta` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activity full type">
+
+```text
+{
+  action?: string | number | null,
+  timestamp?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    email?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="delta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`revisions.list`
+
+Lists the saved states of an item, newest first, with who saved each and when.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.revisions.list({ collection: 'articles', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `page` | `number` | No | Page number, from 1 |
+| `collection` | `string` | Yes | Name of the collection |
+| `id` | `string \| number` | Yes | Id of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revisions` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="revisions full type">
+
+```text
+{
+  id: string | number,
+  collection: string,
+  item: string,
+  version?: string | number | null,
+  activity?: {
+    action?: string | number | null,
+    timestamp?: string | number | null,
+    user?: {
+      id?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      email?: string | number | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### restore
+
+`revisions.restore`
+
+Puts the values of a saved state back into its item, where visitors can see them at once. Fields the saved state does not hold, records linked in lists and hidden values stay as they are now. restored names the fields that changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.directus.api.revisions.restore({ id: '900012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the revision, from revisions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | Yes | — |
+| `restored` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Roles
+
+### list
+
+`roles.list`
+
+Lists the roles with their policies and which of them make an administrator. admin_access is left out where the token may not see every policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.roles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `page` | `number` | No | Page number, from 1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  admin_access?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Singletons
+
+### get
+
+`singletons.get`
+
+Reads a collection that holds a single item, such as the settings of a site.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.singletons.get({
+	collection: 'site_settings',
+	fields: ['title', 'description'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+| `fields` | `string[]` | No | Only these fields. A field of a linked record is written author.last_name, and all of them author.*. Left out, every field, with linked records as ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`singletons.update`
+
+Changes a collection that holds a single item, such as the settings of a site. The whole site can show it at once. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.directus.api.singletons.update({
+	collection: 'site_settings',
+	data: { title: 'Example site' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from collections.list |
+| `data` | `Record<string, JsonValue>` | Yes | Fields to change. A link to one record takes its id. A list of records that belong to this one takes only additions, as &#123;"create":[&#123;"tags_id":3&#125;]&#125;; change or delete the others with items.update and items.delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | Yes | — |
+| `notInReply` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### create
+
+`users.create`
+
+Adds a user who can sign in at once with the password. Nobody is emailed; users.invite lets people choose their own password.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.directus.api.users.create({ email: 'sam@example.org', password: 'example-Passw0rd', first_name: 'Sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address to sign in with |
+| `password` | `string` | Yes | Password to sign in with |
+| `role` | `string` | No | Id of the role, from roles.list. It decides what the person may do. Left out, nothing |
+| `administrator` | `boolean` | No | true when the role is meant to make an administrator, who may see and change everything. Without it such a role is refused |
+| `first_name` | `string` | No | First name |
+| `last_name` | `string` | No | Last name |
+| `title` | `string` | No | Job title |
+| `location` | `string` | No | Place |
+| `description` | `string` | No | About the person |
+| `language` | `string` | No | Language of the app for them, such as de-DE |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`users.delete`
+
+Deletes a user for good. Items that name the person lose the name. users.update with suspended keeps both. The user of this connection is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.directus.api.users.delete({ id: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`users.get`
+
+Shows one user with email, status and role.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.users.get({ id: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### invite
+
+`users.invite`
+
+Emails someone an invitation to Directus with a role. Somebody who was invited before gets the new role, and Directus sends the email again. The role is looked up afterwards; that the email went out is not confirmed. Somebody who has an account is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.directus.api.users.invite({ email: 'sam@example.org', role: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address |
+| `role` | `string` | Yes | Id of the role, from roles.list. It decides what the person may do |
+| `administrator` | `boolean` | No | true when the role is meant to make an administrator, who may see and change everything. Without it such a role is refused |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invited` | `true` | Yes | — |
+
+
+
+---
+
+### list
+
+`users.list`
+
+Lists or searches the users with email, status and role.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.users.list({
+	where: {
+		status: { _eq: 'active' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words to look for in names and email addresses. Each has to be in one of them |
+| `sort` | `string` | No | Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas. Hidden values, lists and objects are refused |
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `page` | `number` | No | Page number, from 1 |
+| `where` | `Record<string, JsonValue>` | No | Conditions, such as &#123;"status":&#123;"_eq":"published"&#125;&#125;. Several fields must all match; _and and _or take lists of conditions. Tests: _eq, _neq, _in, _nin, _lt, _lte, _gt, _gte, _between, _null, _nnull, _empty, _nempty, _contains, _icontains, _ncontains, _starts_with, _ends_with. A linked record is reached by its field, such as &#123;"author":&#123;"last_name":&#123;"_eq":"Example"&#125;&#125;&#125;, and $NOW(-7 days) is a date |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`users.update`
+
+Changes a user: email, password, role, status or details. suspended stops the person from signing in, and a new password or email signs them out everywhere. The user of this connection is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.directus.api.users.update({ id: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a', location: 'Berlin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the user, from users.list |
+| `email` | `string` | No | New email address to sign in with |
+| `password` | `string` | No | New password |
+| `role` | `string \| null` | No | Id of the role, from roles.list. It decides what the person may do. null takes the role away |
+| `status` | `active \| suspended \| archived` | No | active, or one of the two that cannot sign in |
+| `administrator` | `boolean` | No | true when the role is meant to make an administrator, or when an administrator gets a new password or email. Without it both are refused, and so is a new password or email where the token may not see the policies of the user |
+| `first_name` | `string` | No | First name |
+| `last_name` | `string` | No | Last name |
+| `title` | `string` | No | Job title |
+| `location` | `string` | No | Place |
+| `description` | `string` | No | About the person |
+| `language` | `string` | No | Language of the app for them, such as de-DE |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Versions
+
+### compare
+
+`versions.compare`
+
+Shows what a version changes: changes holds its fields, main the item as it is now. mainHash is needed for versions.promote.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.versions.compare({ id: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the version, from versions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outdated` | `boolean` | Yes | — |
+| `mainHash` | `string \| null` | Yes | — |
+| `changes` | `object` | Yes | — |
+| `main` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="main full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`versions.create`
+
+Starts a version of an item, to prepare changes that are not on the site until versions.promote. Only in a collection with content versioning.
+
+**Risk:** `write`
+
+```ts
+await corsair.directus.api.versions.create({
+	collection: 'articles',
+	id: 900012,
+	key: 'spring-sale',
+	name: 'Spring sale',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection |
+| `id` | `string \| number` | Yes | Id of the item |
+| `key` | `string` | Yes | Short name used in addresses, such as draft or spring-sale |
+| `name` | `string` | No | Name people see |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  id: string,
+  key: string,
+  name?: string | number | null,
+  collection: string,
+  item?: string | number | null,
+  date_created?: string | number | null,
+  date_updated?: string | number | null,
+  user_created?: string | number | null,
+  user_updated?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`versions.delete`
+
+Deletes a version and the changes in it for good. The item stays.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.directus.api.versions.delete({ id: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the version, from versions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+### list
+
+`versions.list`
+
+Lists the versions of an item: changes kept beside it that are not on the site yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.directus.api.versions.list({ collection: 'articles', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `page` | `number` | No | Page number, from 1 |
+| `collection` | `string` | Yes | Name of the collection |
+| `id` | `string \| number` | Yes | Id of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  id: string,
+  key: string,
+  name?: string | number | null,
+  collection: string,
+  item?: string | number | null,
+  date_created?: string | number | null,
+  date_updated?: string | number | null,
+  user_created?: string | number | null,
+  user_updated?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### promote
+
+`versions.promote`
+
+Puts the changes of a version into the item, where visitors can see them at once. The version stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.directus.api.versions.promote({ id: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a', mainHash: '2ee9c4e7b19c2e3f6f3f0a4b7a4d6c1e5b8f9a01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the version, from versions.list |
+| `mainHash` | `string` | Yes | mainHash from versions.compare. When the item changed since, nothing happens |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+### save
+
+`versions.save`
+
+Keeps changes in a version, beside the ones it has. The item itself stays as it is.
+
+**Risk:** `write`
+
+```ts
+await corsair.directus.api.versions.save({
+	id: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a',
+	data: { title: 'Spring opening hours' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the version, from versions.list |
+| `data` | `Record<string, JsonValue>` | Yes | Fields to change. A link to one record takes its id. A list of records that belong to this one takes only additions, as &#123;"create":[&#123;"tags_id":3&#125;]&#125;; change or delete the others with items.update and items.delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  id: string,
+  key: string,
+  name?: string | number | null,
+  collection: string,
+  item?: string | number | null,
+  date_created?: string | number | null,
+  date_updated?: string | number | null,
+  user_created?: string | number | null,
+  user_updated?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

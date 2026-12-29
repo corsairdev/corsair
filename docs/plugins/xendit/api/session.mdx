@@ -1,0 +1,436 @@
+---
+title: "Xendit API: Session"
+sidebarTitle: "Session"
+description: "Xendit API reference for Session: 3 `xendit.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Xendit API reference](/plugins/xendit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelSessionById
+
+`session.cancelSessionById`
+
+Cancel a session
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.session.cancelSessionById({ session_id: 'sampleaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `for-user-id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_link_url` | `string \| null` | No | — |
+| `payment_session_id` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `reference_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `session_type` | `SAVE \| PAY \| SUBSCRIPTION \| null` | No | — |
+| `allow_save_payment_method` | `DISABLED \| OPTIONAL \| FORCED \| null` | No | — |
+| `currency` | `IDR \| PHP \| VND \| THB \| SGD \| MYR \| USD \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `country` | `ID \| PH \| VN \| TH \| SG \| MY \| null` | No | — |
+| `mode` | `PAYMENT_LINK \| COMPONENTS \| null` | No | — |
+| `capture_method` | `AUTOMATIC \| MANUAL \| null` | No | — |
+| `channel_properties` | `Record<string, JsonValue> \| null` | No | — |
+| `allowed_payment_channels` | `string[] \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `expires_ttl` | `number \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `success_return_url` | `string \| null` | No | — |
+| `cancel_return_url` | `string \| null` | No | — |
+| `status` | `ACTIVE \| COMPLETED \| EXPIRED \| CANCELED \| null` | No | — |
+| `notification_channels` | `EMAIL[] \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `payment_token_id` | `string \| null \| null` | No | — |
+| `payment_id` | `string \| null \| null` | No | — |
+| `payment_request_id` | `string \| null \| null` | No | — |
+| `latest_payment_request_id` | `string \| null \| null` | No | — |
+| `latest_payment_token_id` | `string \| null \| null` | No | — |
+| `recurring_plan_id` | `string \| null \| null` | No | — |
+| `business_id` | `string \| null` | No | — |
+| `components_sdk_key` | `string \| null \| null` | No | — |
+| `components_configuration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  reference_id: string,
+  type: DIGITAL_PRODUCT | PHYSICAL_PRODUCT | DIGITAL_SERVICE | PHYSICAL_SERVICE | FEE,
+  name: string,
+  net_unit_amount: number,
+  quantity: number,
+  url?: string | null,
+  image_url?: string | null,
+  category: string,
+  subcategory?: string | null,
+  description?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  schedule: {
+    interval: DAY | WEEK | MONTH,
+    interval_count: number,
+    total_recurrence?: number | null,
+    anchor_date?: string | null,
+    retry_interval?: DAY | WEEK | MONTH | null,
+    retry_interval_count?: number | null,
+    total_retry?: number | null,
+    failed_attempt_notifications?: number[] | null,
+    timezone?: string | null
+  },
+  payment_link_for_failed_attempt?: boolean | null,
+  failed_cycle_action?: RESUME | STOP | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="components_configuration full type">
+
+```text
+{
+  origins?: string[] | null,
+  return_url?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSession
+
+`session.createSession`
+
+Create a session
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.session.createSession({
+	body: {
+		reference_id: 'sample',
+		session_type: 'SAVE',
+		currency: 'IDR',
+		amount: 1,
+		mode: 'PAYMENT_LINK',
+		country: 'ID',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `for-user-id` | `string` | No | — |
+| `with-split-rule` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reference_id: string,
+  customer_id?: string,
+  customer?: {
+    type: INDIVIDUAL,
+    reference_id: string,
+    email?: string,
+    mobile_number?: string,
+    individual_detail: {
+      given_names: string,
+      surname?: string,
+      nationality?: string,
+      place_of_birth?: string,
+      date_of_birth?: string,
+      gender?: MALE | FEMALE | OTHER
+    }
+  },
+  session_type: SAVE | PAY | SUBSCRIPTION,
+  allow_save_payment_method?: DISABLED | OPTIONAL | FORCED,
+  currency: IDR | PHP | VND | THB | SGD | MYR | USD,
+  amount: number,
+  mode: PAYMENT_LINK | COMPONENTS,
+  capture_method?: AUTOMATIC | MANUAL,
+  country: ID | PH | VN | TH | SG | MY,
+  channel_properties?: Record<string, JsonValue>,
+  allowed_payment_channels?: string[],
+  expires_at?: string,
+  locale?: string,
+  metadata?: Record<string, JsonValue> | null,
+  description?: string,
+  items?: {
+    reference_id: string,
+    type: DIGITAL_PRODUCT | PHYSICAL_PRODUCT | DIGITAL_SERVICE | PHYSICAL_SERVICE | FEE,
+    name: string,
+    net_unit_amount: number,
+    quantity: number,
+    url?: string,
+    image_url?: string,
+    category: string,
+    subcategory?: string,
+    description?: string,
+    metadata?: Record<string, JsonValue> | null
+  }[] | null,
+  notification_channels?: EMAIL[],
+  subscription?: {
+    schedule: {
+      interval: DAY | WEEK | MONTH,
+      interval_count: number,
+      total_recurrence?: number,
+      anchor_date?: string,
+      retry_interval?: DAY | WEEK | MONTH,
+      retry_interval_count?: number,
+      total_retry?: number,
+      failed_attempt_notifications?: number[],
+      timezone?: string
+    },
+    payment_link_for_failed_attempt?: boolean,
+    failed_cycle_action?: RESUME | STOP
+  } | null,
+  success_return_url?: string,
+  cancel_return_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_link_url` | `string \| null` | No | — |
+| `payment_session_id` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `reference_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `session_type` | `SAVE \| PAY \| SUBSCRIPTION \| null` | No | — |
+| `allow_save_payment_method` | `DISABLED \| OPTIONAL \| FORCED \| null` | No | — |
+| `currency` | `IDR \| PHP \| VND \| THB \| SGD \| MYR \| USD \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `country` | `ID \| PH \| VN \| TH \| SG \| MY \| null` | No | — |
+| `mode` | `PAYMENT_LINK \| COMPONENTS \| null` | No | — |
+| `capture_method` | `AUTOMATIC \| MANUAL \| null` | No | — |
+| `channel_properties` | `Record<string, JsonValue> \| null` | No | — |
+| `allowed_payment_channels` | `string[] \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `expires_ttl` | `number \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `success_return_url` | `string \| null` | No | — |
+| `cancel_return_url` | `string \| null` | No | — |
+| `status` | `ACTIVE \| COMPLETED \| EXPIRED \| CANCELED \| null` | No | — |
+| `notification_channels` | `EMAIL[] \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `payment_token_id` | `string \| null \| null` | No | — |
+| `payment_id` | `string \| null \| null` | No | — |
+| `payment_request_id` | `string \| null \| null` | No | — |
+| `latest_payment_request_id` | `string \| null \| null` | No | — |
+| `latest_payment_token_id` | `string \| null \| null` | No | — |
+| `recurring_plan_id` | `string \| null \| null` | No | — |
+| `business_id` | `string \| null` | No | — |
+| `components_sdk_key` | `string \| null \| null` | No | — |
+| `components_configuration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  reference_id: string,
+  type: DIGITAL_PRODUCT | PHYSICAL_PRODUCT | DIGITAL_SERVICE | PHYSICAL_SERVICE | FEE,
+  name: string,
+  net_unit_amount: number,
+  quantity: number,
+  url?: string | null,
+  image_url?: string | null,
+  category: string,
+  subcategory?: string | null,
+  description?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  schedule: {
+    interval: DAY | WEEK | MONTH,
+    interval_count: number,
+    total_recurrence?: number | null,
+    anchor_date?: string | null,
+    retry_interval?: DAY | WEEK | MONTH | null,
+    retry_interval_count?: number | null,
+    total_retry?: number | null,
+    failed_attempt_notifications?: number[] | null,
+    timezone?: string | null
+  },
+  payment_link_for_failed_attempt?: boolean | null,
+  failed_cycle_action?: RESUME | STOP | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="components_configuration full type">
+
+```text
+{
+  origins?: string[] | null,
+  return_url?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSessionById
+
+`session.getSessionById`
+
+Get the status of a session
+
+**Risk:** `read`
+
+```ts
+await corsair.xendit.api.session.getSessionById({ session_id: 'sampleaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `for-user-id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_link_url` | `string \| null` | No | — |
+| `payment_session_id` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `reference_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `session_type` | `SAVE \| PAY \| SUBSCRIPTION \| null` | No | — |
+| `allow_save_payment_method` | `DISABLED \| OPTIONAL \| FORCED \| null` | No | — |
+| `currency` | `IDR \| PHP \| VND \| THB \| SGD \| MYR \| USD \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `country` | `ID \| PH \| VN \| TH \| SG \| MY \| null` | No | — |
+| `mode` | `PAYMENT_LINK \| COMPONENTS \| null` | No | — |
+| `capture_method` | `AUTOMATIC \| MANUAL \| null` | No | — |
+| `channel_properties` | `Record<string, JsonValue> \| null` | No | — |
+| `allowed_payment_channels` | `string[] \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `expires_ttl` | `number \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `success_return_url` | `string \| null` | No | — |
+| `cancel_return_url` | `string \| null` | No | — |
+| `status` | `ACTIVE \| COMPLETED \| EXPIRED \| CANCELED \| null` | No | — |
+| `notification_channels` | `EMAIL[] \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `payment_token_id` | `string \| null \| null` | No | — |
+| `payment_id` | `string \| null \| null` | No | — |
+| `payment_request_id` | `string \| null \| null` | No | — |
+| `latest_payment_request_id` | `string \| null \| null` | No | — |
+| `latest_payment_token_id` | `string \| null \| null` | No | — |
+| `recurring_plan_id` | `string \| null \| null` | No | — |
+| `business_id` | `string \| null` | No | — |
+| `components_sdk_key` | `string \| null \| null` | No | — |
+| `components_configuration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  reference_id: string,
+  type: DIGITAL_PRODUCT | PHYSICAL_PRODUCT | DIGITAL_SERVICE | PHYSICAL_SERVICE | FEE,
+  name: string,
+  net_unit_amount: number,
+  quantity: number,
+  url?: string | null,
+  image_url?: string | null,
+  category: string,
+  subcategory?: string | null,
+  description?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  schedule: {
+    interval: DAY | WEEK | MONTH,
+    interval_count: number,
+    total_recurrence?: number | null,
+    anchor_date?: string | null,
+    retry_interval?: DAY | WEEK | MONTH | null,
+    retry_interval_count?: number | null,
+    total_retry?: number | null,
+    failed_attempt_notifications?: number[] | null,
+    timezone?: string | null
+  },
+  payment_link_for_failed_attempt?: boolean | null,
+  failed_cycle_action?: RESUME | STOP | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="components_configuration full type">
+
+```text
+{
+  origins?: string[] | null,
+  return_url?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

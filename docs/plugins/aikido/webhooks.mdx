@@ -1,0 +1,2044 @@
+---
+title: "Aikido Security webhooks"
+sidebarTitle: "Webhooks"
+description: "Aikido Security incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Aikido Security plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/aikido/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `ci`
+  - `gateFailed` (`ci.gateFailed`)
+  - `gatePassed` (`ci.gatePassed`)
+- `configuration`
+  - `issueDetected` (`configuration.issueDetected`)
+- `inbox`
+  - `issuesRequestCreated` (`inbox.issuesRequestCreated`)
+- `issues`
+  - `closed` (`issues.closed`)
+  - `ignoredManual` (`issues.ignoredManual`)
+  - `openCreated` (`issues.openCreated`)
+  - `openCreatedOpenSource` (`issues.openCreatedOpenSource`)
+  - `openCreatedSast` (`issues.openCreatedSast`)
+  - `severityChangedManual` (`issues.severityChangedManual`)
+  - `slaBreached` (`issues.slaBreached`)
+  - `snoozed` (`issues.snoozed`)
+  - `unignored` (`issues.unignored`)
+  - `unignoredManual` (`issues.unignoredManual`)
+- `pentest`
+  - `cancelled` (`pentest.cancelled`)
+  - `failed` (`pentest.failed`)
+  - `finished` (`pentest.finished`)
+  - `paused` (`pentest.paused`)
+  - `running` (`pentest.running`)
+- `scans`
+  - `domainFinished` (`scans.domainFinished`)
+  - `imageFinished` (`scans.imageFinished`)
+- `tasks`
+  - `trackingCreationFailed` (`tasks.trackingCreationFailed`)
+- `zen`
+  - `attack` (`zen.attack`)
+  - `attackWave` (`zen.attackWave`)
+  - `outboundDiscovered` (`zen.outboundDiscovered`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Ci
+
+### Gate Failed
+
+`ci.gateFailed`
+
+Aikido ci.gate.failed with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        ci: {
+            gateFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Gate Passed
+
+`ci.gatePassed`
+
+Aikido ci.gate.passed with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        ci: {
+            gatePassed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Configuration
+
+### Issue Detected
+
+`configuration.issueDetected`
+
+Aikido configuration_issue.detected with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        configuration: {
+            issueDetected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Inbox
+
+### Issues Request Created
+
+`inbox.issuesRequestCreated`
+
+Aikido inbox.issues.request.created with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        inbox: {
+            issuesRequestCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Issues
+
+### Closed
+
+`issues.closed`
+
+Aikido issue.closed with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        issues: {
+            closed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ignored Manual
+
+`issues.ignoredManual`
+
+Aikido issue.ignored.manual with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        issues: {
+            ignoredManual: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Open Created
+
+`issues.openCreated`
+
+Aikido issue.open.created with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        issues: {
+            openCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Open Created Open Source
+
+`issues.openCreatedOpenSource`
+
+Aikido issue.open.created.open_source with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        issues: {
+            openCreatedOpenSource: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Open Created Sast
+
+`issues.openCreatedSast`
+
+Aikido issue.open.created.sast with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        issues: {
+            openCreatedSast: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Severity Changed Manual
+
+`issues.severityChangedManual`
+
+Aikido issue.severity.changed.manual with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        issues: {
+            severityChangedManual: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sla Breached
+
+`issues.slaBreached`
+
+Aikido issue.sla.breached with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        issues: {
+            slaBreached: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Snoozed
+
+`issues.snoozed`
+
+Aikido issue.snoozed with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        issues: {
+            snoozed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unignored
+
+`issues.unignored`
+
+Aikido issue.unignored with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        issues: {
+            unignored: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unignored Manual
+
+`issues.unignoredManual`
+
+Aikido issue.unignored.manual with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        issues: {
+            unignoredManual: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Pentest
+
+### Cancelled
+
+`pentest.cancelled`
+
+Aikido pentest.cancelled with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        pentest: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`pentest.failed`
+
+Aikido pentest.failed with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        pentest: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Finished
+
+`pentest.finished`
+
+Aikido pentest.finished with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        pentest: {
+            finished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Paused
+
+`pentest.paused`
+
+Aikido pentest.paused with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        pentest: {
+            paused: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Running
+
+`pentest.running`
+
+Aikido pentest.running with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        pentest: {
+            running: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Scans
+
+### Domain Finished
+
+`scans.domainFinished`
+
+Aikido scan.domain.finished with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        scans: {
+            domainFinished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Image Finished
+
+`scans.imageFinished`
+
+Aikido scan.image.finished with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        scans: {
+            imageFinished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Tasks
+
+### Tracking Creation Failed
+
+`tasks.trackingCreationFailed`
+
+Aikido task_tracking.creation.failed with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        tasks: {
+            trackingCreationFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Zen
+
+### Attack
+
+`zen.attack`
+
+Aikido zen.attack with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        zen: {
+            attack: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Attack Wave
+
+`zen.attackWave`
+
+Aikido zen.attack_wave with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        zen: {
+            attackWave: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Outbound Discovered
+
+`zen.outboundDiscovered`
+
+Aikido zen.outbound.discovered with workspace ID, resource references and timestamps.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `issue.open.created \| issue.open.created.open_source \| issue.open.created.sast \| issue.snoozed \| issue.ignored.manual \| ci.gate.failed \| issue.closed \| ci.gate.passed \| issue.sla.breached \| zen.attack \| zen.attack_wave \| zen.outbound.discovered \| scan.image.finished \| scan.domain.finished \| issue.unignored \| issue.unignored.manual \| issue.severity.changed.manual \| configuration_issue.detected \| inbox.issues.request.created \| pentest.running \| pentest.paused \| pentest.finished \| pentest.failed \| pentest.cancelled \| task_tracking.creation.failed` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `dispatched_at` | `number` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  workspace_id: number | string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed,
+  created_at: number,
+  dispatched_at: number,
+  resourceId?: number | string,
+  issue_id?: number | string,
+  issue_group_id?: number | string,
+  scan_id?: number | string,
+  app_id?: number | string,
+  event_id?: number | string,
+  assessment_id?: number | string,
+  task_id?: number | string,
+  id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+aikido({
+    webhookHooks: {
+        zen: {
+            outboundDiscovered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

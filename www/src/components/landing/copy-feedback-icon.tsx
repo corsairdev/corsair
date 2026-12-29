@@ -28,7 +28,7 @@ export function CopyFeedbackIcon({
 		>
 			<span
 				className={cn(
-					'absolute inset-0 rounded-full bg-[#4a38f5]/12 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none',
+					'absolute inset-0 rounded-full bg-primary/12 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none',
 					copied ? 'scale-100 opacity-100' : 'scale-0 opacity-0',
 				)}
 			/>
@@ -45,7 +45,7 @@ export function CopyFeedbackIcon({
 			<Check
 				weight="bold"
 				className={cn(
-					'absolute inset-0 m-auto text-[#4a38f5] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none',
+					'absolute inset-0 m-auto text-primary transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none',
 					iconClassName,
 					checkClassName,
 					copied

@@ -1,0 +1,363 @@
+displayName: "SigNoz"
+domain: signoz.io
+description: "Query logs, metrics and traces, manage dashboards, and inspect alerts and infrastructure in SigNoz."
+category: cloud
+readmeAuthLine: "Open Settings > Service Accounts. Create an account, assign the required role, then choose Add Key on the Keys tab. Paste the URL of your SigNoz site and the new key."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key":{"required":true,"label":"Service account key"},"base_url":{"required":true,"label":"SigNoz site URL","placeholder":"https://team.us.signoz.cloud/home"}}
+  check: {"op":"serviceAccounts.me","args":{}}
+overviewNote: |
+  Open Settings > Service Accounts. Create an account, assign the required role, then choose Add Key on the Keys tab. Paste the URL of your SigNoz site and the new key. Use the root URL of your SigNoz Cloud workspace or your self-hosted API server. Keep any installation prefix. Start with dashboards.list. Use limit and offset for dashboards and the v5 query cursor for raw logs and traces. Rule and pipeline changes can affect alert delivery or discard telemetry. Save existing settings before replacing them.
+
+  Use 0.157 or later for log pipelines. Earlier releases lack some operations. Get channel names with channels.list before configuring an alert.
+
+  See the [SigNoz API reference](https://raw.githubusercontent.com/SigNoz/signoz/main/docs/api/openapi.yml).
+examples:
+  read:
+    path: dashboards.list
+    title: "List dashboards (v2)."
+    args: {}
+apiExamples:
+  queries.range:
+    args: {"body":{"compositeQuery":{"queries":[{"spec":{"filter":{"expression":"service.name = 'ai-agent' AND trace.tool_call_count > 10"},"limit":100,"name":"A","order":[{"direction":"desc","key":{"fieldContext":"span","name":"timestamp"}}],"signal":"traces"},"type":"builder_ai_query"}]},"end":1640998800000,"requestType":"raw","schemaVersion":"v1","start":1640995200000}}
+  queries.preview:
+    args: {"body":{"compositeQuery":{"queries":[{"spec":{"filter":{"expression":"service.name = 'ai-agent' AND trace.tool_call_count > 10"},"limit":100,"name":"A","order":[{"direction":"desc","key":{"fieldContext":"span","name":"timestamp"}}],"signal":"traces"},"type":"builder_ai_query"}]},"end":1640998800000,"requestType":"raw","schemaVersion":"v1","start":1640995200000}}
+  queries.replaceVariables:
+    args: {"body":{"compositeQuery":{"queries":[{"type":"builder_query"}]},"end":1}}
+  aiObservability.getAiObservabilityFieldsKeys:
+    args: {"limit":1}
+  aiObservability.getAiObservabilityFieldsValues:
+    args: {"limit":1}
+  alerts.get:
+    args: {}
+  downtime.createDowntimeSchedule:
+    args: {"body":{"name":"sample","schedule":{"startTime":"2026-01-01T00:00:00Z","timezone":"sample"}}}
+  downtime.deleteDowntimeSchedule:
+    args: {"id":"123"}
+  downtime.getDowntimeSchedule:
+    args: {"id":"123"}
+  downtime.updateDowntimeSchedule:
+    args: {"id":"123","body":{"name":"sample","schedule":{"startTime":"2026-01-01T00:00:00Z","timezone":"sample"}}}
+  logs.exportRaw:
+    args: {"body":{"compositeQuery":{"queries":[{"spec":{"filter":{"expression":"service.name = 'ai-agent' AND trace.tool_call_count > 10"},"limit":100,"name":"A","order":[{"direction":"desc","key":{"fieldContext":"span","name":"timestamp"}}],"signal":"traces"},"type":"builder_ai_query"}]},"end":1640998800000,"requestType":"raw","schemaVersion":"v1","start":1640995200000}}
+  fields.getFieldsValues:
+    args: {"limit":1}
+  pricing.createOrUpdateLlmPricingRules:
+    args: {"body":{"rules":[{"enabled":false,"modelName":"sample","modelPattern":["sample"],"pricing":{"input":1,"output":1},"provider":"sample","unit":"per_million_tokens"}]}}
+  pricing.deleteLlmPricingRule:
+    args: {"id":"123"}
+  pricing.getLlmPricingRule:
+    args: {"id":"123"}
+  pricing.listUnmappedLlmModels:
+    args: {}
+  preferences.listOrg:
+    args: {}
+  preferences.getOrg:
+    args: {"name":"sample"}
+  preferences.updateOrg:
+    args: {"name":"sample","body":{"value":"sample"}}
+  promote.listPromotedPaths:
+    args: {}
+  promote.promotePaths:
+    args: {"body":[{"context":"body","indexes":[{"fieldDataType":"string","granularity":1,"type":"ngrambf_v1(4, 1024, 2, 0)"}],"path":"user.name","promote":true,"signal":"logs"}]}
+  promote.indexMaterializedPaths:
+    args: {"body":{"signal":"sample"}}
+  roles.list:
+    args: {}
+  roles.create:
+    args: {"body":{"name":"sample"}}
+  roles.delete:
+    args: {"id":"123"}
+  roles.get:
+    args: {"id":"123"}
+  roles.update:
+    args: {"id":"123","body":{"description":"sample","transactionGroups":[{"objectGroup":{"resource":{"kind":"anonymous","type":"user"},"selectors":["sample"]},"relation":"create"}]}}
+  routePolicies.getAll:
+    args: {}
+  routePolicies.createRoutePolicy:
+    args: {"body":{"channels":["sample"],"expression":"sample","name":"sample"}}
+  routePolicies.deleteRoutePolicy:
+    args: {"id":"123"}
+  routePolicies.getRoutePolicy:
+    args: {"id":"123"}
+  routePolicies.updateRoutePolicy:
+    args: {"id":"123","body":{"channels":["sample"],"expression":"sample","name":"sample"}}
+  serviceAccounts.createServiceAccountRole:
+    args: {"body":{"roleId":"123","serviceAccountId":"123"}}
+  serviceAccounts.deleteServiceAccountRole:
+    args: {"id":"123"}
+  serviceAccounts.getServiceAccountRole:
+    args: {"id":"123"}
+  serviceAccounts.list:
+    args: {"limit":1,"offset":1}
+  serviceAccounts.create:
+    args: {"body":{"name":"sample"}}
+  serviceAccounts.delete:
+    args: {"id":"123"}
+  serviceAccounts.get:
+    args: {"id":"123"}
+  serviceAccounts.update:
+    args: {"id":"123","body":{"name":"sample"}}
+  serviceAccounts.getServiceAccountRoles:
+    args: {"id":"123"}
+  spanMappers.listSpanMapperGroups:
+    args: {}
+  spanMappers.createSpanMapperGroup:
+    args: {"body":{"condition":{"attributes":[{"enabled":false,"value":"sample"}],"resource":[{"enabled":false,"value":"sample"}]},"name":"sample"}}
+  spanMappers.deleteSpanMapperGroup:
+    args: {"groupId":"123"}
+  spanMappers.updateSpanMapperGroup:
+    args: {"groupId":"123","body":{"condition":{"attributes":[{"enabled":false,"value":"sample"}],"resource":[{"enabled":false,"value":"sample"}]},"enabled":false}}
+  spanMappers.list:
+    args: {"groupId":"123"}
+  spanMappers.create:
+    args: {"groupId":"123","body":{"config":{"sources":[{"context":"attribute","enabled":false,"key":"sample","operation":"move","priority":1}]},"fieldContext":"attribute","name":"sample"}}
+  spanMappers.delete:
+    args: {"groupId":"123","mapperId":"123"}
+  spanMappers.update:
+    args: {"groupId":"123","mapperId":"123","body":{"config":{"sources":[{"context":"attribute","enabled":false,"key":"sample","operation":"move","priority":1}]},"enabled":false}}
+  spanMappers.test:
+    args: {"body":{"groups":[{"condition":{"attributes":[{"enabled":false,"value":"sample"}],"resource":[{"enabled":false,"value":"sample"}]},"name":"sample"}],"spans":[{"attributes":{},"resource":{}}]}}
+  stats.get:
+    args: {}
+  subscriptions.get:
+    args: {}
+  subscriptions.create:
+    args: {"body":{"url":"sample"}}
+  subscriptions.update:
+    args: {"body":{"url":"sample"}}
+  traces.getTraceAggregations:
+    args: {"traceID":"123","body":{"aggregations":[{"aggregation":"span_count","field":{"name":"sample"}}]}}
+  traces.getTraceHighlights:
+    args: {"traceID":"123","views":["error_origins"],"limit":1}
+  traces.listTraceSpans:
+    args: {"traceID":"123","selectFields":["sample"],"offset":1,"limit":1}
+  traces.listTraceSpanAncestors:
+    args: {"traceID":"123","spanID":"123","selectFields":["sample"],"offset":1,"limit":1}
+  traces.listTraceSpanChildren:
+    args: {"traceID":"123","spanID":"123","selectFields":["sample"],"offset":1,"limit":1}
+  traces.listTraceSpanDescendants:
+    args: {"traceID":"123","spanID":"123","selectFields":["sample"],"offset":1,"limit":1}
+  traces.getTraceSummary:
+    args: {"traceID":"123"}
+  traces.getTraceThread:
+    args: {"traceID":"123","limit":1}
+  preferences.listUser:
+    args: {}
+  preferences.getUser:
+    args: {"name":"sample"}
+  preferences.updateUser:
+    args: {"name":"sample","body":{"value":"sample"}}
+  dashboards.listDashboardViews:
+    args: {}
+  dashboards.createDashboardView:
+    args: {"body":{"data":{"version":"sample"},"name":"sample"}}
+  dashboards.deleteDashboardView:
+    args: {"id":"123"}
+  dashboards.updateDashboardView:
+    args: {"id":"123","body":{"data":{"version":"sample"},"name":"sample"}}
+  dashboards.list:
+    args: {"limit":1,"offset":1}
+  dashboards.create:
+    args: {"body":{"name":"error-logs-by-service","schemaVersion":"v6","spec":{"display":{"description":"","name":"Error Logs by Service"},"layouts":[{"kind":"Grid","spec":{"items":[{"content":{"$ref":"#/spec/panels/runbook"},"height":6,"width":4,"x":0,"y":0},{"content":{"$ref":"#/spec/panels/errors-by-service"},"height":6,"width":8,"x":4,"y":0}]}}],"links":[],"panels":{"errors-by-service":{"kind":"Panel","spec":{"display":{"description":"","name":"Error logs per service"},"links":[],"plugin":{"kind":"signoz/TablePanel","spec":{"formatting":{"decimalPrecision":"0"},"thresholds":[{"color":"#F1575F","columnName":"A","format":"background","operator":"above","value":1000}]}},"queries":[{"kind":"scalar","spec":{"name":"A","plugin":{"kind":"signoz/BuilderQuery","spec":{"aggregations":[{"alias":"errors","expression":"count()"}],"filter":{"expression":"severity_text = 'ERROR'"},"groupBy":[{"fieldContext":"resource","fieldDataType":"string","name":"service.name"}],"limit":20,"name":"A","order":[{"direction":"desc","key":{"name":"errors"}}],"signal":"logs"}}}}]}},"runbook":{"kind":"Panel","spec":{"display":{"description":"What to do when errors spike","name":"Runbook"},"links":[],"plugin":{"kind":"signoz/TextPanel","spec":{"headerOptions":{"hide":false},"mode":"markdown","presentation":{"textAlign":"left","verticalAlign":"top"},"text":"## Error logs\n\n1. Find the service with the most errors in the table.\n2. Open its logs and group by `code.function`."}},"queries":[]}}},"variables":[]},"tags":[]}}
+  dashboards.delete:
+    args: {"id":"123"}
+  dashboards.get:
+    args: {"id":"123"}
+  dashboards.patch:
+    args: {"id":"123","body":[{"op":"add","path":"/spec/panels/error-rate","value":{"kind":"Panel","spec":{"display":{"description":"Errored spans per time bucket","name":"Error count"},"links":[],"plugin":{"kind":"signoz/TimeSeriesPanel","spec":{}},"queries":[{"kind":"time_series","spec":{"name":"A","plugin":{"kind":"signoz/BuilderQuery","spec":{"aggregations":[{"expression":"count()"}],"filter":{"expression":"has_error = true"},"name":"A","signal":"traces"}}}}]}}},{"op":"add","path":"/spec/layouts/0/spec/items/-","value":{"content":{"$ref":"#/spec/panels/error-rate"},"height":6,"width":12,"x":0,"y":7}}]}
+  dashboards.update:
+    args: {"id":"123","body":{"name":"host-cpu","schemaVersion":"v6","spec":{"display":{"description":"CPU time by state","name":"Host CPU"},"duration":"3h","layouts":[{"kind":"Grid","spec":{"items":[{"content":{"$ref":"#/spec/panels/cpu-time"},"height":7,"width":12,"x":0,"y":0}]}}],"links":[],"panels":{"cpu-time":{"kind":"Panel","spec":{"display":{"description":"Rate of system.cpu.time by state","name":"CPU time"},"links":[],"plugin":{"kind":"signoz/TimeSeriesPanel","spec":{"chartAppearance":{"fillMode":"gradient"},"legend":{"position":"right"}}},"queries":[{"kind":"time_series","spec":{"name":"A","plugin":{"kind":"signoz/BuilderQuery","spec":{"aggregations":[{"metricName":"system.cpu.time","spaceAggregation":"sum","timeAggregation":"rate"}],"groupBy":[{"fieldContext":"attribute","fieldDataType":"string","name":"state"}],"legend":"{{state}}","name":"A","signal":"metrics"}}}}]}}},"refreshInterval":"30s","variables":[]},"tags":[{"key":"team","value":"infra"}]}}
+  dashboards.clone:
+    args: {"id":"123"}
+  dashboards.unlock:
+    args: {"id":"123"}
+  dashboards.lock:
+    args: {"id":"123"}
+  dashboards.getSystem:
+    args: {"name":"sample"}
+  features.get:
+    args: {}
+  infrastructure.getChecks:
+    args: {"type":"hosts"}
+  infrastructure.listClusters:
+    args: {"body":{"end":1,"limit":1,"start":1}}
+  infrastructure.listDaemonSets:
+    args: {"body":{"end":1,"limit":1,"start":1}}
+  infrastructure.listDeployments:
+    args: {"body":{"end":1,"limit":1,"start":1}}
+  infrastructure.listHosts:
+    args: {"body":{"end":1,"limit":1,"start":1}}
+  infrastructure.listJobs:
+    args: {"body":{"end":1,"limit":1,"start":1}}
+  infrastructure.listContainers:
+    args: {"body":{"end":1,"limit":1,"start":1}}
+  infrastructure.listNamespaces:
+    args: {"body":{"end":1,"limit":1,"start":1}}
+  infrastructure.listNodes:
+    args: {"body":{"end":1,"limit":1,"start":1}}
+  infrastructure.listPods:
+    args: {"body":{"end":1,"limit":1,"start":1}}
+  infrastructure.listVolumes:
+    args: {"body":{"end":1,"limit":1,"start":1}}
+  infrastructure.listStatefulSets:
+    args: {"body":{"end":1,"limit":1,"start":1}}
+  logPipelines.list:
+    args: {"limit":1,"offset":1}
+  logPipelines.create:
+    args: {"body":{"description":"Moves the fields of the JSON body to attributes.","displayName":"Checkout JSON logs","filter":"resource[\"service.name\"] == \"checkout\"","name":"checkout-json-logs","spec":{"operators":[{"enabled":true,"name":"parse-body","spec":{"parse_from":"body","parse_to":"attributes"},"type":"json_parser"}]}}}
+  logPipelines.delete:
+    args: {"id":"123"}
+  logPipelines.get:
+    args: {"id":"123"}
+  logPipelines.update:
+    args: {"id":"123","body":{"description":"Moves the fields of the JSON body to attributes.","displayName":"Checkout JSON logs","filter":"resource[\"service.name\"] == \"checkout-v2\"","spec":{"operators":[{"enabled":true,"name":"parse-body","spec":{"parse_from":"body","parse_to":"attributes"},"type":"json_parser"}]},"state":"enabled","updatedAt":"2026-01-02T15:04:05.123456Z"}}
+  logPipelines.updateLogPipelinesOrder:
+    args: {"body":{"ids":["sample"]}}
+  metrics.listMetricReductionRules:
+    args: {"offset":1,"limit":1}
+  metrics.createMetricReductionRule:
+    args: {"body":{"labels":["sample"],"matchType":"drop","metricName":"sample"}}
+  metrics.deleteMetricReductionRule:
+    args: {"id":"123"}
+  metrics.getMetricReductionRule:
+    args: {"id":"123"}
+  metrics.updateMetricReductionRule:
+    args: {"id":"123","body":{"labels":["sample"],"matchType":"drop"}}
+  metrics.previewMetricReductionRule:
+    args: {"body":{"labels":["sample"],"matchType":"drop","metricName":"sample"}}
+  metrics.getMetricReductionRuleStats:
+    args: {}
+  metrics.getMetricReductionRuleTimeseries:
+    args: {}
+  metrics.list:
+    args: {"limit":1}
+  metrics.getMetricAlerts:
+    args: {"metricName":"sample"}
+  metrics.getMetricAttributes:
+    args: {"metricName":"sample"}
+  metrics.getMetricHighlights:
+    args: {"metricName":"sample"}
+  metrics.inspect:
+    args: {"body":{"end":1,"metricName":"sample","start":1}}
+  metrics.updateMetricMetadata:
+    args: {"body":{"description":"sample","isMonotonic":false,"metricName":"sample","temporality":"delta","type":"gauge","unit":"sample"}}
+  metrics.getMetricsOnboardingStatus:
+    args: {}
+  metrics.getMetricsStats:
+    args: {"body":{"end":1,"limit":1,"start":1}}
+  metrics.getMetricsTreemap:
+    args: {"body":{"end":1640998800000,"filter":{"expression":"host.name = 'web-1'"},"limit":20,"mode":"samples","start":1640995200000}}
+  orgs.getMyOrganization:
+    args: {}
+  orgs.updateMyOrganization:
+    args: {"body":{"id":"123"}}
+  quickFilter.listQuickFilters:
+    args: {}
+  quickFilter.getQuickFilters:
+    args: {"source":"sample"}
+  quickFilter.updateQuickFilters:
+    args: {"source":"sample","body":{"filters":[{"name":"sample"}]}}
+  users.getUsersByRoleId:
+    args: {"id":"123"}
+  rules.listRuleViews:
+    args: {}
+  rules.createRuleView:
+    args: {"body":{"data":{"version":"sample"},"name":"sample"}}
+  rules.deleteRuleView:
+    args: {"id":"123"}
+  rules.updateRuleView:
+    args: {"id":"123","body":{"data":{"version":"sample"},"name":"sample"}}
+  rules.create:
+    args: {"body":{"alert":"Payments-api error log rate above 1%","alertType":"LOGS_BASED_ALERT","annotations":{"description":"Error log rate in {{$deployment.environment}} is {{$value}}%","summary":"Payments-api error rate above {{$threshold}}%"},"condition":{"compositeQuery":{"panelType":"graph","queries":[{"spec":{"aggregations":[{"expression":"count()"}],"disabled":true,"filter":{"expression":"service.name = 'payments-api' AND severity_text IN ['ERROR', 'FATAL']"},"groupBy":[{"fieldContext":"resource","fieldDataType":"string","name":"deployment.environment"}],"name":"A","signal":"logs","stepInterval":60},"type":"builder_query"},{"spec":{"aggregations":[{"expression":"count()"}],"disabled":true,"filter":{"expression":"service.name = 'payments-api'"},"groupBy":[{"fieldContext":"resource","fieldDataType":"string","name":"deployment.environment"}],"name":"B","signal":"logs","stepInterval":60},"type":"builder_query"},{"spec":{"expression":"(A / B) * 100","legend":"{{deployment.environment}}","name":"F1"},"type":"builder_formula"}],"queryType":"builder","unit":"percent"},"selectedQueryName":"F1","thresholds":{"kind":"basic","spec":[{"channels":["slack-payments"],"matchType":"at_least_once","name":"critical","op":"above","target":1}]}},"description":"Error log ratio as a percentage of total logs for payments-api","evaluation":{"kind":"rolling","spec":{"evalWindow":"5m","frequency":"1m"}},"labels":{"severity":"critical","team":"payments"},"notificationSettings":{"groupBy":["deployment.environment"],"renotify":{"alertStates":["firing"],"enabled":true,"interval":"30m"}},"ruleType":"threshold_rule","schemaVersion":"v2alpha1"}}
+  rules.delete:
+    args: {"id":"123"}
+  rules.get:
+    args: {"id":"123"}
+  rules.patch:
+    args: {"id":"123","body":{"alert":"Payments-api error log rate above 1%","alertType":"LOGS_BASED_ALERT","annotations":{"description":"Error log rate in {{$deployment.environment}} is {{$value}}%","summary":"Payments-api error rate above {{$threshold}}%"},"condition":{"compositeQuery":{"panelType":"graph","queries":[{"spec":{"aggregations":[{"expression":"count()"}],"disabled":true,"filter":{"expression":"service.name = 'payments-api' AND severity_text IN ['ERROR', 'FATAL']"},"groupBy":[{"fieldContext":"resource","fieldDataType":"string","name":"deployment.environment"}],"name":"A","signal":"logs","stepInterval":60},"type":"builder_query"},{"spec":{"aggregations":[{"expression":"count()"}],"disabled":true,"filter":{"expression":"service.name = 'payments-api'"},"groupBy":[{"fieldContext":"resource","fieldDataType":"string","name":"deployment.environment"}],"name":"B","signal":"logs","stepInterval":60},"type":"builder_query"},{"spec":{"expression":"(A / B) * 100","legend":"{{deployment.environment}}","name":"F1"},"type":"builder_formula"}],"queryType":"builder","unit":"percent"},"selectedQueryName":"F1","thresholds":{"kind":"basic","spec":[{"channels":["slack-payments"],"matchType":"at_least_once","name":"critical","op":"above","target":1}]}},"description":"Error log ratio as a percentage of total logs for payments-api","evaluation":{"kind":"rolling","spec":{"evalWindow":"5m","frequency":"1m"}},"labels":{"severity":"critical","team":"payments"},"notificationSettings":{"groupBy":["deployment.environment"],"renotify":{"alertStates":["firing"],"enabled":true,"interval":"30m"}},"ruleType":"threshold_rule","schemaVersion":"v2alpha1"}}
+  rules.update:
+    args: {"id":"123","body":{"alert":"Payments-api error log rate above 1%","alertType":"LOGS_BASED_ALERT","annotations":{"description":"Error log rate in {{$deployment.environment}} is {{$value}}%","summary":"Payments-api error rate above {{$threshold}}%"},"condition":{"compositeQuery":{"panelType":"graph","queries":[{"spec":{"aggregations":[{"expression":"count()"}],"disabled":true,"filter":{"expression":"service.name = 'payments-api' AND severity_text IN ['ERROR', 'FATAL']"},"groupBy":[{"fieldContext":"resource","fieldDataType":"string","name":"deployment.environment"}],"name":"A","signal":"logs","stepInterval":60},"type":"builder_query"},{"spec":{"aggregations":[{"expression":"count()"}],"disabled":true,"filter":{"expression":"service.name = 'payments-api'"},"groupBy":[{"fieldContext":"resource","fieldDataType":"string","name":"deployment.environment"}],"name":"B","signal":"logs","stepInterval":60},"type":"builder_query"},{"spec":{"expression":"(A / B) * 100","legend":"{{deployment.environment}}","name":"F1"},"type":"builder_formula"}],"queryType":"builder","unit":"percent"},"selectedQueryName":"F1","thresholds":{"kind":"basic","spec":[{"channels":["slack-payments"],"matchType":"at_least_once","name":"critical","op":"above","target":1}]}},"description":"Error log ratio as a percentage of total logs for payments-api","evaluation":{"kind":"rolling","spec":{"evalWindow":"5m","frequency":"1m"}},"labels":{"severity":"critical","team":"payments"},"notificationSettings":{"groupBy":["deployment.environment"],"renotify":{"alertStates":["firing"],"enabled":true,"interval":"30m"}},"ruleType":"threshold_rule","schemaVersion":"v2alpha1"}}
+  rules.clone:
+    args: {"id":"123"}
+  rules.getRuleHistoryFilterKeys:
+    args: {"id":"123","limit":1}
+  rules.getRuleHistoryFilterValues:
+    args: {"id":"123","limit":1}
+  rules.getRuleHistoryOverallStatus:
+    args: {"id":"123","start":1,"end":1}
+  rules.getRuleHistoryStats:
+    args: {"id":"123","start":1,"end":1}
+  rules.getRuleHistoryTimeline:
+    args: {"id":"123","start":1,"end":1,"limit":1}
+  rules.getRuleHistoryTopContributors:
+    args: {"id":"123","start":1,"end":1}
+  rules.test:
+    args: {"body":{"alert":"Payments-api error log rate above 1%","alertType":"LOGS_BASED_ALERT","annotations":{"description":"Error log rate in {{$deployment.environment}} is {{$value}}%","summary":"Payments-api error rate above {{$threshold}}%"},"condition":{"compositeQuery":{"panelType":"graph","queries":[{"spec":{"aggregations":[{"expression":"count()"}],"disabled":true,"filter":{"expression":"service.name = 'payments-api' AND severity_text IN ['ERROR', 'FATAL']"},"groupBy":[{"fieldContext":"resource","fieldDataType":"string","name":"deployment.environment"}],"name":"A","signal":"logs","stepInterval":60},"type":"builder_query"},{"spec":{"aggregations":[{"expression":"count()"}],"disabled":true,"filter":{"expression":"service.name = 'payments-api'"},"groupBy":[{"fieldContext":"resource","fieldDataType":"string","name":"deployment.environment"}],"name":"B","signal":"logs","stepInterval":60},"type":"builder_query"},{"spec":{"expression":"(A / B) * 100","legend":"{{deployment.environment}}","name":"F1"},"type":"builder_formula"}],"queryType":"builder","unit":"percent"},"selectedQueryName":"F1","thresholds":{"kind":"basic","spec":[{"channels":["slack-payments"],"matchType":"at_least_once","name":"critical","op":"above","target":1}]}},"description":"Error log ratio as a percentage of total logs for payments-api","evaluation":{"kind":"rolling","spec":{"evalWindow":"5m","frequency":"1m"}},"labels":{"severity":"critical","team":"payments"},"notificationSettings":{"groupBy":["deployment.environment"],"renotify":{"alertStates":["firing"],"enabled":true,"interval":"30m"}},"ruleType":"threshold_rule","schemaVersion":"v2alpha1"}}
+  savedViews.list:
+    args: {}
+  savedViews.create:
+    args: {"body":{"name":"dashboard-audit-events","schemaVersion":"v2","source":"audit","spec":{"displayName":"Dashboard audit events","panelType":"list","queries":[{"spec":{"filter":{"expression":"signoz.resource.kind = 'dashboard'"},"limit":100,"name":"A","order":[{"direction":"desc","key":{"name":"timestamp"}},{"direction":"desc","key":{"name":"id"}}],"signal":"logs","source":"audit"},"type":"builder_query"}],"requestType":"raw","selectedFields":[{"fieldContext":"log","fieldDataType":"string","name":"event_name","signal":"logs"},{"fieldContext":"resource","fieldDataType":"string","name":"signoz.resource.kind","signal":"logs"}]}}}
+  savedViews.delete:
+    args: {"id":"123"}
+  savedViews.get:
+    args: {"id":"123"}
+  savedViews.update:
+    args: {"id":"123","body":{"schemaVersion":"v2","source":"traces","spec":{"displayName":"Slow checkout traces (over 250ms)","panelType":"list","queries":[{"spec":{"filter":{"expression":"service.name = 'checkoutservice' AND duration_nano > 250000000"},"limit":100,"name":"A","order":[{"direction":"desc","key":{"name":"timestamp"}}],"signal":"traces"},"type":"builder_query"}],"requestType":"raw","selectedFields":[{"fieldContext":"resource","fieldDataType":"string","name":"service.name","signal":"traces"},{"fieldContext":"span","fieldDataType":"string","name":"name","signal":"traces"},{"fieldContext":"span","fieldDataType":"float64","name":"duration_nano","signal":"traces"},{"fieldContext":"attribute","fieldDataType":"string","name":"http.status_code","signal":"traces"}]}}}
+  users.createUserRole:
+    args: {"body":{"roleId":"123","userId":"123"}}
+  users.deleteUserRole:
+    args: {"id":"123"}
+  users.getUserRole:
+    args: {"id":"123"}
+  users.create:
+    args: {"body":{"email":"admin@example.org"}}
+  users.delete:
+    args: {"id":"123"}
+  users.get:
+    args: {"id":"123"}
+  users.update:
+    args: {"id":"123","body":{"displayName":"sample"}}
+  users.getRolesByUserId:
+    args: {"id":"123"}
+  dashboards.listDashboardsForUser:
+    args: {"limit":1,"offset":1}
+  dashboards.unpin:
+    args: {"id":"123"}
+  dashboards.pin:
+    args: {"id":"123"}
+  queries.queryVariableValues:
+    args: {"body":{"query":"SELECT DISTINCT JSONExtractString(labels, 'service.name') AS service FROM signoz_metrics.distributed_time_series_v4_1day WHERE metric_name = {{.metric_name}} AND JSONExtractString(labels, 'deployment.environment') IN {{.environment}}","variables":{"environment":["production","staging"],"metric_name":"http.server.request.duration"}}}
+  metrics.getMetricDashboards:
+    args: {"metricName":"sample"}
+  rules.list:
+    args: {"states":["sample"],"limit":1,"offset":1}
+  traces.getFlamegraph:
+    args: {"traceID":"123","body":{"selectFields":[{"name":"sample"}],"selectedSpanId":"123"}}
+  traces.getWaterfall:
+    args: {"traceID":"123","body":{"selectedSpanId":"123","uncollapsedSpans":["sample"]}}
+  serviceAccounts.me:
+    args: {}
+  channels.list:
+    args: {"limit":20}
+  channels.delete:
+    args: {"id":"ops"}
+  dashboards.edit:
+    args: {"id":"123","body":[{"op":"replace","path":"/spec/display/name","value":"Errors"}]}
+  users.list:
+    args: {"limit":1,"offset":1}
+  prometheus.queryRange:
+    args: {"query":"up","start":"1735689600","end":"1735693200","step":"60"}
+  prometheus.query:
+    args: {"query":"sample"}
+  downtime.list:
+    args: {}
+  pricing.list:
+    args: {"offset":1,"limit":1}
+  traces.getSpan:
+    args: {"traceID":"123","spanID":"123"}
+  metrics.getMetadata:
+    args: {"metricName":"sample"}
+  fields.listKeys:
+    args: {"limit":1}

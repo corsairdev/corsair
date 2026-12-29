@@ -1,0 +1,156 @@
+---
+title: "Creem plugin"
+sidebarTitle: "Overview"
+description: "Manage Creem products, checkouts, subscriptions, refunds, usage and credits."
+---
+
+Use **Creem** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Store a scoped [Creem API key](https://docs.creem.io/api-reference/introduction). Test keys with the creem_test_ prefix use the sandbox. All other keys use production. Pass page_number and page_size to page through search results. Put request fields inside body. Use a stable external_id for product upserts. Creating a product requires destructive permission because an upsert can remove existing features. Review changes to subscriptions, credits and refunds before you run them.
+Configure [Creem webhooks](https://docs.creem.io/code/webhooks) for your HTTPS route. Store the signing secret from the dashboard with set_webhook_signature and preserve the raw request and creem-signature. Deduplicate by event ID. Delivery summaries omit payment details, license keys and customer contact information.
+When calling webhooks.create, set replaceSigningSecret to true to save the one-time secret on this account. This replaces the previous signing key. Otherwise provision signing separately. The result never exposes the secret.
+Use stored credentials for each account. The key option is limited to the default tenant without an explicit account. If a call throws PermissionRequiredError, send its message to the approver and wait for a decision before continuing.
+
+**What you get:**
+
+- 91 typed API operations
+- 19 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/creem better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/creem better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/creem better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/creem better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { creem } from '@corsair-dev/creem';
+
+export const corsair = createCorsair({
+	plugins: [
+		creem({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Creem API key before the first call: `pnpm corsair setup --plugin=creem --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+creem({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'creem',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`products.search`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.creem.api.products.search({ page_number: 1, page_size: 10 });
+```
+
+
+**`products.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.creem.api.products.create({
+	'Idempotency-Key': 'example-request-42',
+	body: {
+		name: 'Guide',
+		description: 'Field guide',
+		price: 1200,
+		currency: 'USD',
+		billing_type: 'onetime',
+		tax_category: 'digital-goods-service',
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/creem/api) page.
+
+## Webhooks
+
+This plugin registers **19** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/creem/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/creem/api">
+    Every `creem.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/creem/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

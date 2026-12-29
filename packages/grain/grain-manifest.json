@@ -1,0 +1,2032 @@
+{
+  "source": "https://developers.grain.com/endpoints.html",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "clips.create",
+      "method": "POST",
+      "path": "/_/public-api/v2/clips/create",
+      "tag": "Other",
+      "summary": "Create Clip",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "description": "Recording to clip"
+          },
+          "timestamp": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string",
+            "description": "Title of the clip"
+          },
+          "user_id": {
+            "type": "string",
+            "description": "Owner ID. Required for workspace access tokens."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["recording_id", "timestamp", "duration"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "recording_id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "integer"
+          },
+          "duration": {
+            "type": "integer"
+          },
+          "tags": {
+            "type": "array",
+            "items": {}
+          },
+          "url": {
+            "type": "string"
+          },
+          "thumbnail_url": {},
+          "created_datetime": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "clips.delete",
+      "method": "DELETE",
+      "path": "/_/public-api/v2/clips/{clip_id}",
+      "tag": "Other",
+      "summary": "Delete Clip",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "clip_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["clip_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "clips.update",
+      "method": "PATCH",
+      "path": "/_/public-api/v2/clips/{clip_id}",
+      "tag": "Other",
+      "summary": "Update Clip",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "clip_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "text": {
+            "type": "string",
+            "description": "New title of the clip"
+          },
+          "timestamp": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["clip_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "recording_id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "integer"
+          },
+          "duration": {
+            "type": "integer"
+          },
+          "tags": {
+            "type": "array",
+            "items": {}
+          },
+          "url": {
+            "type": "string"
+          },
+          "thumbnail_url": {},
+          "created_datetime": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "hooks.create",
+      "method": "POST",
+      "path": "/_/public-api/v2/hooks/create",
+      "tag": "Other",
+      "summary": "Create Hook",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "hook_url": {
+            "type": "string",
+            "description": "Endpoint to be called when the event is triggered.",
+            "pattern": "^https://"
+          },
+          "hook_type": {
+            "type": "string",
+            "enum": [
+              "recording_added",
+              "recording_updated",
+              "recording_deleted",
+              "highlight_added",
+              "highlight_updated",
+              "highlight_deleted",
+              "story_added",
+              "story_updated",
+              "story_deleted",
+              "upload_added",
+              "upload_updated"
+            ]
+          },
+          "include": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "See Hook Types for include support per hook_type"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["hook_url", "hook_type"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "include": {
+            "type": "object",
+            "properties": {}
+          },
+          "inserted_at": {
+            "type": "string"
+          },
+          "hook_url": {
+            "type": "string"
+          },
+          "hook_type": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "hooks.delete",
+      "method": "DELETE",
+      "path": "/_/public-api/v2/hooks/{hook_id}",
+      "tag": "Other",
+      "summary": "Delete Hook",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "hook_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["hook_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "hooks.list",
+      "method": "POST",
+      "path": "/_/public-api/v2/hooks",
+      "tag": "Other",
+      "summary": "List Hooks",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Hook Filter"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "hooks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "include": {
+                  "type": "object",
+                  "properties": {}
+                },
+                "inserted_at": {
+                  "type": "string"
+                },
+                "hook_url": {
+                  "type": "string"
+                },
+                "hook_type": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "meetingTypes.list",
+      "method": "POST",
+      "path": "/_/public-api/v2/meeting_types",
+      "tag": "Other",
+      "summary": "List Meeting Types",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "meeting_types": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "playlistRecordings.add",
+      "method": "PUT",
+      "path": "/_/public-api/v2/playlists/{playlist_id}/recordings/{recording_id}",
+      "tag": "Other",
+      "summary": "Add a Recording to a Playlist",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "playlist_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "recording_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["playlist_id", "recording_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "playlistRecordings.list",
+      "method": "GET",
+      "path": "/_/public-api/v2/playlists/{playlist_id}/recordings",
+      "tag": "Other",
+      "summary": "List Playlist Recordings",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "playlist_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Cursor obtained from a previous List Playlist Recordings response, for pagination",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["playlist_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "recordings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "start_datetime": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "cursor": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    },
+    {
+      "id": "playlistRecordings.remove",
+      "method": "DELETE",
+      "path": "/_/public-api/v2/playlists/{playlist_id}/recordings/{recording_id}",
+      "tag": "Other",
+      "summary": "Remove a Recording from a Playlist",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "playlist_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "recording_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["playlist_id", "recording_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "playlistShares.addTeam",
+      "method": "PUT",
+      "path": "/_/public-api/v2/playlists/{playlist_id}/teams/{team_id}",
+      "tag": "Other",
+      "summary": "Share Playlist to a Team",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "playlist_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "team_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["playlist_id", "team_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "playlistShares.addUser",
+      "method": "PUT",
+      "path": "/_/public-api/v2/playlists/{playlist_id}/users/{user_id}",
+      "tag": "Other",
+      "summary": "Share Playlist to a User",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "playlist_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["playlist_id", "user_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "playlistShares.removeTeam",
+      "method": "DELETE",
+      "path": "/_/public-api/v2/playlists/{playlist_id}/teams/{team_id}",
+      "tag": "Other",
+      "summary": "Unshare Playlist from a Team",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "playlist_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "team_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["playlist_id", "team_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "playlistShares.removeUser",
+      "method": "DELETE",
+      "path": "/_/public-api/v2/playlists/{playlist_id}/users/{user_id}",
+      "tag": "Other",
+      "summary": "Unshare Playlist from a User",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "playlist_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["playlist_id", "user_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "playlists.create",
+      "method": "POST",
+      "path": "/_/public-api/v2/playlists/create",
+      "tag": "Other",
+      "summary": "Create Playlist",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the playlist"
+          },
+          "share_state": {
+            "type": "string",
+            "enum": ["public", "workspace", "restricted"]
+          },
+          "user_id": {
+            "type": "string",
+            "description": "Owner ID. Required for workspace access tokens."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["title"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "share_state": {
+            "type": "string"
+          },
+          "created_datetime": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "playlists.delete",
+      "method": "DELETE",
+      "path": "/_/public-api/v2/playlists/{playlist_id}",
+      "tag": "Other",
+      "summary": "Delete Playlist",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "playlist_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["playlist_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "playlists.get",
+      "method": "GET",
+      "path": "/_/public-api/v2/playlists/{playlist_id}",
+      "tag": "Other",
+      "summary": "Get Playlist",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "playlist_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["playlist_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "share_state": {
+            "type": "string"
+          },
+          "created_datetime": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "playlists.list",
+      "method": "POST",
+      "path": "/_/public-api/v2/playlists",
+      "tag": "Other",
+      "summary": "List Playlists",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "description": "Cursor obtained from a previous List Playlists response, for pagination"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "playlists": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "share_state": {
+                  "type": "string"
+                },
+                "created_datetime": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "cursor": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    },
+    {
+      "id": "playlists.update",
+      "method": "PATCH",
+      "path": "/_/public-api/v2/playlists/{playlist_id}",
+      "tag": "Other",
+      "summary": "Update Playlist",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "playlist_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "title": {
+            "type": "string",
+            "description": "New title for the playlist"
+          },
+          "share_state": {
+            "type": "string",
+            "enum": ["public", "workspace", "restricted"]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["playlist_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "share_state": {
+            "type": "string"
+          },
+          "created_datetime": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "recordingShares.addTeam",
+      "method": "PUT",
+      "path": "/_/public-api/v2/recordings/{recording_id}/teams",
+      "tag": "Other",
+      "summary": "Share Recording to a Team",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "team_id": {
+            "type": "string",
+            "description": "Team to share the recording with. Obtained through List Teams"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["recording_id", "team_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "recordingShares.addUser",
+      "method": "PUT",
+      "path": "/_/public-api/v2/recordings/{recording_id}/users",
+      "tag": "Other",
+      "summary": "Share Recording to a User",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "user_id": {
+            "type": "string",
+            "description": "User to share the recording with. Obtained through List Users"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["recording_id", "user_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "recordingShares.removeTeam",
+      "method": "DELETE",
+      "path": "/_/public-api/v2/recordings/{recording_id}/teams/{team_id}",
+      "tag": "Other",
+      "summary": "Unshare Recording from a Team",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "team_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["recording_id", "team_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "recordingShares.removeUser",
+      "method": "DELETE",
+      "path": "/_/public-api/v2/recordings/{recording_id}/users/{user_id}",
+      "tag": "Other",
+      "summary": "Unshare Recording from a User",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["recording_id", "user_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "recordingTags.add",
+      "method": "PUT",
+      "path": "/_/public-api/v2/recordings/{recording_id}/tags",
+      "tag": "Other",
+      "summary": "Add a Tag to a Recording",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Tag to be added to the recording (Letters and numbers separated by dashes - )",
+            "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N}-]*$"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["recording_id", "tag"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "recordingTags.remove",
+      "method": "DELETE",
+      "path": "/_/public-api/v2/recordings/{recording_id}/tags/{tag}",
+      "tag": "Other",
+      "summary": "Remove a Tag from a Recording",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["recording_id", "tag"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "recordings.download",
+      "method": "GET",
+      "path": "/_/public-api/v2/recordings/{recording_id}/download",
+      "tag": "Other",
+      "summary": "Download Recording",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["video/mp4"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["recording_id"]
+      }
+    },
+    {
+      "id": "recordings.get",
+      "method": "POST",
+      "path": "/_/public-api/v2/recordings/{recording_id}",
+      "tag": "Other",
+      "summary": "Get Recording",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "include": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Recording Include"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["recording_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "share_state": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "media_type": {
+            "type": "string"
+          },
+          "sensitivity": {
+            "type": "string"
+          },
+          "sensitivity_source": {},
+          "tags": {
+            "type": "array",
+            "items": {}
+          },
+          "start_datetime": {
+            "type": "string"
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "workspace_shared": {
+            "type": "boolean"
+          },
+          "recorders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "participant_id": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "confirmed_attendee": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "end_datetime": {
+            "type": "string"
+          },
+          "duration_ms": {
+            "type": "integer"
+          },
+          "thumbnail_url": {
+            "type": "string"
+          },
+          "meeting_type": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              }
+            }
+          },
+          "calendar_event": {
+            "type": "object",
+            "properties": {
+              "ical_uid": {
+                "type": "string"
+              },
+              "scheduled_start_datetime": {
+                "type": "string"
+              },
+              "scheduled_end_datetime": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "recordings.list",
+      "method": "POST",
+      "path": "/_/public-api/v2/recordings",
+      "tag": "Other",
+      "summary": "List Recordings",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "description": "Used to paginate through the list."
+          },
+          "filter": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Recording Filter"
+          },
+          "include": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Recording Include"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "recordings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "share_state": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "media_type": {
+                  "type": "string"
+                },
+                "sensitivity": {
+                  "type": "string"
+                },
+                "sensitivity_source": {},
+                "tags": {
+                  "type": "array",
+                  "items": {}
+                },
+                "start_datetime": {
+                  "type": "string"
+                },
+                "teams": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "workspace_shared": {
+                  "type": "boolean"
+                },
+                "recorders": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "participant_id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "participants": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "scope": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "confirmed_attendee": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "end_datetime": {
+                  "type": "string"
+                },
+                "duration_ms": {
+                  "type": "integer"
+                },
+                "thumbnail_url": {
+                  "type": "string"
+                },
+                "meeting_type": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "scope": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "recordings.update",
+      "method": "PATCH",
+      "path": "/_/public-api/v2/recordings/{recording_id}",
+      "tag": "Other",
+      "summary": "Update Recording",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "title": {
+            "type": "string",
+            "description": "New title for the recording"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["recording_id", "title"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "id": "stories.list",
+      "method": "POST",
+      "path": "/_/public-api/v2/stories",
+      "tag": "Other",
+      "summary": "List Stories",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "description": "Cursor obtained from a previous List Stories response, for pagination"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "stories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "public_url": {},
+                "banner_image_url": {},
+                "created_datetime": {
+                  "type": "string"
+                },
+                "last_edited_datetime": {
+                  "type": "string"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "cursor": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    },
+    {
+      "id": "teams.list",
+      "method": "POST",
+      "path": "/_/public-api/v2/teams",
+      "tag": "Other",
+      "summary": "List Teams",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "teams": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "token.getInfo",
+      "method": "GET",
+      "path": "/_/public-api/v2/token-info",
+      "tag": "Other",
+      "summary": "Token Info",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "expires_at": {}
+        }
+      }
+    },
+    {
+      "id": "transcripts.get",
+      "method": "GET",
+      "path": "/_/public-api/v2/recordings/{recording_id}/transcript",
+      "tag": "Other",
+      "summary": "Get Recording Transcript (json)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["recording_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "integer"
+            },
+            "text": {
+              "type": "string"
+            },
+            "end": {
+              "type": "integer"
+            },
+            "speaker": {
+              "type": "string"
+            },
+            "participant_id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "transcripts.getSrt",
+      "method": "GET",
+      "path": "/_/public-api/v2/recordings/{recording_id}/transcript.srt",
+      "tag": "Other",
+      "summary": "Get Recording Transcript (text formats) as SRT",
+      "request": "none",
+      "response": "text",
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["recording_id"]
+      }
+    },
+    {
+      "id": "transcripts.getText",
+      "method": "GET",
+      "path": "/_/public-api/v2/recordings/{recording_id}/transcript.txt",
+      "tag": "Other",
+      "summary": "Get Recording Transcript (text formats) as TXT",
+      "request": "none",
+      "response": "text",
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["recording_id"]
+      }
+    },
+    {
+      "id": "transcripts.getVtt",
+      "method": "GET",
+      "path": "/_/public-api/v2/recordings/{recording_id}/transcript.vtt",
+      "tag": "Other",
+      "summary": "Get Recording Transcript (text formats) as VTT",
+      "request": "none",
+      "response": "text",
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["recording_id"]
+      }
+    },
+    {
+      "id": "uploads.create",
+      "method": "POST",
+      "path": "/_/public-api/v2/uploads/create",
+      "tag": "Other",
+      "summary": "Create Upload",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "media_type": {
+            "type": "string",
+            "enum": ["video", "audio", "transcript"]
+          },
+          "auto_promote": {
+            "type": "boolean",
+            "description": "Whether the upload continues to promoting or stays in staged. Defaults to true"
+          },
+          "include": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Upload Include"
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Upload Attributes Input"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["media_type"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "media_type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "auto_promote": {
+            "type": "boolean"
+          },
+          "recording_id": {},
+          "created_datetime": {
+            "type": "string"
+          },
+          "updated_datetime": {
+            "type": "string"
+          },
+          "media": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "upload": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  },
+                  "expires_at": {
+                    "type": "string"
+                  },
+                  "headers": {
+                    "type": "object",
+                    "properties": {
+                      "If-None-Match": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "max_duration_sec": {
+                    "type": "integer"
+                  },
+                  "max_upload_bytes": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "uploads.get",
+      "method": "POST",
+      "path": "/_/public-api/v2/uploads/{upload_id}",
+      "tag": "Other",
+      "summary": "Get Upload",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "include": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Upload Include"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["upload_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "media_type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "auto_promote": {
+            "type": "boolean"
+          },
+          "recording_id": {},
+          "created_datetime": {
+            "type": "string"
+          },
+          "updated_datetime": {
+            "type": "string"
+          },
+          "media": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "expires_at": {
+                "type": "string"
+              },
+              "upload": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  },
+                  "expires_at": {
+                    "type": "string"
+                  },
+                  "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "max_duration_sec": {
+                    "type": "integer"
+                  },
+                  "max_upload_bytes": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "uploads.list",
+      "method": "POST",
+      "path": "/_/public-api/v2/uploads",
+      "tag": "Other",
+      "summary": "List Uploads",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "description": "Cursor obtained from a previous List Uploads response, for pagination"
+          },
+          "include": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Upload Include"
+          },
+          "filter": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Upload Filter"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "uploads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "media_type": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "auto_promote": {
+                  "type": "boolean"
+                },
+                "recording_id": {
+                  "type": "string"
+                },
+                "created_datetime": {
+                  "type": "string"
+                },
+                "updated_datetime": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "cursor": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    },
+    {
+      "id": "uploads.promote",
+      "method": "POST",
+      "path": "/_/public-api/v2/uploads/{upload_id}/promote",
+      "tag": "Other",
+      "summary": "Promote Upload",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "include": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Upload Include"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["upload_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "media_type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "auto_promote": {
+            "type": "boolean"
+          },
+          "recording_id": {},
+          "created_datetime": {
+            "type": "string"
+          },
+          "updated_datetime": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "uploads.update",
+      "method": "PATCH",
+      "path": "/_/public-api/v2/uploads/{upload_id}",
+      "tag": "Other",
+      "summary": "Update Upload",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "include": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Upload Include"
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Upload Attributes Input"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["upload_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "media_type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "auto_promote": {
+            "type": "boolean"
+          },
+          "recording_id": {},
+          "created_datetime": {
+            "type": "string"
+          },
+          "updated_datetime": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "users.list",
+      "method": "POST",
+      "path": "/_/public-api/v2/users",
+      "tag": "Other",
+      "summary": "List Users",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {}
+}

@@ -1,0 +1,1548 @@
+---
+title: "LiveKit webhooks"
+sidebarTitle: "Webhooks"
+description: "LiveKit incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The LiveKit plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/livekit/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `agentJobEnded` (`events.agentJobEnded`)
+  - `agentJobPending` (`events.agentJobPending`)
+  - `agentJobStarted` (`events.agentJobStarted`)
+  - `egressEnded` (`events.egressEnded`)
+  - `egressStarted` (`events.egressStarted`)
+  - `egressUpdated` (`events.egressUpdated`)
+  - `ingressEnded` (`events.ingressEnded`)
+  - `ingressStarted` (`events.ingressStarted`)
+  - `participantConnectionAborted` (`events.participantConnectionAborted`)
+  - `participantJoined` (`events.participantJoined`)
+  - `participantLeft` (`events.participantLeft`)
+  - `roomFinished` (`events.roomFinished`)
+  - `roomStarted` (`events.roomStarted`)
+  - `trackPublished` (`events.trackPublished`)
+  - `trackUnpublished` (`events.trackUnpublished`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Agent Job Ended
+
+`events.agentJobEnded`
+
+LiveKit agent_job_ended notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `agent_job_ended` | Yes | — |
+| `id` | `string` | No | — |
+| `room` | `object` | No | — |
+| `participant` | `object` | No | — |
+| `egressInfo` | `object` | No | — |
+| `ingressInfo` | `object` | No | — |
+| `track` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="egressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="ingressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="track full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended,
+  eventId: string,
+  roomSid: string,
+  participantSid: string,
+  trackSid: string,
+  egressId: string,
+  ingressId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+livekit({
+    webhookHooks: {
+        events: {
+            agentJobEnded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Agent Job Pending
+
+`events.agentJobPending`
+
+LiveKit agent_job_pending notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `agent_job_pending` | Yes | — |
+| `id` | `string` | No | — |
+| `room` | `object` | No | — |
+| `participant` | `object` | No | — |
+| `egressInfo` | `object` | No | — |
+| `ingressInfo` | `object` | No | — |
+| `track` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="egressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="ingressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="track full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended,
+  eventId: string,
+  roomSid: string,
+  participantSid: string,
+  trackSid: string,
+  egressId: string,
+  ingressId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+livekit({
+    webhookHooks: {
+        events: {
+            agentJobPending: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Agent Job Started
+
+`events.agentJobStarted`
+
+LiveKit agent_job_started notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `agent_job_started` | Yes | — |
+| `id` | `string` | No | — |
+| `room` | `object` | No | — |
+| `participant` | `object` | No | — |
+| `egressInfo` | `object` | No | — |
+| `ingressInfo` | `object` | No | — |
+| `track` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="egressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="ingressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="track full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended,
+  eventId: string,
+  roomSid: string,
+  participantSid: string,
+  trackSid: string,
+  egressId: string,
+  ingressId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+livekit({
+    webhookHooks: {
+        events: {
+            agentJobStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Egress Ended
+
+`events.egressEnded`
+
+LiveKit egress_ended notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `egress_ended` | Yes | — |
+| `id` | `string` | No | — |
+| `room` | `object` | No | — |
+| `participant` | `object` | No | — |
+| `egressInfo` | `object` | No | — |
+| `ingressInfo` | `object` | No | — |
+| `track` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="egressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="ingressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="track full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended,
+  eventId: string,
+  roomSid: string,
+  participantSid: string,
+  trackSid: string,
+  egressId: string,
+  ingressId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+livekit({
+    webhookHooks: {
+        events: {
+            egressEnded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Egress Started
+
+`events.egressStarted`
+
+LiveKit egress_started notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `egress_started` | Yes | — |
+| `id` | `string` | No | — |
+| `room` | `object` | No | — |
+| `participant` | `object` | No | — |
+| `egressInfo` | `object` | No | — |
+| `ingressInfo` | `object` | No | — |
+| `track` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="egressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="ingressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="track full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended,
+  eventId: string,
+  roomSid: string,
+  participantSid: string,
+  trackSid: string,
+  egressId: string,
+  ingressId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+livekit({
+    webhookHooks: {
+        events: {
+            egressStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Egress Updated
+
+`events.egressUpdated`
+
+LiveKit egress_updated notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `egress_updated` | Yes | — |
+| `id` | `string` | No | — |
+| `room` | `object` | No | — |
+| `participant` | `object` | No | — |
+| `egressInfo` | `object` | No | — |
+| `ingressInfo` | `object` | No | — |
+| `track` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="egressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="ingressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="track full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended,
+  eventId: string,
+  roomSid: string,
+  participantSid: string,
+  trackSid: string,
+  egressId: string,
+  ingressId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+livekit({
+    webhookHooks: {
+        events: {
+            egressUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ingress Ended
+
+`events.ingressEnded`
+
+LiveKit ingress_ended notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ingress_ended` | Yes | — |
+| `id` | `string` | No | — |
+| `room` | `object` | No | — |
+| `participant` | `object` | No | — |
+| `egressInfo` | `object` | No | — |
+| `ingressInfo` | `object` | No | — |
+| `track` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="egressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="ingressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="track full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended,
+  eventId: string,
+  roomSid: string,
+  participantSid: string,
+  trackSid: string,
+  egressId: string,
+  ingressId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+livekit({
+    webhookHooks: {
+        events: {
+            ingressEnded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ingress Started
+
+`events.ingressStarted`
+
+LiveKit ingress_started notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ingress_started` | Yes | — |
+| `id` | `string` | No | — |
+| `room` | `object` | No | — |
+| `participant` | `object` | No | — |
+| `egressInfo` | `object` | No | — |
+| `ingressInfo` | `object` | No | — |
+| `track` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="egressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="ingressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="track full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended,
+  eventId: string,
+  roomSid: string,
+  participantSid: string,
+  trackSid: string,
+  egressId: string,
+  ingressId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+livekit({
+    webhookHooks: {
+        events: {
+            ingressStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Participant Connection Aborted
+
+`events.participantConnectionAborted`
+
+LiveKit participant_connection_aborted notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `participant_connection_aborted` | Yes | — |
+| `id` | `string` | No | — |
+| `room` | `object` | No | — |
+| `participant` | `object` | No | — |
+| `egressInfo` | `object` | No | — |
+| `ingressInfo` | `object` | No | — |
+| `track` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="egressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="ingressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="track full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended,
+  eventId: string,
+  roomSid: string,
+  participantSid: string,
+  trackSid: string,
+  egressId: string,
+  ingressId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+livekit({
+    webhookHooks: {
+        events: {
+            participantConnectionAborted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Participant Joined
+
+`events.participantJoined`
+
+LiveKit participant_joined notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `participant_joined` | Yes | — |
+| `id` | `string` | No | — |
+| `room` | `object` | No | — |
+| `participant` | `object` | No | — |
+| `egressInfo` | `object` | No | — |
+| `ingressInfo` | `object` | No | — |
+| `track` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="egressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="ingressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="track full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended,
+  eventId: string,
+  roomSid: string,
+  participantSid: string,
+  trackSid: string,
+  egressId: string,
+  ingressId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+livekit({
+    webhookHooks: {
+        events: {
+            participantJoined: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Participant Left
+
+`events.participantLeft`
+
+LiveKit participant_left notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `participant_left` | Yes | — |
+| `id` | `string` | No | — |
+| `room` | `object` | No | — |
+| `participant` | `object` | No | — |
+| `egressInfo` | `object` | No | — |
+| `ingressInfo` | `object` | No | — |
+| `track` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="egressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="ingressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="track full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended,
+  eventId: string,
+  roomSid: string,
+  participantSid: string,
+  trackSid: string,
+  egressId: string,
+  ingressId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+livekit({
+    webhookHooks: {
+        events: {
+            participantLeft: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Room Finished
+
+`events.roomFinished`
+
+LiveKit room_finished notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `room_finished` | Yes | — |
+| `id` | `string` | No | — |
+| `room` | `object` | No | — |
+| `participant` | `object` | No | — |
+| `egressInfo` | `object` | No | — |
+| `ingressInfo` | `object` | No | — |
+| `track` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="egressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="ingressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="track full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended,
+  eventId: string,
+  roomSid: string,
+  participantSid: string,
+  trackSid: string,
+  egressId: string,
+  ingressId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+livekit({
+    webhookHooks: {
+        events: {
+            roomFinished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Room Started
+
+`events.roomStarted`
+
+LiveKit room_started notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `room_started` | Yes | — |
+| `id` | `string` | No | — |
+| `room` | `object` | No | — |
+| `participant` | `object` | No | — |
+| `egressInfo` | `object` | No | — |
+| `ingressInfo` | `object` | No | — |
+| `track` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="egressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="ingressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="track full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended,
+  eventId: string,
+  roomSid: string,
+  participantSid: string,
+  trackSid: string,
+  egressId: string,
+  ingressId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+livekit({
+    webhookHooks: {
+        events: {
+            roomStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Track Published
+
+`events.trackPublished`
+
+LiveKit track_published notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `track_published` | Yes | — |
+| `id` | `string` | No | — |
+| `room` | `object` | No | — |
+| `participant` | `object` | No | — |
+| `egressInfo` | `object` | No | — |
+| `ingressInfo` | `object` | No | — |
+| `track` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="egressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="ingressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="track full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended,
+  eventId: string,
+  roomSid: string,
+  participantSid: string,
+  trackSid: string,
+  egressId: string,
+  ingressId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+livekit({
+    webhookHooks: {
+        events: {
+            trackPublished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Track Unpublished
+
+`events.trackUnpublished`
+
+LiveKit track_unpublished notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `track_unpublished` | Yes | — |
+| `id` | `string` | No | — |
+| `room` | `object` | No | — |
+| `participant` | `object` | No | — |
+| `egressInfo` | `object` | No | — |
+| `ingressInfo` | `object` | No | — |
+| `track` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="participant full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="egressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="ingressInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="track full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended,
+  eventId: string,
+  roomSid: string,
+  participantSid: string,
+  trackSid: string,
+  egressId: string,
+  ingressId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+livekit({
+    webhookHooks: {
+        events: {
+            trackUnpublished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

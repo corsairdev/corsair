@@ -1,0 +1,67 @@
+---
+title: "Chatbase API: Missions"
+sidebarTitle: "Missions"
+description: "Chatbase API reference for Missions: 1 `chatbase.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Chatbase API reference](/plugins/chatbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## sendEvent
+
+`missions.sendEvent`
+
+Record an event about a person or a mission run. It can start missions that contact them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.missions.sendEvent({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	type: 'trial_started',
+	subject: { email: 'jane@example.com' },
+	properties: { plan: 'pro' },
+	idempotency_key: 'trial-42',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `type` | `string` | Yes | Event name. A custom. prefix is optional: trial_started and custom.trial_started are the same event. |
+| `properties` | `Record<string, JsonValue>` | No | Fields of the event, at most 8 KB as JSON. |
+| `subject` | `object` | Yes | Who the event is about, exactly one of: a person by external_id, email or phone (the contact is created when new), or a mission run by run_id. |
+| `effect` | `wake \| context \| end_run` | No | Required for a run subject, not allowed otherwise: wake the run, add to its context, or end it as succeeded. |
+| `details` | `string` | No | A short note for a run subject. |
+| `idempotency_key` | `string` | No | Sending the same key again does nothing. |
+
+<AccordionGroup>
+<Accordion title="subject full type">
+
+```text
+{
+  run_id?: string,
+  external_id?: string,
+  email?: string,
+  phone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+

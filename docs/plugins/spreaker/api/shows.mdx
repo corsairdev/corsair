@@ -1,0 +1,640 @@
+---
+title: "Spreaker API: Shows"
+sidebarTitle: "Shows"
+description: "Spreaker API reference for Shows: 10 `spreaker.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Spreaker API reference](/plugins/spreaker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## byOrganization
+
+`shows.byOrganization`
+
+Retrieve an Organization’s Shows.
+
+**Risk:** `read`
+
+```ts
+await corsair.spreaker.api.shows.byOrganization({ organization_id: 42, limit: 3, filter: 'editable' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `next_url` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `last_id` | `string \| number` | No | — |
+| `filter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_url` | `string \| null` | No | — |
+| `prev_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  show_id: string | number,
+  title?: string | null,
+  description?: string | null,
+  author_id?: string | number | null,
+  author?: {
+    user_id: string | number,
+    username?: string | null,
+    fullname?: string | null,
+    description?: string | null,
+    site_url?: string | null,
+    organization_id?: string | number | null,
+    contact_email?: string | null,
+    followers_count?: number | string | null
+  } | null,
+  site_url?: string | null,
+  image_url?: string | null,
+  language?: string | null,
+  visibility?: string | null,
+  category_id?: string | number | null,
+  episodes_count?: number | string | null,
+  last_episode_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## byUser
+
+`shows.byUser`
+
+Retrieve a User’s Shows. Only publicly listenable shows by default. Pass filter editable to include private shows you own.
+
+**Risk:** `read`
+
+```ts
+await corsair.spreaker.api.shows.byUser({ user_id: 8114541, limit: 3, filter: 'editable' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | — |
+| `next_url` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `last_id` | `string \| number` | No | — |
+| `filter` | `string` | No | — |
+| `access_level` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_url` | `string \| null` | No | — |
+| `prev_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  show_id: string | number,
+  title?: string | null,
+  description?: string | null,
+  author_id?: string | number | null,
+  author?: {
+    user_id: string | number,
+    username?: string | null,
+    fullname?: string | null,
+    description?: string | null,
+    site_url?: string | null,
+    organization_id?: string | number | null,
+    contact_email?: string | null,
+    followers_count?: number | string | null
+  } | null,
+  site_url?: string | null,
+  image_url?: string | null,
+  language?: string | null,
+  visibility?: string | null,
+  category_id?: string | number | null,
+  episodes_count?: number | string | null,
+  last_episode_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`shows.create`
+
+Create a show that may appear publicly in listings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spreaker.api.shows.create({ title: 'Daily News', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `description_html` | `string` | No | — |
+| `email` | `string` | No | — |
+| `website_url` | `string` | No | — |
+| `twitter_name` | `string` | No | — |
+| `skype_name` | `string` | No | — |
+| `tel_number` | `string` | No | — |
+| `sms_number` | `string` | No | — |
+| `category_id` | `number \| string` | No | — |
+| `category_2_id` | `number \| string` | No | — |
+| `category_3_id` | `number \| string` | No | — |
+| `language` | `string` | Yes | — |
+| `image_file` | `string \| object` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `image_crop` | `string` | No | — |
+| `episode_sorting` | `string` | No | — |
+| `owner_name` | `string` | No | — |
+| `author_name` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `episode_description_footer_html` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="image_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="show full type">
+
+```text
+{
+  show_id: string | number,
+  title?: string | null,
+  description?: string | null,
+  author_id?: string | number | null,
+  author?: {
+    user_id: string | number,
+    username?: string | null,
+    fullname?: string | null,
+    description?: string | null,
+    site_url?: string | null,
+    organization_id?: string | number | null,
+    contact_email?: string | null,
+    followers_count?: number | string | null
+  } | null,
+  site_url?: string | null,
+  image_url?: string | null,
+  language?: string | null,
+  visibility?: string | null,
+  category_id?: string | number | null,
+  episodes_count?: number | string | null,
+  last_episode_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shows.delete`
+
+Permanently delete a show. It must have no episodes, so delete those first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spreaker.api.shows.delete({ show_id: 1433865 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## favorite
+
+`shows.favorite`
+
+Favorite a show and optionally enable mobile notifications.
+
+**Risk:** `write`
+
+```ts
+await corsair.spreaker.api.shows.favorite({ user_id: 8114541, show_id: 1433865, notifications_enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | — |
+| `show_id` | `string \| number` | Yes | — |
+| `notifications_enabled` | `boolean` | No | — |
+
+
+
+**Output:** `null \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## favorites
+
+`shows.favorites`
+
+Retrieve Favorited Shows.
+
+**Risk:** `read`
+
+```ts
+await corsair.spreaker.api.shows.favorites({ user_id: 8114541, limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | — |
+| `next_url` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `last_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_url` | `string \| null` | No | — |
+| `prev_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  show_id: string | number,
+  title?: string | null,
+  description?: string | null,
+  author_id?: string | number | null,
+  author?: {
+    user_id: string | number,
+    username?: string | null,
+    fullname?: string | null,
+    description?: string | null,
+    site_url?: string | null,
+    organization_id?: string | number | null,
+    contact_email?: string | null,
+    followers_count?: number | string | null
+  } | null,
+  site_url?: string | null,
+  image_url?: string | null,
+  language?: string | null,
+  visibility?: string | null,
+  category_id?: string | number | null,
+  episodes_count?: number | string | null,
+  last_episode_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`shows.get`
+
+Retrieve a Single Show. Pass export show_visibility to include the private key and link of a LIMITED show you can edit.
+
+**Risk:** `read`
+
+```ts
+await corsair.spreaker.api.shows.get({ show_id: 1433865 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | — |
+| `export` | `show_visibility` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="show full type">
+
+```text
+{
+  show_id: string | number,
+  title?: string | null,
+  description?: string | null,
+  author_id?: string | number | null,
+  author?: {
+    user_id: string | number,
+    username?: string | null,
+    fullname?: string | null,
+    description?: string | null,
+    site_url?: string | null,
+    organization_id?: string | number | null,
+    contact_email?: string | null,
+    followers_count?: number | string | null
+  } | null,
+  site_url?: string | null,
+  image_url?: string | null,
+  language?: string | null,
+  visibility?: string | null,
+  category_id?: string | number | null,
+  episodes_count?: number | string | null,
+  last_episode_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotatePrivateKey
+
+`shows.rotatePrivateKey`
+
+Rotate the private key of a LIMITED show and return the new site_limited_key and site_limited_url. Old links stop working after 15 minutes, or immediately with revoke_previous_key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spreaker.api.shows.rotatePrivateKey({ show_id: 1433865, revoke_previous_key: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | — |
+| `revoke_previous_key` | `boolean` | No | — |
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  show: {
+    show_id: string | number,
+    title?: string | null,
+    description?: string | null,
+    author_id?: string | number | null,
+    author?: {
+      user_id: string | number,
+      username?: string | null,
+      fullname?: string | null,
+      description?: string | null,
+      site_url?: string | null,
+      organization_id?: string | number | null,
+      contact_email?: string | null,
+      followers_count?: number | string | null
+    } | null,
+    site_url?: string | null,
+    image_url?: string | null,
+    language?: string | null,
+    visibility?: string | null,
+    category_id?: string | number | null,
+    episodes_count?: number | string | null,
+    last_episode_at?: string | null
+  }
+} | null | null | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unfavorite
+
+`shows.unfavorite`
+
+Removing a Show from Favorites.
+
+**Risk:** `write`
+
+```ts
+await corsair.spreaker.api.shows.unfavorite({ user_id: 8114541, show_id: 1433865 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | — |
+| `show_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`shows.update`
+
+Edit show metadata. Changes to the episode footer apply to every episode.
+
+**Risk:** `write`
+
+```ts
+await corsair.spreaker.api.shows.update({ show_id: 1433865, title: 'Daily News', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `description_html` | `string` | No | — |
+| `email` | `string` | No | — |
+| `website_url` | `string` | No | — |
+| `twitter_name` | `string` | No | — |
+| `skype_name` | `string` | No | — |
+| `tel_number` | `string` | No | — |
+| `sms_number` | `string` | No | — |
+| `category_id` | `number \| string` | No | — |
+| `category_2_id` | `number \| string` | No | — |
+| `category_3_id` | `number \| string` | No | — |
+| `language` | `string` | No | — |
+| `image_file` | `string \| object` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `image_crop` | `string` | No | — |
+| `episode_sorting` | `string` | No | — |
+| `owner_name` | `string` | No | — |
+| `author_name` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `episode_description_footer_html` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="image_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="show full type">
+
+```text
+{
+  show_id: string | number,
+  title?: string | null,
+  description?: string | null,
+  author_id?: string | number | null,
+  author?: {
+    user_id: string | number,
+    username?: string | null,
+    fullname?: string | null,
+    description?: string | null,
+    site_url?: string | null,
+    organization_id?: string | number | null,
+    contact_email?: string | null,
+    followers_count?: number | string | null
+  } | null,
+  site_url?: string | null,
+  image_url?: string | null,
+  language?: string | null,
+  visibility?: string | null,
+  category_id?: string | number | null,
+  episodes_count?: number | string | null,
+  last_episode_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

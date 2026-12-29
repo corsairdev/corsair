@@ -1,0 +1,1332 @@
+---
+title: "iCloud Contacts API reference"
+sidebarTitle: "API"
+description: "API reference for iCloud Contacts: every `icloudcontacts.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Get the account owner's name
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudcontacts.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | Yes | — |
+
+
+
+---
+
+## Contacts
+
+### create
+
+`contacts.create`
+
+Add a contact. Needs a name, company, email or phone number. Search first: iCloud does not merge duplicates
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudcontacts.api.contacts.create({
+	firstName: 'Ana',
+	lastName: 'Silva',
+	birthday: '--04-09',
+	phones: [{ phone: '+1 415 555 0100', label: 'mobile' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string \| null` | No | There is no single name field: send firstName and lastName. |
+| `lastName` | `string \| null` | No | — |
+| `middleName` | `string \| null` | No | — |
+| `prefix` | `string \| null` | No | Like Dr. |
+| `suffix` | `string \| null` | No | Like Jr. |
+| `nickname` | `string \| null` | No | — |
+| `company` | `string \| null` | No | With no first or last name, the contact is filed as a company. |
+| `department` | `string \| null` | No | — |
+| `jobTitle` | `string \| null` | No | — |
+| `emails` | `object[]` | No | — |
+| `phones` | `object[]` | No | — |
+| `addresses` | `object[]` | No | — |
+| `urls` | `object[]` | No | — |
+| `relatedNames` | `object[]` | No | — |
+| `dates` | `object[]` | No | — |
+| `birthday` | `string \| null` | No | Like 1990-04-09, or --04-09 when the year is not known. |
+| `note` | `string \| null` | No | — |
+| `uid` | `string` | No | Your own unique id for the contact. Sending the same one twice never makes two contacts. |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  email: string,
+  label?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  phone: string,
+  label?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  poBox?: string | null,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postalCode?: string | null,
+  country?: string | null,
+  label?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="urls full type">
+
+```text
+{
+  url: string,
+  label?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="relatedNames full type">
+
+```text
+{
+  name: string,
+  label?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  date: string,
+  label?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: string,
+  uid: string | null,
+  etag: string | null,
+  name: string,
+  prefix: string | null,
+  firstName: string | null,
+  middleName: string | null,
+  lastName: string | null,
+  suffix: string | null,
+  nickname: string | null,
+  company: string | null,
+  department: string | null,
+  jobTitle: string | null,
+  isCompany: boolean,
+  emails: {
+    email: string,
+    label: string | null
+  }[],
+  phones: {
+    phone: string,
+    label: string | null
+  }[],
+  addresses: {
+    poBox: string | null,
+    street: string | null,
+    city: string | null,
+    state: string | null,
+    postalCode: string | null,
+    country: string | null,
+    label: string | null
+  }[],
+  urls: {
+    url: string,
+    label: string | null
+  }[],
+  relatedNames: {
+    name: string,
+    label: string | null
+  }[],
+  dates: {
+    date: string,
+    label: string | null
+  }[],
+  socialProfiles: {
+    service: string | null,
+    username: string | null,
+    url: string | null
+  }[],
+  birthday: string | null,
+  note: string | null,
+  hasPhoto: boolean,
+  updatedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`contacts.delete`
+
+Delete a contact from iCloud, its groups and all the owner's devices. Send the etag you read with it, so that only that version is deleted
+
+**Risk:** `destructive`
+
+```ts
+await corsair.icloudcontacts.api.contacts.delete({ contactId: '5EE84432-9B5A-47B3.vcf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact id from contacts.search or contacts.list, as it is. |
+| `etag` | `string` | No | The etag you read with it. When it changed since, nothing is saved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `contactId` | `string` | Yes | — |
+| `uid` | `string \| null` | Yes | — |
+| `stillInGroups` | `string[] \| null` | Yes | Ids of groups that could not be read or changed, so they may still count this contact. Take it out with groups.removeContacts and its uid in uids. null: iCloud did not say which groups there are. |
+
+
+
+---
+
+### deletePhoto
+
+`contacts.deletePhoto`
+
+Remove a contact's photo
+
+**Risk:** `destructive`
+
+```ts
+await corsair.icloudcontacts.api.contacts.deletePhoto({ contactId: '5EE84432-9B5A-47B3.vcf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact id from contacts.search or contacts.list, as it is. |
+| `etag` | `string` | No | The etag you read with it. When it changed since, nothing is saved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: string,
+  uid: string | null,
+  etag: string | null,
+  name: string,
+  prefix: string | null,
+  firstName: string | null,
+  middleName: string | null,
+  lastName: string | null,
+  suffix: string | null,
+  nickname: string | null,
+  company: string | null,
+  department: string | null,
+  jobTitle: string | null,
+  isCompany: boolean,
+  emails: {
+    email: string,
+    label: string | null
+  }[],
+  phones: {
+    phone: string,
+    label: string | null
+  }[],
+  addresses: {
+    poBox: string | null,
+    street: string | null,
+    city: string | null,
+    state: string | null,
+    postalCode: string | null,
+    country: string | null,
+    label: string | null
+  }[],
+  urls: {
+    url: string,
+    label: string | null
+  }[],
+  relatedNames: {
+    name: string,
+    label: string | null
+  }[],
+  dates: {
+    date: string,
+    label: string | null
+  }[],
+  socialProfiles: {
+    service: string | null,
+    username: string | null,
+    url: string | null
+  }[],
+  birthday: string | null,
+  note: string | null,
+  hasPhoto: boolean,
+  updatedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### export
+
+`contacts.export`
+
+Get contacts as one .vcf file, to hand to another app. For photos too, ask for 25 contacts at most: with more, the file has none. photosMissing lists whose photo is not in it
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudcontacts.api.contacts.export({
+	contactIds: ['5EE84432-9B5A-47B3.vcf'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactIds` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+| `photosMissing` | `string[]` | Yes | Ids of contacts whose photo is not in the file. |
+
+
+
+---
+
+### get
+
+`contacts.get`
+
+Get one contact
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudcontacts.api.contacts.get({ contactId: '5EE84432-9B5A-47B3.vcf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact id from contacts.search or contacts.list, as it is. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: string,
+  uid: string | null,
+  etag: string | null,
+  name: string,
+  prefix: string | null,
+  firstName: string | null,
+  middleName: string | null,
+  lastName: string | null,
+  suffix: string | null,
+  nickname: string | null,
+  company: string | null,
+  department: string | null,
+  jobTitle: string | null,
+  isCompany: boolean,
+  emails: {
+    email: string,
+    label: string | null
+  }[],
+  phones: {
+    phone: string,
+    label: string | null
+  }[],
+  addresses: {
+    poBox: string | null,
+    street: string | null,
+    city: string | null,
+    state: string | null,
+    postalCode: string | null,
+    country: string | null,
+    label: string | null
+  }[],
+  urls: {
+    url: string,
+    label: string | null
+  }[],
+  relatedNames: {
+    name: string,
+    label: string | null
+  }[],
+  dates: {
+    date: string,
+    label: string | null
+  }[],
+  socialProfiles: {
+    service: string | null,
+    username: string | null,
+    url: string | null
+  }[],
+  birthday: string | null,
+  note: string | null,
+  hasPhoto: boolean,
+  updatedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getPhoto
+
+`contacts.getPhoto`
+
+Get a contact's photo as a file
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudcontacts.api.contacts.getPhoto({ contactId: '5EE84432-9B5A-47B3.vcf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact id from contacts.search or contacts.list, as it is. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### import
+
+`contacts.import`
+
+Add the contacts of a .vcf file. Each becomes a new contact, even when the person is there already. leftOut names what could not come along
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudcontacts.api.contacts.import({ file: 'https://example.com/team.vcf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A .vcf file with one or more contacts: a public URL to it, or &#123;base64, filename&#125;. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imported` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="imported full type">
+
+```text
+{
+  contactId: string,
+  name: string,
+  leftOut: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  name: string,
+  reason: string,
+  contactId: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`contacts.list`
+
+List contacts, all or those in one group, a page at a time. To find someone, use contacts.search
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudcontacts.api.contacts.list({ limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | No | Only the people in this group. |
+| `limit` | `number` | No | Defaults to 100. |
+| `cursor` | `string` | No | nextCursor from the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | null on the last page. |
+| `unreadable` | `string[]` | Yes | Ids of cards that could not be read, so they are not in the result. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id: string,
+  uid: string | null,
+  etag: string | null,
+  name: string,
+  prefix: string | null,
+  firstName: string | null,
+  middleName: string | null,
+  lastName: string | null,
+  suffix: string | null,
+  nickname: string | null,
+  company: string | null,
+  department: string | null,
+  jobTitle: string | null,
+  isCompany: boolean,
+  emails: {
+    email: string,
+    label: string | null
+  }[],
+  phones: {
+    phone: string,
+    label: string | null
+  }[],
+  addresses: {
+    poBox: string | null,
+    street: string | null,
+    city: string | null,
+    state: string | null,
+    postalCode: string | null,
+    country: string | null,
+    label: string | null
+  }[],
+  urls: {
+    url: string,
+    label: string | null
+  }[],
+  relatedNames: {
+    name: string,
+    label: string | null
+  }[],
+  dates: {
+    date: string,
+    label: string | null
+  }[],
+  socialProfiles: {
+    service: string | null,
+    username: string | null,
+    url: string | null
+  }[],
+  birthday: string | null,
+  note: string | null,
+  hasPhoto: boolean,
+  updatedAt: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`contacts.search`
+
+Find contacts by name, email, phone number, company, place or note. Accents, case and phone formats do not matter. A full email finds only who has it. A full phone number also finds one that differs only by a missing country or area code, and three to seven digits match anywhere in a number. Check the name before you write to or call someone
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudcontacts.api.contacts.search({ query: '415 555 0100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | A name, email, phone number, company, place or word from the notes. Every word has to match the start of a word on the card. |
+| `limit` | `number` | No | Defaults to 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | Best match first. |
+| `total` | `number` | Yes | How many matched, beyond limit too. |
+| `unreadable` | `string[]` | Yes | Ids of cards that could not be read, so they are not in the result. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id: string,
+  uid: string | null,
+  etag: string | null,
+  name: string,
+  prefix: string | null,
+  firstName: string | null,
+  middleName: string | null,
+  lastName: string | null,
+  suffix: string | null,
+  nickname: string | null,
+  company: string | null,
+  department: string | null,
+  jobTitle: string | null,
+  isCompany: boolean,
+  emails: {
+    email: string,
+    label: string | null
+  }[],
+  phones: {
+    phone: string,
+    label: string | null
+  }[],
+  addresses: {
+    poBox: string | null,
+    street: string | null,
+    city: string | null,
+    state: string | null,
+    postalCode: string | null,
+    country: string | null,
+    label: string | null
+  }[],
+  urls: {
+    url: string,
+    label: string | null
+  }[],
+  relatedNames: {
+    name: string,
+    label: string | null
+  }[],
+  dates: {
+    date: string,
+    label: string | null
+  }[],
+  socialProfiles: {
+    service: string | null,
+    username: string | null,
+    url: string | null
+  }[],
+  birthday: string | null,
+  note: string | null,
+  hasPhoto: boolean,
+  updatedAt: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`contacts.update`
+
+Change a contact. Only the fields you send change, and null clears one. A list you send, such as phones, replaces the whole list: read the contact first to add to it
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudcontacts.api.contacts.update({ contactId: '5EE84432-9B5A-47B3.vcf', jobTitle: 'Designer', note: 'Met in Lisbon' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact id from contacts.search or contacts.list, as it is. |
+| `etag` | `string` | No | The etag you read with it. When it changed since, nothing is saved. |
+| `firstName` | `string \| null` | No | There is no single name field: send firstName and lastName. |
+| `lastName` | `string \| null` | No | — |
+| `middleName` | `string \| null` | No | — |
+| `prefix` | `string \| null` | No | Like Dr. |
+| `suffix` | `string \| null` | No | Like Jr. |
+| `nickname` | `string \| null` | No | — |
+| `company` | `string \| null` | No | With no first or last name, the contact is filed as a company. |
+| `department` | `string \| null` | No | — |
+| `jobTitle` | `string \| null` | No | — |
+| `emails` | `object[]` | No | All the emails the contact should have. Leave out to keep them, [] to remove them. The same goes for the other lists. |
+| `phones` | `object[]` | No | — |
+| `addresses` | `object[]` | No | — |
+| `urls` | `object[]` | No | — |
+| `relatedNames` | `object[]` | No | — |
+| `dates` | `object[]` | No | — |
+| `birthday` | `string \| null` | No | Like 1990-04-09, or --04-09 when the year is not known. |
+| `note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  email: string,
+  label?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  phone: string,
+  label?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  poBox?: string | null,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postalCode?: string | null,
+  country?: string | null,
+  label?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="urls full type">
+
+```text
+{
+  url: string,
+  label?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="relatedNames full type">
+
+```text
+{
+  name: string,
+  label?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  date: string,
+  label?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: string,
+  uid: string | null,
+  etag: string | null,
+  name: string,
+  prefix: string | null,
+  firstName: string | null,
+  middleName: string | null,
+  lastName: string | null,
+  suffix: string | null,
+  nickname: string | null,
+  company: string | null,
+  department: string | null,
+  jobTitle: string | null,
+  isCompany: boolean,
+  emails: {
+    email: string,
+    label: string | null
+  }[],
+  phones: {
+    phone: string,
+    label: string | null
+  }[],
+  addresses: {
+    poBox: string | null,
+    street: string | null,
+    city: string | null,
+    state: string | null,
+    postalCode: string | null,
+    country: string | null,
+    label: string | null
+  }[],
+  urls: {
+    url: string,
+    label: string | null
+  }[],
+  relatedNames: {
+    name: string,
+    label: string | null
+  }[],
+  dates: {
+    date: string,
+    label: string | null
+  }[],
+  socialProfiles: {
+    service: string | null,
+    username: string | null,
+    url: string | null
+  }[],
+  birthday: string | null,
+  note: string | null,
+  hasPhoto: boolean,
+  updatedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updatePhoto
+
+`contacts.updatePhoto`
+
+Set or replace a contact's photo
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudcontacts.api.contacts.updatePhoto({ contactId: '5EE84432-9B5A-47B3.vcf', photo: 'https://example.com/ana.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact id from contacts.search or contacts.list, as it is. |
+| `etag` | `string` | No | The etag you read with it. When it changed since, nothing is saved. |
+| `photo` | `string \| object` | Yes | A JPEG, PNG or GIF under about 400 KB: a public URL to it, or &#123;base64, filename&#125;. |
+
+<AccordionGroup>
+<Accordion title="photo full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: string,
+  uid: string | null,
+  etag: string | null,
+  name: string,
+  prefix: string | null,
+  firstName: string | null,
+  middleName: string | null,
+  lastName: string | null,
+  suffix: string | null,
+  nickname: string | null,
+  company: string | null,
+  department: string | null,
+  jobTitle: string | null,
+  isCompany: boolean,
+  emails: {
+    email: string,
+    label: string | null
+  }[],
+  phones: {
+    phone: string,
+    label: string | null
+  }[],
+  addresses: {
+    poBox: string | null,
+    street: string | null,
+    city: string | null,
+    state: string | null,
+    postalCode: string | null,
+    country: string | null,
+    label: string | null
+  }[],
+  urls: {
+    url: string,
+    label: string | null
+  }[],
+  relatedNames: {
+    name: string,
+    label: string | null
+  }[],
+  dates: {
+    date: string,
+    label: string | null
+  }[],
+  socialProfiles: {
+    service: string | null,
+    username: string | null,
+    url: string | null
+  }[],
+  birthday: string | null,
+  note: string | null,
+  hasPhoto: boolean,
+  updatedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Groups
+
+### addContacts
+
+`groups.addContacts`
+
+Put contacts in a group
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudcontacts.api.groups.addContacts({
+	groupId: 'B156BCE1-CD3C-4BC2.vcf',
+	contactIds: ['5EE84432-9B5A-47B3.vcf'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Group id from groups.list. |
+| `contactIds` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id: string,
+  etag: string | null,
+  name: string,
+  contactCount: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`groups.create`
+
+Add a contact group, empty or with people in it
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudcontacts.api.groups.create({
+	name: 'Book club',
+	contactIds: ['5EE84432-9B5A-47B3.vcf'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `contactIds` | `string[]` | No | People to start with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id: string,
+  etag: string | null,
+  name: string,
+  contactCount: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`groups.delete`
+
+Delete a contact group. The people in it stay
+
+**Risk:** `destructive`
+
+```ts
+await corsair.icloudcontacts.api.groups.delete({ groupId: 'B156BCE1-CD3C-4BC2.vcf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Group id from groups.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `groupId` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`groups.list`
+
+List the contact groups (Apple also calls them lists) and how many people each has
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudcontacts.api.groups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[]` | Yes | — |
+| `unreadable` | `string[]` | Yes | Ids of cards that could not be read, so they are not in the result. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id: string,
+  etag: string | null,
+  name: string,
+  contactCount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeContacts
+
+`groups.removeContacts`
+
+Take contacts out of a group. The contacts themselves stay. For someone who was deleted, send the uid that contacts.delete returned, in uids
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudcontacts.api.groups.removeContacts({
+	groupId: 'B156BCE1-CD3C-4BC2.vcf',
+	contactIds: ['5EE84432-9B5A-47B3.vcf'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Group id from groups.list. |
+| `contactIds` | `string[]` | No | — |
+| `uids` | `string[]` | No | People to take out by the uid on their card, for a contact that was deleted. contacts.delete returns it, and it is often the id without .vcf. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id: string,
+  etag: string | null,
+  name: string,
+  contactCount: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`groups.update`
+
+Rename a contact group
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudcontacts.api.groups.update({ groupId: 'B156BCE1-CD3C-4BC2.vcf', name: 'Reading group' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Group id from groups.list. |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id: string,
+  etag: string | null,
+  name: string,
+  contactCount: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

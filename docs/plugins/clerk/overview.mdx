@@ -1,0 +1,131 @@
+---
+title: "Clerk plugin"
+sidebarTitle: "Overview"
+description: "Manage Clerk organizations and memberships and audit roles and permissions."
+---
+
+Use **Clerk** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a Clerk secret key for the target instance with Organizations enabled. An existing session token can retain old roles and permissions until it [refreshes](https://clerk.com/docs/guides/sessions/force-token-refresh). Check current membership on the server when a role change or removal must take effect immediately. Deleting an organization also removes its memberships and invitations. See the [Clerk Backend API](https://clerk.com/docs/reference/backend-api).
+In the [Clerk Webhooks dashboard](https://clerk.com/docs/guides/development/webhooks/overview), add the Corsair HTTPS endpoint and subscribe to created, updated and deleted events for organization and organizationMembership. Store the endpoint signing secret including whsec_ using the account’s set_webhook_signature method. Forward the original body with svix-id, svix-timestamp and svix-signature. The receiver enforces a five-minute clock window. Deduplicate retries by svix-id before applying side effects.
+To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+Use a Clerk backend secret key for the intended instance. Restrict access to authorized administrators. This plugin uses the 2026-08-20 Backend API for organization and membership operations. It omits metadata and member contact details. Page through results with limit and offset until you reach total_count.
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 15 typed API operations
+- 6 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/clerk better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/clerk better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/clerk better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/clerk better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { clerk } from '@corsair-dev/clerk';
+
+export const corsair = createCorsair({
+	plugins: [
+		clerk(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `clerk({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'clerk',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List organizations and optionally include member counts**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.clerk.api.organizations.list({ limit: 10, offset: 0, include_members_count: true });
+```
+
+
+**`organizations.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.clerk.api.organizations.create({ name: 'Demo' });
+```
+
+
+See the full list on the [API](/plugins/clerk/api) page.
+
+## Webhooks
+
+This plugin registers **6** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/clerk/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/clerk/api">
+    Every `clerk.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/clerk/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,137 @@
+---
+title: "Heartbeat API: Direct Messages"
+sidebarTitle: "Direct Messages"
+description: "Heartbeat API reference for Direct Messages: 3 `heartbeat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Heartbeat API reference](/plugins/heartbeat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`directMessages.list`
+
+Read the newest 100 messages of a direct chat. Heartbeat only shares chats that include an admin.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.directMessages.list({ chatID: '9e455d01-82d8-41a4-a176-fa4d9462e08b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatID` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  userID?: string | number | null,
+  content?: string | null,
+  images?: (string | null)[] | null,
+  files?: (string | null)[] | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## openChat
+
+`directMessages.openChat`
+
+Open a direct chat between two members and get its ID and link. An existing chat is returned as it is.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.directMessages.openChat({
+	body: { userID1: '9e455d01-82d8-41a4-a176-fa4d9462e08b', userID2: 'e6ccb009-ad46-4b09-a6e9-1412d9ff0601' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  userID1: string,
+  userID2: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatID` | `string \| number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## send
+
+`directMessages.send`
+
+Send a member a direct message from an admin. It comes from the person who made the key unless from names another admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.directMessages.send({
+	body: { text: '<p>Welcome</p>', to: '9e455d01-82d8-41a4-a176-fa4d9462e08b', from: 'e6ccb009-ad46-4b09-a6e9-1412d9ff0601' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string,
+  to: string,
+  from?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

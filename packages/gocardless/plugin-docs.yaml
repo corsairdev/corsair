@@ -1,0 +1,522 @@
+displayName: GoCardless
+description: Manage GoCardless customers, mandates, payments, refunds, instalment schedules and subscriptions.
+category: commerce
+domain: gocardless.com
+connect:
+  check:
+    op: balance.list
+overviewNote: Use an access token for the live or sandbox environment. Pass complete JSON envelopes in body, including data for action requests. Supply
+  a unique Idempotency-Key on POST. For lists, pass after or before from meta.cursors. Store webhook_signing_secret on each account and send the raw body
+  to processWebhook at a tenant-specific URL. Verification uses HMAC-SHA256 of the raw body. Deduplicate deliveries by event ID.
+apiExamples:
+  balance.list:
+    limit: 1
+  bankAccountHolderVerification.create:
+    Idempotency-Key: sample
+    body:
+      bank_account_holder_verifications:
+        links:
+          bank_account: sample
+        type: confirmation_of_payee
+  bankAccountHolderVerification.find:
+    identity: sample
+  bankAuthorisation.find:
+    identity: sample
+  bankDetailsLookup.create:
+    Idempotency-Key: sample
+    body:
+      bank_details_lookups:
+        account_holder_name: sample
+  billingRequestFlow.initialise:
+    identity: sample
+    Idempotency-Key: sample
+  billingRequest.create:
+    Idempotency-Key: sample
+    body:
+      billing_requests:
+        account_information_request:
+          country_code: sample
+          scopes:
+          - account_verification
+  billingRequest.list:
+    limit: 1
+  billingRequest.collectCustomerDetails:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data:
+        customer:
+          company_name: sample
+  billingRequest.collectBankAccount:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data:
+        account_holder_name: sample
+  billingRequest.confirmPayerDetails:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data:
+        payer_requested_dual_signature: true
+  billingRequest.fulfil:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data: {}
+  billingRequest.cancel:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data: {}
+  billingRequest.find:
+    identity: sample
+  billingRequest.notify:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data:
+        notification_type: email
+  billingRequest.fallback:
+    identity: sample
+    Idempotency-Key: sample
+  billingRequest.chooseCurrency:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data:
+        currency: sample
+  billingRequest.selectInstitution:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data:
+        country_code: sample
+        institution: sample
+  billingRequestTemplate.list:
+    limit: 1
+  billingRequestTemplate.create:
+    Idempotency-Key: sample
+    body:
+      billing_request_templates:
+        links:
+          creditor: sample
+  billingRequestTemplate.find:
+    identity: sample
+  billingRequestTemplate.update:
+    identity: sample
+    body:
+      billing_request_templates:
+        mandate_request_constraints:
+          end_date: sample
+  billingRequestWithAction.createWithActions:
+    Idempotency-Key: sample
+    body:
+      billing_request_with_actions:
+        actions:
+          bank_authorisation_redirect_uri: sample
+  block.create:
+    Idempotency-Key: sample
+    body:
+      blocks:
+        active: true
+  block.list:
+    limit: 1
+  block.find:
+    identity: sample
+  block.disable:
+    identity: sample
+    Idempotency-Key: sample
+  block.enable:
+    identity: sample
+    Idempotency-Key: sample
+  block.block_by_ref:
+    Idempotency-Key: sample
+    body:
+      data:
+        active: true
+  creditorBankAccount.create:
+    Idempotency-Key: sample
+    body:
+      creditor_bank_accounts:
+        account_holder_name: sample
+        links:
+          creditor: sample
+  creditorBankAccount.list:
+    limit: 1
+  creditorBankAccount.find:
+    identity: sample
+  creditorBankAccount.disable:
+    identity: sample
+    Idempotency-Key: sample
+  creditor.create:
+    Idempotency-Key: sample
+    body:
+      creditors:
+        country_code: sample
+        creditor_type: company
+        name: sample
+  creditor.list:
+    limit: 1
+  creditor.find:
+    identity: sample
+  creditor.update:
+    identity: sample
+    body:
+      creditors:
+        address_line1: sample
+  currencyExchangeRate.list:
+    limit: 1
+  customerBankAccount.create:
+    Idempotency-Key: sample
+    body:
+      customer_bank_accounts:
+        links:
+          customer: sample
+  customerBankAccount.list:
+    limit: 1
+  customerBankAccount.find:
+    identity: sample
+  customerBankAccount.update:
+    identity: sample
+    body:
+      customer_bank_accounts: {}
+  customerBankAccount.disable:
+    identity: sample
+    Idempotency-Key: sample
+  customerNotification.handle:
+    identity: sample
+    Idempotency-Key: sample
+  customer.create:
+    Idempotency-Key: sample
+    body:
+      customers:
+        address_line1: sample
+  customer.list:
+    limit: 1
+  customer.find:
+    identity: sample
+  customer.update:
+    identity: sample
+    body:
+      customers:
+        address_line1: sample
+  customer.remove:
+    identity: sample
+  customer.submitDateOfBirth:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data:
+        date_of_birth: sample
+  event.list:
+    limit: 1
+  event.find:
+    identity: sample
+  fundsAvailability.check:
+    identity: sample
+  instalmentSchedule.createWithDates:
+    Idempotency-Key: sample
+    body:
+      instalment_schedules:
+        currency: AUD
+        instalments:
+        - amount: 1
+          charge_date: sample
+        links:
+          mandate: sample
+        name: sample
+        total_amount: 1
+  instalmentSchedule.createWithSchedule:
+    Idempotency-Key: sample
+    body:
+      instalment_schedules:
+        currency: AUD
+        instalments:
+          amounts:
+          - 1
+          interval: 1
+          interval_unit: weekly
+        links:
+          mandate: sample
+        name: sample
+        total_amount: 1
+  instalmentSchedule.list:
+    limit: 1
+  instalmentSchedule.find:
+    identity: sample
+  instalmentSchedule.update:
+    identity: sample
+    body:
+      instalment_schedules: {}
+  instalmentSchedule.cancel:
+    identity: sample
+    Idempotency-Key: sample
+  institution.list: {}
+  institution.list_for_billing_request:
+    identity: sample
+  mandateImportEntry.create:
+    Idempotency-Key: sample
+    body:
+      mandate_import_entries:
+        bank_account:
+          account_holder_name: sample
+        customer:
+          address_line1: sample
+        links:
+          mandate_import: sample
+  mandateImportEntry.list:
+    limit: 1
+  mandateImport.create:
+    Idempotency-Key: sample
+    body:
+      mandate_imports:
+        scheme: ach
+  mandateImport.find:
+    identity: sample
+  mandateImport.submit:
+    identity: sample
+    Idempotency-Key: sample
+  mandateImport.cancel:
+    identity: sample
+    Idempotency-Key: sample
+  mandate.create:
+    Idempotency-Key: sample
+    body:
+      mandates:
+        links:
+          customer_bank_account: sample
+  mandate.list:
+    limit: 1
+  mandate.find:
+    identity: sample
+  mandate.update:
+    identity: sample
+    body:
+      mandates: {}
+  mandate.cancel:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data: {}
+  mandate.reinstate:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data: {}
+  negativeBalanceLimit.list:
+    limit: 1
+  outboundPaymentImportEntry.list:
+    limit: 1
+  outboundPaymentImport.list:
+    limit: 1
+  outboundPaymentImport.find:
+    identity: sample
+  outboundPayment.create:
+    Idempotency-Key: sample
+    body:
+      outbound_payments:
+        amount: 1
+        links:
+          recipient_bank_account: sample
+        scheme: faster_payments
+  outboundPayment.list:
+    limit: 1
+  outboundPayment.withdraw:
+    Idempotency-Key: sample
+    body:
+      data:
+        amount: 1
+        scheme: faster_payments
+  outboundPayment.cancel:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data: {}
+  outboundPayment.approve:
+    identity: sample
+    Idempotency-Key: sample
+  outboundPayment.find:
+    identity: sample
+  outboundPayment.update:
+    identity: sample
+    body:
+      outbound_payments: {}
+  outboundPayment.stats: {}
+  payerAuthorisation.find:
+    identity: sample
+  payerAuthorisation.update:
+    identity: sample
+    body:
+      payer_authorisations:
+        bank_account:
+          account_holder_name: sample
+        customer:
+          address_line1: sample
+        mandate:
+          payer_ip_address: sample
+  payerAuthorisation.create:
+    Idempotency-Key: sample
+    body:
+      payer_authorisations:
+        bank_account:
+          account_holder_name: sample
+        customer:
+          address_line1: sample
+        mandate:
+          payer_ip_address: sample
+  payerAuthorisation.submit:
+    identity: sample
+    Idempotency-Key: sample
+  payerAuthorisation.confirm:
+    identity: sample
+    Idempotency-Key: sample
+  paymentAccount.find:
+    identity: sample
+  paymentAccount.list:
+    limit: 1
+  paymentAccountTransaction.find:
+    identity: sample
+  paymentAccountTransaction.list:
+    identity: sample
+    limit: 1
+  payment.create:
+    Idempotency-Key: sample
+    body:
+      payments:
+        amount: 1
+        currency: AUD
+        links:
+          mandate: sample
+  payment.list:
+    limit: 1
+  payment.find:
+    identity: sample
+  payment.update:
+    identity: sample
+    body:
+      payments:
+        retry_if_possible: true
+  payment.cancel:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data: {}
+  payment.retry:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data:
+        charge_date: sample
+  payoutItem.list:
+    limit: 1
+  payout.list:
+    limit: 1
+  payout.find:
+    identity: sample
+  payout.update:
+    identity: sample
+    body:
+      payouts: {}
+  redirectFlow.find:
+    identity: sample
+  redirectFlow.complete:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data:
+        session_token: sample
+  refund.create:
+    Idempotency-Key: sample
+    body:
+      refunds:
+        amount: 1
+        links:
+          mandate: sample
+  refund.list:
+    limit: 1
+  refund.find:
+    identity: sample
+  refund.update:
+    identity: sample
+    body:
+      refunds: {}
+  schemeIdentifier.create:
+    Idempotency-Key: sample
+    body:
+      scheme_identifiers:
+        name: sample
+        scheme: ach
+  schemeIdentifier.list:
+    limit: 1
+  schemeIdentifier.find:
+    identity: sample
+  subscription.create:
+    Idempotency-Key: sample
+    body:
+      subscriptions:
+        amount: 1
+        currency: sample
+        interval_unit: weekly
+        links:
+          mandate: sample
+  subscription.list:
+    limit: 1
+  subscription.find:
+    identity: sample
+  subscription.update:
+    identity: sample
+    body:
+      subscriptions:
+        amount: 1
+  subscription.pause:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data:
+        pause_cycles: 1
+  subscription.resume:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data: {}
+  subscription.cancel:
+    identity: sample
+    Idempotency-Key: sample
+    body:
+      data: {}
+  taxRate.list:
+    limit: 1
+  taxRate.find:
+    identity: sample
+  transferredMandate.transferredMandates:
+    identity: sample
+  verificationDetail.create:
+    Idempotency-Key: sample
+    body:
+      verification_details:
+        address_line1: sample
+        city: sample
+        company_number: sample
+        description: sample
+        directors:
+        - city: sample
+          country_code: sample
+          date_of_birth: sample
+          family_name: sample
+          given_name: sample
+          postal_code: sample
+          street: sample
+        links:
+          creditor: sample
+        name: sample
+        postal_code: sample
+  verificationDetail.list:
+    limit: 1
+  webhook.list:
+    limit: 1
+  webhook.find:
+    identity: sample
+  webhook.retry:
+    identity: sample
+    Idempotency-Key: sample

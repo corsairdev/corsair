@@ -1,0 +1,1087 @@
+---
+title: "TeamViewer API reference"
+sidebarTitle: "API"
+description: "API reference for the TeamViewer plugin in Corsair: every `teamviewer.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### ping
+
+`account.ping`
+
+Check whether TeamViewer accepts the connected account token.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.account.ping({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  token_valid?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Company
+
+### get
+
+`company.get`
+
+Read the company record associated with the current TeamViewer account.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.company.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  companyId?: number | null,
+  companyName?: string | null,
+  createdAt?: {
+    _underlyingValue?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Contact Groups
+
+### get
+
+`contactGroups.get`
+
+Read one group in the legacy Computers & Contacts address book.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.contactGroups.get({ id: 'g12345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | GroupId of group |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null,
+  permissions?: string | null,
+  policy_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`contactGroups.list`
+
+List groups in the legacy Computers & Contacts address book, optionally filtered by name and sharing state.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.contactGroups.list({ name: 'TV_test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name of the group |
+| `shared` | `boolean` | No | Is group shared or not |
+| `shouldMatchFullName` | `boolean` | No | Is name should match completely or not |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  groups?: {
+    id?: string | null,
+    name?: string | null,
+    permissions?: string | null,
+    policy_id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Custom Field Definitions
+
+### create
+
+`customFieldDefinitions.create`
+
+Create a text field definition for devices in the current company.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamviewer.api.customFieldDefinitions.create({ fieldKey: 'Asset Tag', description: 'Asset inventory label' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldKey` | `string` | Yes | The name (key) of the custom field. Required. |
+| `description` | `string` | No | The optional description of the custom field. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  fieldKeyId?: string | null,
+  fieldKey?: string | null,
+  fieldType?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`customFieldDefinitions.delete`
+
+Remove a company device custom field definition and its stored values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamviewer.api.customFieldDefinitions.delete({ id: '00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the custom field definition. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### list
+
+`customFieldDefinitions.list`
+
+List the company definitions for managed-device custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.customFieldDefinitions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  currentPaginationToken?: string | null,
+  nextPaginationToken?: string | null,
+  resources?: {
+    fieldKeyId?: string | null,
+    fieldKey?: string | null,
+    fieldType?: string | null,
+    description?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`customFieldDefinitions.update`
+
+Change the label and description of a device custom field definition.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamviewer.api.customFieldDefinitions.update({ id: '00000000-0000-0000-0000-000000000000', fieldKey: 'Asset Tag', description: 'Asset inventory label' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the custom field definition. |
+| `fieldKey` | `string` | Yes | The name (key) of the custom field. Required. |
+| `description` | `string` | No | The optional description of the custom field. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  fieldKeyId?: string | null,
+  fieldKey?: string | null,
+  fieldType?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Inventory
+
+### getHardware
+
+`inventory.getHardware`
+
+Read the hardware inventory for an enrolled monitoring device.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.inventory.getHardware({ deviceId: 123456789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  teamviewer_id?: number | string | null,
+  device_name?: string | null,
+  group_name?: string | null,
+  items?: {
+    name?: string | null,
+    type?: number | null,
+    details?: string | null,
+    manufacturer?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getSoftware
+
+`inventory.getSoftware`
+
+Read the software and security-update inventory for an enrolled monitoring device.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.inventory.getSoftware({ deviceId: 123456789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  teamviewer_id?: number | string | null,
+  device_name?: string | null,
+  group_name?: string | null,
+  items?: {
+    Id?: string | null,
+    type?: number | null,
+    name?: string | null,
+    version?: string | null,
+    modified_date?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Managed Devices
+
+### get
+
+`managedDevices.get`
+
+Read the inventory and online status for one managed device by its management ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.managedDevices.get({ id: '00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The management ID of the device. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  teamviewerPolicyId?: string | null,
+  inheritedPolicyGroupId?: string | null,
+  teamViewerVersion?: string | null,
+  id?: string | null,
+  teamviewerId?: number | string | null,
+  name?: string | null,
+  isOnline?: boolean | null,
+  last_seen?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`managedDevices.list`
+
+List devices directly managed by the connected account. Return nextPaginationToken when another page is available.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.managedDevices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paginationToken` | `string` | No | Used for pagination. To fetch the next batch of result items, provide the value received as "nextPaginationToken" from the previous call. Will fetch the first page if not given. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  currentPaginationToken?: string | null,
+  nextPaginationToken?: string | null,
+  resources?: {
+    id?: string | null,
+    teamviewerId?: number | string | null,
+    name?: string | null,
+    isOnline?: boolean | null,
+    last_seen?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listCompany
+
+`managedDevices.listCompany`
+
+List company-managed devices one page at a time. Use nextPaginationToken to fetch another page.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.managedDevices.listCompany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paginationToken` | `string` | No | Used for pagination. To fetch the next page of result items, provide the value received as "nextPaginationToken" from the previous call. Will fetch the first page if not given. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  currentPaginationToken?: string | null,
+  nextPaginationToken?: string | null,
+  resources?: {
+    id?: string | null,
+    teamviewerId?: number | string | null,
+    name?: string | null,
+    isOnline?: boolean | null,
+    last_seen?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listGroups
+
+`managedDevices.listGroups`
+
+List managed groups a device belongs to, with the next page cursor when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.managedDevices.listGroups({ id: '00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The management ID of the device. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  currentPaginationToken?: string | null,
+  nextPaginationToken?: string | null,
+  resources?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateDescription
+
+`managedDevices.updateDescription`
+
+Change the inventory description on a single managed device.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamviewer.api.managedDevices.updateDescription({ id: '00000000-0000-0000-0000-000000000000', deviceDescription: 'TV_test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The management ID of the device. |
+| `deviceDescription` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+## Managed Groups
+
+### create
+
+`managedGroups.create`
+
+Create a managed group and add the current account as its administrator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamviewer.api.managedGroups.create({ name: 'TV_test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the managed group to create. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`managedGroups.delete`
+
+Remove a managed group. Its devices leave the group when they next come online.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamviewer.api.managedGroups.delete({ id: '00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The managed group ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+### get
+
+`managedGroups.get`
+
+Read the name and ID of one managed group by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.managedGroups.get({ id: '00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The managed group ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`managedGroups.list`
+
+List managed groups for the current account. Pass nextPaginationToken back as paginationToken for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.managedGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paginationToken` | `string` | No | Used for pagination. To fetch the next batch of result items, provide the value received as "nextPaginationToken" from the previous call. Will fetch the first page if not given. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  currentPaginationToken?: string | null,
+  nextPaginationToken?: string | null,
+  resources?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listCompany
+
+`managedGroups.listCompany`
+
+List the managed groups for the current company. Use nextPaginationToken to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.managedGroups.listCompany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paginationToken` | `string` | No | Used for pagination. To fetch the next batch of result items, provide the value received as "nextPaginationToken" from the previous call. Will fetch the first page if not given. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  currentPaginationToken?: string | null,
+  nextPaginationToken?: string | null,
+  resources?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listDevices
+
+`managedGroups.listDevices`
+
+List devices in a managed group, continuing with nextPaginationToken when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.managedGroups.listDevices({ id: '00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The managed group ID. |
+| `paginationToken` | `string` | No | Used for pagination. To fetch the next batch of result items, provide the value received as "nextPaginationToken" from the previous call. Will fetch the first page if not given. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  currentPaginationToken?: string | null,
+  nextPaginationToken?: string | null,
+  resources?: {
+    id?: string | null,
+    teamviewerId?: number | string | null,
+    name?: string | null,
+    isOnline?: boolean | null,
+    last_seen?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listPendingDevices
+
+`managedGroups.listPendingDevices`
+
+List devices awaiting a managed group change, with a cursor for additional pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.managedGroups.listPendingDevices({ id: '00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The managed group ID. |
+| `paginationToken` | `string` | No | Used for pagination. To fetch the next batch of result items, provide the value received as "nextPaginationToken" from the previous call. Will fetch the first page if not given. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  currentPaginationToken?: string | null,
+  nextPaginationToken?: string | null,
+  resources?: {
+    pendingOperation?: number | null,
+    id?: string | null,
+    teamviewerId?: number | string | null,
+    name?: string | null,
+    isOnline?: boolean | null,
+    last_seen?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### rename
+
+`managedGroups.rename`
+
+Change the managed group alias and return its updated record.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamviewer.api.managedGroups.rename({ id: '00000000-0000-0000-0000-000000000000', name: 'TV_test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The managed group ID. |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## User Groups
+
+### get
+
+`userGroups.get`
+
+Read the name and default license reference for a company user group.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.userGroups.get({ groupId: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: number | string | null,
+  name?: string | null,
+  creationSourceType?: number | null,
+  defaultTeamViewerLicenseId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`userGroups.list`
+
+List company user groups, with a continuation token for subsequent pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamviewer.api.userGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paginationToken` | `string` | No | Used for pagination. To fetch the next batch of result items, provide the value received as "nextPaginationToken" from the previous call. Will fetch the first page if not given. |
+| `limit` | `number` | No | Optionally limit the number of items returned per page. If not given, the default page size is used. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  currentPaginationToken?: string | null,
+  nextPaginationToken?: string | null,
+  resources?: {
+    id?: number | string | null,
+    name?: string | null,
+    creationSourceType?: number | null,
+    defaultTeamViewerLicenseId?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

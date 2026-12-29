@@ -1,0 +1,78 @@
+---
+title: "Pi-hole API: Logs"
+sidebarTitle: "Logs"
+description: "Pi-hole API reference for Logs: 2 `pihole.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pi-hole API reference](/plugins/pihole/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## flush
+
+`logs.flush`
+
+Empties the DNS log and deletes the queries of the last 24 hours, also from the long-term database. Before FTL 6.8 it deletes every stored query.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pihole.api.logs.flush({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+
+## read
+
+`logs.read`
+
+Reads the newest lines of a log: the DNS server, FTL or the web server. The log of the DNS server holds every query with the device that asked, so treat it as personal data.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.logs.read({ log: 'dnsmasq' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `log` | `dnsmasq \| ftl \| webserver` | Yes | Which log |
+| `nextID` | `number` | No | Only lines since then, the nextID of the reply before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `log` | `object[] \| null` | No | — |
+| `nextID` | `number \| string \| null` | No | — |
+| `pid` | `number \| string \| null` | No | — |
+| `file` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="log full type">
+
+```text
+{
+  timestamp?: string | number | null,
+  message?: string | number | null,
+  prio?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

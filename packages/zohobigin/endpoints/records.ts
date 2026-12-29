@@ -10,7 +10,7 @@ export const addRecords: ZohoBiginEndpoints['addRecords'] = async (
 	const { module, data, trigger } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['addRecords']
-	>(`${module}`, ctx.key, {
+	>(`${module}`, ctx, {
 		method: 'POST',
 		body: { data, trigger },
 	});
@@ -31,7 +31,7 @@ export const getRecords: ZohoBiginEndpoints['getRecords'] = async (
 	const { module, ...query } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['getRecords']
-	>(`${module}`, ctx.key, {
+	>(`${module}`, ctx, {
 		method: 'GET',
 		query: query as Record<string, string | number | boolean | undefined>,
 	});
@@ -52,7 +52,7 @@ export const getRecord: ZohoBiginEndpoints['getRecord'] = async (
 	const { module, id } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['getRecord']
-	>(`${module}/${id}`, ctx.key, { method: 'GET' });
+	>(`${module}/${id}`, ctx, { method: 'GET' });
 
 	await logEventFromContext(
 		ctx,
@@ -70,7 +70,7 @@ export const updateRecord: ZohoBiginEndpoints['updateRecord'] = async (
 	const { module, id, data } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['updateRecord']
-	>(`${module}/${id}`, ctx.key, {
+	>(`${module}/${id}`, ctx, {
 		method: 'PUT',
 		body: { data: [data] },
 	});
@@ -91,7 +91,7 @@ export const updateRecords: ZohoBiginEndpoints['updateRecords'] = async (
 	const { module, data } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['updateRecords']
-	>(`${module}`, ctx.key, {
+	>(`${module}`, ctx, {
 		method: 'PUT',
 		body: { data },
 	});
@@ -112,7 +112,7 @@ export const deleteRecord: ZohoBiginEndpoints['deleteRecord'] = async (
 	const { module, id } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['deleteRecord']
-	>(`${module}/${id}`, ctx.key, { method: 'DELETE' });
+	>(`${module}/${id}`, ctx, { method: 'DELETE' });
 
 	await logEventFromContext(
 		ctx,
@@ -130,7 +130,7 @@ export const deleteRecords: ZohoBiginEndpoints['deleteRecords'] = async (
 	const { module, ids } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['deleteRecords']
-	>(`${module}`, ctx.key, {
+	>(`${module}`, ctx, {
 		method: 'DELETE',
 		query: { ids: ids.join(',') },
 	});
@@ -149,7 +149,7 @@ export const deleteRecordPhoto: ZohoBiginEndpoints['deleteRecordPhoto'] =
 		const { module, id } = input;
 		const response = await makeZohoBiginRequest<
 			ZohoBiginEndpointOutputs['deleteRecordPhoto']
-		>(`${module}/${id}/photo`, ctx.key, { method: 'DELETE' });
+		>(`${module}/${id}/photo`, ctx, { method: 'DELETE' });
 
 		await logEventFromContext(
 			ctx,
@@ -165,7 +165,7 @@ export const downloadRecordPhoto: ZohoBiginEndpoints['downloadRecordPhoto'] =
 		const { module, id } = input;
 		const response = await makeZohoBiginRequest<
 			ZohoBiginEndpointOutputs['downloadRecordPhoto']
-		>(`${module}/${id}/photo`, ctx.key, { method: 'GET' });
+		>(`${module}/${id}/photo`, ctx, { method: 'GET' });
 
 		await logEventFromContext(
 			ctx,
@@ -181,7 +181,7 @@ export const getDeletedRecords: ZohoBiginEndpoints['getDeletedRecords'] =
 		const { module, type, page, per_page } = input;
 		const response = await makeZohoBiginRequest<
 			ZohoBiginEndpointOutputs['getDeletedRecords']
-		>(`${module}/deleted`, ctx.key, {
+		>(`${module}/deleted`, ctx, {
 			method: 'GET',
 			query: {
 				type,
@@ -206,7 +206,7 @@ export const getRecordsCount: ZohoBiginEndpoints['getRecordsCount'] = async (
 	const { module, cvid } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['getRecordsCount']
-	>(`${module}/actions/count`, ctx.key, {
+	>(`${module}/actions/count`, ctx, {
 		method: 'GET',
 		query: cvid ? { cvid } : undefined,
 	});
@@ -227,7 +227,7 @@ export const searchRecords: ZohoBiginEndpoints['searchRecords'] = async (
 	const { module, ...params } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['searchRecords']
-	>(`${module}/search`, ctx.key, {
+	>(`${module}/search`, ctx, {
 		method: 'GET',
 		query: params as Record<string, string | number | boolean | undefined>,
 	});
@@ -246,7 +246,7 @@ export const getRelatedRecords: ZohoBiginEndpoints['getRelatedRecords'] =
 		const { module, recordId, relatedList, page, per_page, fields } = input;
 		const response = await makeZohoBiginRequest<
 			ZohoBiginEndpointOutputs['getRelatedRecords']
-		>(`${module}/${recordId}/${relatedList}`, ctx.key, {
+		>(`${module}/${recordId}/${relatedList}`, ctx, {
 			method: 'GET',
 			query: { page, per_page, fields },
 		});
@@ -264,7 +264,7 @@ export const getTeamPipelineRecords: ZohoBiginEndpoints['getTeamPipelineRecords'
 	async (ctx, input) => {
 		const response = await makeZohoBiginRequest<
 			ZohoBiginEndpointOutputs['getTeamPipelineRecords']
-		>('Pipelines', ctx.key, {
+		>('Pipelines', ctx, {
 			method: 'GET',
 			query: input as Record<string, string | number | boolean | undefined>,
 		});
@@ -285,9 +285,9 @@ export const upsertRecords: ZohoBiginEndpoints['upsertRecords'] = async (
 	const { module, data, duplicate_check_fields } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['upsertRecords']
-	>(`${module}/upsert`, ctx.key, {
+	>(`${module}/upsert`, ctx, {
 		method: 'POST',
-		baseUrl: 'https://www.zohoapis.com/bigin/v2',
+		api: 'v2',
 		body: {
 			data,
 			...(duplicate_check_fields ? { duplicate_check_fields } : {}),
@@ -308,7 +308,7 @@ export const updateRelatedRecords: ZohoBiginEndpoints['updateRelatedRecords'] =
 		const { module, recordId, relatedList, data } = input;
 		const response = await makeZohoBiginRequest<
 			ZohoBiginEndpointOutputs['updateRelatedRecords']
-		>(`${module}/${recordId}/${relatedList}`, ctx.key, {
+		>(`${module}/${recordId}/${relatedList}`, ctx, {
 			method: 'PUT',
 			body: { data },
 		});
@@ -327,7 +327,7 @@ export const uploadRecordPhoto: ZohoBiginEndpoints['uploadRecordPhoto'] =
 		const { module, id, file } = input;
 		const response = await makeZohoBiginRequest<
 			ZohoBiginEndpointOutputs['uploadRecordPhoto']
-		>(`${module}/${id}/photo`, ctx.key, {
+		>(`${module}/${id}/photo`, ctx, {
 			method: 'POST',
 			formData: { file },
 		});

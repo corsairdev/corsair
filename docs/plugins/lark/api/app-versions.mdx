@@ -1,0 +1,396 @@
+---
+title: "Lark API: App Versions"
+sidebarTitle: "App Versions"
+description: "Lark API reference for App Versions: 4 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`appVersions.get`
+
+Get App Version Information. Obtains the version information of an app based on app_id and version_id. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `application:application:self_manage`, `application:application.app_version:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.appVersions.get({ app_id: 'cli_9f3ca975326b501b', version_id: 'oav_d317f090b7258ad0372aa53963cda70d', lang: 'zh_cn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | App's app_id. To query the version information of other apps, you must request the Obtain app version information scope. To only query the version information of this app, enter "me" or the app_id. |
+| `version_id` | `string` | Yes | ID that uniquely identifies the app version |
+| `lang` | `zh_cn \| en_us \| ja_jp` | Yes | Language of app information Values: `zh_cn`: Chinese; `en_us`: English; `ja_jp`: Japanese |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_version` | `object \| null` | No | App version information |
+
+<AccordionGroup>
+<Accordion title="app_version full type">
+
+```text
+{
+  app_id?: string | null,
+  version?: string | null,
+  version_id?: string | null,
+  app_name?: string | null,
+  avatar_url?: string | null,
+  description?: string | null,
+  scopes?: {
+    scope?: string | null,
+    description?: string | null,
+    level?: number | null
+  }[] | null,
+  back_home_url?: string | null,
+  i18n?: {
+    i18n_key?: string | null,
+    name?: string | null,
+    description?: string | null,
+    help_use?: string | null
+  }[] | null,
+  common_categories?: string[] | null,
+  events?: string[] | null,
+  status?: number | null,
+  create_time?: string | null,
+  publish_time?: string | null,
+  ability?: {
+    gadget?: {
+      enable_pc_mode?: number | null,
+      schema_urls?: string[] | null,
+      pc_use_mobile_pkg?: boolean | null,
+      pc_version?: string | null,
+      mobile_version?: string | null,
+      mobile_min_lark_version?: string | null,
+      pc_min_lark_version?: string | null
+    } | null,
+    web_app?: {
+      pc_url?: string | null,
+      mobile_url?: string | null
+    } | null,
+    bot?: {
+      card_request_url?: string | null
+    } | null,
+    workplace_widgets?: {
+      min_lark_version?: string | null
+    }[] | null,
+    navigate?: {
+      pc?: {
+        version?: string | null,
+        image_url?: string | null,
+        hover_image_url?: string | null
+      } | null,
+      mobile?: {
+        version?: string | null,
+        image_url?: string | null,
+        hover_image_url?: string | null
+      } | null
+    } | null,
+    cloud_doc?: {
+      space_url?: string | null,
+      i18n?: {
+        i18n_key?: string | null,
+        name?: string | null,
+        read_description?: string | null,
+        write_description?: string | null
+      }[] | null,
+      icon_url?: string | null,
+      mode?: number | null
+    } | null,
+    docs_blocks?: {
+      block_type_id?: string | null,
+      i18n?: {
+        i18n_key?: string | null,
+        name?: string | null
+      }[] | null,
+      mobile_icon_url?: string | null,
+      pc_icon_url?: string | null
+    }[] | null,
+    message_action?: {
+      pc_app_link?: string | null,
+      mobile_app_link?: string | null,
+      i18n?: {
+        i18n_key?: string | null,
+        name?: string | null
+      }[] | null
+    } | null,
+    plus_menu?: {
+      pc_app_link?: string | null,
+      mobile_app_link?: string | null
+    } | null
+  } | null,
+  remark?: {
+    remark?: string | null,
+    update_remark?: string | null,
+    visibility?: {
+      is_all?: boolean | null,
+      visible_list?: {
+        open_ids?: string[] | null,
+        department_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null,
+      invisible_list?: {
+        open_ids?: string[] | null,
+        department_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContactsRangeSuggestion
+
+`appVersions.getContactsRangeSuggestion`
+
+Get the Range of Contacts Data to Access in an App's Version Release Request. Obtains the version contact range suggest information of an app based on app_id and version_id. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `application:application:self_manage`, `application:application.app_version:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.appVersions.getContactsRangeSuggestion({ app_id: 'cli_9f3ca975326b501b', version_id: 'oav_d317f090b7258ad0372aa53963cda70d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_id_type` | `department_id \| open_department_id` | No | Type of the returned department ID Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `app_id` | `string` | Yes | App's app_id, get it fromDeveloper Console &gt; Credentials & Basic Info. To query the version information of other apps, you must request theapplication:application.app_version:readonly scope. To only query the version information of this app, enter "me" or the app_id. |
+| `version_id` | `string` | Yes | ID that uniquely identifies the app version, get it fromObtain app version list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts_range` | `object \| null` | No | App version contacts range suggest information. If the developer modifies the permission scope of the contact when submitting this version, the application permission scope of the contact will be returned. It does not represent the scope of contact permissions that will take effect in the final application. Empty if not modified. [If the permission range of the contact is consistent with the available range of the application, and the last configuration is also the same, it is considered that there is no change. ] |
+
+<AccordionGroup>
+<Accordion title="contacts_range full type">
+
+```text
+{
+  contacts_scope_type?: string | null,
+  visible_list?: {
+    open_ids?: string[] | null,
+    department_ids?: string[] | null,
+    group_ids?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`appVersions.list`
+
+Obtain App Version List. Obtains the version list of an app based on app_id. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `application:application:self_manage`, `application:application.app_version:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.appVersions.list({ app_id: 'cli_9b445f5258795107', lang: 'zh_cn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | App's app_id. To query the version information of other apps, you must request the Obtain app version information scope. To only query the version information of this app, enter "me" or the app_id. |
+| `lang` | `zh_cn \| en_us \| ja_jp` | Yes | Language of app information Values: `zh_cn`: Chinese; `en_us`: English; `ja_jp`: Japanese |
+| `page_size` | `number` | No | Page size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `order` | `number` | No | 0：Sort by creation time from large to small. 1：Sort by creation time from small to large |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | App version list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  app_id?: string | null,
+  version?: string | null,
+  version_id?: string | null,
+  app_name?: string | null,
+  avatar_url?: string | null,
+  description?: string | null,
+  scopes?: {
+    scope?: string | null,
+    description?: string | null,
+    level?: number | null
+  }[] | null,
+  back_home_url?: string | null,
+  i18n?: {
+    i18n_key?: string | null,
+    name?: string | null,
+    description?: string | null,
+    help_use?: string | null
+  }[] | null,
+  common_categories?: string[] | null,
+  events?: string[] | null,
+  status?: number | null,
+  create_time?: string | null,
+  publish_time?: string | null,
+  ability?: {
+    gadget?: {
+      enable_pc_mode?: number | null,
+      schema_urls?: string[] | null,
+      pc_use_mobile_pkg?: boolean | null,
+      pc_version?: string | null,
+      mobile_version?: string | null,
+      mobile_min_lark_version?: string | null,
+      pc_min_lark_version?: string | null
+    } | null,
+    web_app?: {
+      pc_url?: string | null,
+      mobile_url?: string | null
+    } | null,
+    bot?: {
+      card_request_url?: string | null
+    } | null,
+    workplace_widgets?: {
+      min_lark_version?: string | null
+    }[] | null,
+    navigate?: {
+      pc?: {
+        version?: string | null,
+        image_url?: string | null,
+        hover_image_url?: string | null
+      } | null,
+      mobile?: {
+        version?: string | null,
+        image_url?: string | null,
+        hover_image_url?: string | null
+      } | null
+    } | null,
+    cloud_doc?: {
+      space_url?: string | null,
+      i18n?: {
+        i18n_key?: string | null,
+        name?: string | null,
+        read_description?: string | null,
+        write_description?: string | null
+      }[] | null,
+      icon_url?: string | null,
+      mode?: number | null
+    } | null,
+    docs_blocks?: {
+      block_type_id?: string | null,
+      i18n?: {
+        i18n_key?: string | null,
+        name?: string | null
+      }[] | null,
+      mobile_icon_url?: string | null,
+      pc_icon_url?: string | null
+    }[] | null,
+    message_action?: {
+      pc_app_link?: string | null,
+      mobile_app_link?: string | null,
+      i18n?: {
+        i18n_key?: string | null,
+        name?: string | null
+      }[] | null
+    } | null,
+    plus_menu?: {
+      pc_app_link?: string | null,
+      mobile_app_link?: string | null
+    } | null
+  } | null,
+  remark?: {
+    remark?: string | null,
+    update_remark?: string | null,
+    visibility?: {
+      is_all?: boolean | null,
+      visible_list?: {
+        open_ids?: string[] | null,
+        department_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null,
+      invisible_list?: {
+        open_ids?: string[] | null,
+        department_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`appVersions.update`
+
+Update version information. It approves or rejects the app version, which reaches everyone it is visible to. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `application:application.app_version`, `contact:user.employee_id:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.appVersions.update({
+	app_id: 'cli_9f3ca975326b501b',
+	version_id: 'oav_d317f090b7258ad0372aa53963cda70d',
+	user_id_type: 'open_id',
+	operator_id: 'ou_4065981088f8ef67a504ba8bd6b24d85',
+	status: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | App ID |
+| `version_id` | `string` | Yes | ID that uniquely identifies the app version |
+| `user_id_type` | `string` | Yes | User ID categories - `open_id`: user's open id - `union_id`: user's union id - `user_id`: user's user id When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly |
+| `operator_id` | `string` | Yes | Operator's open_id |
+| `reject_reason` | `string` | No | This field is required when you want to change the version status to "Rejected". |
+| `status` | `number` | No | Version status - `0`: Unknown status - `1`: Approved - `2`: Rejected - `3`: In review - `4`: Not submitted for review |
+
+
+
+**Output:** _empty object_
+
+
+---
+

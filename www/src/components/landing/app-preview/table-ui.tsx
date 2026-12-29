@@ -8,7 +8,7 @@ import { AVATAR_TONES, TABLE } from './table-theme';
 export function TableCheckbox() {
 	return (
 		<div className="flex h-6 w-6 shrink-0 items-center justify-center">
-			<div className="flex h-3.5 w-3.5 items-center justify-center rounded-[3px] border border-[#d1d1d1] bg-transparent" />
+			<div className="flex h-3.5 w-3.5 items-center justify-center rounded-[3px] border border-border bg-transparent" />
 		</div>
 	);
 }
@@ -73,7 +73,7 @@ export function FaviconLogo({
 
 	return (
 		<span
-			className="inline-flex shrink-0 items-center justify-center rounded bg-[#ebebeb] text-[9px] font-semibold text-[#666]"
+			className="inline-flex shrink-0 items-center justify-center rounded bg-muted text-[9px] font-semibold text-muted-foreground"
 			style={{ width: size, height: size, fontFamily: TABLE.font }}
 		>
 			{label[0]?.toUpperCase()}
@@ -137,13 +137,13 @@ export function Chip({
 }) {
 	const styles: Record<ChipVariant, string> = {
 		regular: 'bg-transparent',
-		highlighted: 'bg-[#1c1c1c0d]',
-		static: 'rounded-full border border-[#d1d1d1] bg-[#fafafa] px-2',
+		highlighted: 'bg-foreground/5',
+		static: 'rounded-full border border-border bg-muted/50 px-2',
 	};
 
 	return (
 		<span
-			className={`inline-flex h-5 max-w-full min-w-0 items-center gap-1 overflow-hidden rounded px-1 py-[3px] text-[13px] leading-[1.4] text-[#1c1c1c] ${styles[variant]}`}
+			className={`inline-flex h-5 max-w-full min-w-0 items-center gap-1 overflow-hidden rounded px-1 py-[3px] text-[13px] leading-[1.4] text-foreground ${styles[variant]}`}
 			style={{ fontFamily: TABLE.font }}
 		>
 			{left}

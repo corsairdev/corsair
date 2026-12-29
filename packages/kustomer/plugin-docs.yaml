@@ -1,0 +1,864 @@
+displayName: Kustomer
+domain: kustomer.com
+category: support
+description: "Manage Kustomer conversations, customers, messages, knowledge articles, routing and workflows."
+recommendedAuth: api_key
+connect:
+  fields:
+    organization: { host_of: [.api.kustomerapp.com, .kustomerapp.com], required: true }
+  check:
+    op: users.getCurrentUser
+overviewNote: |
+  For authorization code OAuth with PKCE set authType to oauth_2 and provide organization at plugin setup. Register the app for that organization, and use a confidential client for refresh tokens. Store the matching organization on selected accounts and non-default tenants. Only webhook creation returns the signing token. Save it as hook_secret. Store api_key and the organization subdomain as organization. Pass filters in query and page through collections with page and pageSize. Self-hosted webhook receivers need a stored hook_secret and organization_id. Link the organization ID, preserve the raw body, and deduplicate by event ID. The plugin verifies X-Kustomer-Webhook-Signature as a hex HMAC-SHA256 of the original bytes and returns identifiers only. Factory options apply only to the default tenant when the SDK confirms that no account was selected. Store a complete set on each account.
+examples:
+  read:
+    path: customers.getCustomers
+    title: "Get customers"
+    args: {"query": {"page": 1, "pageSize": 1}}
+  write:
+    path: teams.addTeamMember
+    title: "Add Team Member"
+    args: {"id": "sample", "body": {"members": ["sample"]}}
+apiExamples:
+  customers.getCustomers:
+    args: {"query": {"page": 1, "pageSize": 1, "filter[createdAt][lte]": "2026-01-01"}}
+  teams.addTeamMember:
+    args: {"id": "sample", "body": {"members": ["sample"]}}
+  roleGroups.createARoleGroup:
+    args: {"body": {"name": "sample"}}
+  users.createInviteNewUser:
+    args: {"body": {"name": "sample", "email": "sample"}}
+  teams.createTeam:
+    args: {"body": {"name": "sample"}}
+  roleGroups.deleteARoleGroup:
+    args: {"id": "sample"}
+  teamsByID.deleteTeam:
+    args: {"id": "sample"}
+  roleGroups.getARoleGroupByID:
+    args: {"id": "sample"}
+  teams.getAUserSTeams:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1, "include": "sample", "fields": "sample", "deleted": true}}
+  roleGroups.getAllRoleGroups:
+    args: {"query": {"page": 1, "pageSize": 1}}
+  users.getCurrentUser:
+    args: {}
+  usersByID.getMultipleUsersByIDs:
+    args: {"ids": "sample"}
+  teamsByID.getTeamByID:
+    args: {"id": "sample"}
+  teams.getTeams:
+    args: {"query": {"page": 1, "pageSize": 1, "fields": "sample", "deleted": true, "roleGroups": "sample"}}
+  usersByID.getUserByID:
+    args: {"id": "sample"}
+  users.getUsers:
+    args: {"query": {"page": 1, "pageSize": 1, "pending": true, "deleted": true, "userType": "sample", "email": "sample"}}
+  teams.removeTeamMember:
+    args: {"id": "sample", "body": {"members": ["sample"]}}
+  roleGroups.updateARoleGroup:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  users.updateCurrentUser:
+    args: {"body": {"displayName": "sample"}}
+  teamsByID.updateTeamAttributes:
+    args: {"id": "sample", "body": {"icon": "sample"}}
+  teamsByID.updateTeamByID:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  usersByID.updateUserByID:
+    args: {"id": "sample", "body": {"displayName": "sample"}}
+  summaries.batchGetAISummariesByResourceIDs:
+    args: {"query": {"resourceIds": "sample", "page": 1, "pageSize": 1, "lang": "sample"}}
+  evaluationTestCases.createAnEvaluationTestCase:
+    args: {"body": {"name": "sample", "evaluationId": "sample", "input": "sample", "resourceId": "sample", "resourceType": "sample"}}
+  evaluations.createAnEvaluation:
+    args: {"body": {"automationId": "sample"}}
+  evaluationTestCases.deleteAnEvaluationTestCase:
+    args: {"testCaseId": "sample"}
+  evaluations.deleteAnEvaluation:
+    args: {"evaluationId": "sample"}
+  automations.getAIAutomationByID:
+    args: {"automationId": "sample"}
+  summaries.getAISummaryByResourceID:
+    args: {"resourceId": "sample", "query": {"lang": "sample"}}
+  evaluations.getEvaluationByID:
+    args: {"evaluationId": "sample"}
+  evaluationRuns.getEvaluationRunByID:
+    args: {"runId": "sample"}
+  evaluationTestCases.getEvaluationTestCaseByID:
+    args: {"testCaseId": "sample"}
+  evaluationTestCaseResults.getTestCaseResultByID:
+    args: {"resultId": "sample"}
+  automations.listAIAutomations:
+    args: {"query": {"type": "sample", "name": "sample", "triggers": "sample", "page": 1, "pageSize": 1}}
+  evaluationRuns.listEvaluationRuns:
+    args: {"query": {"evaluationIds": "sample", "page": 1, "pageSize": 1}}
+  evaluationTestCaseResults.listEvaluationTestCaseResults:
+    args: {"query": {"evaluationRunIds": "sample", "page": 1, "pageSize": 1}}
+  evaluationTestCases.listEvaluationTestCases:
+    args: {"query": {"evaluationIds": "sample", "page": 1, "pageSize": 1}}
+  evaluations.listEvaluationsForAnAutomation:
+    args: {"automationId": "sample", "query": {"page": 1, "pageSize": 1}}
+  evaluations.runAnEvaluation:
+    args: {"evaluationId": "sample", "body": {"runsPerTestCase": 1}}
+  evaluationTestCases.updateAnEvaluationTestCase:
+    args: {"testCaseId": "sample", "body": {"input": "sample", "resourceId": "sample", "resourceType": "sample"}}
+  evaluations.updateAnEvaluation:
+    args: {"evaluationId": "sample", "body": {"name": "sample"}}
+  cards.createACard:
+    args: {"body": {"name": "sample", "description": "sample", "url": "sample", "contexts": ["sample"]}}
+  hooksEmailHooks.createEmailHook:
+    args: {"body": {"title": "sample"}}
+  hooksFormHooks.createFormHookOrgTransaction:
+    args: {"org": "sample", "hash": "sample", "body": {"subject": "Order received"}}
+  hooksFormHooks.createFormHookTransaction:
+    args: {"hash": "sample", "body": {"subject": "Order received"}}
+  hooksFormHooks.createFormHook:
+    args: {"body": {"title": "sample"}}
+  outboundWebHooks.createOutboundWebhook:
+    args: {"body": {"name": "Conversation Sync", "url": "https://example.org/hooks", "events": ["kustomer.conversation.create"]}}
+  hooksWebHooks.createWebHookTransaction:
+    args: {"hash": "sample", "body": {"subject": "Order received"}}
+  hooksWebHooks.createWebHook:
+    args: {"body": {"title": "sample"}}
+  cards.deleteACard:
+    args: {"id": "sample"}
+  outboundWebHooks.deleteOutboundWebhook:
+    args: {"id": "sample"}
+  hooksFormHooks.getAFormHookByID:
+    args: {"id": "sample"}
+  hooksWebHooks.getAWebHookByID:
+    args: {"id": "sample"}
+  hooksEmailHooks.getAnEmailHookByID:
+    args: {"id": "sample"}
+  apps.getAvailableApp:
+    args: {"appVersion": "sample"}
+  apps.getAvailableApps:
+    args: {"query": {"page": 1, "pageSize": 1, "fields": "sample", "system": true}}
+  cards.getCard:
+    args: {"id": "sample"}
+  cards.getCards:
+    args: {"query": {"page": 1, "pageSize": 1, "context": "sample"}}
+  hooksEmailHooks.getEmailHookTransactions:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1}}
+  hooksEmailHooks.getEmailHooks:
+    args: {"query": {"page": 1, "pageSize": 1}}
+  hooksFormHooks.gETFormHookTransactions:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1}}
+  hooksFormHooks.getFormHooks:
+    args: {"query": {"page": 1, "pageSize": 1}}
+  apps.getInstalledAppsBySpecificVersion:
+    args: {"appVersion": "sample"}
+  apps.getInstalledApps:
+    args: {"query": {"page": 1, "pageSize": 1}}
+  kViewsKlassViews.getKViewsByResource:
+    args: {"resource": "sample", "query": {"page": 1, "pageSize": 1, "context": "sample", "enabled": true, "appDisabled": true}}
+  kViewsKlassViews.getKViews:
+    args: {"query": {"page": 1, "pageSize": 1, "appDisabled": true}}
+  outboundWebHooks.getOutboundWebhook:
+    args: {"id": "sample"}
+  hooksWebHooks.getWebHookTransactions:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1}}
+  hooksWebHooks.getWebHooks:
+    args: {"query": {"page": 1, "pageSize": 1}}
+  cards.installACard:
+    args: {"id": "sample", "body": {"contexts": ["sample"]}}
+  outboundWebHooks.listOutboundWebhooks:
+    args: {"query": {"appDisabled": true, "from": "sample", "filter[events]": "sample"}}
+  outboundWebHooks.listSubscribableEvents:
+    args: {}
+  outboundWebHooksTransactions.listTransactionsForWebhook:
+    args: {"webhookId": "sample"}
+  outboundWebHooksTransactions.listTransactions:
+    args: {}
+  cards.updateACard:
+    args: {"id": "sample", "body": {"contexts": ["sample"]}}
+  hooksEmailHooks.updateEmailHook:
+    args: {"id": "sample", "body": {"debug": true}}
+  hooksFormHooks.updateFormHook:
+    args: {"id": "sample", "body": {"debug": true}}
+  kViewsKlassViews.updateKView:
+    args: {"resource": "sample", "id": "sample", "body": {"template": "sample"}}
+  kViewsKlassViews.updateKViewsOrder:
+    args: {"resource": "sample", "context": "sample", "body": {"kviews": ["sample"]}}
+  outboundWebHooks.updateOutboundWebhook:
+    args: {"id": "sample", "body": {"enabled": false}}
+  hooksWebHooks.updateWebHook:
+    args: {"id": "sample", "body": {"debug": true}}
+  chatConversations.createAChatSessionViaHandoff:
+    args: {"body": {"customerId": "sample", "active": true, "from": "sample", "messages": ["sample"]}}
+  chatConversations.createAChatSession:
+    args: {"body": {"customerId": "sample"}}
+  chatConversations.createAnInboundAssistantChatMessage:
+    args: {"body": {"customerId": "sample"}}
+  chatConversations.createAnInboundChatMessage:
+    args: {"body": {"customerId": "sample"}}
+  chatConversations.createAnOutboundAgentChatMessage:
+    args: {"body": {"customerId": "sample", "from": "sample"}}
+  chatConversations.createAnOutboundAssistantChatMessage:
+    args: {"body": {"customerId": "sample", "from": "sample"}}
+  chatConversations.listChatSessions:
+    args: {"query": {"customerId": "sample", "trackingId": "sample", "active": true, "brandId": "sample", "page": 1, "pageSize": 1}}
+  chatConversations.listMessagesForAChatSession:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1, "fields": "sample"}}
+  chatConversations.showOrHideAgentAITypingIndicator:
+    args: {"body": {"customerId": "sample", "from": "sample", "session": "sample", "typing": true}}
+  chatConversations.updateAChatSatisfactionResponse:
+    args: {"id": "sample", "query": {"include": "sample"}, "body": {"customerId": "sample"}}
+  conversationsTags.appendTagsToConversation:
+    args: {"id": "sample", "body": [{"id": 1}]}
+  companiesBulk.bulkBatchUpdateCompanies:
+    args: {"query": {"ids": "sample"}, "body": [{"id": "sample"}]}
+  conversationsBulk.bulkBatchUpdateConversations:
+    args: {"query": {"replace": true, "ids": "sample"}, "body": [{"id": 1}]}
+  customersBulk.bulkBatchUpdateCustomers:
+    args: {"query": {"replace": true, "ids": "sample"}, "body": [{"id": "sample"}]}
+  kObjectsCustomObjectsBulk.bulkBatchUpdateKObjectsCustomObjects:
+    args: {"name": "sample", "body": [{"id": "sample"}]}
+  messagesBulk.bulkBatchUpdateMessages:
+    args: {"query": {"ids": "sample"}, "body": [{"id": "sample"}]}
+  notesBulk.bulkBatchUpdateNotes:
+    args: {"query": {"ids": "sample"}, "body": [{"id": "sample"}]}
+  companiesBulk.bulkCreateCompanies:
+    args: {"body": [{"name": "sample"}]}
+  conversationsBulk.bulkCreateConversations:
+    args: {"body": [{"customer": "sample"}]}
+  customersBulk.bulkCreateCustomers:
+    args: {"body": [{"name": "sample"}]}
+  kObjectsCustomObjectsBulk.bulkCreateKObjectsCustomObjects:
+    args: {"name": "sample", "body": [{"title": "sample"}]}
+  messagesBulk.bulkCreateMessages:
+    args: {"body": [{"channel": "sample", "app": "sample"}]}
+  notesBulk.bulkCreateNotes:
+    args: {"body": [{"conversation": "sample", "body": "sample"}]}
+  conversationsBulk.bulkDeleteConversations:
+    args: {"query": {"ids": "sample"}}
+  customersBulk.bulkDeleteCustomers:
+    args: {"query": {"ids": "sample"}}
+  kObjectsCustomObjectsBulk.bulkDeleteKObjectsCustomObjects:
+    args: {"name": "sample"}
+  businessSchedules.createABusinessSchedule:
+    args: {"body": {"name": "sample", "hours": {"id": 1}, "timezone": "sample", "default": true}}
+  companiesHierarchy.createACompanyHierarchyEdge:
+    args: {"body": {"sourceId": "sample", "targetId": "sample"}}
+  attachments.createAttachment:
+    args: {"body": {"name": "sample", "contentType": "sample", "contentLength": 1}}
+  brands.createBrand:
+    args: {"body": {"name": "sample", "iconUrl": "sample"}}
+  comments.createCommentOnKObject:
+    args: {"id": "sample", "body": {"body": "sample"}}
+  companies.createCompany:
+    args: {"body": {"name": "sample"}}
+  customersConversations.createConversationForCustomer:
+    args: {"id": "sample", "body": {"id": "sample"}}
+  conversations.createConversation:
+    args: {"body": {"customer": "sample"}}
+  search.createCustomerArchiveSearch:
+    args: {"query": {"page": 1, "pageSize": 1, "idsOnly": true, "id": "sample"}, "body": {"queryContext": "sample"}}
+  customersKObjects.createCustomerKObjectCustomObject:
+    args: {"id": "sample", "name": "sample", "body": {"title": "sample"}}
+  customersMerges.createCustomerMerge:
+    args: {"body": {"source": "sample", "target": "sample"}}
+  search.createCustomerSearch:
+    args: {"query": {"page": 1, "pageSize": 1, "idsOnly": true, "id": "sample", "withIntelliAggs": true, "trackTotalHits": true}, "body": {"searchHash": "sample"}}
+  customers.createCustomer:
+    args: {"body": {"name": "sample"}}
+  draftsAttachments.createDraftAttachment:
+    args: {"id": "sample", "body": {"name": "sample", "contentType": "sample", "contentLength": 1}}
+  customersDrafts.createDraftForCustomer:
+    args: {"id": "sample", "query": {"createConversation": true}, "body": {"id": 1}}
+  forwardsAttachments.createForwardAttachment:
+    args: {"id": "sample", "body": {"name": "sample", "contentType": "sample", "contentLength": 1}}
+  conversationsForwards.createForwardByConversation:
+    args: {"id": "sample", "body": {"channel": "sample"}}
+  klasses.createKlass:
+    args: {"body": {"name": "sample"}}
+  kObjectsCustomObjects.createKObject:
+    args: {"name": "sample", "body": {"title": "sample"}}
+  media.createMedia:
+    args: {"body": {"name": "sample", "contentType": "sample", "contentLength": 1}}
+  customersMessages.createMessageByCustomerID:
+    args: {"id": "sample", "body": {"channel": "sample", "app": "sample"}}
+  conversationsMessages.createMessageFromConversation:
+    args: {"id": "sample", "body": {"channel": "sample", "app": "sample"}}
+  messages.createMessage:
+    args: {"body": {"channel": "sample", "direction": "sample", "app": "sample"}}
+  notesConversations.createNoteWithinConversation:
+    args: {"id": "sample", "body": {"body": "sample"}}
+  notes.createNote:
+    args: {"body": {"body": "sample"}}
+  snoozes.createSnooze:
+    args: {"query": {"resource": "sample"}, "body": {"name": "sample", "value": "sample", "type": "sample"}}
+  subStatuses.createSubStatus:
+    args: {"body": {"label": "sample", "parentStatus": "sample", "resourceType": "sample"}}
+  trackingEvents.createTrackingEvent:
+    args: {"body": {"name": "sample"}}
+  trackingEvents.createTrackingIdentityAndTrackEvent:
+    args: {"body": {"identity": {"id": 1}, "event": {"id": 1}}}
+  trackingEvents.createTrackingIdentity:
+    args: {"body": {"remember": true}}
+  businessSchedules.deleteABusinessScheduleByID:
+    args: {"id": "sample"}
+  companiesHierarchy.deleteACompanyHierarchyEdge:
+    args: {"id": "sample"}
+  spam.deleteASpamSender:
+    args: {"id": "sample"}
+  brands.deleteBrandAddressMappingById:
+    args: {"id": "sample"}
+  brands.deleteBrand:
+    args: {"id": "sample"}
+  commentsAttachments.deleteCommentAttachment:
+    args: {"id": "sample", "attachmentId": "sample"}
+  commentsAttachments.deleteCommentAttachments:
+    args: {"id": "sample"}
+  comments.deleteCommentByID:
+    args: {"id": "sample"}
+  conversations.deleteConversation:
+    args: {"id": "sample"}
+  customers.deleteCustomer:
+    args: {"id": "sample"}
+  draftsAttachments.deleteDraftAttachment:
+    args: {"id": "sample", "attachmentId": "sample"}
+  drafts.deleteDraft:
+    args: {"id": "sample", "query": {"force": true, "deleteConversation": true}}
+  forwardsAttachments.deleteForwardAttachment:
+    args: {"id": "sample", "attachmentId": "sample"}
+  klasses.deleteKlass:
+    args: {"id": "sample"}
+  kObjectsCustomObjects.deleteKObjectCustomObjectByID:
+    args: {"name": "sample", "id": "sample"}
+  notes.deleteNoteByID:
+    args: {"id": "sample"}
+  snoozes.deleteSnooze:
+    args: {"id": "sample"}
+  subStatuses.deleteSubStatus:
+    args: {"id": "sample"}
+  companies.findCompanyKObjectsCustomObjects:
+    args: {"id": "sample", "name": "sample", "query": {"page": 1, "pageSize": 1, "sort": "sample", "fromDate": "2026-01-01T00:00:00Z", "fields": "sample"}}
+  customersKObjects.findCustomerKObjectsCustomObjects:
+    args: {"id": "sample", "name": "sample", "query": {"page": 1, "pageSize": 1, "sort": "sample", "fromDate": "2026-01-01T00:00:00Z", "fields": "sample"}}
+  companiesHierarchy.getACompanyHierarchyNode:
+    args: {"id": "sample", "query": {"name": "sample", "page": 1, "pageSize": 1}}
+  companiesHierarchy.getACompanySDirectParentEdge:
+    args: {"id": "sample", "query": {"name": "sample"}}
+  messages.getAMessageByExternalID:
+    args: {"externalId": "sample", "query": {"include": "sample"}}
+  spam.getASpamSenderByID:
+    args: {"id": "sample"}
+  businessSchedules.getAllBusinessSchedules:
+    args: {"query": {"page": 1, "pageSize": 1, "enabled": true, "include": "sample"}}
+  resources.getAllCustomerEventsDeprecated:
+    args: {"id": "sample"}
+  customersEvents.getAllCustomerSessions:
+    args: {"id": "sample"}
+  customersDrafts.getAllDraftsForCustomer:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1, "include": "sample"}}
+  customersEvents.getAllEventsByCustomerForSession:
+    args: {"customerId": "sample", "sessionId": "sample"}
+  conversationsForwards.getAllForwardsByConversation:
+    args: {"id": "sample"}
+  attachments.getAttachmentByMessageIDAndAttachmentIDInboundOrOutbound:
+    args: {"message_id": "sample", "id": "sample"}
+  attachments.getAttachmentsByIDOutboundOnly:
+    args: {"id": "sample"}
+  brands.getBrandByID:
+    args: {"id": "sample", "query": {"includeDeleted": true}}
+  brands.getBrandDependents:
+    args: {"id": "sample"}
+  brands.getBrands:
+    args: {"query": {"page": 1, "pageSize": 1, "includeDeleted": true}}
+  bulkOperations.getBulkOperationBatches:
+    args: {"id": "sample", "query": {"page": 1, "sort": "sample", "status": "sample", "completed": "sample", "limit": 1, "pageSize": 1}}
+  bulkOperations.getBulkOperationByID:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1}}
+  businessSchedules.getBusinessScheduleByID:
+    args: {"id": "sample", "query": {"include": "sample"}}
+  commentsAttachments.getCommentAttachment:
+    args: {"id": "sample", "attachmentId": "sample", "query": {"redirect": false}}
+  commentsAttachments.getCommentAttachments:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1}}
+  comments.getCommentByID:
+    args: {"id": "sample", "query": {"include": "sample"}}
+  comments.getCommentsByKObjectID:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1, "sort": "sample", "include": "sample"}}
+  companies.getCompanies:
+    args: {"query": {"page": 1, "pageSize": 1, "externalId": "sample", "filter": "sample"}}
+  companies.getCompanyByID:
+    args: {"id": "sample"}
+  conversations.getConversationAttachments:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1}}
+  conversations.getConversationByExternalID:
+    args: {"externalId": "sample"}
+  conversations.getConversationByID:
+    args: {"id": "sample", "query": {"include": "sample"}}
+  conversations.getConversationEvents:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1, "sort": "sample"}}
+  conversationsTime.getConversationTimeByIds:
+    args: {"ids": "sample"}
+  conversationsTime.getConversationTimesByConversation:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1, "sort": "sample"}}
+  customersConversations.getConversationsByCustomer:
+    args: {"id": "sample", "query": {"page": 2, "pageSize": 20}}
+  conversations.getConversations:
+    args: {"query": {"page": 1, "pageSize": 1, "sort": "sample", "populateLinkedConversations": true}}
+  customAttributes.getCustomAttributeMetadata:
+    args: {"resource": "sample", "query": {"page": 1, "pageSize": 1, "translate": "sample", "include": "sample"}}
+  customers.getCustomerByEmail:
+    args: {"email": "sample", "query": {"include": "sample"}}
+  customers.getCustomerByExternalID:
+    args: {"externalId": "sample", "query": {"include": "sample"}}
+  customers.getCustomerByID:
+    args: {"id": "sample", "query": {"include": "sample"}}
+  customers.getCustomerByPhoneNumber:
+    args: {"phone": "sample", "query": {"include": "sample"}}
+  customersEvents.getCustomerEvent:
+    args: {"customerId": "sample", "id": "sample"}
+  customersMerges.getCustomerMerge:
+    args: {"id": "sample"}
+  customersMerges.getCustomerMergesByCustomerID:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1, "sort": "sample"}}
+  brands.getDefaultBrand:
+    args: {}
+  businessSchedules.getDefaultBusinessSchedule:
+    args: {"query": {"include": "sample"}}
+  draftsAttachments.getDraftAttachment:
+    args: {"id": "sample", "attachmentId": "sample"}
+  draftsAttachments.getDraftAttachments:
+    args: {"id": "sample"}
+  drafts.getDraftForwardByID:
+    args: {"id": "sample", "query": {"include": "sample"}}
+  forwardsAttachments.getForwardAttachment:
+    args: {"id": "sample", "attachmentId": "sample"}
+  forwardsAttachments.getForwardAttachments:
+    args: {"id": "sample"}
+  klasses.getKlassByID:
+    args: {"id": "sample"}
+  klasses.getKlasses:
+    args: {"query": {"page": 1, "pageSize": 1, "name": "sample", "status": "sample"}}
+  kObjectsCustomObjects.getKObjectByExternalID:
+    args: {"name": "sample", "externalId": "sample", "query": {"getS3DataUrls": true}}
+  kObjectsCustomObjects.getKObjectCustomObjectByID:
+    args: {"name": "sample", "id": "sample", "query": {"getS3DataUrls": true}}
+  kObjectsCustomObjects.getKObjectsCustomObjects:
+    args: {"name": "sample", "query": {"page": 1, "pageSize": 1, "sort": "sample", "fromDate": "2026-01-01T00:00:00Z", "fields": "sample"}}
+  media.getMediaByID:
+    args: {"id": "sample", "query": {"redirect": false}}
+  messages.getMessageByID:
+    args: {"id": "sample", "query": {"include": "sample"}}
+  conversationsMessages.getMessagesByConversation:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1, "sort": "sample", "channel": "sample", "include": "sample"}}
+  customersMessages.getMessagesByCustomerID:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1, "sort": "sample", "channel": "sample", "recentToOrFrom": "sample", "include": "sample"}}
+  messages.getMessages:
+    args: {"query": {"page": 1, "pageSize": 1, "sort": "sample", "include": "sample"}}
+  notes.getNoteByID:
+    args: {"id": "sample", "query": {"include": "sample"}}
+  conversationsNotes.getNotesByConversation:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1, "sort": "sample", "include": "sample"}}
+  customersNotes.getNotesByCustomerID:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1, "include": "sample"}}
+  notes.getNotes:
+    args: {"query": {"page": 1, "pageSize": 1, "sort": "sample"}}
+  drafts.getOutboundAccounts:
+    args: {"query": {"applyOutboundBrandVisibility": true}}
+  satisfaction.getSatisfactionResponse:
+    args: {"id": "sample"}
+  satisfaction.getSatisfactions:
+    args: {"query": {"page": 1, "pageSize": 1}}
+  sLAs.getSLAByID:
+    args: {"id": "sample", "query": {"versions": "sample"}}
+  snoozes.getSnoozeByID:
+    args: {"id": "sample"}
+  snoozes.getSnoozesByKlassID:
+    args: {"id": "sample"}
+  snoozes.getSnoozes:
+    args: {"query": {"page": 1, "pageSize": 1, "resource": "sample", "klassId": "sample"}}
+  spam.getSpamSenders:
+    args: {"query": {"customer": "sample", "includeDeleted": true}}
+  subStatuses.getSubStatusByID:
+    args: {"id": "sample"}
+  subStatuses.getSubStatuses:
+    args: {"query": {"page": 1, "pageSize": 1, "resource": "sample", "parentId": "sample", "parentName": "sample"}}
+  auditLogs.queryEventsAssociatedWithYourOrganization:
+    args: {"query": {"count": "sample", "after": "sample", "before": "sample", "filter[objectType]": "sample", "filter[objectId]": "sample", "filter[userId]": "sample", "filter[include]": "sample", "filter[start]": "sample", "filter[end]": "sample"}}
+  messages.redactAMessage:
+    args: {"id": "sample", "body": {"id": 1}}
+  companiesHierarchy.removeACompanySParent:
+    args: {"id": "sample", "query": {"name": "sample"}}
+  conversationsTags.removeTagsFromConversation:
+    args: {"id": "sample"}
+  companiesHierarchy.setACompanySParent:
+    args: {"id": "sample", "body": {"parentId": "sample"}}
+  spam.updateASpamSenderByID:
+    args: {"id": "sample", "body": {"list": "sample"}}
+  brands.updateBrand:
+    args: {"id": "sample", "body": {"name": "sample", "iconUrl": "sample"}}
+  businessSchedules.updateBusinessScheduleByID:
+    args: {"id": "sample", "query": {"include": "sample"}, "body": {"name": "sample", "hours": {"id": 1}, "timezone": "sample", "default": true}}
+  comments.updateCommentByID:
+    args: {"id": "sample", "body": {"customer": "sample"}}
+  companies.updateCompanyAttributes:
+    args: {"id": "sample", "query": {"replace": true}, "body": {"name": "sample"}}
+  conversations.updateConversationAttributes:
+    args: {"id": "sample", "query": {"rev": 1}, "body": [{"op": "replace", "path": "/name", "value": "Order"}]}
+  conversations.updateConversation:
+    args: {"id": "sample", "query": {"replace": true}, "body": {"id": 1}}
+  customAttributes.updateCustomAttributeMetadata:
+    args: {"resource": "sample", "query": {"translate": "sample"}, "body": {"standardProperties": {"id": 1}}}
+  customers.updateCustomerAttributes:
+    args: {"id": "sample", "query": {"rev": 1}, "body": {"name": "sample"}}
+  customers.updateCustomer:
+    args: {"id": "sample", "query": {"replace": true}, "body": {"name": "sample"}}
+  drafts.updateDraftForward:
+    args: {"id": "sample", "query": {"force": true}, "body": {"status": "sample"}}
+  drafts.updateDraft:
+    args: {"id": "sample", "query": {"force": true}, "body": {"id": 1}}
+  klasses.updateKlassByID:
+    args: {"id": "sample", "body": {"displayName": "sample"}}
+  kObjectsCustomObjects.updateKObjectCustomObjectByID:
+    args: {"name": "sample", "id": "sample", "query": {"replace": true}, "body": {"externalId": "sample"}}
+  media.updateMediaByID:
+    args: {"id": "sample", "query": {"rev": 1}, "body": {"name": "sample"}}
+  messages.updateMessageAttributesByID:
+    args: {"id": "sample", "body": {"conversation": "sample"}}
+  messages.updateMessageByID:
+    args: {"id": "sample", "query": {"replace": true}, "body": {"conversation": "sample"}}
+  notes.updateNoteAttributesByID:
+    args: {"id": "sample", "body": {"conversation": "sample"}}
+  notes.updateNoteByID:
+    args: {"id": "sample", "query": {"replace": true}, "body": {"conversation": "sample", "body": "sample"}}
+  attachments.updateOrUpsertAttachment:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  snoozes.updateSnooze:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  subStatuses.updateSubStatus:
+    args: {"id": "sample", "body": {"label": "sample"}}
+  spam.upsertSpamSender:
+    args: {"body": {"id": 1}}
+  conversationsTime.getConversationTimesByConversationV2:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1, "sort": "sample"}}
+  routes.createACategoryRoute:
+    args: {"id": "sample", "body": {"url": "sample"}}
+  categories.createACategory:
+    args: {"body": {"parent": "sample"}}
+  forms.createAForm:
+    args: {"body": {"name": "sample"}}
+  routes.createARoute:
+    args: {"body": {"url": "sample", "routableType": "sample", "routableId": "sample"}}
+  themes.createATheme:
+    args: {"body": {"name": "sample"}}
+  articlesVersioningAndLanguages.createAVersion:
+    args: {"id": "sample", "lang": "sample", "body": {"title": "sample"}}
+  articles.createAnArticle:
+    args: {"body": {"title": "sample"}}
+  categoriesInternal.createAnInternalCategory:
+    args: {"body": {"parent": "sample"}}
+  articlesSchedules.createArticleSchedule:
+    args: {"id": "sample", "body": {"publishAt": "sample", "lang": "sample", "tz": "sample"}}
+  knowledgeBases.createKnowledgeBase:
+    args: {"body": {"name": "sample", "brand": "sample", "subdomain": "sample"}}
+  themesThemeFiles.createRevisionThemeFile:
+    args: {"themeId": "sample", "revisionId": "sample", "body": {"name": "sample", "type": "sample"}}
+  tagsKnowledgeBase.createTag:
+    args: {"body": {"name": "sample"}}
+  themesDraftsAndRevisions.createThemeDraftRevision:
+    args: {"themeId": "sample", "body": {"id": 1}}
+  articlesVersioningAndLanguages.deleteADraftVersion:
+    args: {"id": "sample", "lang": "sample"}
+  articlesSchedules.deleteArticleSchedule:
+    args: {"id": "sample", "type": "sample", "lang": "sample"}
+  knowledgeBasesCustomDomains.deleteCustomDomain:
+    args: {"id": "sample", "domainId": "sample"}
+  forms.deleteForm:
+    args: {"id": "sample"}
+  themesThemeFiles.deleteRevisionThemeFile:
+    args: {"themeId": "sample", "revisionId": "sample", "id": "sample"}
+  routes.deleteRouteByID:
+    args: {"id": "sample"}
+  themesDraftsAndRevisions.deleteThemeDraftRevision:
+    args: {"themeId": "sample"}
+  articlesVersioningAndLanguages.deleteVersionsOfALanguage:
+    args: {"id": "sample", "lang": "sample"}
+  articles.getArticleByID:
+    args: {"id": "sample", "query": {"include": "sample"}}
+  articlesVersioningAndLanguages.getArticleVersionByID:
+    args: {"id": "sample", "query": {"include": "sample"}}
+  articlesVersioningAndLanguages.getArticleVersionsByLanguage:
+    args: {"id": "sample", "lang": "sample", "query": {"page": 1, "pageSize": 1, "withBody": "sample"}}
+  articles.getArticles:
+    args: {"query": {"page": 1, "pageSize": 1, "includeLang": "sample", "includeBody": true}}
+  categories.getCategories:
+    args: {"query": {"page": 1, "pageSize": 1}}
+  categories.getCategoryByID:
+    args: {"id": "sample"}
+  forms.getFormByID:
+    args: {"id": "sample", "query": {"include": "sample"}}
+  forms.getForms:
+    args: {"query": {"page": 1, "pageSize": 1, "include": "sample"}}
+  categoriesInternal.getInternalCategories:
+    args: {"query": {"page": 1, "pageSize": 1}}
+  categoriesInternal.getInternalCategoryByID:
+    args: {"id": "sample"}
+  knowledgeBases.getKnowledgeBaseByID:
+    args: {"id": "sample", "query": {"include": "sample", "lang": "sample"}}
+  routes.getRouteByID:
+    args: {"id": "sample"}
+  routes.getRouteByURLPublic:
+    args: {"query": {"url": "sample"}}
+  routes.getRoutesByArticleID:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1}}
+  routes.getRoutesByCategoryID:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1}}
+  routes.getRoutes:
+    args: {"query": {"page": 1, "pageSize": 1, "url": "sample"}}
+  tagsKnowledgeBase.getTagsByID:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1}}
+  tagsKnowledgeBase.getTags:
+    args: {"query": {"page": 1, "pageSize": 1, "name": "sample"}}
+  templates.getTemplatesByID:
+    args: {"id": "sample"}
+  templates.getTemplates:
+    args: {"query": {"page": 1, "pageSize": 1}}
+  themesThemeFiles.getThemeFileByRevision:
+    args: {"themeId": "sample", "revisionId": "sample", "id": "sample"}
+  themesThemeFiles.getThemeFilesByRevision:
+    args: {"themeId": "sample", "revisionId": "sample", "query": {"page": 1, "pageSize": 1, "include": "sample"}}
+  themesDraftsAndRevisions.getThemeRevisionByID:
+    args: {"themeId": "sample", "id": "sample", "query": {"include": "sample"}}
+  themesDraftsAndRevisions.getThemeRevisions:
+    args: {"themeId": "sample"}
+  themes.getThemesByID:
+    args: {"id": "sample", "query": {"include": "sample"}}
+  themes.getThemes:
+    args: {}
+  articles.searchArticles:
+    args: {"query": {"term": "sample", "lang": "sample", "scope": "sample", "index": "sample", "page": 1, "pageSize": 1, "searchFields": "sample", "knowledgeBaseId": "sample"}}
+  articlesVersioningAndLanguages.updateADraftVersion:
+    args: {"id": "sample", "lang": "sample", "body": {"publishedAt": "sample"}}
+  articlesSchedules.updateArticleSchedule:
+    args: {"id": "sample", "type": "sample", "lang": "sample", "body": {"publishAt": "sample", "tz": "sample"}}
+  articles.updateArticle:
+    args: {"id": "sample", "body": {"category": "sample"}}
+  categories.updateCategory:
+    args: {"id": "sample", "body": {"parent": "sample"}}
+  forms.updateForm:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  knowledgeBases.updateKnowledgeBase:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  articlesVersioningAndLanguages.updateLatestPublishedArticleVersion:
+    args: {"id": "sample", "lang": "sample", "body": {"outdated": true}}
+  themesThemeFiles.updateRevisionThemeFile:
+    args: {"themeId": "sample", "revisionId": "sample", "id": "sample", "body": {"name": "sample", "type": "sample"}}
+  routes.updateRoute:
+    args: {"id": "sample", "body": {"url": "sample"}}
+  tagsKnowledgeBase.updateTagByID:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  themesDraftsAndRevisions.updateThemeDraftRevision:
+    args: {"themeId": "sample", "body": {"id": 1}}
+  queueRules.createQueueRule:
+    args: {"body": {"name": "sample"}}
+  queues.createQueue:
+    args: {"body": {"name": "sample"}}
+  routingUserStatuses.createRoutingUserStatus:
+    args: {"body": {"name": "sample", "statusType": "sample"}}
+  workItems.createWorkItem:
+    args: {"body": {"resource": {"id": 1}}}
+  queueRules.deleteQueueRule:
+    args: {"id": "sample"}
+  teamRoutingSettings.getAllTeamRoutingSettings:
+    args: {"query": {"page": 1, "pageSize": 1}}
+  teamRoutingSettings.getCurrentUserSTeamRoutingSettings:
+    args: {"query": {"page": 1, "pageSize": 1}}
+  workSessionsCurrent.getCurrentWorkSessionByUserID:
+    args: {"id": "sample", "query": {"statusType": "sample"}}
+  workSessionsCurrent.getCurrentWorkSession:
+    args: {}
+  workItems.getNextWorkItemInAQueue:
+    args: {"id": "sample"}
+  queueRules.getQueueCriteria:
+    args: {}
+  queueRules.getQueueRule:
+    args: {"id": "sample"}
+  queueRules.getQueueRules:
+    args: {"query": {"enabled": true}}
+  queues.getQueue:
+    args: {"id": "sample"}
+  queues.getQueues:
+    args: {"query": {"page": 1, "pageSize": 1, "system": true, "key": "sample", "all": true}}
+  routingUserStatuses.getRoutingUserStatus:
+    args: {"id": "sample"}
+  routingUserStatuses.getRoutingUserStatuses:
+    args: {"query": {"page": 1, "pageSize": 1}}
+  teamRoutingSettings.getTeamRoutingSettings:
+    args: {"id": "sample"}
+  workItems.getWorkItem:
+    args: {"id": "sample"}
+  workItems.getWorkItemsByConversation:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1, "status": "sample"}}
+  workSessionsBySessionID.getWorkItemsByWorkSession:
+    args: {"id": "sample"}
+  workItems.getWorkItemsInAQueue:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1, "sort": "sample", "status": "sample"}}
+  workSessionsCurrent.getWorkItemsInCurrentWorkSession:
+    args: {}
+  workItems.getWorkItems:
+    args: {"query": {"page": 1, "pageSize": 1, "sort": "sample"}}
+  workSessionsBySessionID.getWorkSessionByID:
+    args: {"id": "sample"}
+  workSessions.getWorkSessionsByQueueID:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1, "routable": true, "statusType": "sample", "channel": "sample", "app": "sample"}}
+  workSessions.getWorkSessionsByUserID:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1, "statusType": "sample"}}
+  workSessions.getWorkSessions:
+    args: {"query": {"user": true, "active": true, "statusType": "sample", "page": 1, "pageSize": 1, "sort": "sample"}}
+  metrics.queueMetrics:
+    args: {"ids": "sample", "query": {"rangeFrom": 1}}
+  workSessionsCurrent.updateCurrentWorkSession:
+    args: {"body": {"status": "sample"}}
+  queues.updateQueueByID:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  queueRules.updateQueueRuleOrder:
+    args: {"body": {"rules": ["sample"]}}
+  queueRules.updateQueueRule:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  routingUserStatuses.updateRoutingUserStatus:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  teamRoutingSettings.updateTeamRoutingSettings:
+    args: {"id": "sample", "body": {"queues": ["sample"]}}
+  workItems.updateWorkItem:
+    args: {"id": "sample", "body": {"rev": 1}}
+  workSessionsBySessionID.updateWorkSessionByID:
+    args: {"id": "sample", "body": {"status": "sample"}}
+  satisfactionSurveys.createASatisfactionSurvey:
+    args: {"body": {"formType": "sample", "scale": {"id": 1}}}
+  shortcutsCategories.createAShortcutCategory:
+    args: {"body": {"name": "sample"}}
+  shortcuts.createAShortcut:
+    args: {"body": {"name": "sample"}}
+  snoozes.createASnooze:
+    args: {"body": {"name": "sample", "value": {"id": 1}, "type": "sample"}}
+  searchFilters.createSavedSearch:
+    args: {"body": {"name": "sample", "data": {"id": 1}}}
+  searchFiltersFolders.createSearchFolder:
+    args: {"body": {"name": "sample"}}
+  snippets.createSnippet:
+    args: {"body": {"name": "sample"}}
+  shortcutsCategories.deleteAShortcutCategory:
+    args: {"id": "sample"}
+  shortcuts.deleteAShortcut:
+    args: {"id": "sample"}
+  notifications.deleteNotifications:
+    args: {}
+  searchFiltersPinned.deletePinnedSearchByID:
+    args: {"id": "sample"}
+  searchFilters.deleteSearchByID:
+    args: {"id": "sample"}
+  searchFiltersFolders.deleteSearchFolderByID:
+    args: {"id": "sample"}
+  snoozes.settingsAndConfigurationsDeleteSnooze:
+    args: {"id": "sample"}
+  settings.getASetting:
+    args: {"app": "sample", "category": "sample", "name": "sample", "query": {"fields": "sample"}}
+  shortcutsCategories.getAShortcutCategory:
+    args: {"id": "sample"}
+  shortcuts.getAShortcut:
+    args: {"id": "sample", "query": {"translate": "sample", "deleted": "sample", "lang": "sample"}}
+  searchFiltersPinned.getAllPinnedSearches:
+    args: {"query": {"page": 1, "pageSize": 1}}
+  searchFilters.getAllSearches:
+    args: {"query": {"page": 1, "pageSize": 1, "filter": "sample", "sort": "sample", "count": true}}
+  shortcuts.getAllShortcuts:
+    args: {"query": {"page": 1, "pageSize": 1, "translate": "sample", "deleted": "sample", "name": "sample", "appCreated": true, "tagId": "sample", "lang": "sample"}}
+  snoozes.getAllSnoozes:
+    args: {"query": {"resource": "sample", "parentId": "sample", "parentName": "sample"}}
+  chatSettings.getChatSettings:
+    args: {}
+  notificationsSettings.getNotificationSettingsForCurrentUser:
+    args: {}
+  notificationsLogs.getNotificationsLogsSettings:
+    args: {}
+  notifications.getNotifications:
+    args: {"query": {"page": 1, "pageSize": 1}}
+  searchFilters.getSavedSearchByID:
+    args: {"id": "sample", "query": {"count": true, "filter": "sample"}}
+  searchFilters.getSchemaForSearches:
+    args: {}
+  searchFilters.getSearchPositions:
+    args: {"query": {"filter": "sample"}}
+  settings.getSettings:
+    args: {"query": {"app": "sample", "category": "sample", "fields": "sample"}}
+  shortcutsCategories.getShortcutCategories:
+    args: {"query": {"page": 1, "pageSize": 1, "translate": "sample", "lang": "sample"}}
+  snippets.getSnippetByIDOrKey:
+    args: {"id": "sample", "query": {"fields": "sample", "lang": "sample"}}
+  snippets.getSnippets:
+    args: {"query": {"page": 1, "pageSize": 1, "lang": "sample"}}
+  snoozes.settingsAndConfigurationsGetSnoozeById:
+    args: {"id": "sample"}
+  settingsSpecificUser.getSpecificUserSettingForCurrentUser:
+    args: {"app": "sample", "category": "sample", "name": "sample", "query": {"fields": "sample"}}
+  settingsSpecificUser.getSpecificUserSetting:
+    args: {"id": "sample", "app": "sample", "category": "sample", "name": "sample", "query": {"fields": "sample"}}
+  settings.getTheChannelAvailabilityModeSetting:
+    args: {"query": {"fields": "sample"}}
+  settings.getUserSettingsForCurrentUser:
+    args: {"query": {"app": "sample", "category": "sample", "fields": "sample"}}
+  settings.getUserSettings:
+    args: {"id": "sample", "query": {"app": "sample", "category": "sample", "fields": "sample"}}
+  snippets.patchSnippet:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  searchFiltersPinned.pinSearch:
+    args: {"body": {"search": "sample"}}
+  chatSettings.setChatSettings:
+    args: {"body": {"teamName": "sample"}}
+  satisfactionSurveys.updateASatisfactionSurvey:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  settings.updateASetting:
+    args: {"app": "sample", "category": "sample", "name": "sample", "body": {"value": "sample"}}
+  shortcutsCategories.updateAShortcutCategory:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  shortcuts.updateAShortcut:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  notificationsSettings.updateNotificationSettingsForCurrentUser:
+    args: {"body": {"notify_kustomer_conversation_firstmessagein": {"id": 1}}}
+  notificationsLogs.updateNotificationsLogsSettings:
+    args: {"body": {"emails": ["sample"]}}
+  notifications.updateNotifications:
+    args: {"body": {"status": "sample"}}
+  satisfactionSurveys.updateSatisfactionSurveyOrder:
+    args: {"body": {"satisfactionForms": ["sample"]}}
+  searchFilters.updateSearchByID:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  searchFiltersFolders.updateSearchFolderByID:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  searchFilters.updateSearchPositions:
+    args: {"body": {"positions": ["sample"]}}
+  snippets.updateSnippet:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  snoozes.updateSnoozeByID:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  settingsSpecificUser.updateSpecificUserSettingForCurrentUser:
+    args: {"app": "sample", "category": "sample", "name": "sample", "body": {"value": "sample"}}
+  settingsSpecificUser.updateSpecificUserSetting:
+    args: {"id": "sample", "app": "sample", "category": "sample", "name": "sample", "body": {"value": "sample"}}
+  settings.updateTheChannelAvailabilityModeSetting:
+    args: {"body": {"value": true}}
+  voiceRecordings.updateAVoiceRecording:
+    args: {"accountId": "sample", "recordingSid": "sample", "body": {"status": "sample"}}
+  workflowVariables.createAWorkflowVariableForAWorkflow:
+    args: {"id": "sample", "body": {"name": "sample", "value": "sample", "type": "sample"}}
+  workflows.createAWorkflow:
+    args: {"body": {"name": "sample"}}
+  workflowVariables.deleteAWorkflowVariable:
+    args: {"id": "sample"}
+  workflows.getAWorkflowBasedOnTheID:
+    args: {"id": "sample"}
+  workflowVariables.getAWorkflowVariable:
+    args: {"id": "sample"}
+  workflowVariables.getAllVariablesForAWorkflow:
+    args: {"id": "sample", "query": {"page": 1, "pageSize": 1}}
+  workflowProcessesErrors.getProcessesErrorsByWorkflow:
+    args: {"id": "sample", "query": {"createdAtFrom": "sample", "createdAtTo": "sample", "page": 1, "pageSize": 1, "sort": "sample"}}
+  workflows.getWorkflows:
+    args: {"query": {"page": 1, "pageSize": 1, "enabled": true, "eventName": "sample", "callable": true}}
+  workflows.updateAWorkflowBasedOnTheID:
+    args: {"id": "sample", "body": {"name": "sample"}}
+  workflowVariables.updateAWorkflowVariable:
+    args: {"id": "sample", "body": {"name": "sample"}}

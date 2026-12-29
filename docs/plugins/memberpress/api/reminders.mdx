@@ -1,0 +1,287 @@
+---
+title: "MemberPress API: Reminders"
+sidebarTitle: "Reminders"
+description: "MemberPress API reference for Reminders: 5 `memberpress.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MemberPress API reference](/plugins/memberpress/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reminders.create`
+
+Create a reminder that emails members before or after something happens, such as 3 days before a subscription expires. It uses the default email text, which you edit in WordPress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.reminders.create({
+	body: {
+		trigger_length: 3,
+		trigger_interval: 'days',
+		trigger_timing: 'before',
+		trigger_event: 'sub-expires',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  trigger_length: number,
+  trigger_interval: hours | days | weeks | months | years,
+  trigger_timing: before | after,
+  trigger_event: sub-expires | cc-expires | member-signup | signup-abandoned | sub-renews | sub-trial-ends
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| boolean \| null` | No | — |
+| `content` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `date` | `string \| number \| boolean \| null` | No | — |
+| `modified` | `string \| number \| boolean \| null` | No | — |
+| `trigger_length` | `string \| number \| boolean \| null` | No | — |
+| `trigger_interval` | `string \| number \| boolean \| null` | No | — |
+| `trigger_timing` | `string \| number \| boolean \| null` | No | — |
+| `trigger_event` | `string \| number \| boolean \| null` | No | — |
+| `author` | `object \| string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`reminders.get`
+
+Get one reminder.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberpress.api.reminders.get({ id: 66 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| boolean \| null` | No | — |
+| `content` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `date` | `string \| number \| boolean \| null` | No | — |
+| `modified` | `string \| number \| boolean \| null` | No | — |
+| `trigger_length` | `string \| number \| boolean \| null` | No | — |
+| `trigger_interval` | `string \| number \| boolean \| null` | No | — |
+| `trigger_timing` | `string \| number \| boolean \| null` | No | — |
+| `trigger_event` | `string \| number \| boolean \| null` | No | — |
+| `author` | `object \| string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reminders.list`
+
+List reminder emails and what sets each one off.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberpress.api.reminders.list({ per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
+| `search` | `string` | No | — |
+| `order_dir` | `ASC \| DESC` | No | DESC unless you say otherwise. |
+| `order` | `ID \| post_title \| post_date \| post_modified` | No | What to sort by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+| `total_pages` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  title?: string | number | boolean | null,
+  content?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  date?: string | number | boolean | null,
+  modified?: string | number | boolean | null,
+  trigger_length?: string | number | boolean | null,
+  trigger_interval?: string | number | boolean | null,
+  trigger_timing?: string | number | boolean | null,
+  trigger_event?: string | number | boolean | null,
+  author?: {
+    id?: string | number | boolean | null
+  } | string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`reminders.remove`
+
+Delete a reminder. Those emails stop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.reminders.remove({ id: 66 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## update
+
+`reminders.update`
+
+Change when a reminder goes out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.memberpress.api.reminders.update({
+	id: 66,
+	body: { trigger_length: 7 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  trigger_length?: number,
+  trigger_interval?: hours | days | weeks | months | years,
+  trigger_timing?: before | after,
+  trigger_event?: sub-expires | cc-expires | member-signup | signup-abandoned | sub-renews | sub-trial-ends
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| boolean \| null` | No | — |
+| `content` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `date` | `string \| number \| boolean \| null` | No | — |
+| `modified` | `string \| number \| boolean \| null` | No | — |
+| `trigger_length` | `string \| number \| boolean \| null` | No | — |
+| `trigger_interval` | `string \| number \| boolean \| null` | No | — |
+| `trigger_timing` | `string \| number \| boolean \| null` | No | — |
+| `trigger_event` | `string \| number \| boolean \| null` | No | — |
+| `author` | `object \| string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id?: string | number | boolean | null
+} | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

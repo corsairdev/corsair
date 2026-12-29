@@ -1,0 +1,469 @@
+---
+title: "Walmart Marketplace API: Inventory"
+sidebarTitle: "Inventory"
+description: "Walmart Marketplace API reference for Inventory: 7 `walmart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`inventory.get`
+
+Read inventory for one SKU and its specified or default ship node.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.inventory.get({ sku: 'MUG-BLUE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | A unique alphanumeric ID you assign to each item. Use the same value in every request that references the item, including your XSD catalog file. If the SKU contains any of the following characters, encode them: ": / ? # [ ] @ ! $ & ' ( ) * + , ; = &#123; &#125; %" Encode spaces as "%20". You do not need to encode any other characters. |
+| `shipNode` | `string` | No | The unique ID of the ship node (fulfillment center) whose inventory you want to retrieve. If you omit this parameter, the response includes inventory for every ship node linked to your seller account. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sku?: string | null,
+  quantity?: {
+    unit?: string | null,
+    amount?: number | string | null
+  } | null,
+  inventoryAvailableDate?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getNodes
+
+`inventory.getNodes`
+
+Retrieve inventory balances by ship node for the requested SKU.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.inventory.getNodes({ sku: 'MUG-BLUE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | The unique alphanumeric ID you assign to an item. Use the same value in every request that references the item, including your XSD catalog file. If the SKU contains any of the following characters, encode them: ": / ? # [ ] @ ! $ & ' ( ) * + , ; = &#123; &#125; %" Encode spaces as "%20". You do not need to encode any other characters. |
+| `shipNode` | `string` | No | The unique ID of the ship node (fulfillment center) whose inventory you want to retrieve. If you omit this parameter, the response includes inventory for every ship node linked to your seller account. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sku?: string | null,
+  nodes?: {
+    shipNode?: string | null,
+    inputQty?: {
+      unit?: string | null,
+      amount?: number | string | null
+    } | null,
+    availToSellQty?: {
+      unit?: string | null,
+      amount?: number | string | null
+    } | null,
+    errors?: {
+      code?: string | null,
+      field?: string | null,
+      description?: string | null,
+      info?: string | null,
+      severity?: string | null,
+      category?: string | null,
+      causes?: {
+        code?: string | null,
+        field?: string | null,
+        type?: string | null,
+        description?: string | null
+      }[] | null,
+      errorIdentifiers?: Record<string, {
+      }> | null
+    }[] | null,
+    inventoryAvailableDate?: string | null,
+    reservedQty?: {
+      unit?: string | null,
+      amount?: number | string | null
+    } | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLegacyWfs
+
+`inventory.listLegacyWfs`
+
+Returns Available-to-Sell quantities for your WFS items.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.inventory.listLegacyWfs({ limit: '10', offset: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | No | The unique alphanumeric ID you assign to an item. Use the same value in every request that references the item, including your XSD catalog file. If the SKU contains any of the following characters, encode them: ": / ? # [ ] @ ! $ & ' ( ) * + , ; = &#123; &#125; %" Encode spaces as "%20". You do not need to encode any other characters. |
+| `fromModifiedDate` | `string` | No | The start of the last modified date range. Returns only inventory records updated **on or after** this timestamp. Use 24-hour UTC format `YYYY-MM-DD HH:mm:ss` (for example, `2025-06-01 00:00:00`). |
+| `toModifiedDate` | `string` | No | The end of the last-modified date range. Returns only inventory records updated **on or before** this timestamp. Use the same `YYYY-MM-DD HH:mm:ss` format as `fromModifiedDate`. |
+| `limit` | `string` | No | The maximum number of SKUs to include in the response (1–300). If you omit this parameter, Walmart returns up to 10 SKUs. |
+| `offset` | `string` | No | The number of SKUs to skip before Walmart starts listing results. Set to `0` to start at the first SKU. |
+| `shipNodeType` | `string` | No | Filter results by ship-node type. - Only supported value is `multichannel`. - Use this parameter only if you are a multi-channel seller. - When you send `shipNodeType`, you must also send `sku`. All other query parameters are ignored. - `sku` can be a single value or several SKUs separated by commas (for example, "sku1,sku2"). |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  headers?: {
+    totalCount?: number | string | null,
+    limit?: number | string | null,
+    offset?: number | string | null
+  } | null,
+  payload?: {
+    inventory?: {
+      sku?: string | null,
+      shipNodes?: {
+        modifiedDate?: string | null,
+        availToSellQty?: number | string | null,
+        onHandQty?: number | string | null,
+        shipNodeType?: string | null
+      }[] | null
+    }[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNodes
+
+`inventory.listNodes`
+
+List seller inventory balances across SKUs and ship nodes.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.inventory.listNodes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | The maximum number of records to return (1–50). If you omit this parameter, Walmart returns up to 10 records. |
+| `nextCursor` | `string` | No | The cursor token for pagination. Pass the `nextCursor` value that Walmart returned in your previous response to fetch the next page (up to 50 inventory items). Omit this parameter on the first request. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    totalCount?: number | string | null,
+    nextCursor?: string | null
+  } | null,
+  elements?: {
+    inventories?: {
+      sku?: string | null,
+      nodes?: {
+        shipNode?: string | null,
+        inputQty?: {
+          unit?: string | null,
+          amount?: number | string | null
+        } | null,
+        availToSellQty?: {
+          unit?: string | null,
+          amount?: number | string | null
+        } | null,
+        reservedQty?: {
+          unit?: string | null,
+          amount?: number | string | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWfs
+
+`inventory.listWfs`
+
+List stock data for items managed by Walmart Fulfillment Services.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.inventory.listWfs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | No | An arbitrary alphanumeric unique ID, specified by the seller, which identifies each item. This will be used by the seller in the XSD file to refer to each item. Special characters in the sku needing encoding are: ':', '/', '?', '#', '[', ']', '@', '!', '$', '&', "'", '(', ')', '*', '+', ',', ';', '=', ‘ ’ as well as '%' itself if it's a part of sku. Make sure to encode spaces with %20. Other characters don't need to be encoded. |
+| `gtin` | `string` | No | Global Trade Item Number is a unique identifier for a product that is recognized internationally. This must be 14 digits. |
+| `limit` | `string` | No | Number of SKUs to be returned. Cannot be larger than 300. |
+| `offset` | `string` | No | Offset is the number of records you wish to skip before selecting records. |
+| `customerFavorite` | `boolean` | No | Filters items by customer favorite status. When set to `true`, only customer favorites are returned. When set to `false`, only non-favorites are returned. If omitted, all items are returned. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  headers?: {
+    totalCount?: number | string | null,
+    limit?: number | string | null,
+    offset?: number | string | null
+  } | null,
+  payload?: {
+    inventory?: {
+      itemInformation?: {
+        itemName?: string | null,
+        gtin?: string | null,
+        sku?: string | null,
+        itemID?: string | null,
+        offerID?: string | null,
+        brand?: string | null,
+        itemCondition?: string | null
+      } | null,
+      inventoryData?: {
+        publishingStatus?: string | null,
+        itemLifecycle?: string | null,
+        stockStatus?: string | null,
+        availableUnits?: number | string | null,
+        reservedUnits?: number | string | null,
+        inboundUnits?: number | string | null,
+        unavailableUnits?: {
+          inventoryReviewUnits?: number | string | null,
+          inventoryMovementUnits?: number | string | null
+        } | null,
+        onhandUnits?: number | string | null,
+        inventoryAge?: {
+          0To90days?: number | string | null,
+          91To180days?: number | string | null,
+          181To270days?: number | string | null,
+          271To365days?: number | string | null,
+          365PlusDays?: number | string | null
+        } | null,
+        firstInStockDate?: string | null
+      } | null,
+      inventoryInsights?: {
+        salesForecastWeek1to4?: number | string | null,
+        salesForecastWeek5to8?: number | string | null,
+        salesForecastWeek9to12?: number | string | null,
+        sellThroughRate?: number | string | null,
+        daysOfSupply?: string | null,
+        outOfStockDate?: string | null,
+        suggestedUnits?: number | string | null,
+        surplusUnits?: number | string | null,
+        customerFavorite?: boolean | null
+      } | null
+    }[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`inventory.update`
+
+Set available inventory for a SKU at the specified or default ship node.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.inventory.update({
+	sku: 'MUG-BLUE',
+	quantity: { amount: 1, unit: 'EACH' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | A unique alphanumeric ID you assign to each item. Use the same value in every request that references the item, including your XSD catalog file. If the SKU contains any of the following characters, encode them: ": / ? # [ ] @ ! $ & ' ( ) * + , ; = &#123; &#125; %" Encode spaces as "%20". You do not need to encode any other characters. |
+| `shipNode` | `string` | No | The unique ID of the ship node (fulfillment center) where you want to update inventory. If you omit this parameter, Walmart updates inventory at your default ship node. |
+| `quantity` | `object` | Yes | The replacement stock level for this SKU. |
+| `inventoryAvailableDate` | `string` | No | The date when this inventory becomes available at the ship node. Use ISO 8601 format (YYYY-MM-DD). If you omit this field, Walmart treats the inventory as available today. |
+
+<AccordionGroup>
+<Accordion title="quantity full type">
+
+```text
+{
+  unit: EACH,
+  amount: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sku?: string | null,
+  quantity?: {
+    unit?: string | null,
+    amount?: number | string | null
+  } | null,
+  inventoryAvailableDate?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateNodes
+
+`inventory.updateNodes`
+
+Set inventory quantities for the specified SKU across selected ship nodes.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.inventory.updateNodes({
+	sku: 'MUG-BLUE',
+	inventories: {
+		nodes: [{
+			inputQty: { amount: 1, unit: 'EACH' },
+			shipNode: 'example',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | The unique alphanumeric ID you assign to an item. Use the same value in every request that references the item, including your XSD catalog file. If the SKU contains any of the following characters, encode them: ": / ? # [ ] @ ! $ & ' ( ) * + , ; = &#123; &#125; %" Encode spaces as "%20". You do not need to encode any other characters. |
+| `inventories` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inventories full type">
+
+```text
+{
+  nodes: {
+    shipNode: string,
+    inputQty: {
+      unit: EACH,
+      amount: number
+    },
+    inventoryAvailableDate?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sku?: string | null,
+  nodes?: {
+    shipNode?: string | null,
+    status?: string | null,
+    errors?: {
+      code?: string | null,
+      field?: string | null,
+      description?: string | null,
+      info?: string | null,
+      severity?: string | null,
+      category?: string | null,
+      causes?: {
+        code?: string | null,
+        field?: string | null,
+        type?: string | null,
+        description?: string | null
+      }[] | null,
+      errorIdentifiers?: Record<string, {
+      }> | null
+    }[] | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

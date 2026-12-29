@@ -1,0 +1,132 @@
+displayName: Harness
+description: "Manage organizations, projects, services, environments, environment groups and saved filters. Browse pipeline metadata, input sets, execution history and CI test results."
+domain: harness.io
+category: developer
+readmeAuthLine: "Store a Harness API key and its account ID together."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true }
+    account_id: { required: true }
+  check:
+    op: projects.list
+overviewNote: |
+  Create a [Harness API key token](https://developer.harness.io/api-reference/readme) for an identity with project view access, plus service and pipeline view permissions as needed. Provide the token as key and the account identifier from the dashboard URL as accountId. The connect check lists projects. Only the hosted app.harness.io gateway is used.
+
+  Use [organizations.list](https://developer.harness.io/api-reference/platform-apis/core-platform/organization) to find the orgIdentifier for [project operations](https://developer.harness.io/api-reference/platform-apis/core-platform/project). Organization and project pages support pageIndex, pageSize and pageToken. Service, environment, environment group and pipeline pages use page and size. Page indexes start at zero. Pipeline, input-set and execution searches use read-only POST filters. For execution outlines pass lastSeenExecutionId and lastSeenStartTime together to continue. Use the filter identifier returned by filters.list to select a saved pipeline or execution filter.
+
+  Grant the identity Create, Edit or Delete access to each resource it needs to change. Organization changes apply to the connected account. Project writes require an explicit orgIdentifier, including for the default organization. Supply both orgIdentifier and projectIdentifier for writes to project resources.
+
+  For [services](https://developer.harness.io/api-reference/platform-apis/core-platform/services) and [environments](https://developer.harness.io/api-reference/platform-apis/core-platform/environments), use these actions for inline resources managed with metadata alone. The plugin cannot round-trip custom YAML or Git configuration. Treat update and upsert as replacements and include all metadata you want to keep. Upsert creates a missing resource. Updating an [environment group](https://developer.harness.io/api-reference/platform-apis/core-platform/environment-group) replaces its full list of environment identifiers.
+
+  Use the optional `ifMatch` only when you already have the current resource version from Harness. These SDK reads do not return a version or ETag. Omit the parameter if you lack the version and do not assume concurrent changes will be detected. Deletes are destructive and never request force deletion. Check the boolean in `data` for an ordinary delete or `data.deleted` for an environment group. A successful HTTP response can still contain false. If a write times out or the result is unclear, read the resource before trying again. The default handlers do not retry writes. Custom error handlers should preserve that behavior.
+
+  For [saved filters](https://developer.harness.io/api-reference/software-delivery-agent-apis/pipelines/filter), choose OnlyCreator for a private filter or EveryOne for a shared filter. PipelineSetup selects pipelines and PipelineExecution selects execution history.
+
+  Results use an explicit metadata allowlist. YAML, custom tags, connector details, runtime variables, execution graphs and arbitrary metadata are omitted. No deployments, triggers, IAM changes, secret APIs or webhook callbacks are included.
+
+  Definition reads return selected structural attributes only. Use view permissions on the relevant environments, pipelines, executions and input sets. Test Intelligence requires a personal access token with pipeline View permission and the API enabled for the account. Use the build ID for the execution. HTTP 204 means no cases were available when queried. Logs, failure text and artifacts are excluded.
+examples:
+  read:
+    path: projects.list
+    title: "List accessible projects by organization or search term"
+    args: {"orgIdentifier":"default","searchTerm":"SDK & docs","pageIndex":0,"pageSize":5}
+  write:
+    path: projects.create
+    title: "Create a project in the default organization"
+    args: {"orgIdentifier":"default","identifier":"sdk","name":"SDK","modules":["CI"]}
+apiExamples:
+  organizations.list:
+    args: {"searchTerm":"Engineering","pageIndex":0,"pageSize":10}
+  organizations.get:
+    args: {"identifier":"engineering"}
+  organizations.create:
+    args: {"identifier":"engineering","name":"Engineering"}
+  organizations.update:
+    args: {"identifier":"engineering","name":"Product Engineering","ifMatch":"1"}
+  organizations.delete:
+    args: {"identifier":"engineering"}
+  projects.list:
+    args: {"orgIdentifier":"default","searchTerm":"SDK & docs","pageIndex":0,"pageSize":5}
+  projects.byOrganization:
+    args: {"orgIdentifiers":["default","apps"]}
+  projects.get:
+    args: {"orgIdentifier":"default","identifier":"sdk"}
+  projects.create:
+    args: {"orgIdentifier":"default","identifier":"sdk","name":"SDK","modules":["CI"]}
+  projects.update:
+    args: {"orgIdentifier":"default","identifier":"sdk","name":"SDK Tools","modules":["CI"],"color":"#0066FF","ifMatch":"2"}
+  projects.delete:
+    args: {"orgIdentifier":"default","identifier":"sdk"}
+  services.list:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","page":0,"size":10,"serviceIdentifiers":["api","docs"]}
+  services.get:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","serviceIdentifier":"api"}
+  services.create:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","identifier":"api","name":"API"}
+  services.update:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","identifier":"api","name":"Public API","tags":{"team":"sdk"},"ifMatch":"3"}
+  services.upsert:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","identifier":"api","name":"API","description":"SDK API"}
+  services.delete:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","serviceIdentifier":"api"}
+  pipelines.list:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","page":0,"size":20,"branch":"release/v2","pipelineIdentifiers":["unit_tests"]}
+  pipelines.getSummary:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","branch":"main"}
+  environments.list:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","page":0,"size":10,"envIdentifiers":["staging"]}
+  environments.get:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","environmentIdentifier":"staging"}
+  environments.create:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","identifier":"staging","name":"Staging","type":"PreProduction"}
+  environments.update:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","identifier":"staging","name":"Staging","type":"PreProduction","color":"#2288FF","ifMatch":"4"}
+  environments.upsert:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","identifier":"staging","name":"Staging","type":"PreProduction","tags":{"team":"sdk"}}
+  environments.delete:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","environmentIdentifier":"staging"}
+  environmentGroups.list:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","page":0,"size":10}
+  environmentGroups.get:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","envGroupIdentifier":"previews"}
+  environmentGroups.create:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","identifier":"previews","name":"Preview environments","envIdentifiers":["staging","qa"]}
+  environmentGroups.update:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","identifier":"previews","name":"Preview environments","envIdentifiers":["staging","qa","preview"],"ifMatch":"5"}
+  environmentGroups.delete:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","envGroupIdentifier":"previews"}
+  pipelines.getDefinition:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","branch":"main"}
+  filters.list:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","type":"PipelineExecution","pageIndex":0}
+  filters.get:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","identifier":"ci","type":"PipelineExecution"}
+  filters.create:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","identifier":"ci","name":"CI builds","filterVisibility":"OnlyCreator","filterProperties":{"filterType":"PipelineExecution","pipelineIdentifiers":["unit_tests"],"status":["Failed"]}}
+  filters.update:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","identifier":"ci","name":"CI builds","filterVisibility":"OnlyCreator","filterProperties":{"filterType":"PipelineExecution","pipelineIdentifiers":["unit_tests"],"status":["Failed","Errored"]}}
+  filters.delete:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","identifier":"ci","type":"PipelineExecution"}
+  inputSets.list:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","pageSize":10,"inputSetType":"INPUT_SET"}
+  inputSets.listByPipelines:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pageIndex":1,"pipelineIdentifiers":["unit_tests","lint"]}
+  inputSets.get:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","inputSetIdentifier":"fast"}
+  inputSets.getOverlay:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","inputSetIdentifier":"suite"}
+  executions.list:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","page":0,"size":10,"status":["Success"],"timeRange":{"timeRangeFilterType":"LAST_7_DAYS"}}
+  executions.listIds:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","page":0,"size":10,"status":["Success"],"timeRange":{"timeRangeFilterType":"LAST_7_DAYS"}}
+  executions.outline:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","size":5}
+  executions.get:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","planExecutionId":"build-2"}
+  executions.retryInfo:
+    args: {"planExecutionId":"build-2"}
+  executions.retryHistory:
+    args: {"orgIdentifier":"default","projectIdentifier":"sdk","pipelineIdentifier":"unit_tests","planExecutionId":"build-2"}
+  tests.listCases:
+    args: {"orgId":"default","projectId":"sdk","pipelineId":"unit_tests","buildId":"build-2","pageIndex":0,"pageSize":10}

@@ -1,0 +1,573 @@
+---
+title: "Wix API: Events"
+sidebarTitle: "Events"
+description: "Wix API reference for Events: 11 `wix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wix API reference](/plugins/wix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDeleteRsvpsByFilter
+
+`events.bulkDeleteRsvpsByFilter`
+
+Tool to bulk delete event RSVPs by filter criteria. Use when you need to remove multiple RSVPs matching specific conditions. If no filter is provided, this may delete all RSVPs.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.events.bulkDeleteRsvpsByFilter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `filter` | `Record<string, JsonValue>` | Yes | — |
+| `search` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  mode?: string,
+  expression?: string,
+  fields?: string[],
+  fuzzy?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## bulkDeleteTicketDefinitions
+
+`events.bulkDeleteTicketDefinitions`
+
+Tool to bulk delete ticket definitions by filter criteria for Wix Events. Use when you need to delete multiple ticket definitions matching specific conditions. Requires 'Manage Ticket Definitions' permission.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.events.bulkDeleteTicketDefinitions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `filter` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## bulkUnassignFromCategories
+
+`events.bulkUnassignFromCategories`
+
+Tool to unassign an event from multiple categories in Wix Events. Use when you need to remove an event from one or more categories by providing the event ID and category IDs.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.events.bulkUnassignFromCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `categoryId` | `string[]` | Yes | A list of category GUIDs |
+| `eventId` | `string[]` | No | A list of events GUIDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null,
+  item?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    createdDate?: string | number | null,
+    counts?: JsonValue | null,
+    states?: (string | number)[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteScheduleBookmark
+
+`events.deleteScheduleBookmark`
+
+Tool to remove a bookmark from a schedule item in Wix Events. Use when you need to delete a user's saved bookmark for a specific event schedule item.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.events.deleteScheduleBookmark({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `itemId` | `string` | Yes | — |
+| `eventId` | `string` | Yes | Event GUID to which the schedule item belongs |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteScheduleItem
+
+`events.deleteScheduleItem`
+
+Tool to delete schedule items from a Wix event. Use when you need to remove one or more schedule items from an event's draft schedule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.events.deleteScheduleItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `eventId` | `string` | Yes | Event GUID to which the schedule item belongs |
+| `itemIds` | `string[]` | Yes | Schedule items to delete |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteTicketCheckIn
+
+`events.deleteTicketCheckIn`
+
+Tool to delete ticket check-in records for Wix Events. Use when you need to remove check-in status for one or more tickets at an event.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.events.deleteTicketCheckIn({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `eventId` | `string` | Yes | Event GUID to which the ticket belongs |
+| `ticketNumber` | `string` | No | Ticket numbers to delete check-ins for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tickets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tickets full type">
+
+```text
+{
+  ticketNumber?: string | number | null,
+  orderNumber?: string | number | null,
+  ticketDefinitionId?: string | number | null,
+  name?: string | number | null,
+  price?: {
+    currency?: string | number | null,
+    value?: string | number | null
+  } | null,
+  free?: boolean | null,
+  policy?: string | number | null,
+  checkIn?: {
+    created?: string | number | null
+  } | null,
+  orderStatus?: string | number | null,
+  orderArchived?: boolean | null,
+  orderFullName?: string | number | null,
+  guestFullName?: string | number | null,
+  guestDetails?: {
+    guestAssigned?: boolean | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null,
+    form?: JsonValue | null,
+    contactId?: string | number | null,
+    phone?: string | number | null
+  } | null,
+  archived?: boolean | null,
+  memberId?: string | number | null,
+  anonymized?: boolean | null,
+  checkInUrl?: string | number | null,
+  ticketPdfUrl?: string | number | null,
+  channel?: string | number | null,
+  walletPassUrl?: string | number | null,
+  canceled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTicketReservation
+
+`events.deleteTicketReservation`
+
+Tool to delete a ticket reservation from Wix Events. Use when you need to remove a ticket reservation that is no longer needed or valid.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.events.deleteTicketReservation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `ticketReservationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketReservation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ticketReservation full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  expirationDate?: string | number | null,
+  status?: string | number | null,
+  memberId?: string | number | null,
+  visitorId?: string | number | null,
+  tickets?: {
+    ticketLineItemId?: string | number | null,
+    eventId?: string | number | null,
+    ticketDefinitionId?: string | number | null,
+    quantity?: number | string | null,
+    ticketInfo?: JsonValue | null,
+    eventSettingsSnapshot?: JsonValue | null,
+    removedQuantity?: number | string | null,
+    policy?: string | number | null,
+    ticketName?: string | number | null,
+    price?: JsonValue | null,
+    subTotal?: JsonValue | null
+  }[] | null,
+  additionalReservationSettings?: {
+    disableTicketLimitValidation?: boolean | null,
+    enableHiddenTicketReservation?: boolean | null
+  } | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null,
+  tags?: {
+    privateTags?: JsonValue | null,
+    tags?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## discardDraft
+
+`events.discardDraft`
+
+Tool to discard all changes to a draft schedule for a Wix event. Use when you need to revert all unsaved changes and restore the schedule to its published state. Requires 'Manage Events - all permissions' scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.events.discardDraft({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `eventId` | `string` | Yes | Event GUID to which the draft schedule item belongs |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## find
+
+`events.find`
+
+Tool to find a Wix event by ID or slug. Use when you need to retrieve event details. Note: This endpoint is deprecated and will be replaced by Events V3 Get Event.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.events.find({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `eventId` | `string` | Yes | — |
+| `fields` | `string[]` | No | Predefined sets of fields to return. One of: DETAILS, TEXTS, REGISTRATION, URLS, FORM, DASHBOARD, FEED, ONLINE_CONFERENCING_SESSION, SEO_SETTINGS, AGENDA, CATEGORIES |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null,
+  location?: {
+    name?: string | number | null,
+    type?: string | number | null,
+    address?: JsonValue | null,
+    locationTbd?: boolean | null
+  } | null,
+  dateAndTimeSettings?: {
+    dateAndTimeTbd?: boolean | null,
+    dateAndTimeTbdMessage?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    timeZoneId?: string | number | null,
+    hideEndDate?: boolean | null,
+    showTimeZone?: boolean | null,
+    recurrenceStatus?: string | number | null,
+    recurringEvents?: JsonValue | null,
+    formatted?: JsonValue | null
+  } | null,
+  title?: string | number | null,
+  shortDescription?: string | number | null,
+  mainImage?: {
+    id?: string | number | null,
+    url?: string | number | null,
+    height?: number | string | null,
+    width?: number | string | null,
+    altText?: string | number | null
+  } | null,
+  slug?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  status?: string | number | null,
+  registration?: {
+    type?: string | number | null,
+    status?: string | number | null,
+    rsvp?: JsonValue | null,
+    tickets?: JsonValue | null,
+    external?: JsonValue | null,
+    allowedGuestTypes?: string | number | null,
+    initialType?: string | number | null,
+    registrationPaused?: boolean | null,
+    registrationDisabled?: boolean | null
+  } | null,
+  calendarUrls?: {
+    google?: string | number | null,
+    ics?: string | number | null
+  } | null,
+  eventPageUrl?: {
+    base?: string | number | null,
+    path?: string | number | null
+  } | null,
+  form?: {
+    controls?: JsonValue[] | null,
+    messages?: JsonValue | null
+  } | null,
+  summaries?: {
+    rsvps?: JsonValue | null,
+    tickets?: JsonValue | null,
+    cancellation?: JsonValue | null
+  } | null,
+  instanceId?: string | number | null,
+  guestListSettings?: {
+    displayedPublicly?: boolean | null
+  } | null,
+  userId?: string | number | null,
+  onlineConferencing?: {
+    enabled?: boolean | null,
+    providerId?: string | number | null,
+    type?: string | number | null,
+    session?: JsonValue | null
+  } | null,
+  seoSettings?: {
+    slug?: string | number | null,
+    advancedSeoData?: JsonValue | null,
+    hidden?: boolean | null
+  } | null,
+  contactLabel?: string | number | null,
+  agendaSettings?: {
+    enabled?: boolean | null,
+    pageUrl?: JsonValue | null
+  } | null,
+  eventDisplaySettings?: {
+    hideEventDetailsButton?: boolean | null,
+    hideEventDetailsPage?: boolean | null
+  } | null,
+  description?: JsonValue | null,
+  publishedDate?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publishDraft
+
+`events.publishDraft`
+
+Tool to publish a draft schedule for a Wix event. Use when you need to make all draft changes live and visible to site visitors. Requires Manage Events - all permissions scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.events.publishDraft({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `eventId` | `string` | Yes | Event GUID to which the draft schedule item belongs |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## rescheduleDraft
+
+`events.rescheduleDraft`
+
+Tool to reschedule all draft schedule items for an event at once. Use when you need to adjust the time of multiple draft schedule items simultaneously by specifying a new time zone.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.events.rescheduleDraft({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `eventId` | `string` | Yes | Event GUID to which the draft schedule item belongs |
+| `timeSlotOffset` | `string` | No | Offset added or subtracted from schedule item start & end times |
+| `timeZoneId` | `string` | Yes | Time zone GUID in TZ database format, e.g., '"EST"', '"America/Los_Angeles"' |
+
+
+
+**Output:** _empty object_
+
+
+---
+

@@ -1,0 +1,403 @@
+---
+title: "Copernicus Data Space API: Zarr"
+sidebarTitle: "Zarr"
+description: "Copernicus Data Space API reference for Zarr: 8 `copernicus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Copernicus Data Space API reference](/plugins/copernicus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCollection
+
+`zarr.createCollection`
+
+Register Zarr data in your S3 bucket as a collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.zarr.createCollection({
+	name: 'Sea temperature',
+	s3Bucket: 'my-bucket',
+	path: 'sst.zarr',
+	crs: 'http://www.opengis.net/def/crs/EPSG/0/4326',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `s3Bucket` | `string` | Yes | A bucket name. Copernicus needs read access to it. |
+| `path` | `string` | Yes | Path to the Zarr group in the bucket. |
+| `crs` | `string` | Yes | For example http://www.opengis.net/def/crs/EPSG/0/4326. |
+| `storageIdentifier` | `waw3-1 \| waw3-2 \| waw4-1` | No | The CREODIAS cloud region that holds the bucket. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  s3Bucket?: string | null,
+  created?: string | null,
+  additionalData?: {
+  } | null,
+  path?: string | null,
+  status?: string | null,
+  crs?: string | null,
+  ingestionErrors?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCollection
+
+`zarr.deleteCollection`
+
+Delete a Zarr collection. The files in your bucket stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.copernicus.api.zarr.deleteCollection({ collectionId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## getArray
+
+`zarr.getArray`
+
+Get one array from a Zarr collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.zarr.getArray({ collectionId: '4be60c5f-7687-4a1b-a392-d53685717047', arrayName: 'sst' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+| `arrayName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  path?: string | null,
+  zarray?: {
+  } | null,
+  zattrs?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCollection
+
+`zarr.getCollection`
+
+Get one Zarr collection with its import status.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.zarr.getCollection({ collectionId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  s3Bucket?: string | null,
+  created?: string | null,
+  additionalData?: {
+  } | null,
+  path?: string | null,
+  status?: string | null,
+  crs?: string | null,
+  ingestionErrors?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listArrays
+
+`zarr.listArrays`
+
+List the arrays in a Zarr collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.zarr.listArrays({ collectionId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `viewtoken` | `string` | No | links.nextToken from the previous page. |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  path?: string | null,
+  zarray?: {
+  } | null,
+  zattrs?: {
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  currentToken?: string | null,
+  nextToken?: string | null,
+  previousToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCollections
+
+`zarr.listCollections`
+
+List the collections you made from your own Zarr data.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.zarr.listCollections({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `viewtoken` | `string` | No | links.nextToken from the previous page. |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  s3Bucket?: string | null,
+  created?: string | null,
+  additionalData?: {
+  } | null,
+  path?: string | null,
+  status?: string | null,
+  crs?: string | null,
+  ingestionErrors?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  currentToken?: string | null,
+  nextToken?: string | null,
+  previousToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reingestCollection
+
+`zarr.reingestCollection`
+
+Import a Zarr collection again after its files changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.zarr.reingestCollection({ collectionId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  s3Bucket?: string | null,
+  created?: string | null,
+  additionalData?: {
+  } | null,
+  path?: string | null,
+  status?: string | null,
+  crs?: string | null,
+  ingestionErrors?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## renameCollection
+
+`zarr.renameCollection`
+
+Rename a Zarr collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.zarr.renameCollection({ collectionId: '4be60c5f-7687-4a1b-a392-d53685717047', name: 'Sea surface temperature' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,434 @@
+---
+title: "Pulumi API: Automations"
+sidebarTitle: "Automations"
+description: "Pulumi API reference for Automations: 9 `pulumi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pulumi API reference](/plugins/pulumi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAgentAutomation
+
+`automations.createAgentAutomation`
+
+Creates an organization-owned scheduled or triggered agent automation in the specified organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.automations.createAgentAutomation({
+	orgName: 'acme',
+	body: {
+		kind: 'sample',
+		name: 'sample',
+		task: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  kind: string,
+  name: string,
+  notificationTargets?: Record<string, JsonValue>[],
+  task: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  asyncTriggerType?: string | null,
+  id?: string | number | null,
+  kind?: string | null,
+  lastExecuted?: string | null,
+  lastRunStatus?: string | null,
+  name?: string | null,
+  nextExecution?: string | null,
+  notificationTargets?: Record<string, JsonValue>[] | null,
+  paused?: boolean | null,
+  scheduleCron?: string | null,
+  task?: Record<string, JsonValue> | null,
+  trigger?: Record<string, JsonValue> | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAgentAutomation
+
+`automations.deleteAgentAutomation`
+
+Deletes an organization-owned scheduled or triggered agent automation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.automations.deleteAgentAutomation({ orgName: 'acme', automationID: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `automationID` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getAgentAutomation
+
+`automations.getAgentAutomation`
+
+Retrieves an organization-owned scheduled or triggered agent automation.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.automations.getAgentAutomation({ orgName: 'acme', automationID: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `automationID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncTriggerType` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `lastExecuted` | `string \| null` | No | — |
+| `lastRunStatus` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `nextExecution` | `string \| null` | No | — |
+| `notificationTargets` | `Record<string, JsonValue>[] \| null` | No | — |
+| `paused` | `boolean \| null` | No | — |
+| `scheduleCron` | `string \| null` | No | — |
+| `task` | `Record<string, JsonValue> \| null` | No | — |
+| `trigger` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## listAgentAutomations
+
+`automations.listAgentAutomations`
+
+Lists organization-owned scheduled and triggered agent automations in the specified organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.automations.listAgentAutomations({ orgName: 'acme', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `continuationToken` | `string` | No | — |
+| `filter` | `string` | No | — |
+| `kind` | `scheduled \| triggered` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automations` | `Record<string, JsonValue>[] \| null` | No | — |
+| `continuationToken` | `string \| null` | No | — |
+
+
+
+---
+
+## listAgentAutomationTasks
+
+`automations.listAgentAutomationTasks`
+
+Lists tasks created by a specific organization-owned agent automation.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.automations.listAgentAutomationTasks({ orgName: 'acme', automationID: 'sample', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `automationID` | `string \| number` | Yes | — |
+| `archived` | `boolean` | No | — |
+| `continuationToken` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `sortBy` | `lastEvent \| created \| status \| name \| tokensUsed` | No | — |
+| `sortDirection` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | — |
+| `tasks` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## rotateAgentAutomationTriggerSecret
+
+`automations.rotateAgentAutomationTriggerSecret`
+
+Invalidates the previous webhook trigger secret and returns a replacement.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.automations.rotateAgentAutomationTriggerSecret({ orgName: 'acme', automationID: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `automationID` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  automation?: Record<string, JsonValue> | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## runAgentAutomationOnce
+
+`automations.runAgentAutomationOnce`
+
+Runs an organization-owned scheduled agent automation immediately without changing the recurring schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.automations.runAgentAutomationOnce({ orgName: 'acme', automationID: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `automationID` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  asyncTriggerType?: string | null,
+  id?: string | number | null,
+  kind?: string | null,
+  lastExecuted?: string | null,
+  lastRunStatus?: string | null,
+  name?: string | null,
+  nextExecution?: string | null,
+  notificationTargets?: Record<string, JsonValue>[] | null,
+  paused?: boolean | null,
+  scheduleCron?: string | null,
+  task?: Record<string, JsonValue> | null,
+  trigger?: Record<string, JsonValue> | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAgentAutomation
+
+`automations.updateAgentAutomation`
+
+Updates an organization-owned scheduled or triggered agent automation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.automations.updateAgentAutomation({
+	orgName: 'acme',
+	automationID: 'sample',
+	body: {
+		kind: 'sample',
+		name: 'sample',
+		task: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `automationID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  kind: string,
+  name: string,
+  notificationTargets?: Record<string, JsonValue>[],
+  task: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncTriggerType` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `lastExecuted` | `string \| null` | No | — |
+| `lastRunStatus` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `nextExecution` | `string \| null` | No | — |
+| `notificationTargets` | `Record<string, JsonValue>[] \| null` | No | — |
+| `paused` | `boolean \| null` | No | — |
+| `scheduleCron` | `string \| null` | No | — |
+| `task` | `Record<string, JsonValue> \| null` | No | — |
+| `trigger` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateAgentAutomationPaused
+
+`automations.updateAgentAutomationPaused`
+
+Pauses or resumes an organization-owned scheduled or triggered agent automation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.automations.updateAgentAutomationPaused({
+	orgName: 'acme',
+	automationID: 'sample',
+	body: { paused: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `automationID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  paused: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncTriggerType` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `lastExecuted` | `string \| null` | No | — |
+| `lastRunStatus` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `nextExecution` | `string \| null` | No | — |
+| `notificationTargets` | `Record<string, JsonValue>[] \| null` | No | — |
+| `paused` | `boolean \| null` | No | — |
+| `scheduleCron` | `string \| null` | No | — |
+| `task` | `Record<string, JsonValue> \| null` | No | — |
+| `trigger` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

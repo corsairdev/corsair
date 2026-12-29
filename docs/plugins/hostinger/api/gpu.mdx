@@ -1,0 +1,519 @@
+---
+title: "Hostinger API: Gpu"
+sidebarTitle: "Gpu"
+description: "Hostinger API reference for Gpu: 11 `hostinger.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hostinger API reference](/plugins/hostinger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createInstance
+
+`gpu.createInstance`
+
+Start a billable GPU instance. Check gpu.getInstance before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.gpu.createInstance({
+	body: { pool_instance_id: 1, os_template_id: 1, name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pool_instance_id: number | string,
+  os_template_id: number | string,
+  name: string,
+  public_keys?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteExposedService
+
+`gpu.deleteExposedService`
+
+Delete a specified exposed service of a GPU instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.gpu.deleteExposedService({ instanceId: 1, exposedServiceId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `number \| string` | Yes | — |
+| `exposedServiceId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteInstance
+
+`gpu.deleteInstance`
+
+Delete a specified GPU instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.gpu.deleteInstance({ instanceId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## exposeService
+
+`gpu.exposeService`
+
+Expose a service running on a specified GPU instance to the internet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.gpu.exposeService({
+	instanceId: 1,
+	body: {
+		name: 'example',
+		internal_port: 1,
+		protocol: 'tcp',
+		type: 'http',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  internal_port: number,
+  protocol: tcp | udp,
+  type: http | https
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## getInstance
+
+`gpu.getInstance`
+
+Retrieve detailed information about a specified GPU instance, including its SSH keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.gpu.getInstance({ instanceId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `action_lock` | `string \| null` | No | — |
+| `action_lock_reason` | `string \| null` | No | — |
+| `pool` | `object \| null` | No | — |
+| `pool_instance` | `object \| null` | No | — |
+| `os_template` | `object \| null` | No | — |
+| `llm_model_variant` | `object \| null` | No | — |
+| `ssh_keys` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pool full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  gpus?: number | string | null,
+  vram?: number | string | null,
+  is_available?: boolean | null,
+  region?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pool_instance full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  cpu_cores?: number | string | null,
+  ram?: number | string | null,
+  storage?: number | string | null,
+  price_per_hour?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="os_template full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  kb_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="llm_model_variant full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ssh_keys full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`gpu.getMetrics`
+
+Retrieve utilisation metrics of a specified GPU instance for the last hour.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.gpu.getMetrics({ instanceId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  timestamp?: number | string | null,
+  cpu_percentage?: number | string | null,
+  memory_used?: number | string | null,
+  gpu_percentage?: number | string | null,
+  gpu_memory_used?: number | string | null,
+  gpu_tflops?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listExposedServices
+
+`gpu.listExposedServices`
+
+Retrieve the services exposed on a specified GPU instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.gpu.listExposedServices({ instanceId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  hostname?: string | null,
+  internal_port?: number | string | null,
+  external_port?: number | string | null,
+  protocol?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInstances
+
+`gpu.listInstances`
+
+Retrieve all GPU instances of your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.gpu.listInstances({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  action_lock?: string | null,
+  action_lock_reason?: string | null,
+  pool?: {
+    id?: string | number | null,
+    name?: string | null,
+    region?: JsonValue | null
+  } | null,
+  pool_instance?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  os_template?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInstanceTypes
+
+`gpu.listInstanceTypes`
+
+Retrieve the instance types offered by a specified GPU pool, ordered by CPU core count.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.gpu.listInstanceTypes({ poolId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  cpu_cores?: number | string | null,
+  ram?: number | string | null,
+  storage?: number | string | null,
+  price_per_hour?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOsTemplates
+
+`gpu.listOsTemplates`
+
+Retrieve the OS templates that can be installed on a specified GPU pool instance type.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.gpu.listOsTemplates({ poolId: 1, poolInstanceId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolId` | `number \| string` | Yes | — |
+| `poolInstanceId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  kb_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPools
+
+`gpu.listPools`
+
+Retrieve all available GPU pools, ordered by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.gpu.listPools({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  gpus?: number | string | null,
+  vram?: number | string | null,
+  is_available?: boolean | null,
+  region?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

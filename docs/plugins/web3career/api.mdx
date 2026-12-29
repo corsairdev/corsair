@@ -1,0 +1,118 @@
+---
+title: "Web3 Career API reference"
+sidebarTitle: "API"
+description: "API reference for the Web3 Career plugin in Corsair: every `web3career.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Jobs
+
+### rss
+
+`jobs.rss`
+
+Fetch the filtered RSS feed. Preserve the provider’s attribution links when displaying entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.web3career.api.jobs.rss({ country: 'united-states', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | No | Filter by a single tag, skill, or category. Must be an exact slug from the supported tags list. Only one tag per request — multi-tag searches require separate API calls. Invalid tags silently return empty results. |
+| `country` | `string` | No | Filter by country using a lowercase, hyphenated slug (e.g., `united-states`, `united-kingdom`, `germany`). Do not use country names, ISO codes, or abbreviations. Invalid slugs silently return empty results. |
+| `remote` | `true` | No | Set to `true` to return only remote positions. Omit entirely to return all jobs (remote and on-site). There is no `false` value — omission is "show all". |
+| `limit` | `number` | No | Number of job listings to return. Defaults to approximately 20 if omitted. There is no offset or cursor parameter — results are always the most recent listings. |
+| `show_description` | `boolean` | No | Set to `false` to exclude job descriptions from the response. Reduces payload size significantly. Descriptions may contain raw HTML when included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+| `contentType` | `string \| null` | Yes | — |
+
+
+
+---
+
+### search
+
+`jobs.search`
+
+Search the latest job listings. Use apply_url unchanged for follow-link attribution.
+
+**Risk:** `read`
+
+```ts
+await corsair.web3career.api.jobs.search({
+	tag: 'solidity',
+	remote: true,
+	limit: 5,
+	show_description: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | No | Filter by a single tag, skill, or category. Must be an exact slug from the supported tags list. Only one tag per request — multi-tag searches require separate API calls. Invalid tags silently return empty results. |
+| `country` | `string` | No | Filter by country using a lowercase, hyphenated slug (e.g., `united-states`, `united-kingdom`, `germany`). Do not use country names, ISO codes, or abbreviations. Invalid slugs silently return empty results. |
+| `remote` | `true` | No | Set to `true` to return only remote positions. Omit entirely to return all jobs (remote and on-site). There is no `false` value — omission is "show all". |
+| `limit` | `number` | No | Number of job listings to return. Defaults to approximately 20 if omitted. There is no offset or cursor parameter — results are always the most recent listings. |
+| `show_description` | `boolean` | No | Set to `false` to exclude job descriptions from the response. Reduces payload size significantly. Descriptions may contain raw HTML when included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  company?: string | null,
+  location?: string | null | null,
+  remote?: boolean | null | null,
+  description?: string | null | null,
+  tags?: string[] | null,
+  apply_url?: string | null,
+  url?: string | null | null,
+  salary?: string | null | null,
+  postedAt?: string | null | null,
+  is_remote?: boolean | null,
+  date?: string | null | null,
+  date_epoch?: number | null | null,
+  country?: string | null | null,
+  city?: string | null | null,
+  salary_min_value?: string | null | number | null | null,
+  salary_max_value?: string | null | number | null | null,
+  estimated_min_salary?: number | null | null,
+  estimated_max_salary?: number | null | null,
+  estimated_avg_salary?: number | null | null,
+  salary_currency?: string | null | null,
+  salary_unit?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

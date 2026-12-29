@@ -1,0 +1,217 @@
+---
+title: "Drata API: Device Documents"
+sidebarTitle: "Device Documents"
+description: "Drata API reference for Device Documents: 4 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`deviceDocuments.delete`
+
+Removes a specific Device Document using the provided Document ID 🔒 Requires **Devices: Manage Device Documents** permission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.deviceDocuments.delete({ deviceId: 1, documentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `number \| string` | Yes | — |
+| `documentId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`deviceDocuments.get`
+
+Get Device Document.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.deviceDocuments.get({ deviceId: 1, documentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `number \| string` | Yes | — |
+| `documentId` | `number \| string` | Yes | — |
+| `expand[]` | `downloadUrl[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `fileUrl` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `downloadUrl` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="downloadUrl full type">
+
+```text
+{
+  signedUrl: string,
+  fileBuffer: Record<string, any> | null,
+  fileName: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deviceDocuments.list`
+
+Get a list of Documents for a given Device and Document type.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.deviceDocuments.list({ deviceId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `number \| string` | Yes | — |
+| `type` | `PASSWORD_MANAGER_EVIDENCE \| AUTO_UPDATES_EVIDENCE \| HARD_DRIVE_ENCRYPTION_EVIDENCE \| ANTIVIRUS_EVIDENCE \| LOCK_SCREEN_EVIDENCE` | No | — |
+| `expand[]` | `downloadUrl[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id: number | string,
+  type: string,
+  name: string,
+  fileUrl: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadDocumentForDevice
+
+`deviceDocuments.uploadDocumentForDevice`
+
+Upload a new Device compliance Document for a given Device.
+
+**Risk:** `write`
+
+```ts
+await corsair.drata.api.deviceDocuments.uploadDocumentForDevice({
+	deviceId: 1,
+	body: {
+		type: 'PASSWORD_MANAGER_EVIDENCE',
+		file: { fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: PASSWORD_MANAGER_EVIDENCE | AUTO_UPDATES_EVIDENCE | HARD_DRIVE_ENCRYPTION_EVIDENCE | ANTIVIRUS_EVIDENCE | LOCK_SCREEN_EVIDENCE,
+  file?: {
+    fileName: string,
+    contentType: string,
+    contentBase64: string
+  } | string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  base64File?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `fileUrl` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `downloadUrl` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="downloadUrl full type">
+
+```text
+{
+  signedUrl: string,
+  fileBuffer: Record<string, any> | null,
+  fileName: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

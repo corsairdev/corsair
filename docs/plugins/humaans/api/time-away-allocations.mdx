@@ -1,0 +1,414 @@
+---
+title: "Humaans API: Time Away Allocations"
+sidebarTitle: "Time Away Allocations"
+description: "Humaans API reference for Time Away Allocations: 5 `humaans.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Humaans API reference](/plugins/humaans/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeAwayAllocations.create`
+
+Create a time away allocation. Uses the connected company and the permissions of the access token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.humaans.api.timeAwayAllocations.create({ effectiveDate: '2020-04-30', personId: 'VMB1yzL5uL8VvNNCJc9rykJz', type: 'placeOfWork' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | ID of the person that this object is associated to. |
+| `type` | `string` | Yes | The type of allocation. One of: placeOfWork , specific , custom . Setting allocation type to placeOfWork will apply the time away policy based on the place of work of the employee. Setting it to specific requires providing the timeAwayPolicyId that should be applied. Setting to custom requires passing policy object in the timeAwayPolicy field. |
+| `effectiveDate` | `string \| null` | Yes | The first day when the allocation is in effect. |
+| `timeAwayPolicyId` | `string` | No | The ID of the time away policy used by this allocation. |
+| `timeAwayPolicy` | `object` | No | The time away policy used by this allocation. When the type of the allocation is custom , these attributes are writable and can be used to create custom inline per person policies. In case the type is placeOfWork or specific - only the timeAwayPolicyId is writable and must be used to assign an existing time away policy. |
+| `replaceInitialAllocation` | `boolean` | No | Must be true to change the initial (“from employment start”) allocation’s policy. That allocation has no effective date and applies across the person’s whole employment history, so replacing its policy rewrites all past leave. |
+| `removeAllocations` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="timeAwayPolicy full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `personId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `timeAwayPolicyId` | `string \| null` | No | — |
+| `timeAwayPolicy` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timeAwayPolicy full type">
+
+```text
+{
+  id?: string | null,
+  companyId?: string | null,
+  name?: string | null,
+  timeAwayPolicyVersion?: {
+    id?: string | null,
+    bypassWorkingSchedule?: boolean | null,
+    bypassPublicHolidays?: boolean | null,
+    publicHolidayCalendarId?: string | null,
+    visibleBalances?: string[] | null,
+    rules?: {
+      timeAwayTypeId?: string | null,
+      limits?: {
+        yearlyAllowance?: number | null,
+        maxCarryOver?: number | null,
+        yearStart?: string | null,
+        yearStartType?: string | null,
+        isUnlimited?: boolean | null,
+        isProrated?: boolean | null,
+        maxBalance?: number | null,
+        preventNegativeBalance?: boolean | null,
+        maxNegativeBalance?: number | null,
+        usage?: string | null,
+        usagePeriod?: number | null,
+        carryOverUsagePeriod?: number | null,
+        roundingType?: string | null
+      } | null
+    }[] | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`timeAwayAllocations.delete`
+
+Permanently deletes a time away allocation. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.humaans.api.timeAwayAllocations.delete({ id: 'MfQQ2fWdXGD3hvZKrxm6zWE0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`timeAwayAllocations.get`
+
+Retrieves the time away allocation with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.humaans.api.timeAwayAllocations.get({ id: 'MfQQ2fWdXGD3hvZKrxm6zWE0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `personId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `timeAwayPolicyId` | `string \| null` | No | — |
+| `timeAwayPolicy` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timeAwayPolicy full type">
+
+```text
+{
+  id?: string | null,
+  companyId?: string | null,
+  name?: string | null,
+  timeAwayPolicyVersion?: {
+    id?: string | null,
+    bypassWorkingSchedule?: boolean | null,
+    bypassPublicHolidays?: boolean | null,
+    publicHolidayCalendarId?: string | null,
+    visibleBalances?: string[] | null,
+    rules?: {
+      timeAwayTypeId?: string | null,
+      limits?: {
+        yearlyAllowance?: number | null,
+        maxCarryOver?: number | null,
+        yearStart?: string | null,
+        yearStartType?: string | null,
+        isUnlimited?: boolean | null,
+        isProrated?: boolean | null,
+        maxBalance?: number | null,
+        preventNegativeBalance?: boolean | null,
+        maxNegativeBalance?: number | null,
+        usage?: string | null,
+        usagePeriod?: number | null,
+        carryOverUsagePeriod?: number | null,
+        roundingType?: string | null
+      } | null
+    }[] | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`timeAwayAllocations.list`
+
+Returns a list of time away allocations.
+
+**Risk:** `read`
+
+```ts
+await corsair.humaans.api.timeAwayAllocations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isCurrent` | `boolean` | No | Return the current allocation only. |
+| `personId` | `string` | No | The person to filter queries by. |
+| `updatedAt` | `string \| object` | No | Filter by update time. With $includeDeleted=true, deleted records are matched at their deletion time. |
+| `$includeDeleted` | `boolean` | No | Include records deleted in the last 30 days as minimal tombstones. |
+| `$sort` | `object` | No | — |
+| `$limit` | `number` | No | Limit number of results. |
+| `$skip` | `number` | No | Skip the specified number of results. |
+
+<AccordionGroup>
+<Accordion title="updatedAt full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="$sort full type">
+
+```text
+{
+  updatedAt?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `skip` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  personId?: string | null,
+  type?: string | null,
+  effectiveDate?: string | null,
+  timeAwayPolicyId?: string | null,
+  timeAwayPolicy?: {
+    id?: string | null,
+    companyId?: string | null,
+    name?: string | null,
+    timeAwayPolicyVersion?: {
+      id?: string | null,
+      bypassWorkingSchedule?: boolean | null,
+      bypassPublicHolidays?: boolean | null,
+      publicHolidayCalendarId?: string | null,
+      visibleBalances?: string[] | null,
+      rules?: {
+        timeAwayTypeId?: string | null,
+        limits?: {
+          yearlyAllowance?: number | null,
+          maxCarryOver?: number | null,
+          yearStart?: string | null,
+          yearStartType?: string | null,
+          isUnlimited?: boolean | null,
+          isProrated?: boolean | null,
+          maxBalance?: number | null,
+          preventNegativeBalance?: boolean | null,
+          maxNegativeBalance?: number | null,
+          usage?: string | null,
+          usagePeriod?: number | null,
+          carryOverUsagePeriod?: number | null,
+          roundingType?: string | null
+        } | null
+      }[] | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timeAwayAllocations.update`
+
+Update a time away allocation. Uses the connected company and the permissions of the access token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.humaans.api.timeAwayAllocations.update({ id: 'MfQQ2fWdXGD3hvZKrxm6zWE0', effectiveDate: '2020-04-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | No | The type of allocation. One of: placeOfWork , specific , custom . Setting allocation type to placeOfWork will apply the time away policy based on the place of work of the employee. Setting it to specific requires providing the timeAwayPolicyId that should be applied. Setting to custom requires passing policy object in the timeAwayPolicy field. |
+| `effectiveDate` | `string \| null` | No | The first day when the allocation is in effect. |
+| `timeAwayPolicyId` | `string` | No | The ID of the time away policy used by this allocation. |
+| `timeAwayPolicy` | `object` | No | The time away policy used by this allocation. When the type of the allocation is custom , these attributes are writable and can be used to create custom inline per person policies. In case the type is placeOfWork or specific - only the timeAwayPolicyId is writable and must be used to assign an existing time away policy. |
+| `replaceInitialAllocation` | `boolean` | No | Must be true to change the initial (“from employment start”) allocation’s policy. That allocation has no effective date and applies across the person’s whole employment history, so replacing its policy rewrites all past leave. |
+
+<AccordionGroup>
+<Accordion title="timeAwayPolicy full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `personId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `timeAwayPolicyId` | `string \| null` | No | — |
+| `timeAwayPolicy` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timeAwayPolicy full type">
+
+```text
+{
+  id?: string | null,
+  companyId?: string | null,
+  name?: string | null,
+  timeAwayPolicyVersion?: {
+    id?: string | null,
+    bypassWorkingSchedule?: boolean | null,
+    bypassPublicHolidays?: boolean | null,
+    publicHolidayCalendarId?: string | null,
+    visibleBalances?: string[] | null,
+    rules?: {
+      timeAwayTypeId?: string | null,
+      limits?: {
+        yearlyAllowance?: number | null,
+        maxCarryOver?: number | null,
+        yearStart?: string | null,
+        yearStartType?: string | null,
+        isUnlimited?: boolean | null,
+        isProrated?: boolean | null,
+        maxBalance?: number | null,
+        preventNegativeBalance?: boolean | null,
+        maxNegativeBalance?: number | null,
+        usage?: string | null,
+        usagePeriod?: number | null,
+        carryOverUsagePeriod?: number | null,
+        roundingType?: string | null
+      } | null
+    }[] | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

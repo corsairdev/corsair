@@ -1,0 +1,595 @@
+---
+title: "Keycloak API: Roles"
+sidebarTitle: "Roles"
+description: "Keycloak API reference for Roles: 14 `keycloak.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Keycloak API reference](/plugins/keycloak/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roles.create`
+
+Create a new role for the realm or client.
+
+**Risk:** `write`
+
+```ts
+await corsair.keycloak.api.roles.create({
+	realm: 'acme',
+	body: { name: 'sample', description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | number,
+  name?: string,
+  description?: string,
+  scopeParamRequired?: boolean,
+  composite?: boolean,
+  composites?: Record<string, JsonValue>,
+  clientRole?: boolean,
+  containerId?: string | number,
+  attributes?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | — |
+
+
+
+---
+
+## createComposites
+
+`roles.createComposites`
+
+Add a composite to the role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.roles.createComposites({
+	realm: 'acme',
+	'role-name': 'reader',
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+| `body` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`roles.get`
+
+Get a role by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.roles.get({ realm: 'acme', 'role-name': 'reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `composite` | `boolean \| null` | No | — |
+| `clientRole` | `boolean \| null` | No | — |
+| `containerId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getCompositesClients
+
+`roles.getCompositesClients`
+
+Get client-level roles for the client that are in the role's composite.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.roles.getCompositesClients({ realm: 'acme', 'role-name': 'reader', targetClientUuid: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+| `targetClientUuid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getManagementPermissions
+
+`roles.getManagementPermissions`
+
+Return object stating whether role Authorization permissions have been initialized or not and a reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.roles.getManagementPermissions({ realm: 'acme', 'role-name': 'reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `resource` | `string \| null` | No | — |
+| `scopePermissions` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`roles.list`
+
+Get all roles for the realm or client.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.roles.list({ realm: 'acme', first: 0, max: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `briefRepresentation` | `boolean` | No | — |
+| `first` | `number` | No | — |
+| `max` | `number` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listComposites
+
+`roles.listComposites`
+
+Get composites of the role.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.roles.listComposites({ realm: 'acme', 'role-name': 'reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCompositesRealm
+
+`roles.listCompositesRealm`
+
+Get realm-level roles of the role's composite.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.roles.listCompositesRealm({ realm: 'acme', 'role-name': 'reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGroups
+
+`roles.listGroups`
+
+List groups that have the specified role name.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.roles.listGroups({
+	realm: 'acme',
+	'role-name': 'reader',
+	first: 0,
+	max: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+| `briefRepresentation` | `boolean` | No | — |
+| `first` | `number` | No | — |
+| `max` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  path?: string | null,
+  parentId?: string | number | null,
+  subGroupCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUsers
+
+`roles.listUsers`
+
+List users that have the specified role name.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.roles.listUsers({
+	realm: 'acme',
+	'role-name': 'reader',
+	first: 0,
+	max: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+| `briefRepresentation` | `boolean` | No | — |
+| `first` | `number` | No | — |
+| `max` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  username?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  emailVerified?: boolean | null,
+  enabled?: boolean | null,
+  createdTimestamp?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`roles.remove`
+
+Delete a role by name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.roles.remove({ realm: 'acme', 'role-name': 'reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeComposites
+
+`roles.removeComposites`
+
+Remove roles from the role's composite.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.roles.removeComposites({
+	realm: 'acme',
+	'role-name': 'reader',
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+| `body` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`roles.update`
+
+Update a role by name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.roles.update({
+	realm: 'acme',
+	'role-name': 'reader',
+	body: { name: 'sample', description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | number,
+  name?: string,
+  description?: string,
+  scopeParamRequired?: boolean,
+  composite?: boolean,
+  composites?: Record<string, JsonValue>,
+  clientRole?: boolean,
+  containerId?: string | number,
+  attributes?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateManagementPermissions
+
+`roles.updateManagementPermissions`
+
+Return object stating whether role Authorization permissions have been initialized or not and a reference.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.roles.updateManagementPermissions({
+	realm: 'acme',
+	'role-name': 'reader',
+	body: { enabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `role-name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean,
+  resource?: string,
+  scopePermissions?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `resource` | `string \| null` | No | — |
+| `scopePermissions` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

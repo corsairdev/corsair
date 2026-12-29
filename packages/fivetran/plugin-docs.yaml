@@ -1,0 +1,342 @@
+displayName: Fivetran
+domain: fivetran.com
+category: analytics
+description: "Manage Fivetran connections, destinations, schemas, transformations, teams and webhook subscriptions."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key_id: { required: true }
+  check:
+    op: account.getAccountInfo
+overviewNote: |
+  Store credentials on each account. Each stored credential takes precedence. Options fill missing fields only in the default tenant when the SDK confirms that no account was selected. Set api_key_id to the Fivetran key and api_key to its secret for HTTP Basic. Pass next_cursor as cursor. Connector config and auth vary by service. Inspect state before retrying a sync. Bind the receiver to the tenant and account server-side, store webhook_signature on that account, and forward the raw body and X-Fivetran-Signature-256. events.receive verifies HMAC-SHA256 and exposes only event type and creation time. Deduplicate deliveries upstream.
+
+  For direct SDK delivery, store the Fivetran webhook secret with set_webhook_signature. X-Fivetran-Signature-256 must match the raw body HMAC-SHA256. Bind the receiver to its account server-side. Pass the original body and headers unchanged and deduplicate retries. events.receive exposes metadata only.
+examples:
+  read:
+    path: groups.listAllGroups
+    title: "List All Destinations within Account"
+    args: {"limit": 1}
+  write:
+    path: groups.createGroup
+    title: "Create a Group"
+    args: {"body": {"name": "sample"}}
+apiExamples:
+  groups.listAllGroups:
+    args: {"limit": 1}
+  account.getAccountInfo:
+    args: {}
+  connections.listConnections:
+    args: {"limit": 1}
+  connections.connectionDetails:
+    args: {"connectionId": "item"}
+  connections.getConnectionCertificatesList:
+    args: {"connectionId": "item", "limit": 1}
+  connections.getConnectionCertificateDetails:
+    args: {"connectionId": "item", "hash": "item"}
+  connections.connectionErrors:
+    args: {"connectionId": "item", "limit": 1}
+  connections.getConnectionFingerprintsList:
+    args: {"connectionId": "item", "limit": 1}
+  connections.getConnectionFingerprintDetails:
+    args: {"connectionId": "item", "hash": "item"}
+  connections.connectionMovedJobStatus:
+    args: {"connectionId": "item", "jobId": "item"}
+  connections.connectionSchemaConfig:
+    args: {"connectionId": "item"}
+  connections.connectionColumnConfig:
+    args: {"connectionId": "item", "schemaName": "item", "tableName": "item"}
+  connections.connectionState:
+    args: {"connectionId": "item"}
+  connections.connectionSyncHistory:
+    args: {"connectionId": "item", "limit": 1}
+  connections.connectionWarnings:
+    args: {"connectionId": "item", "limit": 1}
+  connectorSdk.listConnectorSdkPackages:
+    args: {"limit": 1}
+  connectorSdk.getConnectorSdkPackage:
+    args: {"package_id": "item"}
+  destinations.listDestinations:
+    args: {"limit": 1}
+  destinations.destinationDetails:
+    args: {"destinationId": "item"}
+  destinations.getDestinationCertificatesList:
+    args: {"destinationId": "item", "limit": 1}
+  destinations.getDestinationCertificateDetails:
+    args: {"destinationId": "item", "hash": "item"}
+  destinations.getDestinationFingerprintsList:
+    args: {"destinationId": "item", "limit": 1}
+  destinations.getDestinationFingerprintDetails:
+    args: {"destinationId": "item", "hash": "item"}
+  externalLogging.listLogServices:
+    args: {"limit": 1}
+  externalLogging.getAccountLogServiceDetails:
+    args: {}
+  externalLogging.getLogServiceDetails:
+    args: {"logId": "item"}
+  externalSecretsManagers.listEsms:
+    args: {"limit": 1}
+  externalSecretsManagersEntities.listEsmEntities:
+    args: {}
+  externalSecretsManagers.getEsmDetails:
+    args: {"esmId": "item"}
+  externalSecretsManagers.getEsmEntities:
+    args: {"esmId": "item"}
+  groups.groupDetails:
+    args: {"groupId": "item"}
+  groups.listAllConnectionsInGroup:
+    args: {"groupId": "item", "limit": 1}
+  groups.groupSshPublicKey:
+    args: {"groupId": "item"}
+  groups.groupServiceAccount:
+    args: {"groupId": "item"}
+  groups.listAllUsersInGroup:
+    args: {"groupId": "item", "limit": 1}
+  hybridDeploymentAgents.getHybridDeploymentAgentList:
+    args: {"limit": 1}
+  hybridDeploymentAgents.getHybridDeploymentAgent:
+    args: {"agentId": "item"}
+  metadata.metadataLogServices:
+    args: {"limit": 1}
+  metadata.metadataLogServiceConfig:
+    args: {"service": "item"}
+  metadata.metadataConnectors:
+    args: {"limit": 1}
+  metadata.metadataConnectorConfig:
+    args: {"service": "item"}
+  privateLinks.getPrivateLinks:
+    args: {"limit": 1}
+  privateLinks.getPrivateLinkDetails:
+    args: {"privateLinkId": "item"}
+  proxy.getProxyAgent:
+    args: {"limit": 1}
+  proxy.getProxyAgentDetails:
+    args: {"agentId": "item"}
+  proxy.getProxyAgentConnections:
+    args: {"agentId": "item", "limit": 1}
+  roles.listAllRoles:
+    args: {"limit": 1}
+  teams.listAllTeams:
+    args: {"limit": 1}
+  teams.teamDetails:
+    args: {"teamId": "item"}
+  teams.getTeamMembershipsInConnections:
+    args: {"teamId": "item", "limit": 1}
+  teams.getTeamMembershipInConnection:
+    args: {"teamId": "item", "connectionId": "item"}
+  teams.getTeamMembershipsInGroups:
+    args: {"teamId": "item", "limit": 1}
+  teams.getTeamMembershipInGroup:
+    args: {"teamId": "item", "groupId": "item"}
+  teams.listUsersInTeam:
+    args: {"teamId": "item", "limit": 1}
+  teams.getUserInTeam:
+    args: {"teamId": "item", "userId": "item"}
+  transformationProjects.listAllTransformationProjects:
+    args: {"limit": 1}
+  transformationProjects.transformationProjectDetails:
+    args: {"projectId": "item"}
+  transformations.transformationsList:
+    args: {"limit": 1}
+  transformations.transformationPackageMetadataList:
+    args: {"limit": 1}
+  transformations.transformationPackageMetadataDetails:
+    args: {"package_definition_id": "item"}
+  transformations.transformationDetails:
+    args: {"transformationId": "item"}
+  users.listAllUsers:
+    args: {"limit": 1}
+  users.userDetails:
+    args: {"userId": "item"}
+  users.getUserMembershipsInConnections:
+    args: {"userId": "item", "limit": 1}
+  users.getUserMembershipInConnections:
+    args: {"userId": "item", "connectionId": "item"}
+  users.getUserMembershipsInGroups:
+    args: {"userId": "item", "limit": 1}
+  users.getUserMembershipInGroup:
+    args: {"userId": "item", "groupId": "item"}
+  webhooks.listAllWebhooks:
+    args: {"limit": 1}
+  webhooks.webhookDetails:
+    args: {"webhookId": "item"}
+  certificates.approveCertificate:
+    args: {"body": {"hash": "sample", "encoded_cert": "sample"}}
+  connections.createConnection:
+    args: {"body": {"group_id": "sample", "service": "sample"}}
+  connections.deleteConnection:
+    args: {"connectionId": "item"}
+  connections.modifyConnection:
+    args: {"connectionId": "item", "body": {"config": {}}}
+  connections.approveConnectionCertificate:
+    args: {"connectionId": "item", "body": {"hash": "sample", "encoded_cert": "sample"}}
+  connections.revokeConnectionCertificate:
+    args: {"connectionId": "item", "hash": "item"}
+  connections.connectCard:
+    args: {"connectionId": "item", "body": {"connect_card_config": {"redirect_uri": "sample"}}}
+  connections.dismissConnectionWarnings:
+    args: {"connectionId": "item", "body": {"warning_types": ["sample"]}}
+  connections.revokeConnectionFingerprint:
+    args: {"connectionId": "item", "hash": "item"}
+  connections.connectionMoved:
+    args: {"connectionId": "item", "body": {"destination_group_id": "sample"}}
+  connections.resyncConnection:
+    args: {"connectionId": "item", "body": {"scope": {}}}
+  connections.preCreateConnectionSchemaConfig:
+    args: {"connectionId": "item", "body": {"schemas": {}}}
+  connections.modifyConnectionSchemaConfig:
+    args: {"connectionId": "item", "body": {"schemas": {}}}
+  connections.deleteMultipleColumnsConnectionConfig:
+    args: {"connectionId": "item", "body": {"schemas": {"Sales": {"tables": {"Orders": {"columns": ["legacy_id"]}}}}}}
+  connections.reloadConnectionSchemaConfig:
+    args: {"connectionId": "item", "body": {"exclude_mode": "sample"}}
+  connections.resyncTables:
+    args: {"connectionId": "item", "body": {}}
+  connections.modifyConnectionDatabaseSchemaConfig:
+    args: {"connectionId": "item", "schemaName": "item", "body": {"enabled": true}}
+  connections.modifyConnectionTableConfig:
+    args: {"connectionId": "item", "schemaName": "item", "tableName": "item", "body": {"enabled": true, "row_filter": null}}
+  connections.deleteColumnConnectionConfig:
+    args: {"connectionId": "item", "schemaName": "item", "tableName": "item", "columnName": "item"}
+  connections.modifyConnectionColumnConfig:
+    args: {"connectionId": "item", "schemaName": "item", "tableName": "item", "columnName": "item", "body": {"enabled": true}}
+  connections.modifyConnectionState:
+    args: {"connectionId": "item", "body": {"state": {}}}
+  connections.syncConnection:
+    args: {"connectionId": "item", "body": {"force": true}}
+  connections.runSetupTests:
+    args: {"connectionId": "item", "body": {"trust_certificates": true}}
+  connectorSdk.deleteConnectorSdkPackage:
+    args: {"package_id": "item"}
+  destinations.createDestination:
+    args: {"body": {"group_id": "sample", "service": "sample", "time_zone_offset": "-11"}}
+  destinations.deleteDestination:
+    args: {"destinationId": "item"}
+  destinations.modifyDestination:
+    args: {"destinationId": "item", "body": {"time_zone_offset": "-11"}}
+  destinations.approveDestinationCertificate:
+    args: {"destinationId": "item", "body": {"hash": "sample", "encoded_cert": "sample"}}
+  destinations.revokeDestinationCertificate:
+    args: {"destinationId": "item", "hash": "item"}
+  destinations.revokeDestinationFingerprint:
+    args: {"destinationId": "item", "hash": "item"}
+  destinations.runDestinationSetupTests:
+    args: {"destinationId": "item", "body": {"trust_certificates": true}}
+  externalLogging.addLogService:
+    args: {"body": {"group_id": "sample", "service": "datadog", "config": {"region": "EU"}}}
+  externalLogging.addAccountLogService:
+    args: {"body": {"service": "sample"}}
+  externalLogging.deleteAccountLogService:
+    args: {}
+  externalLogging.updateAccountLogService:
+    args: {"body": {"enabled": true}}
+  externalLogging.runSetupTestsAccountLogService:
+    args: {}
+  externalLogging.deleteLogService:
+    args: {"logId": "item"}
+  externalLogging.updateLogService:
+    args: {"logId": "item", "body": {"enabled": true}}
+  externalLogging.runSetupTestsLogService:
+    args: {"logId": "item"}
+  externalSecretsManagers.createEsm:
+    args: {"body": {"type": "AWS_SECRET_MANAGER", "name": "sample", "config": {}}}
+  externalSecretsManagers.deleteEsm:
+    args: {"esmId": "item"}
+  externalSecretsManagers.modifyEsm:
+    args: {"esmId": "item", "body": {"config": {}}}
+  groups.deleteGroup:
+    args: {"groupId": "item"}
+  groups.modifyGroup:
+    args: {"groupId": "item", "body": {"name": "sample"}}
+  groups.addUserToGroup:
+    args: {"groupId": "item", "body": {"email": "sample"}}
+  groups.deleteUserFromGroup:
+    args: {"groupId": "item", "userId": "item"}
+  hybridDeploymentAgents.deleteHybridDeploymentAgent:
+    args: {"agentId": "item"}
+  privateLinks.createPrivateLink:
+    args: {"body": {"name": "sample", "region": "AWS_US_EAST_1", "service": "DATABRICKS_AWS", "config": {"connection_service_name": "com.amazonaws.vpce.us-east-1.vpce-svc-01234567890abcdef"}}}
+  privateLinks.deletePrivateLink:
+    args: {"privateLinkId": "item"}
+  privateLinks.modifyPrivateLink:
+    args: {"privateLinkId": "item", "body": {}}
+  proxy.deleteProxyAgent:
+    args: {"agentId": "item"}
+  teams.createTeam:
+    args: {"body": {"name": "sample"}}
+  teams.deleteTeam:
+    args: {"teamId": "item"}
+  teams.modifyTeam:
+    args: {"teamId": "item", "body": {"name": "sample"}}
+  teams.addTeamMembershipInConnection:
+    args: {"teamId": "item", "body": {"id": "sample", "role": "sample"}}
+  teams.deleteTeamMembershipInConnection:
+    args: {"teamId": "item", "connectionId": "item"}
+  teams.updateTeamMembershipInConnection:
+    args: {"teamId": "item", "connectionId": "item", "body": {"role": "sample"}}
+  teams.addTeamMembershipInGroup:
+    args: {"teamId": "item", "body": {"id": "sample", "role": "sample"}}
+  teams.deleteTeamMembershipInGroup:
+    args: {"teamId": "item", "groupId": "item"}
+  teams.updateTeamMembershipInGroup:
+    args: {"teamId": "item", "groupId": "item", "body": {"role": "sample"}}
+  teams.deleteTeamMembershipInAccount:
+    args: {"teamId": "item"}
+  teams.addUserToTeam:
+    args: {"teamId": "item", "body": {"user_id": "sample"}}
+  teams.deleteUserFromTeam:
+    args: {"teamId": "item", "userId": "item"}
+  teams.updateUserMembership:
+    args: {"teamId": "item", "userId": "item", "body": {"role": "sample"}}
+  transformationProjects.createTransformationProject:
+    args: {"body": {"group_id": "sample", "type": "DBT_CORE", "project_config": {"default_schema": "analytics", "dbt_version": "1.9.0", "git_remote_url": "https://github.com/example/analytics.git"}}}
+  transformationProjects.deleteTransformationProject:
+    args: {"projectId": "item"}
+  transformationProjects.modifyTransformationProject:
+    args: {"projectId": "item", "body": {"run_tests": true, "project_config": {"git_branch": "main"}}}
+  transformationProjects.testTransformationProject:
+    args: {"projectId": "item"}
+  transformations.createTransformation:
+    args: {"body": {"schedule": {"schedule_type": "INTEGRATED"}, "type": "DBT_CORE", "transformation_config": {"name": "orders", "project_id": "project", "steps": [{"name": "orders", "command": "dbt run"}]}}}
+  transformations.deleteTransformation:
+    args: {"transformationId": "item"}
+  transformations.updateTransformation:
+    args: {"transformationId": "item", "body": {"schedule": {"schedule_type": "INTEGRATED"}, "transformation_config": {"name": "orders"}}}
+  transformations.cancelTransformation:
+    args: {"transformationId": "item"}
+  transformations.runTransformation:
+    args: {"transformationId": "item", "body": {"full_refresh": true}}
+  transformations.upgradeTransformationPackage:
+    args: {"transformationId": "item"}
+  users.createUser:
+    args: {"body": {"email": "sample", "family_name": "sample", "given_name": "sample"}}
+  users.deleteUser:
+    args: {"userId": "item"}
+  users.modifyUser:
+    args: {"userId": "item", "body": {"phone": "sample"}}
+  users.addUserMembershipInConnection:
+    args: {"userId": "item", "body": {"id": "sample", "role": "sample"}}
+  users.deleteUserMembershipInConnection:
+    args: {"userId": "item", "connectionId": "item"}
+  users.updateUserMembershipInConnection:
+    args: {"userId": "item", "connectionId": "item", "body": {"role": "sample"}}
+  users.addUserMembershipInGroup:
+    args: {"userId": "item", "body": {"id": "sample", "role": "sample"}}
+  users.deleteUserMembershipInGroup:
+    args: {"userId": "item", "groupId": "item"}
+  users.updateUserMembershipInGroup:
+    args: {"userId": "item", "groupId": "item", "body": {"role": "sample"}}
+  users.deleteUserMembershipInAccount:
+    args: {"userId": "item"}
+  webhooks.createAccountWebhook:
+    args: {"body": {"url": "https://example.org/events", "events": ["sync_end"], "secret": "sample"}}
+  webhooks.createGroupWebhook:
+    args: {"groupId": "item", "body": {"url": "https://example.org/events", "events": ["sync_end"], "secret": "sample"}}
+  webhooks.deleteWebhook:
+    args: {"webhookId": "item"}
+  webhooks.modifyWebhook:
+    args: {"webhookId": "item", "body": {"url": "https://example.org/events"}}
+  webhooks.testWebhook:
+    args: {"webhookId": "item", "body": {"event": "sample"}}
+  groups.createGroup:
+    args: {"body": {"name": "sample"}}

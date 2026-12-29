@@ -1,0 +1,850 @@
+---
+title: "Research Organization Registry (ROR) API reference"
+sidebarTitle: "API"
+description: "API reference for Research Organization Registry (ROR): every `ror.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Affiliations
+
+### match
+
+`affiliations.match`
+
+Match a free-text author affiliation against active organizations. ROR marks a likely match with chosen when available.
+
+**Risk:** `read`
+
+```ts
+await corsair.ror.api.affiliations.match({ affiliation: 'University of Pennsylvania, Philadelphia, USA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliation` | `string` | Yes | — |
+
+[Affiliation matches](https://ror.readme.io/docs/api-affiliation) are unpaginated. Review ambiguous matches manually.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_of_results` | `number \| string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  organization: {
+    id: string,
+    status: string,
+    names: {
+      value: string,
+      types: string[],
+      lang?: string | null
+    }[],
+    types: string[],
+    established?: number | string | null,
+    domains?: string[] | null,
+    external_ids?: {
+      all: string[],
+      preferred?: string | null,
+      type: string
+    }[] | null,
+    links?: {
+      type: string,
+      value: string
+    }[] | null,
+    locations?: {
+      geonames_id?: number | string | null,
+      geonames_details?: {
+        name?: string | null,
+        country_code?: string | null,
+        country_name?: string | null,
+        continent_code?: string | null,
+        continent_name?: string | null,
+        country_subdivision_name?: string | null,
+        lat?: number | string | null,
+        lng?: number | string | null
+      } | null
+    }[] | null,
+    relationships?: {
+      id: string,
+      type: string,
+      label?: string | null
+    }[] | null,
+    admin?: {
+      created?: {
+        date: string,
+        schema_version?: string | null
+      } | null,
+      last_modified?: {
+        date: string,
+        schema_version?: string | null
+      } | null
+    } | null
+  },
+  chosen: boolean,
+  matching_type: string,
+  score?: number | string | null,
+  substring?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Organizations
+
+### advanced
+
+`organizations.advanced`
+
+Run a fielded ROR query with boolean operators, date ranges or domain and link criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.ror.api.organizations.advanced({ expression: 'domains:upenn.edu' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page. ROR returns up to 20 records per page. |
+| `allStatus` | `boolean` | No | Include inactive and withdrawn records in addition to active records. |
+| `status` | `active \| inactive \| withdrawn` | No | — |
+| `type` | `education \| healthcare \| company \| archive \| nonprofit \| government \| facility \| other \| funder` | No | — |
+| `countryCode` | `string` | No | Two-letter ISO country code. |
+| `continentCode` | `AF \| AN \| AS \| EU \| NA \| OC \| SA` | No | — |
+| `expression` | `string` | Yes | ROR query.advanced expression, including field names and any required escaping. |
+
+See the [advanced query guide](https://ror.readme.io/docs/api-advanced-query) for field names and escaping. Supply an expression before URL encoding.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_of_results` | `number \| string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `time_taken` | `number \| string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  status: string,
+  names: {
+    value: string,
+    types: string[],
+    lang?: string | null
+  }[],
+  types: string[],
+  established?: number | string | null,
+  domains?: string[] | null,
+  external_ids?: {
+    all: string[],
+    preferred?: string | null,
+    type: string
+  }[] | null,
+  links?: {
+    type: string,
+    value: string
+  }[] | null,
+  locations?: {
+    geonames_id?: number | string | null,
+    geonames_details?: {
+      name?: string | null,
+      country_code?: string | null,
+      country_name?: string | null,
+      continent_code?: string | null,
+      continent_name?: string | null,
+      country_subdivision_name?: string | null,
+      lat?: number | string | null,
+      lng?: number | string | null
+    } | null
+  }[] | null,
+  relationships?: {
+    id: string,
+    type: string,
+    label?: string | null
+  }[] | null,
+  admin?: {
+    created?: {
+      date: string,
+      schema_version?: string | null
+    } | null,
+    last_modified?: {
+      date: string,
+      schema_version?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  types?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null,
+  countries?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null,
+  continents?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null,
+  statuses?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### changes
+
+`organizations.changes`
+
+Find records created or modified during an inclusive date interval. Include inactive records to find status changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.ror.api.organizations.changes({ from: '2024-12-01', until: '2024-12-31', allStatus: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page. ROR returns up to 20 records per page. |
+| `allStatus` | `boolean` | No | Include inactive and withdrawn records in addition to active records. |
+| `status` | `active \| inactive \| withdrawn` | No | — |
+| `type` | `education \| healthcare \| company \| archive \| nonprofit \| government \| facility \| other \| funder` | No | — |
+| `countryCode` | `string` | No | Two-letter ISO country code. |
+| `continentCode` | `AF \| AN \| AS \| EU \| NA \| OC \| SA` | No | — |
+| `from` | `string` | Yes | — |
+| `until` | `string` | Yes | — |
+| `field` | `created \| last_modified` | No | Defaults to last_modified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_of_results` | `number \| string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `time_taken` | `number \| string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  status: string,
+  names: {
+    value: string,
+    types: string[],
+    lang?: string | null
+  }[],
+  types: string[],
+  established?: number | string | null,
+  domains?: string[] | null,
+  external_ids?: {
+    all: string[],
+    preferred?: string | null,
+    type: string
+  }[] | null,
+  links?: {
+    type: string,
+    value: string
+  }[] | null,
+  locations?: {
+    geonames_id?: number | string | null,
+    geonames_details?: {
+      name?: string | null,
+      country_code?: string | null,
+      country_name?: string | null,
+      continent_code?: string | null,
+      continent_name?: string | null,
+      country_subdivision_name?: string | null,
+      lat?: number | string | null,
+      lng?: number | string | null
+    } | null
+  }[] | null,
+  relationships?: {
+    id: string,
+    type: string,
+    label?: string | null
+  }[] | null,
+  admin?: {
+    created?: {
+      date: string,
+      schema_version?: string | null
+    } | null,
+    last_modified?: {
+      date: string,
+      schema_version?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  types?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null,
+  countries?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null,
+  continents?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null,
+  statuses?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`organizations.get`
+
+Retrieve an organization by ROR ID, including its names, external IDs, locations, status and relationships.
+
+**Risk:** `read`
+
+```ts
+await corsair.ror.api.organizations.get({ rorId: 'https://ror.org/00b30xv10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rorId` | `string` | Yes | Bare ROR ID or canonical https://ror.org/ URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Bare ROR ID or canonical https://ror.org/ URL. |
+| `status` | `string` | Yes | — |
+| `names` | `object[]` | Yes | — |
+| `types` | `string[]` | Yes | — |
+| `established` | `number \| string \| null` | No | — |
+| `domains` | `string[] \| null` | No | — |
+| `external_ids` | `object[] \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+| `locations` | `object[] \| null` | No | — |
+| `relationships` | `object[] \| null` | No | — |
+| `admin` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="names full type">
+
+```text
+{
+  value: string,
+  types: string[],
+  lang?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="external_ids full type">
+
+```text
+{
+  all: string[],
+  preferred?: string | null,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  type: string,
+  value: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="locations full type">
+
+```text
+{
+  geonames_id?: number | string | null,
+  geonames_details?: {
+    name?: string | null,
+    country_code?: string | null,
+    country_name?: string | null,
+    continent_code?: string | null,
+    continent_name?: string | null,
+    country_subdivision_name?: string | null,
+    lat?: number | string | null,
+    lng?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  id: string,
+  type: string,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="admin full type">
+
+```text
+{
+  created?: {
+    date: string,
+    schema_version?: string | null
+  } | null,
+  last_modified?: {
+    date: string,
+    schema_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`organizations.list`
+
+Browse a page of registry records and inspect counts by organization type and geography.
+
+**Risk:** `read`
+
+```ts
+await corsair.ror.api.organizations.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page. ROR returns up to 20 records per page. |
+| `allStatus` | `boolean` | No | Include inactive and withdrawn records in addition to active records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_of_results` | `number \| string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `time_taken` | `number \| string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  status: string,
+  names: {
+    value: string,
+    types: string[],
+    lang?: string | null
+  }[],
+  types: string[],
+  established?: number | string | null,
+  domains?: string[] | null,
+  external_ids?: {
+    all: string[],
+    preferred?: string | null,
+    type: string
+  }[] | null,
+  links?: {
+    type: string,
+    value: string
+  }[] | null,
+  locations?: {
+    geonames_id?: number | string | null,
+    geonames_details?: {
+      name?: string | null,
+      country_code?: string | null,
+      country_name?: string | null,
+      continent_code?: string | null,
+      continent_name?: string | null,
+      country_subdivision_name?: string | null,
+      lat?: number | string | null,
+      lng?: number | string | null
+    } | null
+  }[] | null,
+  relationships?: {
+    id: string,
+    type: string,
+    label?: string | null
+  }[] | null,
+  admin?: {
+    created?: {
+      date: string,
+      schema_version?: string | null
+    } | null,
+    last_modified?: {
+      date: string,
+      schema_version?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  types?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null,
+  countries?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null,
+  continents?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null,
+  statuses?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### related
+
+`organizations.related`
+
+Find records that link to a ROR ID, including predecessors, successors and organizational hierarchies.
+
+**Risk:** `read`
+
+```ts
+await corsair.ror.api.organizations.related({ rorId: '02en5vm52', status: 'inactive' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page. ROR returns up to 20 records per page. |
+| `allStatus` | `boolean` | No | Include inactive and withdrawn records in addition to active records. |
+| `status` | `active \| inactive \| withdrawn` | No | — |
+| `type` | `education \| healthcare \| company \| archive \| nonprofit \| government \| facility \| other \| funder` | No | — |
+| `countryCode` | `string` | No | Two-letter ISO country code. |
+| `continentCode` | `AF \| AN \| AS \| EU \| NA \| OC \| SA` | No | — |
+| `rorId` | `string` | Yes | Bare ROR ID or canonical https://ror.org/ URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_of_results` | `number \| string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `time_taken` | `number \| string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  status: string,
+  names: {
+    value: string,
+    types: string[],
+    lang?: string | null
+  }[],
+  types: string[],
+  established?: number | string | null,
+  domains?: string[] | null,
+  external_ids?: {
+    all: string[],
+    preferred?: string | null,
+    type: string
+  }[] | null,
+  links?: {
+    type: string,
+    value: string
+  }[] | null,
+  locations?: {
+    geonames_id?: number | string | null,
+    geonames_details?: {
+      name?: string | null,
+      country_code?: string | null,
+      country_name?: string | null,
+      continent_code?: string | null,
+      continent_name?: string | null,
+      country_subdivision_name?: string | null,
+      lat?: number | string | null,
+      lng?: number | string | null
+    } | null
+  }[] | null,
+  relationships?: {
+    id: string,
+    type: string,
+    label?: string | null
+  }[] | null,
+  admin?: {
+    created?: {
+      date: string,
+      schema_version?: string | null
+    } | null,
+    last_modified?: {
+      date: string,
+      schema_version?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  types?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null,
+  countries?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null,
+  continents?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null,
+  statuses?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`organizations.search`
+
+Find organizations by name, acronym or external identifier. Restrict results by geography, type or status.
+
+**Risk:** `read`
+
+```ts
+await corsair.ror.api.organizations.search({ query: 'University of Pennsylvania', countryCode: 'US', type: 'education' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page. ROR returns up to 20 records per page. |
+| `allStatus` | `boolean` | No | Include inactive and withdrawn records in addition to active records. |
+| `status` | `active \| inactive \| withdrawn` | No | — |
+| `type` | `education \| healthcare \| company \| archive \| nonprofit \| government \| facility \| other \| funder` | No | — |
+| `countryCode` | `string` | No | Two-letter ISO country code. |
+| `continentCode` | `AF \| AN \| AS \| EU \| NA \| OC \| SA` | No | — |
+| `query` | `string` | Yes | — |
+
+Literal queries escape reserved characters automatically. To use field syntax, choose organizations.advanced.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_of_results` | `number \| string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `time_taken` | `number \| string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  status: string,
+  names: {
+    value: string,
+    types: string[],
+    lang?: string | null
+  }[],
+  types: string[],
+  established?: number | string | null,
+  domains?: string[] | null,
+  external_ids?: {
+    all: string[],
+    preferred?: string | null,
+    type: string
+  }[] | null,
+  links?: {
+    type: string,
+    value: string
+  }[] | null,
+  locations?: {
+    geonames_id?: number | string | null,
+    geonames_details?: {
+      name?: string | null,
+      country_code?: string | null,
+      country_name?: string | null,
+      continent_code?: string | null,
+      continent_name?: string | null,
+      country_subdivision_name?: string | null,
+      lat?: number | string | null,
+      lng?: number | string | null
+    } | null
+  }[] | null,
+  relationships?: {
+    id: string,
+    type: string,
+    label?: string | null
+  }[] | null,
+  admin?: {
+    created?: {
+      date: string,
+      schema_version?: string | null
+    } | null,
+    last_modified?: {
+      date: string,
+      schema_version?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  types?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null,
+  countries?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null,
+  continents?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null,
+  statuses?: {
+    id?: string | null,
+    title?: string | null,
+    count: number | string
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

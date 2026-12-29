@@ -1,0 +1,1108 @@
+{
+  "id": "dromo",
+  "displayName": "Dromo",
+  "description": "Manage Dromo schemas, start and track headless imports, upload files, retrieve results, and configure scheduled SFTP imports.",
+  "npmPackageName": "@corsair-dev/dromo",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 29,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Backend license key from the Dromo dashboard"
+      }
+    },
+    "check": {
+      "op": "schemas.list",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "dromo.api.imports.create",
+      "shortPath": "imports.create",
+      "description": "Start a headless import using a saved or inline schema. This can consume credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schema_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ key: string, label: string, type: string | [string, ...any[]], validators?: Record<string, any>[], alternateMatches?: string[], requireMapping?: boolean }[]"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ importIdentifier?: string, title?: string, invalidDataBehavior?: string, developmentMode?: boolean, webhookUrl?: string | null, needsReviewWebhookUrl?: string | null }"
+          },
+          {
+            "key": "hooks",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "original_filename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "initial_data",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "import_metadata",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "review_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "result_metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "import_errors",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "upload",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.imports.createBatch",
+      "shortPath": "imports.createBatch",
+      "description": "Create up to ten imports in request order. Each import can consume credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ imports: { schema_id?: string, fields?: { key: string, label: string, type: string | [string, ...any[]], validators?: Record<string, any>[], alternateMatches?: string[], requireMapping?: boolean }[], settings?: { importIdentifier?: string, title?: string, invalidDataBehavior?: string, developmentMode?: boolean, webhookUrl?: string | null, needsReviewWebhookUrl?: string | null }, hooks?: Record<string, any>, original_filename?: string | null, initial_data?: Record<string, any>[] | null, import_metadata?: Record<string, any> }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "imports",
+            "optional": false,
+            "type": "{ id: string, status?: string | null, review_url?: string | null, result_metadata?: Record<string, any> | null, import_errors?: Record<string, any>[] | null, upload?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.imports.delete",
+      "shortPath": "imports.delete",
+      "description": "Delete a headless import permanently.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dromo.api.imports.get",
+      "shortPath": "imports.get",
+      "description": "Check the import status and review URL. Only creation returns the storage upload link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "review_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "result_metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "import_errors",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.imports.getDownloadUrl",
+      "shortPath": "imports.getDownloadUrl",
+      "description": "Get a short-lived link to the import data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presigned_url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.imports.list",
+      "shortPath": "imports.list",
+      "description": "Page through headless import jobs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, status?: string | null, review_url?: string | null, result_metadata?: Record<string, any> | null, import_errors?: Record<string, any>[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.imports.upload",
+      "shortPath": "imports.upload",
+      "description": "Upload bytes to a Dromo-issued S3 slot. The license key stays on the API host.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upload_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "content_base64",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.schemas.create",
+      "shortPath": "schemas.create",
+      "description": "Create a saved import schema.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ key: string, label: string, type: string | [string, ...any[]], validators?: Record<string, any>[], alternateMatches?: string[], requireMapping?: boolean }[]"
+          },
+          {
+            "key": "settings",
+            "optional": false,
+            "type": "{ importIdentifier?: string, title?: string, invalidDataBehavior?: string, developmentMode?: boolean, webhookUrl?: string | null, needsReviewWebhookUrl?: string | null }"
+          },
+          {
+            "key": "hooks",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ key: string, label: string, type: string | [string, ...any[]], validators?: Record<string, any>[], alternateMatches?: string[], requireMapping?: boolean }[]"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "hooks",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.schemas.delete",
+      "shortPath": "schemas.delete",
+      "description": "Permanently delete a saved schema.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dromo.api.schemas.get",
+      "shortPath": "schemas.get",
+      "description": "Get a saved schema and its parameterized fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ key: string, label: string, type: string | [string, ...any[]], validators?: Record<string, any>[], alternateMatches?: string[], requireMapping?: boolean }[]"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "hooks",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.schemas.list",
+      "shortPath": "schemas.list",
+      "description": "List saved import schemas and their fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schemas",
+            "optional": false,
+            "type": "{ id: string, name: string, fields: { key: string, label: string, type: string | [string, ...any[]], validators?: Record<string, any>[], alternateMatches?: string[], requireMapping?: boolean }[], settings?: Record<string, any> | null, hooks?: Record<string, any> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.schemas.update",
+      "shortPath": "schemas.update",
+      "description": "Replace the fields, settings and hooks of a saved schema. Supply the real webhook password if the read returned a masked URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ key: string, label: string, type: string | [string, ...any[]], validators?: Record<string, any>[], alternateMatches?: string[], requireMapping?: boolean }[]"
+          },
+          {
+            "key": "settings",
+            "optional": false,
+            "type": "{ importIdentifier?: string, title?: string, invalidDataBehavior?: string, developmentMode?: boolean, webhookUrl?: string | null, needsReviewWebhookUrl?: string | null }"
+          },
+          {
+            "key": "hooks",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ key: string, label: string, type: string | [string, ...any[]], validators?: Record<string, any>[], alternateMatches?: string[], requireMapping?: boolean }[]"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "hooks",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.sessions.create",
+      "shortPath": "sessions.create",
+      "description": "Create a partial import session and receive its initial one-time hydration token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ import_identifier?: string, expires_in?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hydrationId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expiresAt",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.sessions.delete",
+      "shortPath": "sessions.delete",
+      "description": "Permanently remove a saved session and invalidate all hydration tokens.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | null"
+      }
+    },
+    {
+      "path": "dromo.api.sftpConnectors.create",
+      "shortPath": "sftpConnectors.create",
+      "description": "Schedule SFTP imports. Dromo deletes each file from your server after picking it up.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ credentials: string, schema: string, directory: string, file_regex?: string | null, schedule: { type: every_n_minutes, minutes: number } | { type: daily_at_time, time_utc: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "credentials",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "schema",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.sftpConnectors.delete",
+      "shortPath": "sftpConnectors.delete",
+      "description": "Remove the scheduled SFTP connector.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dromo.api.sftpConnectors.get",
+      "shortPath": "sftpConnectors.get",
+      "description": "Retrieve one scheduled SFTP connector.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "credentials",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "schema",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.sftpConnectors.list",
+      "shortPath": "sftpConnectors.list",
+      "description": "List scheduled SFTP connectors.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, credentials?: string | null, schema?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.sftpConnectors.update",
+      "shortPath": "sftpConnectors.update",
+      "description": "Replace the import schedule and SFTP source. Dromo deletes each file from your server after picking it up.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ credentials: string, schema: string, directory: string, file_regex?: string | null, schedule: { type: every_n_minutes, minutes: number } | { type: daily_at_time, time_utc: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "credentials",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "schema",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.sftpCredentials.create",
+      "shortPath": "sftpCredentials.create",
+      "description": "Create a SFTP credential configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ hostname: string, port: number, user: string, auth_type: KEY | PASSWORD, password?: string, private_key?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "auth_type",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.sftpCredentials.delete",
+      "shortPath": "sftpCredentials.delete",
+      "description": "Remove the SFTP credential configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dromo.api.sftpCredentials.get",
+      "shortPath": "sftpCredentials.get",
+      "description": "Retrieve one SFTP credential configuration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "auth_type",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.sftpCredentials.list",
+      "shortPath": "sftpCredentials.list",
+      "description": "List SFTP credential configurations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, hostname?: string | null, port?: number | string | null, user?: string | null, auth_type?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.sftpCredentials.test",
+      "shortPath": "sftpCredentials.test",
+      "description": "Open a test SFTP connection using a saved configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.sftpCredentials.update",
+      "shortPath": "sftpCredentials.update",
+      "description": "Replace a SFTP credential configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ hostname: string, port: number, user: string, auth_type: KEY | PASSWORD, password?: string, private_key?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "auth_type",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.uploads.delete",
+      "shortPath": "uploads.delete",
+      "description": "Permanently delete the upload and its stored results.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any> | null"
+      }
+    },
+    {
+      "path": "dromo.api.uploads.get",
+      "shortPath": "uploads.get",
+      "description": "Retrieve upload metadata and the original file link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "raw_upload",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.uploads.getDownloadUrl",
+      "shortPath": "uploads.getDownloadUrl",
+      "description": "Get a short-lived link to the import data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "presigned_url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dromo.api.uploads.list",
+      "shortPath": "uploads.list",
+      "description": "List completed uploads using row indexes start and end (defaults 0 and 10000). Returns upload records, errors and the total count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uploads",
+            "optional": false,
+            "type": "{ id: string, created_date?: string | null, import_identifier?: string | null, import_metadata?: Record<string, any> | null, raw_upload?: Record<string, any> | null, user?: Record<string, any> | null, total_num_rows?: number | string | null, errors?: Record<string, any>[] | null, invalid_row_indexes?: (number | string)[] | null, upload_status?: string | null, filename?: string | null, status?: string | null }[]"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_num_uploads",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

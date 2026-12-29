@@ -1,0 +1,343 @@
+displayName: SmartSuite
+domain: smartsuite.com
+description: 'Run work in SmartSuite: solutions, tables, fields, records, comments, files, views, members and teams.'
+category: projects
+docsUrl: https://developers.smartsuite.com/docs/intro
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+    workspace_id:
+      required: true
+      label: Workspace ID
+      example: sv25cxf2
+  check:
+    op: solutions.list
+    args: {}
+overviewNote: 'In SmartSuite, open your profile menu and choose API Key to copy your token. Only administrators see that menu item, but every member has a token under their
+  profile. The key acts as you, so it reaches what you can reach.
+
+
+  The workspace ID is the 8 characters after `app.smartsuite.com/` in your browser''s address. You can paste the whole address.
+
+
+  Find your way down: solutions.list gives solutions, tables.list the tables in one, and tables.get the fields of a table. Records use a field''s slug as the key, such as `title`
+  or `s251d4318b`, not the name people see. Fields without a value are left out of a record.
+
+
+  SmartSuite allows 5 calls a second, and then asks for a 30 second pause. Automations in your workspace can run when a record changes, and assigning someone can notify them.'
+examples:
+  read:
+    path: solutions.list
+    title: List the solutions of the workspace
+    args:
+      fields:
+      - id
+      - name
+  write:
+    path: solutions.create
+    title: Create an empty solution
+    args:
+      body:
+        name: New Solution
+        logo_icon: overline
+        logo_color: '#3A86FF'
+apiExamples:
+  solutions.list:
+    args:
+      fields:
+      - id
+      - name
+  solutions.get:
+    args:
+      solutionId: 645570f23f026ab0fbd0f60c
+  solutions.create:
+    args:
+      body:
+        name: New Solution
+        logo_icon: overline
+        logo_color: '#3A86FF'
+  solutions.isNameFree:
+    args:
+      body:
+        name: Test 1
+  solutions.duplicate:
+    args:
+      body:
+        solution_id: 645570f23f026ab0fbd0f60c
+        name: Test 1 Copy
+        copy_records: true
+        copy_comments: false
+  solutions.copyToWorkspace:
+    args:
+      body:
+        solution_id: 645570f23f026ab0fbd0f60c
+        name: Test 1 Copy
+        copy_records: true
+        copy_comments: false
+        to_workspace: s25rfeyv
+  tables.list:
+    args:
+      solution: 645570f23f026ab0fbd0f60c
+      fields:
+      - id
+      - name
+  tables.get:
+    args:
+      tableId: 6451093119bcf22befaed847
+  tables.create:
+    args:
+      body:
+        name: New Table
+        solution: 645570f23f026ab0fbd0f60c
+        structure:
+        - slug: name
+          label: Name
+          field_type: textfield
+  fields.create:
+    args:
+      tableId: 6451093119bcf22befaed847
+      body:
+        field:
+          slug: s1a2b3c4d5
+          label: Budget
+          field_type: numberfield
+          params:
+            required: false
+  fields.createMany:
+    args:
+      tableId: 6451093119bcf22befaed847
+      body:
+        fields:
+        - slug: s1a2b3c4d5
+          label: Budget
+          field_type: numberfield
+          params:
+            required: false
+  fields.update:
+    args:
+      tableId: 6451093119bcf22befaed847
+      body:
+        slug: s1a2b3c4d5
+        label: Total budget
+        field_type: numberfield
+        params:
+          required: false
+  fields.delete:
+    args:
+      tableId: 6451093119bcf22befaed847
+      body:
+        slug: due_date
+  records.list:
+    args:
+      tableId: 6451093119bcf22befaed847
+      limit: 50
+      offset: 0
+      body:
+        filter:
+          operator: and
+          fields:
+          - field: status
+            comparison: is_not
+            value: Complete
+        sort:
+        - field: title
+          direction: asc
+        hydrated: true
+  records.get:
+    args:
+      tableId: 6451093119bcf22befaed847
+      recordId: 645109df887911e1871054b7
+      hydrated: true
+  records.listDeleted:
+    args:
+      preview: true
+      body:
+        solution_id: 645570f23f026ab0fbd0f60c
+  records.create:
+    args:
+      tableId: 6451093119bcf22befaed847
+      body:
+        title: Record 1
+        status:
+          value: in_progress
+  records.createMany:
+    args:
+      tableId: 6451093119bcf22befaed847
+      body:
+        items:
+        - title: Record 1
+          status:
+            value: in_progress
+        - title: Record 2
+  records.update:
+    args:
+      tableId: 6451093119bcf22befaed847
+      recordId: 645109df887911e1871054b7
+      body:
+        title: Record 1
+        status:
+          value: in_progress
+  records.updateMany:
+    args:
+      tableId: 6451093119bcf22befaed847
+      body:
+        items:
+        - id: 646e62ac4a12462be0d6fb01
+          title: record 1
+  records.replace:
+    args:
+      tableId: 6451093119bcf22befaed847
+      recordId: 645109df887911e1871054b7
+      body:
+        title: Record 1
+        status:
+          value: in_progress
+  records.replaceMany:
+    args:
+      tableId: 6451093119bcf22befaed847
+      body:
+        items:
+        - id: 646e62ac4a12462be0d6fb01
+          title: record 1
+  records.delete:
+    args:
+      tableId: 6451093119bcf22befaed847
+      recordId: 645109df887911e1871054b7
+  records.deleteMany:
+    args:
+      tableId: 6451093119bcf22befaed847
+      fields:
+      - id
+      body:
+        items:
+        - 6418b7a1f2f4056dd0279a54
+        - 6418b7a2fe6b4a731195c245
+  records.restore:
+    args:
+      tableId: 6451093119bcf22befaed847
+      recordId: 645109df887911e1871054b7
+  files.attach:
+    args:
+      tableId: 6451093119bcf22befaed847
+      recordId: 645109df887911e1871054b7
+      field: s8f2c1d9e0
+      urls:
+      - https://picsum.photos/200/300
+  files.createPublicUrl:
+    args:
+      fileHandle: a1b2c3
+  comments.list:
+    args:
+      record: 640a385d0a86e2924f8dd382
+  comments.create:
+    args:
+      body:
+        application: 640a3811c9d3ea77099331e7
+        record: 640a385d0a86e2924f8dd382
+        message:
+          html: <b>A test</b>
+  comments.assign:
+    args:
+      body:
+        application: 640a3811c9d3ea77099331e7
+        record: 640a385d0a86e2924f8dd382
+        message:
+          html: <b>A test</b>
+        assigned_to: 63a1f65723aaf6bcb564b1f1
+  views.create:
+    args:
+      body:
+        application: 6451093119bcf22befaed847
+        solution: 645570f23f026ab0fbd0f60c
+        label: Open work
+        view_mode: grid
+        is_private: true
+  views.createShared:
+    args:
+      body:
+        application: 6451093119bcf22befaed847
+        solution: 645570f23f026ab0fbd0f60c
+        label: Open work
+        view_mode: grid
+        sharing_enabled: true
+  views.listRecords:
+    args:
+      tableId: 6451093119bcf22befaed847
+      report: 65ce93e5e6bd79eeaf3704aa
+      with_empty_values: false
+  members.list:
+    args:
+      limit: 50
+      offset: 0
+      body: {}
+  members.updateProfile:
+    args:
+      memberId: 63a1f65723aaf6bcb564b1f1
+      body:
+        language: en
+        job_title: Tester
+  members.update:
+    args:
+      memberId: 63a1f65723aaf6bcb564b1f1
+      body:
+        role: '3'
+  teams.list:
+    args:
+      limit: 50
+      offset: 0
+      body: {}
+  teams.create:
+    args:
+      body:
+        name: My New Team
+        owners:
+        - 63a1f65723aaf6bcb564b1f1
+        members: []
+        color: '#0C41F3'
+  webhooks.list:
+    args:
+      body:
+        solution_id: 645570f23f026ab0fbd0f60c
+        page_size: '50'
+  webhooks.get:
+    args:
+      body:
+        webhook_id: 2f7cc6e0-b709-4b04-964a-3706c89c78e3
+  webhooks.listEvents:
+    args:
+      body:
+        webhook_id: 2f7cc6e0-b709-4b04-964a-3706c89c78e3
+        page_size: '50'
+  webhooks.create:
+    args:
+      body:
+        webhook:
+          locator:
+            solution_id: 645570f23f026ab0fbd0f60c
+          kinds:
+          - RECORD_CREATED
+          filter:
+            solution: {}
+          notification_status:
+            enabled:
+              url: https://example.org/hook
+  webhooks.update:
+    args:
+      body:
+        webhook:
+          webhook_id: 2f7cc6e0-b709-4b04-964a-3706c89c78e3
+          locator:
+            solution_id: 645570f23f026ab0fbd0f60c
+          kinds:
+          - RECORD_CREATED
+          filter:
+            solution: {}
+          notification_status:
+            disabled: {}
+  webhooks.delete:
+    args:
+      body:
+        webhook_id: 2f7cc6e0-b709-4b04-964a-3706c89c78e3

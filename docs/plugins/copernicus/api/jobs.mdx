@@ -1,0 +1,367 @@
+---
+title: "Copernicus Data Space API: Jobs"
+sidebarTitle: "Jobs"
+description: "Copernicus Data Space API reference for Jobs: 8 `copernicus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Copernicus Data Space API reference](/plugins/copernicus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`jobs.cancel`
+
+Stop a running job. Partial results can be lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.copernicus.api.jobs.cancel({ jobId: 'j-2612211853184ba488ffb13e8740c069' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## create
+
+`jobs.create`
+
+Set up an openEO batch job. Nothing runs until jobs.start.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.jobs.create({
+	processGraph: {
+		add: {
+			process_id: 'add',
+			arguments: { x: 1, y: 2 },
+			result: true,
+		},
+	},
+	title: 'Add two numbers',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processGraph` | `object` | Yes | An openEO process graph: nodes by name, each with a process_id and arguments. Mark the last one with result: true. For example &#123;"add":&#123;"process_id":"add","arguments":&#123;"x":1,"y":2&#125;,"result":true&#125;&#125;. |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `jobOptions` | `object` | No | Memory and compute settings from openeo.listJobOptions. |
+
+<AccordionGroup>
+<Accordion title="processGraph full type">
+
+```text
+Record<string, {
+  process_id: string,
+  arguments: {
+  }
+}>
+```
+</Accordion>
+
+<Accordion title="jobOptions full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`jobs.delete`
+
+Delete a job and its results.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.copernicus.api.jobs.delete({ jobId: 'j-2612211853184ba488ffb13e8740c069' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Get a job's status, progress, cost and process graph.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.jobs.get({ jobId: 'j-2612211853184ba488ffb13e8740c069' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `costs` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+List your openEO batch jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.jobs.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  created?: string | null,
+  updated?: string | null,
+  costs?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string,
+  rel: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`jobs.listLogs`
+
+Read a job's log, for example to see why it failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.jobs.listLogs({ jobId: 'j-2612211853184ba488ffb13e8740c069', level: 'error' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `level` | `error \| warning \| info \| debug` | No | — |
+| `offset` | `string` | No | ID of the last entry you read. |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `object[]` | Yes | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  id?: string | null,
+  level?: string | null,
+  message?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string,
+  rel: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResults
+
+`jobs.listResults`
+
+List the files a finished job made, with temporary download links.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.jobs.listResults({ jobId: 'j-2612211853184ba488ffb13e8740c069' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object` | Yes | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+Record<string, {
+  href: string
+}>
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string,
+  rel: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`jobs.start`
+
+Start a job. Uses openEO credits from your monthly allowance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.copernicus.api.jobs.start({ jobId: 'j-2612211853184ba488ffb13e8740c069' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+

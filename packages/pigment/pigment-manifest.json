@@ -1,0 +1,1545 @@
+{
+  "source": "https://pigment.app/api/swagger/external-api.swagger.json",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "dataFlows.getStatus",
+      "method": "GET",
+      "path": "/api/v1/dataFlow/{dataFlowExecutionId}/status",
+      "tag": "DataFlowV1",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dataFlowExecutionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The execution ID returned by the trigger Data Flow endpoint",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["dataFlowExecutionId"]
+      },
+      "output": {
+        "$ref": "ApiDataFlowExecution"
+      }
+    },
+    {
+      "id": "dataFlows.list",
+      "method": "GET",
+      "path": "/api/v1/dataFlows",
+      "tag": "DataFlowV1",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The application whose Data Flows are listed",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["applicationId"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "ApiDataFlow"
+        }
+      }
+    },
+    {
+      "id": "dataFlows.trigger",
+      "method": "POST",
+      "path": "/api/v1/dataFlow/trigger",
+      "tag": "DataFlowV1",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dataFlowId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the Data Flow to trigger",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["dataFlowId"]
+      },
+      "output": {
+        "$ref": "ApiDataFlowTriggerResult"
+      }
+    },
+    {
+      "id": "exports.downloadList",
+      "method": "POST",
+      "path": "/api/v1/export/list/{listId}",
+      "tag": "ExportV1",
+      "summary": "",
+      "request": "json",
+      "response": "file",
+      "fileTypes": ["text/csv"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "listId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ID of the list to export",
+            "x-corsair-in": "path"
+          },
+          "propertyTechnicalNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of the property technical to be exported. The properties will be exported in that order. If null, all properties of the list will be exported ordered by their technical name.",
+            "nullable": true
+          },
+          "listFilter": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "List of modalities of the list to filter in. Empty or null means all.",
+            "nullable": true
+          },
+          "propertyFilters": {
+            "type": "array",
+            "items": {
+              "$ref": "PropertyFilter"
+            },
+            "description": "List of property filters.",
+            "nullable": true
+          },
+          "friendlyHeaders": {
+            "type": "boolean",
+            "description": "If true, the exported CSV header will display list and properties friendly names. If null or false, it will display technical names.",
+            "nullable": true
+          },
+          "dateFormat": {
+            "allOf": [
+              {
+                "$ref": "ExportDateFormat"
+              }
+            ],
+            "description": "Defines how Date values in the response should be formatted. In the /v1/ endpoints will default to Iso8601 if not provided.",
+            "nullable": true
+          },
+          "fieldDelimiter": {
+            "allOf": [
+              {
+                "$ref": "ExportCsvDelimiter"
+              }
+            ],
+            "description": "Field separator, defaults to semicolon (;)",
+            "nullable": true
+          },
+          "decimalSeparator": {
+            "allOf": [
+              {
+                "$ref": "ExportDecimalSeparator"
+              }
+            ],
+            "description": "The decimal separator to use in the csv export. Defaults to dot (.).",
+            "nullable": true
+          },
+          "encoding": {
+            "allOf": [
+              {
+                "$ref": "ExportFileEncoding"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["listId"]
+      }
+    },
+    {
+      "id": "exports.downloadMetric",
+      "method": "POST",
+      "path": "/api/v1/export/metric/{metricId}",
+      "tag": "ExportV1",
+      "summary": "",
+      "request": "json",
+      "response": "file",
+      "fileTypes": ["text/csv"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "metricId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ID of the metric to export",
+            "x-corsair-in": "path"
+          },
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "IDs of scenarios to be exported. If null or empty, only the default scenario will be exported and the export won\"t have a scenario column.",
+            "nullable": true
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "$ref": "DimensionFilter"
+            },
+            "description": "Deprecated - use the ExportFilter field instead. If both this and ExportFilter are not null, they are combined with an implicit AND. Empty filters are treated as including all values.",
+            "nullable": true
+          },
+          "exportFilter": {
+            "allOf": [
+              {
+                "$ref": "ExportFilter"
+              }
+            ],
+            "description": "Recursive filter object which supports combining dimension and value filters",
+            "nullable": true
+          },
+          "friendlyHeaders": {
+            "type": "boolean",
+            "description": "If true, the exported CSV header will display metric friendly names. If null or not provided, it will display technical names.",
+            "nullable": true
+          },
+          "dateFormat": {
+            "allOf": [
+              {
+                "$ref": "ExportDateFormat"
+              }
+            ],
+            "description": "Defines how Date values in the response should be formatted. In legacy endpoints, defaults to Legacy if not provided. In the /v1/ endpoints defaults to Iso8601 if not provided.",
+            "nullable": true
+          },
+          "fieldDelimiter": {
+            "allOf": [
+              {
+                "$ref": "ExportCsvDelimiter"
+              }
+            ],
+            "description": "The field delimiter to use in the csv export. Defaults to semicolon (;).",
+            "nullable": true
+          },
+          "decimalSeparator": {
+            "allOf": [
+              {
+                "$ref": "ExportDecimalSeparator"
+              }
+            ],
+            "description": "The decimal separator to use in the csv export. Defaults to dot (.).",
+            "nullable": true
+          },
+          "encoding": {
+            "allOf": [
+              {
+                "$ref": "ExportFileEncoding"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["metricId"]
+      }
+    },
+    {
+      "id": "exports.downloadTable",
+      "method": "POST",
+      "path": "/api/v1/export/table/{tableId}",
+      "tag": "ExportV1",
+      "summary": "",
+      "request": "json",
+      "response": "file",
+      "fileTypes": ["text/csv"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "tableId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ID of the table to export",
+            "x-corsair-in": "path"
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "nullable": true
+          },
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "IDs of scenarios to be exported. If null or empty, only the default scenario will be exported and the export won't have a scenario column.",
+            "nullable": true
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "$ref": "DimensionFilter"
+            },
+            "description": "Deprecated - use the ExportFilter field instead. If both this and ExportFilter are not null, they are combined with an implicit AND. Empty filters are treated as including all values.",
+            "nullable": true
+          },
+          "exportFilter": {
+            "allOf": [
+              {
+                "$ref": "ExportFilter"
+              }
+            ],
+            "description": "Recursive filter object which supports combining dimension and value filters",
+            "nullable": true
+          },
+          "friendlyHeaders": {
+            "type": "boolean",
+            "description": "If true, the exported CSV header will display metric friendly names. If null or not provided, it will display technical names.",
+            "nullable": true
+          },
+          "dateFormat": {
+            "allOf": [
+              {
+                "$ref": "ExportDateFormat"
+              }
+            ],
+            "description": "Defines how Date values in the response should be formatted. In legacy endpoints, defaults to Legacy if not provided. In the /v1/ endpoints defaults to Iso8601 if not provided.",
+            "nullable": true
+          },
+          "fieldDelimiter": {
+            "allOf": [
+              {
+                "$ref": "ExportCsvDelimiter"
+              }
+            ],
+            "description": "The field delimiter to use in the csv export. Defaults to semicolon (;).",
+            "nullable": true
+          },
+          "decimalSeparator": {
+            "allOf": [
+              {
+                "$ref": "ExportDecimalSeparator"
+              }
+            ],
+            "description": "The decimal separator to use in the csv export. Defaults to dot (.).",
+            "nullable": true
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "ExportField"
+            },
+            "description": "List of fields to be included in the output csv, each as a single column. When not provided, one column for each metric and one column for each metric dimension is generated, in a fixed order.",
+            "nullable": true
+          },
+          "encoding": {
+            "allOf": [
+              {
+                "$ref": "ExportFileEncoding"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["tableId"]
+      }
+    },
+    {
+      "id": "exports.downloadView",
+      "method": "GET",
+      "path": "/api/v1/export/view/{viewId}",
+      "tag": "ExportV1",
+      "summary": "",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["text/csv"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "viewId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ID of the view to export",
+            "x-corsair-in": "path"
+          },
+          "fieldDelimiter": {
+            "allOf": [
+              {
+                "$ref": "ExportCsvDelimiter"
+              }
+            ],
+            "description": "The field delimiter to use in csv exports. Defaults to semicolon (;).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["viewId"]
+      }
+    },
+    {
+      "id": "files.download",
+      "method": "GET",
+      "path": "/api/v1/files/{fileId}/content",
+      "tag": "FilesV1",
+      "summary": "",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["application/octet-stream"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ID of the file on Pigment to download.",
+            "x-corsair-in": "path"
+          },
+          "applicationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ID of the Pigment application where the file is located.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["fileId", "applicationId"]
+      }
+    },
+    {
+      "id": "files.list",
+      "method": "GET",
+      "path": "/api/v1/files",
+      "tag": "FilesV1",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ID of the application to list files from.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "The cursor used to retrieve the next page of file metadata.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["applicationId"]
+      },
+      "output": {
+        "$ref": "ListDocumentForPublicApiPresenter"
+      }
+    },
+    {
+      "id": "files.upload",
+      "method": "POST",
+      "path": "/api/v1/files",
+      "tag": "FilesV1",
+      "summary": "",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ID of the Pigment application the file should be uploaded to",
+            "x-corsair-in": "query"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "required": ["applicationId", "file"]
+      },
+      "output": {
+        "$ref": "DocumentMetadataForPublicApiPresenter"
+      }
+    },
+    {
+      "id": "imports.getStatus",
+      "method": "GET",
+      "path": "/api/v1/import/{importId}/status",
+      "tag": "ImportV1",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "importId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ID of the import, list data copy or metric data copy pipeline",
+            "x-corsair-in": "path"
+          },
+          "includedDetailedReport": {
+            "type": "boolean",
+            "default": false,
+            "description": "Include detailed report with summary statistics (inserted, updated, deleted, skipped counts) and block type information. Defaults to false for performance reasons.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["importId"]
+      },
+      "output": {
+        "$ref": "ApiImportReportDto"
+      }
+    },
+    {
+      "id": "imports.trigger",
+      "method": "POST",
+      "path": "/api/v1/import/trigger",
+      "tag": "ImportV1",
+      "summary": "Trigger an automated import operation",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "configurationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the import configuration to trigger",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["configurationId"]
+      },
+      "output": {
+        "$ref": "ApiImportResultDto"
+      }
+    },
+    {
+      "id": "imports.triggerLooker",
+      "method": "POST",
+      "path": "/api/v1/import/push/looker",
+      "tag": "ImportV1",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "configurationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The import configuration ID",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["configurationId"]
+      },
+      "output": {
+        "$ref": "ApiImportResultDto"
+      }
+    },
+    {
+      "id": "imports.uploadCsv",
+      "method": "POST",
+      "path": "/api/v1/import/push/csv",
+      "tag": "ImportV1",
+      "summary": "",
+      "request": "binary",
+      "response": "json",
+      "bodyField": "file",
+      "bodyMediaType": "application/octet-stream",
+      "input": {
+        "type": "object",
+        "properties": {
+          "configurationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The import configuration ID",
+            "x-corsair-in": "query"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "x-corsair-in": "rawBody",
+            "description": "The file to upload."
+          }
+        },
+        "required": ["configurationId", "file"]
+      },
+      "output": {
+        "$ref": "ApiImportResultDto"
+      }
+    },
+    {
+      "id": "metadata.listApplications",
+      "method": "GET",
+      "path": "/api/v1/applications",
+      "tag": "ApplicationApi",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "ApplicationMetadata"
+        }
+      }
+    },
+    {
+      "id": "metadata.listBlocks",
+      "method": "GET",
+      "path": "/api/v1/blocks",
+      "tag": "BlocksApi",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ID of the application ID to retrieve from.Í",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["applicationId"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "BlockMetadata"
+        }
+      }
+    },
+    {
+      "id": "metadata.listImportConfigurations",
+      "method": "GET",
+      "path": "/api/v1/importConfigurations",
+      "tag": "ImportConfigurationApi",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "format": "uuid",
+            "x-corsair-in": "query"
+          },
+          "blockId": {
+            "type": "string",
+            "format": "uuid",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["applicationId", "blockId"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "ImportConfiguration"
+        }
+      }
+    },
+    {
+      "id": "metadata.listSnapshots",
+      "method": "GET",
+      "path": "/api/v1/applications/snapshots",
+      "tag": "ApplicationApi",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "ApplicationSnapshotMetadata"
+        }
+      }
+    },
+    {
+      "id": "metadata.listViews",
+      "method": "GET",
+      "path": "/api/v1/views",
+      "tag": "ViewApi",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "format": "uuid",
+            "x-corsair-in": "query"
+          },
+          "blockId": {
+            "type": "string",
+            "format": "uuid",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["applicationId", "blockId"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "ViewMetadata"
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "ApiAutoCreatedDimensionModality": {
+      "required": ["blockId", "count"],
+      "type": "object",
+      "properties": {
+        "blockId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "count": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ApiDataFlow": {
+      "required": ["applicationId", "dataFlowId", "name", "steps"],
+      "type": "object",
+      "properties": {
+        "dataFlowId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "applicationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "ApiDataFlowStep"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ApiDataFlowExecution": {
+      "required": [
+        "createdAt",
+        "dataFlowExecutionId",
+        "dataFlowId",
+        "status",
+        "steps"
+      ],
+      "type": "object",
+      "properties": {
+        "dataFlowExecutionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "dataFlowId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "ApiDataFlowStatus"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "ApiDataFlowExecutionStep"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ApiDataFlowExecutionStep": {
+      "required": ["executionOrder", "status"],
+      "type": "object",
+      "properties": {
+        "executionOrder": {
+          "type": "integer"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "ApiDataFlowStepStatus"
+            }
+          ]
+        },
+        "configurationId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        },
+        "executionId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "ApiDataFlowStatus": {
+      "enum": ["InProgress", "Completed", "PartialFailure", "Failed"],
+      "type": "string"
+    },
+    "ApiDataFlowStep": {
+      "required": ["executionOrder"],
+      "type": "object",
+      "properties": {
+        "executionOrder": {
+          "type": "integer"
+        },
+        "configurationId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "ApiDataFlowStepStatus": {
+      "enum": ["InProgress", "Completed", "Failed", "Skipped"],
+      "type": "string"
+    },
+    "ApiDataFlowTriggerResult": {
+      "required": ["dataFlowExecutionId"],
+      "type": "object",
+      "properties": {
+        "dataFlowExecutionId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ApiDetailedImportReport": {
+      "required": [
+        "autoCreatedDimensionModalities",
+        "blockType",
+        "impactedBlocks",
+        "summary"
+      ],
+      "type": "object",
+      "properties": {
+        "blockType": {
+          "allOf": [
+            {
+              "$ref": "ApiImportBlockType"
+            }
+          ]
+        },
+        "summary": {
+          "allOf": [
+            {
+              "$ref": "ApiImportStatisticsSummary"
+            }
+          ]
+        },
+        "impactedBlocks": {
+          "type": "array",
+          "items": {
+            "$ref": "ApiMainTargetReport"
+          }
+        },
+        "autoCreatedDimensionModalities": {
+          "type": "array",
+          "items": {
+            "$ref": "ApiAutoCreatedDimensionModality"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ApiImportBlockType": {
+      "enum": ["Metric", "List"],
+      "type": "string"
+    },
+    "ApiImportErrorDto": {
+      "required": ["description", "name"],
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ApiImportReportDto": {
+      "required": ["createdAt", "importId", "importStatus"],
+      "type": "object",
+      "properties": {
+        "importId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true
+        },
+        "importStatus": {
+          "allOf": [
+            {
+              "$ref": "ApiImportStatus"
+            }
+          ]
+        },
+        "errorsDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "ApiImportErrorDto"
+          },
+          "nullable": true
+        },
+        "detailedReport": {
+          "allOf": [
+            {
+              "$ref": "ApiDetailedImportReport"
+            }
+          ],
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "ApiImportResultDto": {
+      "required": ["importId"],
+      "type": "object",
+      "properties": {
+        "importId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ApiImportStatisticsSummary": {
+      "required": [
+        "deletedCount",
+        "insertedCount",
+        "skippedCount",
+        "updatedCount"
+      ],
+      "type": "object",
+      "properties": {
+        "insertedCount": {
+          "type": "integer"
+        },
+        "updatedCount": {
+          "type": "integer"
+        },
+        "deletedCount": {
+          "type": "integer"
+        },
+        "skippedCount": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ApiImportStatus": {
+      "enum": ["InProgress", "Completed", "Failed"],
+      "type": "string"
+    },
+    "ApiMainTargetReport": {
+      "required": [
+        "blockId",
+        "deletedCount",
+        "insertedCount",
+        "skippedData",
+        "updatedCount"
+      ],
+      "type": "object",
+      "properties": {
+        "blockId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "scenarioId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        },
+        "insertedCount": {
+          "type": "integer"
+        },
+        "updatedCount": {
+          "type": "integer"
+        },
+        "skippedData": {
+          "type": "array",
+          "items": {
+            "$ref": "ApiSkippedData"
+          }
+        },
+        "deletedCount": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ApiSkippedData": {
+      "required": ["count", "reason", "samples"],
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "reason": {
+          "allOf": [
+            {
+              "$ref": "ApiSkippedDataReason"
+            }
+          ]
+        },
+        "sourceColumnName": {
+          "type": "string",
+          "nullable": true
+        },
+        "samples": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ApiSkippedDataReason": {
+      "enum": [
+        "ParsingError",
+        "MissingModalityUseDefaultOrNullModality",
+        "MissingModalitySkippedDataRow",
+        "MissingWriteAccessRights",
+        "MissingModalitiesFromSnapshot"
+      ],
+      "type": "string"
+    },
+    "ApplicationMetadata": {
+      "required": ["id", "name"],
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ApplicationSnapshotMetadata": {
+      "required": [
+        "applications",
+        "date",
+        "dependencyApplications",
+        "id",
+        "name",
+        "status"
+      ],
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "ApplicationSnapshotStatus"
+            }
+          ]
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "applications": {
+          "type": "array",
+          "items": {
+            "$ref": "SnapshotApplication"
+          }
+        },
+        "dependencyApplications": {
+          "type": "array",
+          "items": {
+            "$ref": "SnapshotDependencyApplication"
+          }
+        },
+        "description": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "ApplicationSnapshotStatus": {
+      "enum": ["scheduled", "inProgress", "completed", "failed"],
+      "type": "string"
+    },
+    "BlockMetadata": {
+      "required": ["id", "name", "type"],
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "allOf": [
+            {
+              "$ref": "BlockMetadataType"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "BlockMetadataType": {
+      "enum": ["DimensionList", "TransactionList", "Metric", "Table"],
+      "type": "string"
+    },
+    "DimensionFilter": {
+      "required": ["dimensionId", "modalityIds"],
+      "type": "object",
+      "properties": {
+        "dimensionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "modalityIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Modalities of the dimension to filter in. Behaviour when empty is undefined - omit the filter instead to allow all values."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Filter on a dimension. Only rows where the target dimension is defined will be filtered by this."
+    },
+    "DocumentMetadataForPublicApiPresenter": {
+      "required": [
+        "applicationId",
+        "displayFilename",
+        "id",
+        "organizationId",
+        "sizeBytes",
+        "uploadedAt",
+        "uploadedBy"
+      ],
+      "type": "object",
+      "properties": {
+        "organizationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "applicationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "displayFilename": {
+          "type": "string"
+        },
+        "contentType": {
+          "type": "string",
+          "nullable": true
+        },
+        "mimeType": {
+          "type": "string",
+          "nullable": true
+        },
+        "sizeBytes": {
+          "type": "integer"
+        },
+        "uploadedBy": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "uploadedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ExportCsvDelimiter": {
+      "enum": ["Semicolon", "Comma"],
+      "type": "string"
+    },
+    "ExportDateFormat": {
+      "enum": ["Legacy", "Iso8601"],
+      "type": "string",
+      "description": "Defines how Date values in the response should be formatted. Usage of the 'Legacy' option is not recommended, the format will either be '01/21/2054', in other cases '10/12/2024 00:00:00 +00:00'. 'Iso8601' will format dates like '2054-01-21'."
+    },
+    "ExportDecimalSeparator": {
+      "enum": ["Comma", "Dot"],
+      "type": "string"
+    },
+    "ExportField": {
+      "required": ["sourceId", "type"],
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "description": "MetricId if Type = Value, DimensionId if Type = DimensionPivot, null if Type = ScenarioPivot. If the value is a MetricId, it should be the id of the metric in the live application (i.e. not an id from a snapshot, even if only snapshot scenarios are included in this export request)",
+          "format": "uuid",
+          "nullable": true
+        },
+        "type": {
+          "allOf": [
+            {
+              "$ref": "ExportFieldType"
+            }
+          ],
+          "description": "Defines the type of field."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional display name override for the field. When set will be placed in the csv headers.",
+          "nullable": true
+        },
+        "displayPropertyTechnicalName": {
+          "type": "string",
+          "description": "Optional technical name of the dimension property whose values are exported for this field. When not set, the dimension's default property is used. For a DimensionField, the property belongs to that dimension. For a ValueField, the metric must be of type dimension, and the property belongs to the dimension the metric references. Properties of type Dimension, Permissions or AccessRights cannot be exported.",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "ExportFieldType": {
+      "enum": ["DimensionField", "ScenarioField", "ValueField"],
+      "type": "string"
+    },
+    "ExportFileEncoding": {
+      "enum": ["Utf8WithBom", "Utf8WithoutBom"],
+      "type": "string"
+    },
+    "ExportFilter": {
+      "required": ["type"],
+      "type": "object",
+      "properties": {
+        "type": {
+          "allOf": [
+            {
+              "$ref": "ExportFilterType"
+            }
+          ],
+          "description": "Discriminator for the filter type. Must be set, along with the corresponding field"
+        },
+        "and": {
+          "type": "array",
+          "items": {
+            "$ref": "ExportFilter"
+          },
+          "description": "List of filters to combine with an AND. Must be set if Type is And. Should not be empty if not null - empty behaviour is undefined.",
+          "nullable": true
+        },
+        "or": {
+          "type": "array",
+          "items": {
+            "$ref": "ExportFilter"
+          },
+          "description": "List of filters to combine with an OR. Must be set if Type is Or. Should not be empty if not null - empty behaviour is undefined.",
+          "nullable": true
+        },
+        "dimension": {
+          "allOf": [
+            {
+              "$ref": "DimensionFilter"
+            }
+          ],
+          "description": "Filter on a dimension. Only rows where the target dimension is defined will be filtered by this.",
+          "nullable": true
+        },
+        "value": {
+          "allOf": [
+            {
+              "$ref": "ValueFilter"
+            }
+          ],
+          "description": "Filter on a metric value. Only rows where that metric could be defined (i.e. all of the metric's dimensions are defined) will be filtered by an instance of this.",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false,
+      "description": "Recursive filter object which supports combining dimension and value filters"
+    },
+    "ExportFilterType": {
+      "enum": ["And", "Or", "Dimension", "Value"],
+      "type": "string"
+    },
+    "FilterCondition": {
+      "required": ["type"],
+      "type": "object",
+      "properties": {
+        "type": {
+          "allOf": [
+            {
+              "$ref": "FilterConditionType"
+            }
+          ]
+        },
+        "value": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Value to compare to. Must be the same type as the property being filtered."
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "$ref": "FilterConditionValue"
+          },
+          "nullable": true
+        }
+      },
+      "additionalProperties": false,
+      "description": "Filter condition for export filtering. Important: - The 'value' field is required for types: LessThan, LessThanOrEqual, Equal, NotEqual, GreaterThan, GreaterThanOrEqual - The 'values' field is required for types: In, NotIn - Both must be omitted for type: IsNotBlank - 'value' and 'values' must never be sent together - The 'In' and 'NotIn' types are only supported on Dimension-type metrics"
+    },
+    "FilterConditionType": {
+      "enum": [
+        "LessThan",
+        "LessThanOrEqual",
+        "Equal",
+        "NotEqual",
+        "GreaterThan",
+        "GreaterThanOrEqual",
+        "IsNotBlank",
+        "In",
+        "NotIn"
+      ],
+      "type": "string"
+    },
+    "FilterConditionValue": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "boolean"
+        }
+      ],
+      "additionalProperties": false,
+      "description": "Value to compare to. Must be the same type as the property being filtered."
+    },
+    "ImportConfiguration": {
+      "required": ["id", "name"],
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ListDocumentForPublicApiPresenter": {
+      "required": ["hasMore", "items"],
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "DocumentMetadataForPublicApiPresenter"
+          }
+        },
+        "nextCursor": {
+          "type": "string",
+          "nullable": true
+        },
+        "hasMore": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PropertyFilter": {
+      "required": ["modalityIds", "propertyTechnicalName"],
+      "type": "object",
+      "properties": {
+        "propertyTechnicalName": {
+          "type": "string"
+        },
+        "modalityIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "SnapshotApplication": {
+      "required": ["name", "seedApplicationId"],
+      "type": "object",
+      "properties": {
+        "seedApplicationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "cloneApplicationId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SnapshotDependencyApplication": {
+      "required": ["cloneApplicationId"],
+      "type": "object",
+      "properties": {
+        "seedApplicationId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        },
+        "cloneApplicationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "ValueFilter": {
+      "required": ["condition", "metricId"],
+      "type": "object",
+      "properties": {
+        "metricId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "condition": {
+          "allOf": [
+            {
+              "$ref": "FilterCondition"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "description": "Filter on a metric value. Only rows where that metric could be defined (i.e. all of the metric's dimensions are defined) will be filtered by an instance of this."
+    },
+    "ViewMetadata": {
+      "required": ["id", "name", "type"],
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "allOf": [
+            {
+              "$ref": "ViewMetadataType"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ViewMetadataType": {
+      "enum": ["Public", "Personal"],
+      "type": "string"
+    }
+  }
+}

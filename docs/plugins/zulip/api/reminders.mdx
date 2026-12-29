@@ -1,0 +1,136 @@
+---
+title: "Zulip API: Reminders"
+sidebarTitle: "Reminders"
+description: "Zulip API reference for Reminders: 3 `zulip.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zulip API reference](/plugins/zulip/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMessageReminder
+
+`reminders.createMessageReminder`
+
+Create a message reminder
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zulip.api.reminders.createMessageReminder({
+	body: { message_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message_id?: number,
+  scheduled_delivery_timestamp?: number,
+  note?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+| `msg` | `JsonValue` | Yes | — |
+| `ignored_parameters_unsupported` | `JsonValue` | No | — |
+| `reminder_id` | `number` | No | — |
+
+
+
+---
+
+## deleteReminder
+
+`reminders.deleteReminder`
+
+Delete a reminder
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zulip.api.reminders.deleteReminder({ reminder_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminder_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+| `msg` | `JsonValue` | Yes | — |
+| `ignored_parameters_unsupported` | `JsonValue` | No | — |
+
+
+
+---
+
+## getReminders
+
+`reminders.getReminders`
+
+Get reminders
+
+**Risk:** `read`
+
+```ts
+await corsair.zulip.api.reminders.getReminders({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+| `msg` | `JsonValue` | Yes | — |
+| `ignored_parameters_unsupported` | `JsonValue` | No | — |
+| `reminders` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="reminders full type">
+
+```text
+{
+  reminder_id: number,
+  type: private,
+  to: number[],
+  content: string,
+  rendered_content: string,
+  scheduled_delivery_timestamp: number,
+  failed: boolean,
+  reminder_target_message_id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

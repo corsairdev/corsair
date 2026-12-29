@@ -1,0 +1,148 @@
+---
+title: "Oura API: Session"
+sidebarTitle: "Session"
+description: "Oura API reference for Session: 2 `oura.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Oura API reference](/plugins/oura/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`session.get`
+
+Get session by document ID
+
+**Risk:** `read`
+
+```ts
+await corsair.oura.api.session.get({ document_id: 'example-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `day` | `string` | Yes | — |
+| `end_datetime` | `string` | Yes | — |
+| `heart_rate` | `object \| null` | No | — |
+| `heart_rate_variability` | `object \| null` | No | — |
+| `mood` | `bad \| worse \| same \| good \| great \| null` | No | — |
+| `motion_count` | `object \| null` | No | — |
+| `start_datetime` | `string` | Yes | — |
+| `type` | `breathing \| meditation \| nap \| relaxation \| rest \| body_status` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="heart_rate full type">
+
+```text
+{
+  interval: number,
+  items: (number | null)[],
+  timestamp: string
+} | null
+```
+</Accordion>
+
+<Accordion title="heart_rate_variability full type">
+
+```text
+{
+  interval: number,
+  items: (number | null)[],
+  timestamp: string
+} | null
+```
+</Accordion>
+
+<Accordion title="motion_count full type">
+
+```text
+{
+  interval: number,
+  items: (number | null)[],
+  timestamp: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`session.list`
+
+List session
+
+**Risk:** `read`
+
+```ts
+await corsair.oura.api.session.list({ start_date: '2026-01-01', end_date: '2026-01-02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_token` | `string` | No | — |
+| `start_date` | `string \| string` | No | — |
+| `end_date` | `string \| string` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  day?: string,
+  end_datetime?: string,
+  heart_rate?: {
+    interval: number,
+    items: (number | null)[],
+    timestamp: string
+  } | null,
+  heart_rate_variability?: {
+    interval: number,
+    items: (number | null)[],
+    timestamp: string
+  } | null,
+  mood?: bad | worse | same | good | great | null,
+  motion_count?: {
+    interval: number,
+    items: (number | null)[],
+    timestamp: string
+  } | null,
+  start_datetime?: string,
+  type?: breathing | meditation | nap | relaxation | rest | body_status
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

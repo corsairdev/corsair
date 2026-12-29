@@ -1,0 +1,143 @@
+---
+title: "Fatture in Cloud webhooks"
+sidebarTitle: "Webhooks"
+description: "Fatture in Cloud incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Fatture in Cloud plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/fattureincloud/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `archiveDocuments`
+  - [`create`](/plugins/fattureincloud/webhooks/archive-documents#create) (`archiveDocuments.create`)
+  - [`delete`](/plugins/fattureincloud/webhooks/archive-documents#delete) (`archiveDocuments.delete`)
+  - [`update`](/plugins/fattureincloud/webhooks/archive-documents#update) (`archiveDocuments.update`)
+- `cashbook`
+  - [`create`](/plugins/fattureincloud/webhooks/cashbook#create) (`cashbook.create`)
+  - [`delete`](/plugins/fattureincloud/webhooks/cashbook#delete) (`cashbook.delete`)
+  - [`update`](/plugins/fattureincloud/webhooks/cashbook#update) (`cashbook.update`)
+- `entities`
+  - [`allCreate`](/plugins/fattureincloud/webhooks/entities#all-create) (`entities.allCreate`)
+  - [`allDelete`](/plugins/fattureincloud/webhooks/entities#all-delete) (`entities.allDelete`)
+  - [`allUpdate`](/plugins/fattureincloud/webhooks/entities#all-update) (`entities.allUpdate`)
+  - [`clientsCreate`](/plugins/fattureincloud/webhooks/entities#clients-create) (`entities.clientsCreate`)
+  - [`clientsDelete`](/plugins/fattureincloud/webhooks/entities#clients-delete) (`entities.clientsDelete`)
+  - [`clientsUpdate`](/plugins/fattureincloud/webhooks/entities#clients-update) (`entities.clientsUpdate`)
+  - [`suppliersCreate`](/plugins/fattureincloud/webhooks/entities#suppliers-create) (`entities.suppliersCreate`)
+  - [`suppliersDelete`](/plugins/fattureincloud/webhooks/entities#suppliers-delete) (`entities.suppliersDelete`)
+  - [`suppliersUpdate`](/plugins/fattureincloud/webhooks/entities#suppliers-update) (`entities.suppliersUpdate`)
+- `issuedDocuments`
+  - [`allCreate`](/plugins/fattureincloud/webhooks/issued-documents#all-create) (`issuedDocuments.allCreate`)
+  - [`allDelete`](/plugins/fattureincloud/webhooks/issued-documents#all-delete) (`issuedDocuments.allDelete`)
+  - [`allEmailSent`](/plugins/fattureincloud/webhooks/issued-documents#all-email-sent) (`issuedDocuments.allEmailSent`)
+  - [`allUpdate`](/plugins/fattureincloud/webhooks/issued-documents#all-update) (`issuedDocuments.allUpdate`)
+  - [`creditNotesCreate`](/plugins/fattureincloud/webhooks/issued-documents#credit-notes-create) (`issuedDocuments.creditNotesCreate`)
+  - [`creditNotesDelete`](/plugins/fattureincloud/webhooks/issued-documents#credit-notes-delete) (`issuedDocuments.creditNotesDelete`)
+  - [`creditNotesEmailSent`](/plugins/fattureincloud/webhooks/issued-documents#credit-notes-email-sent) (`issuedDocuments.creditNotesEmailSent`)
+  - [`creditNotesUpdate`](/plugins/fattureincloud/webhooks/issued-documents#credit-notes-update) (`issuedDocuments.creditNotesUpdate`)
+  - [`deliveryNotesCreate`](/plugins/fattureincloud/webhooks/issued-documents#delivery-notes-create) (`issuedDocuments.deliveryNotesCreate`)
+  - [`deliveryNotesDelete`](/plugins/fattureincloud/webhooks/issued-documents#delivery-notes-delete) (`issuedDocuments.deliveryNotesDelete`)
+  - [`deliveryNotesEmailSent`](/plugins/fattureincloud/webhooks/issued-documents#delivery-notes-email-sent) (`issuedDocuments.deliveryNotesEmailSent`)
+  - [`deliveryNotesUpdate`](/plugins/fattureincloud/webhooks/issued-documents#delivery-notes-update) (`issuedDocuments.deliveryNotesUpdate`)
+  - [`eInvoicesStatusUpdate`](/plugins/fattureincloud/webhooks/issued-documents#e-invoices-status-update) (`issuedDocuments.eInvoicesStatusUpdate`)
+  - [`invoicesCreate`](/plugins/fattureincloud/webhooks/issued-documents#invoices-create) (`issuedDocuments.invoicesCreate`)
+  - [`invoicesDelete`](/plugins/fattureincloud/webhooks/issued-documents#invoices-delete) (`issuedDocuments.invoicesDelete`)
+  - [`invoicesEmailSent`](/plugins/fattureincloud/webhooks/issued-documents#invoices-email-sent) (`issuedDocuments.invoicesEmailSent`)
+  - [`invoicesUpdate`](/plugins/fattureincloud/webhooks/issued-documents#invoices-update) (`issuedDocuments.invoicesUpdate`)
+  - [`ordersCreate`](/plugins/fattureincloud/webhooks/issued-documents#orders-create) (`issuedDocuments.ordersCreate`)
+  - [`ordersDelete`](/plugins/fattureincloud/webhooks/issued-documents#orders-delete) (`issuedDocuments.ordersDelete`)
+  - [`ordersEmailSent`](/plugins/fattureincloud/webhooks/issued-documents#orders-email-sent) (`issuedDocuments.ordersEmailSent`)
+  - [`ordersUpdate`](/plugins/fattureincloud/webhooks/issued-documents#orders-update) (`issuedDocuments.ordersUpdate`)
+  - [`proformasCreate`](/plugins/fattureincloud/webhooks/issued-documents#proformas-create) (`issuedDocuments.proformasCreate`)
+  - [`proformasDelete`](/plugins/fattureincloud/webhooks/issued-documents#proformas-delete) (`issuedDocuments.proformasDelete`)
+  - [`proformasEmailSent`](/plugins/fattureincloud/webhooks/issued-documents#proformas-email-sent) (`issuedDocuments.proformasEmailSent`)
+  - [`proformasUpdate`](/plugins/fattureincloud/webhooks/issued-documents#proformas-update) (`issuedDocuments.proformasUpdate`)
+  - [`quotesCreate`](/plugins/fattureincloud/webhooks/issued-documents#quotes-create) (`issuedDocuments.quotesCreate`)
+  - [`quotesDelete`](/plugins/fattureincloud/webhooks/issued-documents#quotes-delete) (`issuedDocuments.quotesDelete`)
+  - [`quotesEmailSent`](/plugins/fattureincloud/webhooks/issued-documents#quotes-email-sent) (`issuedDocuments.quotesEmailSent`)
+  - [`quotesUpdate`](/plugins/fattureincloud/webhooks/issued-documents#quotes-update) (`issuedDocuments.quotesUpdate`)
+  - [`receiptsCreate`](/plugins/fattureincloud/webhooks/issued-documents#receipts-create) (`issuedDocuments.receiptsCreate`)
+  - [`receiptsDelete`](/plugins/fattureincloud/webhooks/issued-documents#receipts-delete) (`issuedDocuments.receiptsDelete`)
+  - [`receiptsEmailSent`](/plugins/fattureincloud/webhooks/issued-documents#receipts-email-sent) (`issuedDocuments.receiptsEmailSent`)
+  - [`receiptsUpdate`](/plugins/fattureincloud/webhooks/issued-documents#receipts-update) (`issuedDocuments.receiptsUpdate`)
+  - [`selfOwnInvoicesCreate`](/plugins/fattureincloud/webhooks/issued-documents#self-own-invoices-create) (`issuedDocuments.selfOwnInvoicesCreate`)
+  - [`selfOwnInvoicesDelete`](/plugins/fattureincloud/webhooks/issued-documents#self-own-invoices-delete) (`issuedDocuments.selfOwnInvoicesDelete`)
+  - [`selfOwnInvoicesEmailSent`](/plugins/fattureincloud/webhooks/issued-documents#self-own-invoices-email-sent) (`issuedDocuments.selfOwnInvoicesEmailSent`)
+  - [`selfOwnInvoicesUpdate`](/plugins/fattureincloud/webhooks/issued-documents#self-own-invoices-update) (`issuedDocuments.selfOwnInvoicesUpdate`)
+  - [`selfSupplierInvoicesCreate`](/plugins/fattureincloud/webhooks/issued-documents#self-supplier-invoices-create) (`issuedDocuments.selfSupplierInvoicesCreate`)
+  - [`selfSupplierInvoicesDelete`](/plugins/fattureincloud/webhooks/issued-documents#self-supplier-invoices-delete) (`issuedDocuments.selfSupplierInvoicesDelete`)
+  - [`selfSupplierInvoicesEmailSent`](/plugins/fattureincloud/webhooks/issued-documents#self-supplier-invoices-email-sent) (`issuedDocuments.selfSupplierInvoicesEmailSent`)
+  - [`selfSupplierInvoicesUpdate`](/plugins/fattureincloud/webhooks/issued-documents#self-supplier-invoices-update) (`issuedDocuments.selfSupplierInvoicesUpdate`)
+  - [`supplierOrdersCreate`](/plugins/fattureincloud/webhooks/issued-documents#supplier-orders-create) (`issuedDocuments.supplierOrdersCreate`)
+  - [`supplierOrdersDelete`](/plugins/fattureincloud/webhooks/issued-documents#supplier-orders-delete) (`issuedDocuments.supplierOrdersDelete`)
+  - [`supplierOrdersEmailSent`](/plugins/fattureincloud/webhooks/issued-documents#supplier-orders-email-sent) (`issuedDocuments.supplierOrdersEmailSent`)
+  - [`supplierOrdersUpdate`](/plugins/fattureincloud/webhooks/issued-documents#supplier-orders-update) (`issuedDocuments.supplierOrdersUpdate`)
+  - [`workReportsCreate`](/plugins/fattureincloud/webhooks/issued-documents#work-reports-create) (`issuedDocuments.workReportsCreate`)
+  - [`workReportsDelete`](/plugins/fattureincloud/webhooks/issued-documents#work-reports-delete) (`issuedDocuments.workReportsDelete`)
+  - [`workReportsEmailSent`](/plugins/fattureincloud/webhooks/issued-documents#work-reports-email-sent) (`issuedDocuments.workReportsEmailSent`)
+  - [`workReportsUpdate`](/plugins/fattureincloud/webhooks/issued-documents#work-reports-update) (`issuedDocuments.workReportsUpdate`)
+- `products`
+  - [`create`](/plugins/fattureincloud/webhooks/products#create) (`products.create`)
+  - [`delete`](/plugins/fattureincloud/webhooks/products#delete) (`products.delete`)
+  - [`stockUpdate`](/plugins/fattureincloud/webhooks/products#stock-update) (`products.stockUpdate`)
+  - [`update`](/plugins/fattureincloud/webhooks/products#update) (`products.update`)
+- `receipts`
+  - [`create`](/plugins/fattureincloud/webhooks/receipts#create) (`receipts.create`)
+  - [`delete`](/plugins/fattureincloud/webhooks/receipts#delete) (`receipts.delete`)
+  - [`update`](/plugins/fattureincloud/webhooks/receipts#update) (`receipts.update`)
+- `receivedDocuments`
+  - [`create`](/plugins/fattureincloud/webhooks/received-documents#create) (`receivedDocuments.create`)
+  - [`delete`](/plugins/fattureincloud/webhooks/received-documents#delete) (`receivedDocuments.delete`)
+  - [`eInvoicesReceive`](/plugins/fattureincloud/webhooks/received-documents#e-invoices-receive) (`receivedDocuments.eInvoicesReceive`)
+  - [`update`](/plugins/fattureincloud/webhooks/received-documents#update) (`receivedDocuments.update`)
+- `taxes`
+  - [`create`](/plugins/fattureincloud/webhooks/taxes#create) (`taxes.create`)
+  - [`delete`](/plugins/fattureincloud/webhooks/taxes#delete) (`taxes.delete`)
+  - [`update`](/plugins/fattureincloud/webhooks/taxes#update) (`taxes.update`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Fatture in Cloud has 78 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Archive Documents | 3 | [Archive Documents](/plugins/fattureincloud/webhooks/archive-documents) |
+| Cashbook | 3 | [Cashbook](/plugins/fattureincloud/webhooks/cashbook) |
+| Entities | 9 | [Entities](/plugins/fattureincloud/webhooks/entities) |
+| Issued Documents | 49 | [Issued Documents](/plugins/fattureincloud/webhooks/issued-documents) |
+| Products | 4 | [Products](/plugins/fattureincloud/webhooks/products) |
+| Receipts | 3 | [Receipts](/plugins/fattureincloud/webhooks/receipts) |
+| Received Documents | 4 | [Received Documents](/plugins/fattureincloud/webhooks/received-documents) |
+| Taxes | 3 | [Taxes](/plugins/fattureincloud/webhooks/taxes) |

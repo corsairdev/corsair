@@ -1,0 +1,581 @@
+---
+title: "Airwallex API: Auto Payments"
+sidebarTitle: "Auto Payments"
+description: "Airwallex API reference for Auto Payments: 7 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAutoPayment
+
+`autoPayments.createAutoPayment`
+
+Create an Auto Payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.autoPayments.createAutoPayment({
+	body: {
+		payment: {
+			amount: { fixed_payout_amount: 1 },
+			condition: {
+				currency: 'sample',
+				threshold: { balance_gt: 1 },
+			},
+			reason: 'sample',
+		},
+		request_id: 'sample',
+		schedule: {
+			execute_at: { time: 'sample', time_zone: 'sample' },
+			time_interval: 'sample',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payment: {
+    amount: {
+      fixed_payout_amount?: number,
+      max_retained_balance?: number
+    },
+    beneficiary_id?: string,
+    condition: {
+      currency: string,
+      threshold: {
+        balance_gt: number
+      }
+    },
+    fee_paid_by?: string,
+    payer_id?: string,
+    reason: string,
+    reference?: string,
+    swift_charge_option?: string
+  },
+  request_id: string,
+  schedule: {
+    effective_date_time?: string,
+    execute_at: {
+      time: string,
+      time_zone: string
+    },
+    expiration_date_time?: string,
+    monthly_anchor?: string,
+    once_anchor?: string,
+    time_interval: string,
+    weekly_anchor?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `payment` | `object` | Yes | — |
+| `request_id` | `string` | Yes | — |
+| `schedule` | `object` | Yes | — |
+| `status` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  amount: {
+    fixed_payout_amount?: number | null,
+    max_retained_balance?: number | null
+  },
+  beneficiary_id?: string | null,
+  condition: {
+    currency: string,
+    threshold: {
+      balance_gt: number
+    }
+  },
+  fee_paid_by?: string | null,
+  payer_id?: string | null,
+  reason: string,
+  reference?: string | null,
+  swift_charge_option?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  effective_date_time?: string | null,
+  execute_at: {
+    time: string,
+    time_zone: string
+  },
+  expiration_date_time?: string | null,
+  monthly_anchor?: string | null,
+  once_anchor?: string | null,
+  time_interval: string,
+  weekly_anchor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disableAutoPayments
+
+`autoPayments.disableAutoPayments`
+
+Disable an Auto Payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.autoPayments.disableAutoPayments({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## enableAutoPayments
+
+`autoPayments.enableAutoPayments`
+
+Enable an Auto Payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.autoPayments.enableAutoPayments({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## listAutoPayments
+
+`autoPayments.listAutoPayments`
+
+List all Auto Payments
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.autoPayments.listAutoPayments({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_created_at` | `string` | No | — |
+| `page_num` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `to_created_at` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  payment: {
+    amount: {
+      fixed_payout_amount?: number | null,
+      max_retained_balance?: number | null
+    },
+    beneficiary_id?: string | null,
+    condition: {
+      currency: string,
+      threshold: {
+        balance_gt: number
+      }
+    },
+    fee_paid_by?: string | null,
+    payer_id?: string | null,
+    reason: string,
+    reference?: string | null,
+    swift_charge_option?: string | null
+  },
+  request_id: string,
+  schedule: {
+    effective_date_time?: string | null,
+    execute_at: {
+      time: string,
+      time_zone: string
+    },
+    expiration_date_time?: string | null,
+    monthly_anchor?: string | null,
+    once_anchor?: string | null,
+    time_interval: string,
+    weekly_anchor?: string | null
+  },
+  status: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTask
+
+`autoPayments.listTask`
+
+List all Auto Payment Tasks
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.autoPayments.listTask({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_created_at` | `string` | No | — |
+| `page_num` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `to_created_at` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  beneficiary?: {
+    additional_info?: {
+      business_area?: string | null,
+      external_identifier?: string | null,
+      legal_rep_first_name_in_chinese?: string | null,
+      legal_rep_last_name_in_chinese?: string | null,
+      personal_email?: string | null,
+      personal_first_name_in_chinese?: string | null,
+      personal_id_type?: string | null,
+      personal_last_name_in_chinese?: string | null,
+      recipient_account_id?: string | null,
+      security_question?: string | null,
+      security_question_answer?: string | null
+    } | null,
+    card?: {
+      brand?: string | null,
+      currency?: string | null,
+      expiry_month?: string | null,
+      expiry_year?: string | null,
+      number?: string | null
+    } | null,
+    company_name?: string | null,
+    digital_wallet?: {
+      account_name: string,
+      country_code?: string | null,
+      id_type: string,
+      id_value: string,
+      provider: string
+    } | null,
+    entity_type?: string | null,
+    type?: string | null
+  } | null,
+  error_code?: string | null,
+  id: string,
+  linked_schedule_id?: string | null,
+  message?: string | null,
+  payer?: {
+    additional_info?: {
+      business_registration_type?: string | null,
+      external_id?: string | null,
+      personal_email?: string | null
+    } | null,
+    company_name?: string | null,
+    entity_type: string
+  } | null,
+  payment_id?: string | null,
+  payout_amount?: number | null,
+  payout_currency?: string | null,
+  status?: string | null,
+  trigger_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveAutoPayment
+
+`autoPayments.retrieveAutoPayment`
+
+Retrieve an Auto Payment
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.autoPayments.retrieveAutoPayment({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `payment` | `object` | Yes | — |
+| `request_id` | `string` | Yes | — |
+| `schedule` | `object` | Yes | — |
+| `status` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  amount: {
+    fixed_payout_amount?: number | null,
+    max_retained_balance?: number | null
+  },
+  beneficiary_id?: string | null,
+  condition: {
+    currency: string,
+    threshold: {
+      balance_gt: number
+    }
+  },
+  fee_paid_by?: string | null,
+  payer_id?: string | null,
+  reason: string,
+  reference?: string | null,
+  swift_charge_option?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  effective_date_time?: string | null,
+  execute_at: {
+    time: string,
+    time_zone: string
+  },
+  expiration_date_time?: string | null,
+  monthly_anchor?: string | null,
+  once_anchor?: string | null,
+  time_interval: string,
+  weekly_anchor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAutoPayment
+
+`autoPayments.updateAutoPayment`
+
+Update an Auto Payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.autoPayments.updateAutoPayment({
+	id: 'sample',
+	body: {
+		payment: {
+			amount: { fixed_payout_amount: 1 },
+			condition: {
+				currency: 'sample',
+				threshold: { balance_gt: 1 },
+			},
+			reason: 'sample',
+		},
+		request_id: 'sample',
+		schedule: {
+			execute_at: { time: 'sample', time_zone: 'sample' },
+			time_interval: 'sample',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payment: {
+    amount: {
+      fixed_payout_amount?: number,
+      max_retained_balance?: number
+    },
+    beneficiary_id?: string,
+    condition: {
+      currency: string,
+      threshold: {
+        balance_gt: number
+      }
+    },
+    fee_paid_by?: string,
+    payer_id?: string,
+    reason: string,
+    reference?: string,
+    swift_charge_option?: string
+  },
+  request_id: string,
+  schedule: {
+    effective_date_time?: string,
+    execute_at: {
+      time: string,
+      time_zone: string
+    },
+    expiration_date_time?: string,
+    monthly_anchor?: string,
+    once_anchor?: string,
+    time_interval: string,
+    weekly_anchor?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `payment` | `object` | Yes | — |
+| `request_id` | `string` | Yes | — |
+| `schedule` | `object` | Yes | — |
+| `status` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  amount: {
+    fixed_payout_amount?: number | null,
+    max_retained_balance?: number | null
+  },
+  beneficiary_id?: string | null,
+  condition: {
+    currency: string,
+    threshold: {
+      balance_gt: number
+    }
+  },
+  fee_paid_by?: string | null,
+  payer_id?: string | null,
+  reason: string,
+  reference?: string | null,
+  swift_charge_option?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  effective_date_time?: string | null,
+  execute_at: {
+    time: string,
+    time_zone: string
+  },
+  expiration_date_time?: string | null,
+  monthly_anchor?: string | null,
+  once_anchor?: string | null,
+  time_interval: string,
+  weekly_anchor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

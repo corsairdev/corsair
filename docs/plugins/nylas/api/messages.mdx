@@ -1,0 +1,988 @@
+---
+title: "Nylas API: Messages"
+sidebarTitle: "Messages"
+description: "Nylas API reference for Messages: 11 `nylas.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nylas API reference](/plugins/nylas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cleanMessages
+
+`messages.cleanMessages`
+
+Clean messages
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.messages.cleanMessages({
+	grant_id: 'grant_1',
+	body: {
+		message_id: ['message_1'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `select` | `string` | No | — |
+| `shared_from` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message_id: string[],
+  ignore_links?: boolean,
+  ignore_images?: boolean,
+  images_as_markdown?: boolean,
+  ignore_tables?: boolean,
+  remove_conclusion_phrases?: boolean,
+  html_as_markdown?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachments?: {
+    id: string,
+    content_type?: string,
+    filename?: string,
+    grant_id?: string,
+    content_id?: string,
+    content_disposition?: string,
+    is_inline?: boolean,
+    size?: number
+  }[],
+  bcc?: {
+    name?: string,
+    email: string
+  }[],
+  body?: string,
+  cc?: {
+    name?: string,
+    email: string
+  }[],
+  created_at?: number,
+  date?: number,
+  folders?: string[],
+  from?: {
+    name?: string,
+    email?: string
+  }[],
+  grant_id?: string,
+  headers?: {
+    name: string,
+    value: string
+  }[],
+  id?: string,
+  in_reply_to?: string,
+  junk_reason?: {
+    source?: rule | spamd,
+    matched_rule_ids?: string[],
+    spam_detection?: {
+      is_spam?: boolean,
+      score?: number,
+      threshold?: number,
+      symbols?: {
+        name?: string,
+        score?: number,
+        description?: string
+      }[]
+    }
+  },
+  metadata?: Record<string, string>,
+  object?: string,
+  raw_mime?: string,
+  reply_to?: {
+    name?: string,
+    email: string
+  }[],
+  snippet?: string,
+  starred?: boolean,
+  subject?: string,
+  thread_id?: string,
+  to?: {
+    name?: string,
+    email: string
+  }[],
+  tracking_options?: {
+    opens?: boolean,
+    thread_replies?: boolean,
+    links?: boolean,
+    label?: string
+  },
+  unread?: boolean,
+  conversation?: string,
+  email_as_markdown?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAScheduledMessage
+
+`messages.deleteAScheduledMessage`
+
+Cancel a scheduled message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.messages.deleteAScheduledMessage({ grant_id: 'grant_1', scheduleId: 'scheduleid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `scheduleId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMessage
+
+`messages.deleteMessage`
+
+Delete a message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.messages.deleteMessage({ grant_id: 'grant_1', message_id: 'message_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `hard_delete` | `boolean` | No | — |
+| `shared_from` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+
+
+
+---
+
+## getMessagesId
+
+`messages.getMessagesId`
+
+Return a Message
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.messages.getMessagesId({ grant_id: 'grant_1', message_id: 'message_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `fields` | `standard \| include_headers \| include_basic_headers \| include_tracking_options \| include_junk_reason \| raw_mime` | No | — |
+| `select` | `string` | No | — |
+| `query_imap` | `boolean` | No | — |
+| `shared_from` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachments?: {
+    id: string,
+    content_type?: string,
+    filename?: string,
+    grant_id?: string,
+    content_id?: string,
+    content_disposition?: string,
+    is_inline?: boolean,
+    size?: number
+  }[],
+  bcc?: {
+    name?: string,
+    email: string
+  }[],
+  body?: string,
+  cc?: {
+    name?: string,
+    email: string
+  }[],
+  created_at?: number,
+  date?: number,
+  folders?: string[],
+  from?: {
+    name?: string,
+    email?: string
+  }[],
+  grant_id?: string,
+  headers?: {
+    name: string,
+    value: string
+  }[],
+  id?: string,
+  in_reply_to?: string,
+  junk_reason?: {
+    source?: rule | spamd,
+    matched_rule_ids?: string[],
+    spam_detection?: {
+      is_spam?: boolean,
+      score?: number,
+      threshold?: number,
+      symbols?: {
+        name?: string,
+        score?: number,
+        description?: string
+      }[]
+    }
+  },
+  metadata?: Record<string, string>,
+  object?: string,
+  raw_mime?: string,
+  reply_to?: {
+    name?: string,
+    email: string
+  }[],
+  snippet?: string,
+  starred?: boolean,
+  subject?: string,
+  thread_id?: string,
+  to?: {
+    name?: string,
+    email: string
+  }[],
+  tracking_options?: {
+    opens?: boolean,
+    thread_replies?: boolean,
+    links?: boolean,
+    label?: string
+  },
+  unread?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScheduleById
+
+`messages.getScheduleById`
+
+Return a scheduled message
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.messages.getScheduleById({ grant_id: 'grant_1', scheduleId: 'scheduleid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `scheduleId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  schedule_id: string,
+  status: {
+    code?: pending | success | failed | canceled | cancellation_requested,
+    description?: string,
+    reason?: string
+  },
+  close_time?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSchedules
+
+`messages.getSchedules`
+
+Return scheduled messages
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.messages.getSchedules({ grant_id: 'grant_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  schedule_id: string,
+  status: {
+    code?: pending | success | failed | canceled | cancellation_requested,
+    description?: string,
+    reason?: string
+  },
+  close_time?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`messages.list`
+
+Return all Messages
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.messages.list({ grant_id: 'grant_1', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `any_email` | `string` | No | — |
+| `bcc` | `string` | No | — |
+| `cc` | `string` | No | — |
+| `fields` | `standard \| include_headers \| include_basic_headers \| include_tracking_options \| include_junk_reason \| raw_mime` | No | — |
+| `from` | `string` | No | — |
+| `has_attachment` | `boolean` | No | — |
+| `in` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `metadata_pair` | `string` | No | — |
+| `modified_after` | `number` | No | — |
+| `modified_before` | `number` | No | — |
+| `order_direction` | `asc \| desc` | No | — |
+| `page_token` | `string` | No | — |
+| `query_imap` | `boolean` | No | — |
+| `received_after` | `number` | No | — |
+| `received_before` | `number` | No | — |
+| `search_query_native` | `string` | No | — |
+| `select` | `string` | No | — |
+| `shared_from` | `string` | No | — |
+| `starred` | `boolean` | No | — |
+| `subject` | `string` | No | — |
+| `thread_id` | `string` | No | — |
+| `to` | `string` | No | — |
+| `unread` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachments?: {
+    id: string,
+    content_type?: string,
+    filename?: string,
+    grant_id?: string,
+    content_id?: string,
+    content_disposition?: string,
+    is_inline?: boolean,
+    size?: number
+  }[],
+  bcc?: {
+    name?: string,
+    email: string
+  }[],
+  body?: string,
+  cc?: {
+    name?: string,
+    email: string
+  }[],
+  created_at?: number,
+  date?: number,
+  folders?: string[],
+  from?: {
+    name?: string,
+    email?: string
+  }[],
+  grant_id?: string,
+  headers?: {
+    name: string,
+    value: string
+  }[],
+  id?: string,
+  in_reply_to?: string,
+  junk_reason?: {
+    source?: rule | spamd,
+    matched_rule_ids?: string[],
+    spam_detection?: {
+      is_spam?: boolean,
+      score?: number,
+      threshold?: number,
+      symbols?: {
+        name?: string,
+        score?: number,
+        description?: string
+      }[]
+    }
+  },
+  metadata?: Record<string, string>,
+  object?: string,
+  raw_mime?: string,
+  reply_to?: {
+    name?: string,
+    email: string
+  }[],
+  snippet?: string,
+  starred?: boolean,
+  subject?: string,
+  thread_id?: string,
+  to?: {
+    name?: string,
+    email: string
+  }[],
+  tracking_options?: {
+    opens?: boolean,
+    thread_replies?: boolean,
+    links?: boolean,
+    label?: string
+  },
+  unread?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postSmartCompose
+
+`messages.postSmartCompose`
+
+Compose a message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.messages.postSmartCompose({
+	grant_id: 'grant_1',
+	body: { prompt: 'prompt_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  suggestion: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postSmartComposeReply
+
+`messages.postSmartComposeReply`
+
+Compose a reply
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.messages.postSmartComposeReply({
+	grant_id: 'grant_1',
+	message_id: 'message_1',
+	body: { prompt: 'prompt_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  suggestion: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putMessagesId
+
+`messages.putMessagesId`
+
+Update message attributes
+
+**Risk:** `write`
+
+```ts
+await corsair.nylas.api.messages.putMessagesId({
+	grant_id: 'grant_1',
+	message_id: 'message_1',
+	body: { starred: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `select` | `string` | No | — |
+| `query_imap` | `boolean` | No | — |
+| `shared_from` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  starred?: boolean,
+  unread?: boolean,
+  folders?: string[],
+  metadata?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachments?: {
+    id: string,
+    content_type?: string,
+    filename?: string,
+    grant_id?: string,
+    content_id?: string,
+    content_disposition?: string,
+    is_inline?: boolean,
+    size?: number
+  }[],
+  bcc?: {
+    name?: string,
+    email: string
+  }[],
+  body?: string,
+  cc?: {
+    name?: string,
+    email: string
+  }[],
+  created_at?: number,
+  date?: number,
+  folders?: string[],
+  from?: {
+    name?: string,
+    email?: string
+  }[],
+  grant_id?: string,
+  headers?: {
+    name: string,
+    value: string
+  }[],
+  id?: string,
+  in_reply_to?: string,
+  junk_reason?: {
+    source?: rule | spamd,
+    matched_rule_ids?: string[],
+    spam_detection?: {
+      is_spam?: boolean,
+      score?: number,
+      threshold?: number,
+      symbols?: {
+        name?: string,
+        score?: number,
+        description?: string
+      }[]
+    }
+  },
+  metadata?: Record<string, string>,
+  object?: string,
+  raw_mime?: string,
+  reply_to?: {
+    name?: string,
+    email: string
+  }[],
+  snippet?: string,
+  starred?: boolean,
+  subject?: string,
+  thread_id?: string,
+  to?: {
+    name?: string,
+    email: string
+  }[],
+  tracking_options?: {
+    opens?: boolean,
+    thread_replies?: boolean,
+    links?: boolean,
+    label?: string
+  },
+  unread?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`messages.send`
+
+Send a Message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nylas.api.messages.send({
+	grant_id: 'grant_1',
+	'Idempotency-Key': 'sample-send-1',
+	body: {
+		to: [{ email: 'reader@example.com' }],
+		subject: 'Hello',
+		body: 'Welcome',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `fields` | `include_headers \| include_basic_headers` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attachments?: {
+    content?: string,
+    content_disposition?: string,
+    content_id?: string,
+    content_type?: string,
+    filename?: string
+  }[],
+  bcc?: {
+    name?: string,
+    email?: string
+  }[],
+  body?: string,
+  cc?: {
+    name?: string,
+    email?: string
+  }[],
+  custom_headers?: {
+    name?: string,
+    value?: string
+  }[],
+  from?: {
+    name?: string,
+    email: string
+  }[],
+  is_plaintext?: boolean,
+  metadata?: Record<string, string>,
+  reply_to?: {
+    name?: string,
+    email?: string
+  }[],
+  reply_to_message_id?: string,
+  send_at?: number,
+  subject?: string,
+  template?: {
+    id?: string,
+    strict?: boolean,
+    variables?: Record<string, JsonValue>
+  },
+  to?: {
+    name?: string,
+    email?: string
+  }[],
+  tracking_options?: {
+    opens?: boolean,
+    thread_replies?: boolean,
+    links?: boolean,
+    label?: string,
+    domain_name?: string
+  },
+  use_draft?: boolean,
+  signature_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachments?: {
+    id: string,
+    content_type?: string,
+    filename?: string,
+    grant_id?: string,
+    content_id?: string,
+    content_disposition?: string,
+    is_inline?: boolean,
+    size?: number
+  }[],
+  bcc?: {
+    name?: string,
+    email: string
+  }[],
+  body?: string,
+  cc?: {
+    name?: string,
+    email: string
+  }[],
+  created_at?: number,
+  date?: number,
+  folders?: string[],
+  from?: {
+    name?: string,
+    email?: string
+  }[],
+  grant_id?: string,
+  headers?: {
+    name: string,
+    value: string
+  }[],
+  id?: string,
+  object?: string,
+  reply_to?: {
+    name?: string,
+    email: string
+  }[],
+  reply_to_message_id?: string,
+  send_at?: number,
+  schedule_id?: string,
+  snippet?: string,
+  starred?: boolean,
+  subject?: string,
+  thread_id?: string,
+  tracking_options?: {
+    opens?: boolean,
+    thread_replies?: boolean,
+    links?: boolean,
+    label?: string
+  },
+  to?: {
+    name?: string,
+    email: string
+  }[],
+  unread?: boolean,
+  use_draft?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

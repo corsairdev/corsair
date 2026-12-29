@@ -1,0 +1,803 @@
+---
+title: "Metricool API: Reviews"
+sidebarTitle: "Reviews"
+description: "Metricool API reference for Reviews: 6 `metricool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metricool API reference](/plugins/metricool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countTasks
+
+`reviews.countTasks`
+
+Count the open review tasks of this user.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.reviews.countTasks({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | string | null,
+  details?: Record<string, JsonValue>[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decide
+
+`reviews.decide`
+
+Approve or reject one post as a reviewer. An approved post is published at its date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.reviews.decide({
+	id: 25,
+	blogId: 123456,
+	postUuid: 'example',
+	reviewerId: 25,
+	status: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | id of the scheduled post. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `postUuid` | `string` | Yes | — |
+| `reviewerId` | `string \| number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `noteContent` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decideMany
+
+`reviews.decideMany`
+
+Approve or reject several posts on this user's review list. Approved posts are published at their dates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.reviews.decideMany({
+	blogId: 123456,
+	posts: [{ blogId: 123456, postId: 480123 }],
+	status: 'approved',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `posts` | `object[]` | Yes | The posts to decide on. One target for a single action, several for bulk. At most 100 targets per call: a longer list is rejected with a 400 rather than truncated, so a decision is never applied to only part of what was sent. A target missing its brand or post id is rejected the same way, for the same reason. |
+| `status` | `approved \| rejected` | Yes | The decision, applied to every listed post. |
+| `note` | `string` | No | Optional note; used only when rejecting. Attached as a post note and included in the rejection email to each post's creator. |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  blogId: string | number,
+  postId: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    postId?: string | number | null,
+    reviewerStatus?: string | number | null,
+    postApprovalStatus?: string | number | null,
+    error?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`reviews.getSettings`
+
+Get the reviewers and rules a brand uses for post approval.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.reviews.getSettings({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  approvalStatus?: string | number | null,
+  approvalCriteria?: string | number | null,
+  possibleReviewers?: {
+    userId?: string | number | null,
+    agencyId?: string | number | null,
+    agencyUserId?: string | number | null,
+    mail?: string | number | null,
+    fullName?: string | number | null,
+    selected?: boolean | number | string | null,
+    label?: string | number | null,
+    profilePicture?: string | number | null
+  }[] | null,
+  sendMailToReviewers?: boolean | number | string | null,
+  anonymousReviewerLanguage?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasks
+
+`reviews.listTasks`
+
+List the posts this user has sent to review or must review.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.reviews.listTasks({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `editorStatus` | `string[]` | No | — |
+| `reviewerStatus` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  publicationDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  postId?: string | number | null,
+  postUuid?: string | number | null,
+  mediaUrl?: string | number | null,
+  text?: string | number | null,
+  networks?: (string | number)[] | null,
+  status?: string | number | null,
+  blogId?: string | number | null,
+  blogName?: string | number | null,
+  blogImage?: string | number | null,
+  taskType?: string | number | null,
+  approvalTaskUsers?: {
+    id?: string | number | null,
+    mail?: string | number | null,
+    fullName?: string | number | null,
+    status?: string | number | null,
+    profilePicture?: string | number | null,
+    agencyId?: string | number | null,
+    agencyUserId?: string | number | null,
+    label?: string | number | null
+  }[] | null,
+  instagram?: {
+    type?: string | number | null,
+    showReelOnFeed?: boolean | number | string | null,
+    videoThumbnailUrl?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## request
+
+`reviews.request`
+
+Send posts to reviewers. Metricool emails them when sendMailToReviewers is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.reviews.request({
+	blogId: 123456,
+	approvalData: {
+		approvalStatus: 'example',
+		approvalCriteria: 'example',
+		approvalEvents: [{ reviewerMail: 'example' }],
+		sendMailToReviewers: true,
+		saveData: true,
+		anonymousReviewerLanguage: 'example',
+	},
+	posts: [{
+		id: 25,
+		publicationDate: { dateTime: '2027-01-15T10:00:00' },
+		creationDate: { dateTime: '2027-01-15T10:00:00' },
+		text: 'example',
+		firstCommentText: 'example',
+		providers: [{}],
+		media: ['example'],
+		autoPublish: true,
+		saveExternalMediaFiles: true,
+		mediaAltText: ['example'],
+		shortener: true,
+		draft: true,
+		location: {},
+		videoCoverMilliseconds: 25,
+		videoThumbnailUrl: 'https://example.org/page',
+		parentId: 25,
+		twitterData: {},
+		facebookData: {},
+		smartLinkData: {},
+		instagramData: {},
+		pinterestData: {},
+		youtubeData: {},
+		tiktokData: {},
+		linkedinData: {},
+		autolistData: {},
+		brandName: 'example',
+		targetBrandId: 25,
+		gmbData: {},
+		descendants: [{
+			publicationDate: { dateTime: '2027-01-15T10:00:00' },
+			text: 'example',
+			providers: [{}],
+		}],
+		notes: [{
+			id: 25,
+			postId: 25,
+			userName: 'example',
+			created: { dateTime: '2027-01-15T10:00:00' },
+			content: 'example',
+		}],
+		hasNotReadNotes: true,
+		uuid: 'example',
+		copiedFrom: 'example',
+		creatorUserMail: 'example',
+		creatorUserId: 25,
+		creatorAgencyUserMail: 'example',
+		creatorAgencyId: 25,
+		creatorAgencyUserId: 25,
+		postApprovalData: {
+			approvalCriteria: 'example',
+			approvalEvents: [{ reviewerMail: 'x' }],
+		},
+		threadsData: {},
+		blueskyData: {},
+		libraryPostId: 25,
+		performanceDashboardIds: [25],
+		brandTagIds: [25],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `approvalData` | `object` | Yes | — |
+| `posts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="approvalData full type">
+
+```text
+{
+  approvalStatus?: string,
+  approvalCriteria: string,
+  approvalEvents: {
+    postUuid?: string,
+    postId?: string | number,
+    reviewerId?: string | number,
+    reviewerAgencyUserId?: string | number,
+    reviewerMail: string,
+    reviewerPortalPublicId?: string | number,
+    status?: pending | approved | rejected,
+    updatedDate?: {
+      dateTime: string,
+      timezone?: string
+    },
+    deletedDate?: {
+      dateTime: string,
+      timezone?: string
+    },
+    deleted?: boolean
+  }[],
+  sendMailToReviewers?: boolean,
+  saveData?: boolean,
+  anonymousReviewerLanguage?: string
+}
+```
+</Accordion>
+
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string | number,
+  publicationDate: {
+    dateTime: string,
+    timezone?: string
+  },
+  creationDate?: {
+    dateTime: string,
+    timezone?: string
+  },
+  text: string,
+  firstCommentText?: string,
+  providers: {
+    network?: string,
+    id?: string | number,
+    publicUrl?: string,
+    detailedStatus?: string
+  }[],
+  media?: string[],
+  autoPublish?: boolean,
+  saveExternalMediaFiles?: boolean,
+  mediaAltText?: string[],
+  shortener?: boolean,
+  draft?: boolean,
+  location?: {
+    name?: string,
+    link?: string,
+    id?: string | number,
+    location?: {
+      city?: string,
+      country?: string,
+      state?: string,
+      street?: string,
+      zip?: string,
+      latitude?: number,
+      longitude?: number
+    },
+    deleted?: boolean
+  },
+  videoCoverMilliseconds?: number,
+  videoThumbnailUrl?: string,
+  parentId?: string | number,
+  twitterData?: {
+    tags?: {
+      username?: string,
+      x?: number,
+      y?: number,
+      deleted?: boolean
+    }[],
+    replySettings?: string,
+    type?: string,
+    poll?: {
+      options?: {
+        text?: string
+      }[],
+      settings?: {
+        durationMinutes?: number
+      }
+    },
+    isPollChild?: boolean
+  },
+  facebookData?: {
+    boost?: number,
+    boostPayer?: string,
+    boostBeneficiary?: string,
+    type?: string,
+    title?: string
+  },
+  smartLinkData?: {
+    targetUrl?: string,
+    ids?: (string | number)[]
+  },
+  instagramData?: {
+    autoPublish?: boolean,
+    tags?: {
+      username?: string,
+      x?: number,
+      y?: number,
+      deleted?: boolean
+    }[],
+    productTags?: {
+      productName?: string,
+      productId?: string | number,
+      x?: number,
+      y?: number,
+      catalogId?: string | number
+    }[],
+    carouselTags?: Record<string, {
+      username?: string,
+      x?: number,
+      y?: number,
+      deleted?: boolean
+    }[]>,
+    carouselProductTags?: Record<string, {
+      productName?: string,
+      productId?: string | number,
+      x?: number,
+      y?: number,
+      catalogId?: string | number
+    }[]>,
+    type?: string,
+    showReelOnFeed?: boolean,
+    isAiGenerated?: boolean,
+    isPaidPartnership?: boolean,
+    paidPartnershipBrands?: string[],
+    boost?: number,
+    boostPayer?: string,
+    boostBeneficiary?: string,
+    audioName?: string,
+    audioConfiguration?: {
+      audioId: string | number,
+      audioType?: music | original_sound,
+      title?: string,
+      displayArtist?: string,
+      igUsername?: string,
+      coverArtworkUrl?: string,
+      durationMs?: number,
+      audioVolume?: number,
+      videoVolume?: number
+    },
+    collaborators?: {
+      username?: string,
+      deleted?: boolean
+    }[],
+    shareTrialAutomatically?: boolean
+  },
+  pinterestData?: {
+    boardId?: string | number,
+    pinTitle?: string,
+    pinLink?: string,
+    pinNewFormat?: boolean,
+    isAiGenerated?: boolean,
+    isAiGeneratedPerson?: boolean
+  },
+  youtubeData?: {
+    title?: string,
+    type?: string,
+    privacy?: string,
+    tags?: string[],
+    category?: string,
+    playlistId?: string | number,
+    madeForKids?: boolean,
+    isAiGeneratedContent?: boolean,
+    notifySubscribers?: boolean
+  },
+  tiktokData?: {
+    disableComment?: boolean,
+    disableDuet?: boolean,
+    disableStitch?: boolean,
+    privacyOption?: string,
+    commercialContentThirdParty?: boolean,
+    commercialContentOwnBrand?: boolean,
+    title?: string,
+    autoAddMusic?: boolean,
+    photoCoverIndex?: number,
+    music?: {
+      musicId: string | number,
+      title: string,
+      author: string,
+      previewUrl: string,
+      thumbnailUrl: string,
+      soundVolume?: number,
+      originalVolume?: number,
+      startMillis?: number,
+      endMillis?: number
+    },
+    articleLink?: {
+      url: string,
+      title?: string
+    },
+    isAigc?: boolean
+  },
+  linkedinData?: {
+    documentTitle?: string,
+    publishImagesAsPDF?: boolean,
+    previewIncluded?: boolean,
+    type?: string,
+    poll?: {
+      question?: string,
+      options?: {
+        text?: string
+      }[],
+      settings?: {
+        duration?: string
+      }
+    }
+  },
+  autolistData?: {
+    id?: string | number,
+    name?: string
+  },
+  brandName?: string,
+  targetBrandId?: string | number,
+  gmbData?: {
+    type?: string
+  },
+  descendants?: JsonValue[],
+  notes?: {
+    id: string | number,
+    postId: string | number,
+    userId?: string | number,
+    agencyId?: string | number,
+    userName: string,
+    created: {
+      dateTime: string,
+      timezone?: string
+    },
+    content: string,
+    updatedDate?: {
+      dateTime: string,
+      timezone?: string
+    },
+    updated?: boolean,
+    deletedDate?: {
+      dateTime: string,
+      timezone?: string
+    },
+    deleted?: boolean,
+    profilePicture?: string,
+    mentions?: {
+      userId?: string | number,
+      agencyId?: string | number,
+      agencyUserId?: string | number,
+      name?: string,
+      deleted?: boolean
+    }[],
+    mentionId?: string | number
+  }[],
+  hasNotReadNotes?: boolean,
+  uuid?: string,
+  copiedFrom?: string,
+  creatorUserMail?: string,
+  creatorUserId?: string | number,
+  creatorAgencyUserMail?: string,
+  creatorAgencyId?: string | number,
+  creatorAgencyUserId?: string | number,
+  postApprovalData?: {
+    approvalStatus?: string,
+    approvalCriteria: string,
+    approvalEvents: {
+      postUuid?: string,
+      postId?: string | number,
+      reviewerId?: string | number,
+      reviewerAgencyUserId?: string | number,
+      reviewerMail: string,
+      reviewerPortalPublicId?: string | number,
+      status?: pending | approved | rejected,
+      updatedDate?: {
+        dateTime: string,
+        timezone?: string
+      },
+      deletedDate?: {
+        dateTime: string,
+        timezone?: string
+      },
+      deleted?: boolean
+    }[],
+    sendMailToReviewers?: boolean,
+    saveData?: boolean,
+    anonymousReviewerLanguage?: string
+  },
+  threadsData?: {
+    allowedCountryCodes?: string[],
+    isSpoiler?: boolean,
+    replyControl?: string,
+    type?: string,
+    shareAsInstagramStory?: boolean,
+    instagramStoryTheme?: string,
+    isAiGenerated?: boolean
+  },
+  blueskyData?: {
+    postLanguages?: string[]
+  },
+  libraryPostId?: string | number,
+  performanceDashboardIds?: (string | number)[],
+  brandTagIds?: (string | number)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  uuid?: string | number | null,
+  id?: string | number | null,
+  status?: string | number | null,
+  detail?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

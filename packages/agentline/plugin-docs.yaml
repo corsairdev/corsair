@@ -1,0 +1,92 @@
+displayName: AgentLine
+domain: agentline.cloud
+category: chat
+description: Manage AgentLine phone numbers, AI agents, calls, messages and events.
+recommendedAuth: api_key
+connect:
+  check:
+    op: billing.getBalance
+overviewNote: |
+  Connect a hosted AgentLine API key with the account api_key setting, or pass key to agentline() for the default tenant. Number provisioning and release, outbound calls and SMS, calling configuration, and event consumption are marked destructive. The event poll consumes messages. Use peek to preview their presence.
+
+  For signed webhook delivery, set the account's webhook_account_id and a JSON object mapping agent ids to their secret and optional signatureHeader as webhook_agents. Use webhookAccountId and webhookAgents options in a standalone default tenant. Configure the public HTTPS callback URL with the corresponding account query value. webhooks.set supplies the stored agent secret to the provider. AgentLine creates no signed timestamp, so use the event_id to deduplicate repeated deliveries.
+
+  Webhook delivery works with self-hosted processWebhook. The callback delivers event and resource identifiers without transcripts, caller contact details, or SMS text. Read call transcripts or messages through their authenticated API methods. Hub delivery needs an AgentLine verifier.
+examples:
+  read:
+    path: agents.get
+    title: Read an AgentLine agent
+    args: {"agent_id":"agt_abc123"}
+  write:
+    path: agents.create
+    title: Create a reception agent
+    args: {"name":"Reception","initial_greeting":"Hello, how can I help you today?"}
+apiExamples:
+  agents.create:
+    args: {"name": "Reception", "initial_greeting": "Hello, how can I help you today?"}
+  agents.delete:
+    args: {"agent_id": "agt_abc123"}
+  agents.get:
+    args: {"agent_id": "agt_abc123"}
+  agents.list:
+    args: {}
+  agents.update:
+    args: {"agent_id": "agt_abc123", "voice_id": "female-1"}
+  billing.getBalance:
+    args: {}
+  billing.getExpenditure:
+    args: {"period": "current_month"}
+  billing.getSummary:
+    args: {"months": 3}
+  billing.listCallCosts:
+    args: {"limit": 20, "offset": 0}
+  billing.listNumberCosts:
+    args: {"limit": 20, "offset": 0}
+  calls.create:
+    args: {"agent_id": "agt_abc123", "to_number": "+12125550134"}
+  calls.get:
+    args: {"call_id": "call_abc123"}
+  calls.getTranscript:
+    args: {"call_id": "call_abc123"}
+  calls.hangup:
+    args: {"call_id": "call_abc123"}
+  calls.list:
+    args: {"agent_id": "agt_abc123", "limit": 20, "offset": 0}
+  calls.replyToTurn:
+    args: {"call_id": "call_abc123", "turn_id": "turn_abc123", "context": "John emailed yesterday about an invoice.", "disposition": "facts"}
+  events.peek:
+    args: {"agent_id": "agt_abc123", "limit": 10}
+  events.poll:
+    args: {"agent_id": "agt_abc123", "event_type": "call.completed", "limit": 50}
+  messages.list:
+    args: {"agent_id": "agt_abc123", "limit": 20, "offset": 0}
+  messages.listConversations:
+    args: {"agent_id": "agt_abc123"}
+  messages.send:
+    args: {"agent_id": "agt_abc123", "to_number": "+12125550134", "body": "Your appointment is confirmed."}
+  numbers.get:
+    args: {"number_id": "num_abc123"}
+  numbers.list:
+    args: {}
+  numbers.provision:
+    args: {"agent_id": "agt_abc123", "area_code": "212", "country": "US"}
+  numbers.reassign:
+    args: {"number_id": "num_abc123", "agent_id": "agt_abc123"}
+  numbers.release:
+    args: {"number_id": "num_abc123"}
+  voice.getDefault:
+    args: {}
+  voice.list:
+    args: {"language": "en"}
+  voice.resetDefault:
+    args: {}
+  voice.updateDefault:
+    args: {"voice_id": "female-1"}
+  webhooks.delete:
+    args: {"agent_id": "agt_abc123"}
+  webhooks.list:
+    args: {"agent_id": "agt_abc123"}
+  webhooks.sendTest:
+    args: {"agent_id": "agt_abc123"}
+  webhooks.set:
+    args: {"agent_id": "agt_abc123", "url": "https://yourapp.com/agentline-webhook?account=reception"}

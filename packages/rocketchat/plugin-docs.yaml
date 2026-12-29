@@ -1,0 +1,852 @@
+displayName: Rocket.Chat
+domain: rocket.chat
+category: chat
+description: "Send and read messages, run channels, teams and users, and handle customer conversations on your Rocket.Chat server."
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url: { label: "Workspace address", required: true, example: "https://chat.example.com" }
+    user_id: { label: "User ID", required: true, placeholder: "Shown with your token" }
+    api_key: { label: "Personal access token", required: true, placeholder: "Your token" }
+  check:
+    op: me.get
+overviewNote: |
+  In Rocket.Chat, open your avatar, then **Profile > Personal Access Tokens**. Turn on **Ignore Two Factor Authentication**, add a token, and copy the token and the user ID. They are shown once. Without that option, admin operations ask for a second factor and fail with `totp-required`. If the page is missing, an admin has to give your role the `create-personal-access-tokens` permission.
+
+  For the workspace address, use the address you open Rocket.Chat with. It needs `https`. This plugin follows the API of Rocket.Chat 9. An older server can answer `not found` for the newest operations.
+
+  Everything runs as the user of the token, with that user's permissions. For a bot, create a user with the `bot` role and make the token there.
+
+  `messages.post` takes `#channel`, `@username` or a room ID. Everything that sends a message to people, rings them, changes what a website visitor sees or replaces a whole list is destructive. Reactions, pins, drafts and your own settings are not.
+
+  To answer a website visitor, take the conversation with `livechatInquiries.take` and write with `messages.send` to its room ID.
+
+  Two operations send a file: `files.upload` puts it on the server, then `files.send` shows it in the room.
+
+  `channels.create` and `groups.create` only add you. Invite people, or add the room to a team, in a second call.
+
+  Rocket.Chat allows about 10 calls a minute for each operation unless an admin raises the limit. Lists take `count` and `offset`.
+
+  End-to-end encrypted rooms are not readable here. Sign-in codes, passwords, access tokens, private workspace settings and mass emails are left out. Outgoing webhooks of Rocket.Chat carry no signature, so this plugin has no events.
+
+  In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. To make a call wait for the answer instead, set `mode: 'synchronous'` in the `permissions` of `createCorsair`. Approvals are kept in its `database`. Without one, a call that needs approval is refused.
+
+  [API reference](https://developer.rocket.chat/apidocs)
+examples:
+  read:
+    path: messages.search
+    title: "Search the messages of a room"
+    args: {"roomId": "ByehQjC44FwMeiLbX", "searchText": "refund"}
+  write:
+    path: messages.post
+    title: "Post in a channel"
+    args: {"roomId": "#general", "text": "The new version is out.", "attachments": [{"title": "Release notes", "title_link": "https://example.com/notes", "color": "#00aa55"}]}
+apiExamples:
+  me.get:
+    args: {}
+  me.update:
+    args: {"data": {"name": "Kim Lee", "bio": "Support lead"}}
+  me.getPreferences:
+    args: {}
+  me.setPreferences:
+    args: {"data": {"language": "en", "desktopNotifications": "mentions", "enableAutoAway": true}}
+  me.setPhones:
+    args: {"data": {"phones": [{"number": "+15550100", "label": "Work"}]}}
+  me.setPreferenceLists:
+    args: {"data": {"highlights": ["launch", "outage"]}}
+  me.setStatus:
+    args: {"message": "In a meeting", "status": "busy", "expiresAt": "2026-12-01T18:00:00.000Z"}
+  me.setAvatar:
+    args: {"avatarUrl": "https://example.com/me.png"}
+  me.resetAvatar:
+    args: {}
+  messages.post:
+    args: {"roomId": "#general", "text": "The new version is out.", "attachments": [{"title": "Release notes", "title_link": "https://example.com/notes", "color": "#00aa55"}]}
+  messages.send:
+    args: {"message": {"rid": "Xnb2kLD2Pnhdwe3RH", "msg": "Sample message", "emoji": ":smirk:", "attachments": [{"color": "#ff0000", "text": "Yay for gruggy!", "ts": "2016-12-09T16:53:06.761Z", "thumb_url": "http://res.guggy.com/logo_128.png", "message_link": "https://google.com", "collapsed": false, "author_name": "Bradley Hilton", "author_link": "https://rocket.chat/", "author_icon": "https://avatars.githubusercontent.com/u/850391?v=3", "title": "Attachment Example", "title_link": "https://youtube.com", "title_link_download": true, "image_url": "http://res.guggy.com/logo_128.png", "audio_url": "http://www.w3schools.com/tags/horse.mp3", "video_url": "http://www.w3schools.com/tags/movie.mp4", "fields": [{"short": true, "title": "Test", "value": "Testing out something or other"}, {"short": true, "title": "Another Test", "value": "[Link](https://google.com/) something and this and that."}]}]}}
+  messages.update:
+    args: {"roomId": "64f0f82c2c26843a68c1f7ba", "msgId": "vzGBzSwy6jJQDwtZe", "text": "Updated list of links! https://google.com https://hola.org/ https://www.usepayday.com/ https://www.getbumpa.com/ https://www.atlassian.com/software/jira http://localhost:3000/", "previewUrls": ["https://google.com", "http://localhost:3000/"]}
+  messages.remove:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "msgId": "7aDSXtjMA3KPLxLjt", "asUser": false}
+  messages.get:
+    args: {"msgId": "7aDSXtjMA3KPLxLjt"}
+  messages.getMany:
+    args: {"messageIds": ["Xq8sLpW3nZr2TmKeA", "Bv5nTq7RkWz3YpLcD"]}
+  messages.search:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "searchText": "refund"}
+  messages.getUrlPreview:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "url": "https://example.com/page"}
+  messages.listMentions:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  messages.listPinned:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  messages.listStarred:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  messages.listDeleted:
+    args: {"since": "2026-12-01T00:00:00.000Z", "roomId": "ByehQjC44FwMeiLbX"}
+  messages.listReadReceipts:
+    args: {"messageId": "7aDSXtjMA3KPLxLjt"}
+  messages.sync:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "lastUpdate": "2026-12-01T18:30:46.669Z"}
+  messages.react:
+    args: {"messageId": "7aDSXtjMA3KPLxLjt", "emoji": "smile", "shouldReact": true}
+  messages.pin:
+    args: {"messageId": "7aDSXtjMA3KPLxLjt"}
+  messages.unpin:
+    args: {"messageId": "7aDSXtjMA3KPLxLjt"}
+  messages.star:
+    args: {"messageId": "7aDSXtjMA3KPLxLjt"}
+  messages.unstar:
+    args: {"messageId": "7aDSXtjMA3KPLxLjt"}
+  messages.follow:
+    args: {"mid": "7aDSXtjMA3KPLxLjt"}
+  messages.unfollow:
+    args: {"mid": "7aDSXtjMA3KPLxLjt"}
+  messages.report:
+    args: {"messageId": "7aDSXtjMA3KPLxLjt", "description": "test"}
+  messages.ignoreUser:
+    args: {"rid": "ByehQjC44FwMeiLbX", "userId": "BsNr28znDkG8aeo7W", "ignore": true}
+  threads.list:
+    args: {"rid": "ByehQjC44FwMeiLbX"}
+  threads.listMessages:
+    args: {"tmid": "7aDSXtjMA3KPLxLjt"}
+  threads.syncList:
+    args: {"rid": "ByehQjC44FwMeiLbX", "updatedSince": "2026-12-01T00:00:00.000Z"}
+  threads.syncMessages:
+    args: {"updatedSince": "2026-12-01T00:00:00.000Z", "tmid": "7aDSXtjMA3KPLxLjt"}
+  threads.markRead:
+    args: {"tmid": "7aDSXtjMA3KPLxLjt"}
+  directMessages.list:
+    args: {}
+  directMessages.listEveryone:
+    args: {}
+  directMessages.listMessages:
+    args: {"username": "kim", "count": 20}
+  directMessages.listOthersMessages:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  directMessages.getHistory:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  directMessages.listMembers:
+    args: {"username": "kim"}
+  directMessages.listFiles:
+    args: {"username": "kim"}
+  directMessages.getCounters:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  directMessages.create:
+    args: {"username": "kim"}
+  directMessages.open:
+    args: {"roomId": "5fRTXMt7DMJbpPJfhrbAXPnMktTFbNpwtJ"}
+  directMessages.close:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  directMessages.setTopic:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "topic": "Discuss all of the testing"}
+  directMessages.blockUser:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "block": true}
+  directMessages.remove:
+    args: {"roomId": "hdy9972092873h8s7s0"}
+  channels.list:
+    args: {}
+  channels.get:
+    args: {"roomName": "general"}
+  channels.getCounters:
+    args: {"roomName": "general"}
+  channels.getHistory:
+    args: {"roomName": "general"}
+  channels.listMessages:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "count": 20}
+  channels.listFiles:
+    args: {"roomName": "general"}
+  channels.listMembers:
+    args: {"roomName": "general"}
+  channels.listIntegrations:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  channels.create:
+    args: {"name": "releases", "readOnly": false, "extraData": {"topic": "New versions"}}
+  channels.rename:
+    args: {"roomId": "WDuJLFkjwk6L7LdFC", "name": "newName"}
+  channels.setTopic:
+    args: {"roomId": "WDuJLFkjwk6L7LdFC", "topic": "Discuss all of the testing"}
+  channels.setDescription:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "description": "Test out everything"}
+  channels.setCustomFields:
+    args: {"roomId": "GENERAL", "customFields": {"organization": "tra-la-la"}}
+  channels.setAnnouncement:
+    args: {"roomId": "WDuJLFkjwk6L7LdFC", "announcement": "Test out everything"}
+  channels.setReadOnly:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "readOnly": true}
+  channels.setType:
+    args: {"roomId": "WDuJLFkjwk6L7LdFC", "type": "p"}
+  channels.invite:
+    args: {"roomId": "nSYqWzZ4GsKTX4dyK", "userId": "ByehQjC44FwMeiLbX"}
+  channels.addEveryone:
+    args: {"roomId": "WDuJLFkjwk6L7LdFC"}
+  channels.removeMember:
+    args: {"roomId": "WDuJLFkjwk6L7LdFC", "userId": "rYhzFRd2QZjNwAAXX"}
+  channels.addOwner:
+    args: {"roomId": "WDuJLFkjwk6L7LdFC", "userId": "b66oZ8i9pkeSko33v"}
+  channels.removeOwner:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "userId": "oCHkav5Zf6vmpu2W2"}
+  channels.addModerator:
+    args: {"roomId": "WDuJLFkjwk6L7LdFC", "userId": "b66oZ8i9pkeSko33v"}
+  channels.removeModerator:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "userId": "oCHkav5Zf6vmpu2W2"}
+  channels.addLeader:
+    args: {"roomId": "WDuJLFkjwk6L7LdFC", "userId": "b66oZ8i9pkeSko33v"}
+  channels.removeLeader:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "userId": "oCHkav5Zf6vmpu2W2"}
+  channels.leave:
+    args: {}
+  channels.archive:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  channels.unarchive:
+    args: {}
+  channels.convertToTeam:
+    args: {"channelId": "6513afeda2f73c7460e18c86"}
+  channels.remove:
+    args: {}
+  channels.listJoined:
+    args: {}
+  channels.listMentions:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  channels.join:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  channels.setDefault:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "default": true}
+  groups.list:
+    args: {}
+  groups.get:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  groups.getCounters:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  groups.getHistory:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  groups.listMessages:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  groups.listFiles:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  groups.listMembers:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  groups.listIntegrations:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  groups.create:
+    args: {"name": "launch-plan", "extraData": {"topic": "Launch"}}
+  groups.rename:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "name": "new-name"}
+  groups.setTopic:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "topic": "Discuss all of the testing"}
+  groups.setDescription:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "description": "Test out everything"}
+  groups.setCustomFields:
+    args: {"roomId": "euzoT67Gx6nXcn66M", "customFields": {"company": "sell-and-more"}}
+  groups.setAnnouncement:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "announcement": "Test announcement"}
+  groups.setReadOnly:
+    args: {"roomId": "ByehQjC44FwMei5LbX", "readOnly": true}
+  groups.setType:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "type": "c"}
+  groups.invite:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "userId": "nSYqWzZ4GsKTX4dyK"}
+  groups.addEveryone:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "activeUsersOnly": true}
+  groups.removeMember:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "userId": "nSYqWzZ4GsKTX4dyK"}
+  groups.addOwner:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "userId": "nSYqWzZ4GsKTX4dyK"}
+  groups.removeOwner:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "userId": "oCHkav5Zf6vmpu2W2"}
+  groups.addModerator:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "userId": "nSYqWzZ4GsKTX4dyK"}
+  groups.removeModerator:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "userId": "oCHkav5Zf6vmpu2W2"}
+  groups.addLeader:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "userId": "oCHkav5Zf6vmpu2W2"}
+  groups.removeLeader:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "userId": "oCHkav5Zf6vmpu2W2"}
+  groups.leave:
+    args: {}
+  groups.archive:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  groups.unarchive:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  groups.convertToTeam:
+    args: {"roomId": "JZ8Y2dLfYhsg323Rf"}
+  groups.remove:
+    args: {}
+  groups.listAll:
+    args: {}
+  rooms.list:
+    args: {}
+  rooms.get:
+    args: {"roomName": "general"}
+  rooms.getHistory:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  rooms.listImages:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  rooms.listDiscussions:
+    args: {}
+  rooms.listMembers:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  rooms.listRoles:
+    args: {"rid": "ByehQjC44FwMeiLbX"}
+  rooms.isMember:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "userId": "BsNr28znDkG8aeo7W"}
+  rooms.nameExists:
+    args: {"roomName": "general"}
+  rooms.listAll:
+    args: {"types": ["c", "p"], "count": 20}
+  rooms.getAsAdmin:
+    args: {"rid": "ByehQjC44FwMeiLbX"}
+  rooms.createDiscussion:
+    args: {"prid": "GENERAL", "t_name": "Discussion Name"}
+  rooms.join:
+    args: {"roomName": "general"}
+  rooms.open:
+    args: {"roomId": "GENERAL"}
+  rooms.hide:
+    args: {"roomId": "6759dea438288929cff551c"}
+  rooms.setFavorite:
+    args: {"roomId": "GENERAL", "favorite": true}
+  rooms.setNotifications:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "notifications": {"desktopNotifications": "mentions", "hideUnreadStatus": "1"}}
+  rooms.saveDraft:
+    args: {"rid": "GENERAL", "draft": "Remember to share the report"}
+  rooms.updateSettings:
+    args: {"rid": "JZ8Y2dLfYhsg323Rf", "roomName": "Test-Save-Room", "roomDescription": "This is a test room."}
+  rooms.muteUser:
+    args: {"userId": "BsNr28znDkG8aeo7W", "roomId": "ByehQjC44FwMeiLbX"}
+  rooms.unmuteUser:
+    args: {"userId": "BsNr28znDkG8aeo7W", "roomId": "ByehQjC44FwMeiLbX"}
+  rooms.exportToEmail:
+    args: {"rid": "ByehQjC44FwMeiLbX", "toEmails": ["sam@example.com"], "messages": ["7aDSXtjMA3KPLxLjt"], "subject": "Launch notes"}
+  rooms.exportToFile:
+    args: {"rid": "ByehQjC44FwMeiLbX", "dateFrom": "2026-11-01", "dateTo": "2026-11-30", "format": "html"}
+  rooms.clearHistory:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "latest": "2026-12-09T13:42:25.304Z", "oldest": "2026-08-30T13:42:25.304Z"}
+  rooms.remove:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  files.upload:
+    args: {"rid": "ByehQjC44FwMeiLbX", "file": {"url": "https://example.com/plan.pdf"}}
+  files.send:
+    args: {"rid": "ByehQjC44FwMeiLbX", "fileId": "a1b2c3d4", "description": "file upload description parameter", "emoji": ":one:", "groupable": false, "msg": "file upload message parameter", "tmid": "ZSnsznbWKqppnRny5", "avatar": "https://picsum.photos/200", "alias": "test", "customFields": "{\"priority\": \"low\"}"}
+  files.remove:
+    args: {"fileId": "699e6b8a8eddae7c5eaed9c3"}
+  subscriptions.list:
+    args: {}
+  subscriptions.get:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  subscriptions.markRead:
+    args: {"roomId": "L6su9mxwdDkvdSaT9hvzu8z6mHFigiXy6Y"}
+  subscriptions.markUnread:
+    args: {"roomId": "L6su9mxwdDkvdSaT9hvzu8z6mHFigiXy6Y"}
+  teams.list:
+    args: {}
+  teams.listAll:
+    args: {}
+  teams.get:
+    args: {"teamName": "support"}
+  teams.listMembers:
+    args: {"teamName": "support", "status": ["online", "away"]}
+  teams.listRooms:
+    args: {"teamName": "support"}
+  teams.listRoomsOfUser:
+    args: {"teamName": "support", "userId": "BsNr28znDkG8aeo7W"}
+  teams.listChildren:
+    args: {"teamName": "support", "sort": {"name": 1}}
+  teams.create:
+    args: {"name": "support", "type": 1, "room": {"readOnly": false}}
+  teams.update:
+    args: {"teamId": "ByehQjC44FwMeiLbX", "data": {"name": "newTeamName", "type": 1}}
+  teams.addMembers:
+    args: {"teamId": "63f3efc4b000b6b6d86704b2", "members": [{"userId": "rYhzFRd2QZjNwAAXX", "roles": ["member"]}]}
+  teams.updateMember:
+    args: {"teamId": "63f3efc4b000b6b6d86704b2", "member": {"userId": "rYhzFRd2QZjNwAAXX", "roles": ["owner", "leader"]}}
+  teams.removeMember:
+    args: {"teamId": "63f3efc4b000b6b6d86704b2", "userId": "rYhzFRd2QZjNwAAXX", "rooms": ["JKa7R9zu2DinBhBN9"]}
+  teams.addRooms:
+    args: {"teamId": "607e0d9b49d493189836bfac", "rooms": ["8Z7eRsibvD5AANfmK"]}
+  teams.updateRoom:
+    args: {"roomId": "JKa7R9zu2DinBhBN9", "isDefault": true}
+  teams.removeRoom:
+    args: {"teamId": "63f3efc4b000b6b6d86704b2", "roomId": "JKa7R9zu2DinBhBN9"}
+  teams.leave:
+    args: {"teamId": "5fb4eab8c3b0a5f6f8a0e1d2", "rooms": ["ByehQjC44FwMeiLbX"]}
+  teams.convertToChannel:
+    args: {"teamId": "612b8ae982d286c3d1f5db31"}
+  teams.remove:
+    args: {"teamId": "mLGZGywfmLGZGywf", "roomsToRemove": ["8dugqGhuRvCBLdZft"]}
+  invites.list:
+    args: {}
+  invites.create:
+    args: {"rid": "ByehQjC44FwMeiLbX", "days": 7, "maxUses": 10}
+  invites.remove:
+    args: {"_id": "a1b2c3d4"}
+  directory.search:
+    args: {"text": "rocket", "type": "users", "sort": {"username": 1}}
+  directory.lookup:
+    args: {"query": "kim"}
+  users.list:
+    args: {"count": 20, "sort": {"name": 1}, "customFields": {"department": "Sales"}}
+  users.listByStatus:
+    args: {"status": "active", "roles": ["bot"], "count": 20}
+  users.get:
+    args: {"username": "kim"}
+  users.getStatus:
+    args: {}
+  users.getPresence:
+    args: {}
+  users.listPresence:
+    args: {}
+  users.listTeams:
+    args: {"userId": "BsNr28znDkG8aeo7W"}
+  users.checkUsername:
+    args: {"username": "kim"}
+  users.setStatus:
+    args: {"message": "On holiday", "status": "away", "userId": "BsNr28znDkG8aeo7W"}
+  users.setAvatar:
+    args: {"avatarUrl": "https://example.com/kim.png", "userId": "BsNr28znDkG8aeo7W"}
+  users.resetAvatar:
+    args: {"userId": "BsNr28znDkG8aeo7W"}
+  users.create:
+    args: {"name": "Kim Okafor", "email": "kim@example.com", "username": "kim", "joinDefaultChannels": true, "roles": ["user"], "sendWelcomeEmail": false}
+  users.update:
+    args: {"userId": "BsNr28znDkG8aeo7W", "data": {"name": "Kim Lee", "customFields": {"team": "Queen"}}}
+  users.setActive:
+    args: {"activeStatus": true, "userId": "BsNr28znDkG8aeo7W"}
+  users.deactivateIdle:
+    args: {"daysIdle": 2, "role": "user"}
+  users.logOut:
+    args: {"userId": "BsNr28znDkG8aeo7W"}
+  users.sendWelcomeEmail:
+    args: {"email": "test@email.com"}
+  users.inviteByEmail:
+    args: {"emails": ["example@example.com"]}
+  users.remove:
+    args: {"userId": "BsNr28znDkG8aeo7W", "confirmRelinquish": true}
+  roles.list:
+    args: {}
+  roles.sync:
+    args: {}
+  roles.listUsers:
+    args: {"role": "support"}
+  roles.listPublic:
+    args: {}
+  roles.create:
+    args: {"name": "Test Role", "scope": "Users", "description": "Testing Role for API", "mandatory2fa": false}
+  roles.update:
+    args: {"roleId": "support", "name": "support", "scope": "Users", "description": "Support team", "mandatory2fa": false}
+  roles.addUser:
+    args: {"roleId": "6579adcf2dd9f9d9514f6", "username": "test.fun", "roomId": "64adb09baa5ad4273bfc"}
+  roles.removeUser:
+    args: {"roleId": "6579adcf2dd9f9d9514f6", "username": "kim"}
+  roles.remove:
+    args: {"roleId": "6579adcf2dd9f9d9514f6"}
+  permissions.list:
+    args: {}
+  permissions.update:
+    args: {"permissions": [{"_id": "access-permissions", "roles": ["admin"]}]}
+  permissions.addRole:
+    args: {"permissionId": "create-team-channel", "role": "user"}
+  permissions.removeRole:
+    args: {"permissionId": "create-team-channel", "role": "user"}
+  emoji.list:
+    args: {}
+  emoji.create:
+    args: {"name": "party-cat", "image": {"url": "https://example.com/cat.png"}}
+  emoji.update:
+    args: {"_id": "AG7DSB2H32YHS", "name": "party-cat", "aliases": "cat"}
+  emoji.remove:
+    args: {"emojiId": "6542e83aa2f73c7460e18efb"}
+  userStatuses.list:
+    args: {}
+  userStatuses.create:
+    args: {"name": "caught up", "statusType": "busy"}
+  userStatuses.update:
+    args: {"_id": "65462e97a2f73c7460e18f84", "name": "caught up again", "statusType": "busy"}
+  userStatuses.remove:
+    args: {"customUserStatusId": "65462e97a2f73c7460e18f84"}
+  integrations.list:
+    args: {}
+  integrations.get:
+    args: {"integrationId": "a1b2c3d4"}
+  integrations.listHistory:
+    args: {"id": "a1b2c3d4"}
+  integrations.createIncoming:
+    args: {"username": "test.cat", "channel": "#general", "scriptEnabled": true, "name": "test.cat", "enabled": true}
+  integrations.createOutgoing:
+    args: {"username": "orders.bot", "channel": "#orders", "scriptEnabled": false, "name": "Orders", "enabled": true, "event": "sendMessage", "urls": ["https://example.com/hook"], "triggerWords": ["order"]}
+  integrations.updateIncoming:
+    args: {"name": "Test", "enabled": false, "username": "rocket.cat", "scriptEnabled": false, "channel": "#test", "integrationId": "x3tPXa9XXRqW6Xp2M"}
+  integrations.replay:
+    args: {"integrationId": "nvdQuJQ6tE9HRFBzd", "historyId": "8G2GfBz3prSampleId"}
+  integrations.clearHistory:
+    args: {"integrationId": "nvdQuJQ6tE9HRFBzd"}
+  integrations.remove:
+    args: {"integrationId": "oNLthAt9RwMw39N2B", "type": "webhook-outgoing"}
+  commands.list:
+    args: {}
+  commands.get:
+    args: {"command": "topic"}
+  commands.preview:
+    args: {"command": "topic", "roomId": "ByehQjC44FwMeiLbX"}
+  commands.run:
+    args: {"command": "unmute", "roomId": "ByehQjC44FwMeiLbX", "params": "@user123", "tmid": "Hsj2435g4bvrj4bjh", "triggerId": "awovufbukuefzuper"}
+  commands.sendPreview:
+    args: {"command": "unmute", "roomId": "ByehQjC44FwMeiLbX", "tmid": "Hsj2435g4bvrj4bjh", "params": "@user123", "triggerId": "awovufbukuefzuper", "previewItem": {"id": "nucobdipokaikazia", "type": "image", "value": "https://dev.null/gif"}}
+  translation.listLanguages:
+    args: {"targetLanguage": "en"}
+  translation.setForRoom:
+    args: {"roomId": "7aDSXtjMA3KPLxLjt", "field": "autoTranslate", "value": true, "defaultLanguage": "en"}
+  translation.translateMessage:
+    args: {"messageId": "Fq7sQNSnDEfzj8qoS", "targetLanguage": "en"}
+  calendar.list:
+    args: {"date": "2026-12-01"}
+  calendar.get:
+    args: {"id": "a1b2c3d4"}
+  calendar.create:
+    args: {"startTime": "2025-11-05T07:17:00.000Z", "endTime": "2025-11-05T07:18:00.000Z", "subject": "Subject8", "description": "Description8", "reminderMinutesBeforeStart": 10}
+  calendar.import:
+    args: {"externalId": "NWwwcnU3NmM1NW03dDRtZGdkMWNjNDRmamsgcmFjaGFuYS52aXNhdmFkaXlhQHJvY2tldC5jaGF0", "startTime": "2025-11-05T07:17:00.000Z", "endTime": "2025-11-05T07:18:00.000Z", "subject": "Subject8", "description": "Description8", "reminderMinutesBeforeStart": 10, "busy": true}
+  calendar.update:
+    args: {"eventId": "690b08674e7e8bcf6985b2d5", "startTime": "2025-11-05T07:17:00.000Z", "endTime": "2025-11-05T07:18:00.000Z", "subject": "Subject8", "description": "Description8", "reminderMinutesBeforeStart": 10}
+  calendar.remove:
+    args: {"eventId": "6909b8ea4e7e8bcf6985b1a8"}
+  contacts.list:
+    args: {}
+  contacts.get:
+    args: {"contactId": "a1b2c3d4"}
+  contacts.create:
+    args: {"givenName": "John", "surname": "Doe", "companyName": "Example Corp", "emails": [{"address": "john.doe@example.com", "label": "work"}], "phones": [{"raw": "+1 555 0100", "label": "mobile"}]}
+  contacts.update:
+    args: {"contactId": "690c2b2d4e7e8bcf6985b3d8", "givenName": "John", "surname": "Renamed"}
+  contacts.setFavorite:
+    args: {"contactId": "690c2b2d4e7e8bcf6985b3d8", "favorite": true}
+  contacts.remove:
+    args: {"contactId": "690c2b2d4e7e8bcf6985b3d8"}
+  calls.list:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  calls.get:
+    args: {"callId": "a1b2c3d4"}
+  calls.listJoinable:
+    args: {}
+  calls.start:
+    args: {"roomId": "674eca3e43725ce31dd9a2e8", "title": "Test Call", "allowRinging": true}
+  calls.getJoinUrl:
+    args: {"callId": "697887e3c8b0533020781a4a", "state": {"mic": true, "cam": true}}
+  calls.rename:
+    args: {"callId": "697887e3c8b0533020781a4a", "title": "Sprint planning"}
+  calls.leave:
+    args: {"callId": "697887e3c8b0533020781a4a"}
+  calls.decline:
+    args: {"callId": "697887e3c8b0533020781a4a"}
+  calls.ring:
+    args: {"callId": "697887e3c8b0533020781a4a", "userId": "kP3wQz8LmNvT5rXyB"}
+  calls.addParticipants:
+    args: {"callId": "697887e3c8b0533020781a4a", "users": ["sam.okafor", "lee.chen"], "ring": true}
+  calls.shareChat:
+    args: {"callId": "697887e3c8b0533020781a4a", "mode": "discussion"}
+  calls.cancel:
+    args: {"callId": "697887e3c8b0533020781a4a"}
+  moderation.listReportedUsers:
+    args: {}
+  moderation.listUserReports:
+    args: {}
+  moderation.listReportsOfUser:
+    args: {"userId": "BsNr28znDkG8aeo7W"}
+  moderation.listReportedMessages:
+    args: {"userId": "BsNr28znDkG8aeo7W"}
+  moderation.listReportsOfMessage:
+    args: {"msgId": "7aDSXtjMA3KPLxLjt"}
+  moderation.getReport:
+    args: {"reportId": "a1b2c3d4"}
+  moderation.reportUser:
+    args: {"userId": "ByehQjC44FwMeiLbX", "description": "test"}
+  moderation.dismissMessageReports:
+    args: {"msgId": "7aDSXtjMA3KPLxLjt"}
+  moderation.dismissUserReports:
+    args: {"userId": "qHWhoJwwgk4bwcoNq", "reason": "Description"}
+  moderation.removeReportedMessages:
+    args: {"userId": "BsNr28znDkG8aeo7W"}
+  workspace.listPublicSettings:
+    args: {}
+  workspace.getStatistics:
+    args: {}
+  workspace.listStatistics:
+    args: {}
+  engagement.getNewUsers:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  engagement.getActiveUsers:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  engagement.getUsersByHour:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  engagement.getBusyHours:
+    args: {"start": "2026-12-01T00:00:00.000Z"}
+  engagement.getBusyDays:
+    args: {"start": "2026-12-01T00:00:00.000Z"}
+  engagement.getMessagesSent:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  engagement.getMessageOrigin:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  engagement.getTopChannels:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  engagement.listChannels:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechat.listRooms:
+    args: {"open": true, "agents": ["BsNr28znDkG8aeo7W"], "createdAt": {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}, "sort": {"ts": -1}}
+  livechat.listMessages:
+    args: {"rid": "ByehQjC44FwMeiLbX"}
+  livechat.listTransfers:
+    args: {"rid": "ByehQjC44FwMeiLbX"}
+  livechat.join:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  livechat.update:
+    args: {"guestData": {"_id": "rbAXPnMktTFbNpwtJ"}, "roomData": {"_id": "nf52k8bpJ8y7oHmwk", "topic": "Hmm", "tags": ["testtags"]}}
+  livechat.setPriority:
+    args: {"rid": "ByehQjC44FwMeiLbX", "priorityId": "64007cc2fa0ed7dd905092e6"}
+  livechat.clearPriority:
+    args: {"rid": "ByehQjC44FwMeiLbX"}
+  livechat.hold:
+    args: {"roomId": "Z7223PfNPwH7ihQPh"}
+  livechat.resume:
+    args: {"roomId": "dCBiZX3XPWyPsa6pt"}
+  livechat.forward:
+    args: {"roomId": "XFzMqgn33DcsQkpJp", "userId": "iNKE8a6k6cjbqWhWd"}
+  livechat.close:
+    args: {"rid": "8ceKgWvo5qT5TrCRN", "comment": "close via API", "tags": ["abc", "abc"], "transcriptEmail": {"sendToVisitor": true, "requestData": {"email": "test@example.com", "subject": "transcript"}}}
+  livechat.requestTranscriptEmail:
+    args: {"rid": "ByehQjC44FwMeiLbX", "email": "email@test.com", "subject": "Livechat Transcript"}
+  livechat.cancelTranscriptEmail:
+    args: {"rid": "ByehQjC44FwMeiLbX"}
+  livechat.requestTranscriptPdf:
+    args: {"rid": "ByehQjC44FwMeiLbX"}
+  livechat.remove:
+    args: {"roomId": "nXHYnNu38qKRRtZDi"}
+  livechat.removeAllClosed:
+    args: {}
+  livechatVisitors.get:
+    args: {"visitorId": "a1b2c3d4"}
+  livechatVisitors.search:
+    args: {"term": "kim"}
+  livechatVisitors.listPages:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  livechatVisitors.listChats:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "visitorId": "a1b2c3d4"}
+  livechatVisitors.searchChats:
+    args: {"roomId": "ByehQjC44FwMeiLbX", "visitorId": "a1b2c3d4"}
+  livechatInquiries.list:
+    args: {}
+  livechatInquiries.listMine:
+    args: {}
+  livechatInquiries.get:
+    args: {"roomId": "ByehQjC44FwMeiLbX"}
+  livechatInquiries.listAgentLoad:
+    args: {}
+  livechatInquiries.take:
+    args: {"inquiryId": "ByehQjC44FwMeiLbX"}
+  livechatInquiries.setSla:
+    args: {"roomId": "ZDYMFPpvnXgptmzMs", "sla": "6417f67528384134ed600dc6"}
+  livechatInquiries.putBack:
+    args: {"roomId": "iFzJuwGtkg4KB4keW", "departmentId": "66fa9ec66ea9eba859b650b3"}
+  livechatContacts.search:
+    args: {}
+  livechatContacts.get:
+    args: {"contactId": "a1b2c3d4"}
+  livechatContacts.listChannels:
+    args: {"contactId": "a1b2c3d4"}
+  livechatContacts.listHistory:
+    args: {"contactId": "a1b2c3d4"}
+  livechatContacts.exists:
+    args: {"email": "sam@example.com"}
+  livechatContacts.create:
+    args: {"name": "John", "phones": ["+123456789"], "emails": ["email@example.com"], "contactManager": "67dfghjkjhgfdce31dd9bdae"}
+  livechatContacts.update:
+    args: {"contactId": "67487f45e98719b7908d0f29", "name": "John", "phones": ["+123456789"], "emails": ["email@example.com"], "customFields": {}, "contactManager": "9sLvmAcQk4EAGdi6e"}
+  livechatContacts.resolveConflicts:
+    args: {"contactId": "68135a22e384b3ad127c7dbc", "name": "Kim Lee", "customFields": {"plan": "pro"}, "contactManager": "sam.rivera", "wipeConflicts": false}
+  livechatContacts.block:
+    args: {"visitor": {"visitorId": "68f0d2c201e202fefed83672", "source": {"type": "widget"}}}
+  livechatContacts.unblock:
+    args: {"visitor": {"visitorId": "68f0d2c201e202fefed83672", "source": {"type": "widget"}}}
+  livechatAgents.list:
+    args: {}
+  livechatAgents.get:
+    args: {"_id": "a1b2c3d4"}
+  livechatAgents.add:
+    args: {"username": "john.doe"}
+  livechatAgents.remove:
+    args: {"_id": "a1b2c3d4"}
+  livechatAgents.update:
+    args: {"agentId": "4zqiF9BSWmBTe6yvt", "agentData": {}, "agentDepartments": [""]}
+  livechatAgents.toggleAvailability:
+    args: {"agentId": "J6Q87AnWP5aNc9xhx"}
+  livechatAgents.listDepartments:
+    args: {"agentId": "a1b2c3d4"}
+  livechatManagers.list:
+    args: {}
+  livechatManagers.get:
+    args: {"_id": "a1b2c3d4"}
+  livechatManagers.add:
+    args: {"username": "john.doe"}
+  livechatManagers.remove:
+    args: {"_id": "a1b2c3d4"}
+  livechatMonitors.list:
+    args: {}
+  livechatMonitors.get:
+    args: {"username": "kim"}
+  livechatMonitors.add:
+    args: {"username": "cat.kat"}
+  livechatMonitors.remove:
+    args: {"username": "test.user"}
+  livechatDepartments.list:
+    args: {}
+  livechatDepartments.get:
+    args: {"_id": "a1b2c3d4"}
+  livechatDepartments.getMany:
+    args: {"ids": ["66f46dc59a0766c20712d698"]}
+  livechatDepartments.listArchived:
+    args: {}
+  livechatDepartments.listAgents:
+    args: {"_id": "a1b2c3d4"}
+  livechatDepartments.create:
+    args: {"department": {"enabled": false, "showOnRegistration": true, "name": "new from api", "email": "john@doe.com", "showOnOfflineForm": true}, "agents": [{"agentId": "SQafHvoFPuB57NmBD"}], "departmentUnit": {"_id": "66f46dc59a0766c20712d698"}}
+  livechatDepartments.update:
+    args: {"_id": "a1b2c3d4", "department": {"enabled": true, "name": "new from api - live", "showOnRegistration": true, "email": "test@test.com", "showOnOfflineForm": false}, "agents": [{"agentId": "SQafHvoFPuB57NmBD", "username": "john.doe"}], "departmentUnit": {"_id": "66f46dc59a0766c20712d698"}}
+  livechatDepartments.updateAgents:
+    args: {"_id": "a1b2c3d4", "upsert": [{"agentId": "6529401b024dde05d3f1cd85", "username": "kim"}], "remove": []}
+  livechatDepartments.archive:
+    args: {"_id": "a1b2c3d4"}
+  livechatDepartments.unarchive:
+    args: {"_id": "a1b2c3d4"}
+  livechatDepartments.remove:
+    args: {"_id": "a1b2c3d4"}
+  livechatUnits.list:
+    args: {}
+  livechatUnits.get:
+    args: {"id": "a1b2c3d4"}
+  livechatUnits.listMonitors:
+    args: {"unitId": "a1b2c3d4"}
+  livechatUnits.listDepartments:
+    args: {"unitId": "a1b2c3d4"}
+  livechatUnits.create:
+    args: {"unitData": {"name": "unitxx2", "visibility": "public"}, "unitMonitors": [{"monitorId": "GT67Tv6x5p5y5xZWN", "username": "testerio"}], "unitDepartments": [{"departmentId": "CgM4vfNNtj8t4QEMd"}]}
+  livechatUnits.update:
+    args: {"id": "a1b2c3d4", "unitData": {"name": "unitxx2", "visibility": "private"}, "unitMonitors": [{"monitorId": "GT67Tv6x5p5y5xZWN", "username": "testerio"}], "unitDepartments": [{"departmentId": "CgM4vfNNtj8t4QEMd"}]}
+  livechatUnits.remove:
+    args: {"id": "a1b2c3d4"}
+  livechatTags.list:
+    args: {}
+  livechatTags.get:
+    args: {"tagId": "a1b2c3d4"}
+  livechatTags.save:
+    args: {"tagData": {"name": "apiTag", "description": "testing"}, "tagDepartments": ["TEST-DEPT"], "_id": "69536b7a6ff48667974be86b"}
+  livechatTags.remove:
+    args: {"id": "682223ba30c9c71254e46012"}
+  livechatPriorities.list:
+    args: {}
+  livechatPriorities.get:
+    args: {"priorityId": "64007cc2fa0ed7dd905092e6"}
+  livechatPriorities.rename:
+    args: {"priorityId": "64007cc2fa0ed7dd905092e6", "name": "Very low"}
+  livechatPriorities.reset:
+    args: {}
+  livechatSlas.list:
+    args: {}
+  livechatSlas.get:
+    args: {"slaId": "a1b2c3d4"}
+  livechatSlas.create:
+    args: {"name": "Optimum", "description": "OPtimum SLA", "dueTimeInMinutes": 4}
+  livechatSlas.update:
+    args: {"slaId": "a1b2c3d4", "name": "Fast", "description": "For paying customers", "dueTimeInMinutes": 15}
+  livechatSlas.remove:
+    args: {"slaId": "a1b2c3d4"}
+  livechatCustomFields.list:
+    args: {}
+  livechatCustomFields.get:
+    args: {"_id": "a1b2c3d4"}
+  livechatCustomFields.save:
+    args: {"customFieldData": {"field": "new1", "label": "new11", "visibility": true, "scope": "visitor", "type": "select", "searchable": true, "regexp": "", "required": false, "defaultValue": "", "options": "optionA, optionB", "public": true}}
+  livechatCustomFields.remove:
+    args: {"customFieldId": "class"}
+  cannedResponses.list:
+    args: {}
+  cannedResponses.get:
+    args: {"_id": "a1b2c3d4"}
+  cannedResponses.save:
+    args: {"shortcut": "test-canned", "text": "This is an example test for canned response", "scope": "global", "tags": ["tag1", "tag2"]}
+  cannedResponses.remove:
+    args: {"_id": "a1b2c3d4"}
+  livechatBusinessHours.list:
+    args: {}
+  livechatBusinessHours.getDefault:
+    args: {}
+  livechatBusinessHours.save:
+    args: {"name": "api-BH", "timezoneName": "Asia/Bangkok", "daysOpen": ["Monday", "Wednesday"], "departmentsToApplyBusinessHour": "TEST-DEPT", "active": true, "type": "custom", "workHours": [{"day": "Monday", "start": "08:00:00", "finish": "16:00:00", "open": true}, {"day": "Wednesday", "start": "08:00:00", "finish": "16:00:00", "open": true}], "_id": "6953b3bc6ff48667974be88e"}
+  livechatBusinessHours.remove:
+    args: {"_id": "6953aca46ff48667974be88c"}
+  livechatTriggers.list:
+    args: {}
+  livechatTriggers.get:
+    args: {"_id": "a1b2c3d4"}
+  livechatTriggers.save:
+    args: {"name": "api-trigger", "description": "testing create trigger endpoint", "enabled": false, "runOnce": true, "conditions": [{"name": "chat-opened-by-visitor", "value": 0}], "actions": [{"name": "send-message", "params": {"sender": "queue", "msg": "hello world"}}]}
+  livechatTriggers.remove:
+    args: {"_id": "a1b2c3d4"}
+  livechatSetup.getAppearance:
+    args: {}
+  livechatSetup.setAppearance:
+    args: {"body": [{"_id": "Livechat_title", "value": "Hello"}, {"_id": "Livechat_show_agent_email", "value": "false"}, {"_id": "Livechat_show_agent_info", "value": true}, {"_id": "Livechat_title_color", "value": "#b427bed"}]}
+  livechatSetup.sendWhatsappTemplate:
+    args: {"appId": "a1b2c3d4", "phoneNumbers": ["2368106035555"], "connectedWhatsAppNo": "104920685899299", "template": {"name": "ship", "language": {"code": "en", "policy": "deterministic"}, "components": [{"type": "body", "parameters": [{"type": "text", "text": "20"}]}]}}
+  livechatAnalytics.getOverview:
+    args: {"name": "Conversations", "from": "2026-12-01", "to": "2026-12-08"}
+  livechatAnalytics.getAgentOverview:
+    args: {"name": "Total_conversations", "from": "2026-12-01", "to": "2026-12-08"}
+  livechatAnalytics.getChart:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z", "chartName": "Total_conversations"}
+  livechatAnalytics.listAgentAverageServiceTime:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatAnalytics.listAgentTotalServiceTime:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatAnalytics.listAgentAvailability:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatAnalytics.listDepartmentChats:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatAnalytics.listDepartmentAverageServiceTime:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatAnalytics.listDepartmentAverageDuration:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatAnalytics.listDepartmentTotalServiceTime:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatAnalytics.listDepartmentAverageWaitingTime:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatAnalytics.listDepartmentTransferredChats:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatAnalytics.listDepartmentAbandonedChats:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatDashboard.getConversationTotals:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatDashboard.getAgentTotals:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatDashboard.getChatTotals:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatDashboard.getResponseTotals:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatDashboard.getChatsByState:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatDashboard.getChatsPerAgent:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatDashboard.getChatsPerDepartment:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatDashboard.getAgentStates:
+    args: {}
+  livechatDashboard.getTimings:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatReports.getByStatus:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatReports.getByDepartment:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatReports.getByTag:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatReports.getByAgent:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}
+  livechatReports.getBySource:
+    args: {"start": "2026-12-01T00:00:00.000Z", "end": "2026-12-08T00:00:00.000Z"}

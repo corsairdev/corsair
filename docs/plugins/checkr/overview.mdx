@@ -1,0 +1,145 @@
+---
+title: "Checkr plugin"
+sidebarTitle: "Overview"
+description: "Run Checkr background checks: candidates and their licenses, employers and schools, invitations, reports and each screening, adverse actions, packages, programs, continuous checks and subscriptions, Forms I-9, account hierarchy and webhooks (123 operations)."
+---
+
+Use **Checkr** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Checkr API v1 (docs.checkr.com), built from Checkr's published OpenAPI spec.
+
+- **API key (`api_key`):** a Checkr secret API key (Account Settings &gt; Developer Settings), sent as the HTTP Basic username with an empty password. A Checkr partner's access token for a connected customer account works the same way. Checkr runs production (api.checkr.com) and staging (api.checkr-staging.com) apart, each with its own keys: the plugin's `environment` option (`production` or `staging`) sets the host for every tenant.
+
+Ordering a check costs money and contacts the candidate: `reports.create`, `invitations.create`, subscriptions and continuous checks need approval, and so do adverse actions (an FCRA notice to the candidate). Lists page with `page` and `per_page` and return `next_href`, `previous_href` and `count`. Every POST carries an `Idempotency-Key` the plugin generates, so a POST retried after a 429 isn't run twice. Rate limit: 1,200 requests a minute; a 429 is retried after `X-Ratelimit-Reset` when that is under a minute away.
+
+Webhooks: Checkr signs each delivery with `X-Checkr-Signature`, the HMAC-SHA256 of the body keyed by the account's oldest secret API key (Checkr has no separate webhook secret). Store that key as the account's `webhook_signature` (several, one per line), or leave it out to verify with the account's API key. Events route to the tenant whose stored `account_id` matches the delivery's `account_id`.
+
+**What you get:**
+
+- 123 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/checkr better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/checkr better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/checkr better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/checkr better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { checkr } from '@corsair-dev/checkr';
+
+export const corsair = createCorsair({
+	plugins: [
+		checkr(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Checkr API key before the first call: `pnpm corsair setup --plugin=checkr --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+checkr()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'checkr',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List candidates**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.checkr.api.candidates.list({ per_page: 25 });
+```
+
+
+**Create a candidate**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.checkr.api.candidates.create({ email: 'john.smith@gmail.com' });
+```
+
+
+See the full list on the [API](/plugins/checkr/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/checkr/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/checkr/api">
+    Every `checkr.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/checkr/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

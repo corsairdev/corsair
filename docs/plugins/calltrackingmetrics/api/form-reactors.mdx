@@ -1,0 +1,256 @@
+---
+title: "CallTrackingMetrics API: Form Reactors"
+sidebarTitle: "Form Reactors"
+description: "CallTrackingMetrics API reference for Form Reactors: 5 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`formReactors.get`
+
+Get one FormReactor.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.formReactors.get({ form_reactor_id: 'FRT0123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `form_reactor_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## grantConsent
+
+`formReactors.grantConsent`
+
+Accept the terms for sending forms, for the whole agency. Ask the agency owner first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.formReactors.grantConsent({
+	body: { email: 'owner@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`formReactors.list`
+
+List FormReactors, which act on web forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.formReactors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lookup
+
+`formReactors.lookup`
+
+Find the calls that came from submitted forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.formReactors.lookup({
+	body: {
+		ref_ids: ['FRT123'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ref_ids: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## submit
+
+`formReactors.submit`
+
+Send a form as if a visitor filled it in. It can phone or text them right away. A new form ID makes a new FormReactor. delay_calling_by waits that many minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.formReactors.submit({
+	unique_form_id: 'quote-form',
+	body: {
+		caller_name: 'Jane Doe',
+		country_code: '1',
+		phone_number: '4105551212',
+		email: 'jane@example.org',
+		custom_color: 'blue',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unique_form_id` | `string \| number` | Yes | Your own ID for the form. |
+| `body` | `object` | Yes | Add your own fields as custom_ and their name, such as custom_color. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phone_number: string,
+  country_code?: string,
+  caller_name?: string,
+  email?: string,
+  visitor_sid?: string,
+  callback_number?: string,
+  receiving_number?: string,
+  delay_calling_by?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

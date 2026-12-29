@@ -1,0 +1,4623 @@
+---
+title: "Metricool API: Posts"
+sidebarTitle: "Posts"
+description: "Metricool API reference for Posts: 19 `metricool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metricool API reference](/plugins/metricool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`posts.addNote`
+
+Add an internal note to a planned post. Teammates named in it are told.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.posts.addNote({ postId: 25, blogId: 123456, content: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string \| number` | Yes | Id of the post, from posts.list. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `sourcePostId` | `string \| number` | No | — |
+| `content` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  postId?: string | number | null,
+  userId?: string | number | null,
+  agencyId?: string | number | null,
+  userName?: string | number | null,
+  created?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  content?: string | number | null,
+  updatedDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updated?: boolean | number | string | null,
+  deletedDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  deleted?: boolean | number | string | null,
+  profilePicture?: string | number | null,
+  mentions?: {
+    userId?: string | number | null,
+    agencyId?: string | number | null,
+    agencyUserId?: string | number | null,
+    name?: string | number | null,
+    deleted?: boolean | number | string | null
+  }[] | null,
+  mentionId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addTags
+
+`posts.addTags`
+
+Add brand tags to planned posts.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.posts.addTags({
+	blogId: 123456,
+	postIds: [25],
+	brandTagIds: [10, 11],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `postIds` | `(string \| number)[]` | Yes | Planner posts to modify, as the planner listing returns them; a repeated id counts once. |
+| `brandTagIds` | `(string \| number)[]` | Yes | Live tags of the brand to add to every post, never duplicated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  succeeded?: {
+    postId?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      color?: string | number | null,
+      createdAt?: string | number | null,
+      usage?: {
+        total?: number | string | null,
+        analytics?: number | string | null,
+        competitors?: number | string | null,
+        planner?: number | string | null,
+        library?: number | string | null,
+        dashboards?: number | string | null
+      } | null,
+      createdBy?: string | number | null
+    }[] | null
+  }[] | null,
+  failures?: {
+    postId?: string | number | null,
+    reason?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      color?: string | number | null,
+      createdAt?: string | number | null,
+      usage?: {
+        total?: number | string | null,
+        analytics?: number | string | null,
+        competitors?: number | string | null,
+        planner?: number | string | null,
+        library?: number | string | null,
+        dashboards?: number | string | null
+      } | null,
+      createdBy?: string | number | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bestTimes
+
+`posts.bestTimes`
+
+Get the best hours to post on a network for each day of the week, as scores.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.posts.bestTimes({
+	provider: 'instagram',
+	blogId: 123456,
+	start: '2027-01-11T00:00:00',
+	end: '2027-01-17T23:59:59',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string \| number` | Yes | supported values: facebook, instagram, tiktok, linkedin, youtube |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `start` | `string` | No | The start date from you want to return the besttimes. ('2011-12-03T10:15:30') |
+| `end` | `string` | No | The date until you want to return the besttimes. ('2011-12-04T10:15:30') |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  dayOfWeek?: number | string | null,
+  bestTimesByHour?: {
+    hourOfDay?: number | string | null,
+    value?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`posts.count`
+
+Count the posts of a brand by state.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.posts.count({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  monthPublishedPostsByUser?: number | string | null,
+  monthPublishedPostsByBrand?: number | string | null,
+  last24HoursPublishedYoutubePostsByBrand?: number | string | null,
+  aiCopiesAttemptsUsedThisMonth?: number | string | null,
+  aiSpentCreditsThisMonth?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraft
+
+`posts.createDraft`
+
+Save a post as a draft in the planner. Nothing is published until someone schedules it.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.posts.createDraft({
+	blogId: 123456,
+	publicationDate: { dateTime: '2027-01-15T10:00:00', timezone: 'Europe/Madrid' },
+	text: 'Our new opening hours',
+	providers: [{ network: 'facebook' }, { network: 'linkedin' }],
+	media: ['https://example.org/photo.jpg'],
+	firstCommentText: 'See you soon',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `publicationDate` | `object` | Yes | When to publish: local time with its time zone. |
+| `text` | `string` | Yes | — |
+| `firstCommentText` | `string` | No | — |
+| `providers` | `object[]` | Yes | Networks to publish on, such as [&#123;"network": "facebook"&#125;]. Networks: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, gmb, threads, bluesky, twitch. |
+| `media` | `string[]` | No | Public links to pictures or videos. media.normalizeUrl gives a lasting link. |
+| `autoPublish` | `boolean` | No | true publishes the post by itself at publicationDate. false sends a reminder to publish it by hand. |
+| `saveExternalMediaFiles` | `boolean` | No | — |
+| `mediaAltText` | `string[]` | No | — |
+| `shortener` | `boolean` | No | — |
+| `location` | `object` | No | — |
+| `videoCoverMilliseconds` | `number` | No | — |
+| `videoThumbnailUrl` | `string` | No | — |
+| `parentId` | `string \| number` | No | — |
+| `twitterData` | `object` | No | — |
+| `facebookData` | `object` | No | — |
+| `smartLinkData` | `object` | No | — |
+| `instagramData` | `object` | No | — |
+| `pinterestData` | `object` | No | Pinterest-specific options of a scheduled post. |
+| `youtubeData` | `object` | No | — |
+| `tiktokData` | `object` | No | — |
+| `linkedinData` | `object` | No | — |
+| `gmbData` | `object` | No | — |
+| `descendants` | `object[]` | No | The next posts of the thread, each with the same fields as this one. |
+| `postApprovalData` | `object` | No | — |
+| `threadsData` | `object` | No | Threads-specific settings of a scheduled post |
+| `blueskyData` | `object` | No | — |
+| `libraryPostId` | `string \| number` | No | — |
+| `performanceDashboardIds` | `(string \| number)[]` | No | — |
+| `brandTagIds` | `(string \| number)[]` | No | Ids of the brand tags to apply: absent keeps the current ones, empty removes them all, a list replaces them. Ids that are not live tags of the brand are ignored; at most 20. |
+
+<AccordionGroup>
+<Accordion title="publicationDate full type">
+
+```text
+{
+  dateTime: string,
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="providers full type">
+
+```text
+{
+  network?: string,
+  id?: string | number,
+  publicUrl?: string,
+  detailedStatus?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  name?: string,
+  link?: string,
+  id?: string | number,
+  location?: {
+    city?: string,
+    country?: string,
+    state?: string,
+    street?: string,
+    zip?: string,
+    latitude?: number,
+    longitude?: number
+  },
+  deleted?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="twitterData full type">
+
+```text
+{
+  tags?: {
+    username?: string,
+    x?: number,
+    y?: number,
+    deleted?: boolean
+  }[],
+  replySettings?: string,
+  type?: string,
+  poll?: {
+    options?: {
+      text?: string
+    }[],
+    settings?: {
+      durationMinutes?: number
+    }
+  },
+  isPollChild?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="facebookData full type">
+
+```text
+{
+  boost?: number,
+  boostPayer?: string,
+  boostBeneficiary?: string,
+  type?: string,
+  title?: string
+}
+```
+</Accordion>
+
+<Accordion title="smartLinkData full type">
+
+```text
+{
+  targetUrl?: string,
+  ids?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="instagramData full type">
+
+```text
+{
+  autoPublish?: boolean,
+  tags?: {
+    username?: string,
+    x?: number,
+    y?: number,
+    deleted?: boolean
+  }[],
+  productTags?: {
+    productName?: string,
+    productId?: string | number,
+    x?: number,
+    y?: number,
+    catalogId?: string | number
+  }[],
+  carouselTags?: Record<string, {
+    username?: string,
+    x?: number,
+    y?: number,
+    deleted?: boolean
+  }[]>,
+  carouselProductTags?: Record<string, {
+    productName?: string,
+    productId?: string | number,
+    x?: number,
+    y?: number,
+    catalogId?: string | number
+  }[]>,
+  type?: string,
+  showReelOnFeed?: boolean,
+  isAiGenerated?: boolean,
+  isPaidPartnership?: boolean,
+  paidPartnershipBrands?: string[],
+  boost?: number,
+  boostPayer?: string,
+  boostBeneficiary?: string,
+  audioName?: string,
+  audioConfiguration?: {
+    audioId: string | number,
+    audioType?: music | original_sound,
+    title?: string,
+    displayArtist?: string,
+    igUsername?: string,
+    coverArtworkUrl?: string,
+    durationMs?: number,
+    audioVolume?: number,
+    videoVolume?: number
+  },
+  collaborators?: {
+    username?: string,
+    deleted?: boolean
+  }[],
+  shareTrialAutomatically?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="pinterestData full type">
+
+```text
+{
+  boardId?: string | number,
+  pinTitle?: string,
+  pinLink?: string,
+  pinNewFormat?: boolean,
+  isAiGenerated?: boolean,
+  isAiGeneratedPerson?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="youtubeData full type">
+
+```text
+{
+  title?: string,
+  type?: string,
+  privacy?: string,
+  tags?: string[],
+  category?: string,
+  playlistId?: string | number,
+  madeForKids?: boolean,
+  isAiGeneratedContent?: boolean,
+  notifySubscribers?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="tiktokData full type">
+
+```text
+{
+  disableComment?: boolean,
+  disableDuet?: boolean,
+  disableStitch?: boolean,
+  privacyOption?: string,
+  commercialContentThirdParty?: boolean,
+  commercialContentOwnBrand?: boolean,
+  title?: string,
+  autoAddMusic?: boolean,
+  photoCoverIndex?: number,
+  music?: {
+    musicId: string | number,
+    title: string,
+    author: string,
+    previewUrl: string,
+    thumbnailUrl: string,
+    soundVolume?: number,
+    originalVolume?: number,
+    startMillis?: number,
+    endMillis?: number
+  },
+  articleLink?: {
+    url: string,
+    title?: string
+  },
+  isAigc?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="linkedinData full type">
+
+```text
+{
+  documentTitle?: string,
+  publishImagesAsPDF?: boolean,
+  previewIncluded?: boolean,
+  type?: string,
+  poll?: {
+    question?: string,
+    options?: {
+      text?: string
+    }[],
+    settings?: {
+      duration?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="gmbData full type">
+
+```text
+{
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="descendants full type">
+
+```text
+{
+  id?: string | number,
+  publicationDate: {
+    dateTime: string,
+    timezone?: string
+  },
+  creationDate?: {
+    dateTime: string,
+    timezone?: string
+  },
+  text: string,
+  firstCommentText?: string,
+  providers: {
+    network?: string,
+    id?: string | number,
+    publicUrl?: string,
+    detailedStatus?: string
+  }[],
+  media?: string[],
+  autoPublish?: boolean,
+  saveExternalMediaFiles?: boolean,
+  mediaAltText?: string[],
+  shortener?: boolean,
+  draft?: boolean,
+  location?: {
+    name?: string,
+    link?: string,
+    id?: string | number,
+    location?: {
+      city?: string,
+      country?: string,
+      state?: string,
+      street?: string,
+      zip?: string,
+      latitude?: number,
+      longitude?: number
+    },
+    deleted?: boolean
+  },
+  videoCoverMilliseconds?: number,
+  videoThumbnailUrl?: string,
+  parentId?: string | number,
+  twitterData?: {
+    tags?: {
+      username?: string,
+      x?: number,
+      y?: number,
+      deleted?: boolean
+    }[],
+    replySettings?: string,
+    type?: string,
+    poll?: {
+      options?: {
+        text?: string
+      }[],
+      settings?: {
+        durationMinutes?: number
+      }
+    },
+    isPollChild?: boolean
+  },
+  facebookData?: {
+    boost?: number,
+    boostPayer?: string,
+    boostBeneficiary?: string,
+    type?: string,
+    title?: string
+  },
+  smartLinkData?: {
+    targetUrl?: string,
+    ids?: (string | number)[]
+  },
+  instagramData?: {
+    autoPublish?: boolean,
+    tags?: {
+      username?: string,
+      x?: number,
+      y?: number,
+      deleted?: boolean
+    }[],
+    productTags?: {
+      productName?: string,
+      productId?: string | number,
+      x?: number,
+      y?: number,
+      catalogId?: string | number
+    }[],
+    carouselTags?: Record<string, {
+      username?: string,
+      x?: number,
+      y?: number,
+      deleted?: boolean
+    }[]>,
+    carouselProductTags?: Record<string, {
+      productName?: string,
+      productId?: string | number,
+      x?: number,
+      y?: number,
+      catalogId?: string | number
+    }[]>,
+    type?: string,
+    showReelOnFeed?: boolean,
+    isAiGenerated?: boolean,
+    isPaidPartnership?: boolean,
+    paidPartnershipBrands?: string[],
+    boost?: number,
+    boostPayer?: string,
+    boostBeneficiary?: string,
+    audioName?: string,
+    audioConfiguration?: {
+      audioId: string | number,
+      audioType?: music | original_sound,
+      title?: string,
+      displayArtist?: string,
+      igUsername?: string,
+      coverArtworkUrl?: string,
+      durationMs?: number,
+      audioVolume?: number,
+      videoVolume?: number
+    },
+    collaborators?: {
+      username?: string,
+      deleted?: boolean
+    }[],
+    shareTrialAutomatically?: boolean
+  },
+  pinterestData?: {
+    boardId?: string | number,
+    pinTitle?: string,
+    pinLink?: string,
+    pinNewFormat?: boolean,
+    isAiGenerated?: boolean,
+    isAiGeneratedPerson?: boolean
+  },
+  youtubeData?: {
+    title?: string,
+    type?: string,
+    privacy?: string,
+    tags?: string[],
+    category?: string,
+    playlistId?: string | number,
+    madeForKids?: boolean,
+    isAiGeneratedContent?: boolean,
+    notifySubscribers?: boolean
+  },
+  tiktokData?: {
+    disableComment?: boolean,
+    disableDuet?: boolean,
+    disableStitch?: boolean,
+    privacyOption?: string,
+    commercialContentThirdParty?: boolean,
+    commercialContentOwnBrand?: boolean,
+    title?: string,
+    autoAddMusic?: boolean,
+    photoCoverIndex?: number,
+    music?: {
+      musicId: string | number,
+      title: string,
+      author: string,
+      previewUrl: string,
+      thumbnailUrl: string,
+      soundVolume?: number,
+      originalVolume?: number,
+      startMillis?: number,
+      endMillis?: number
+    },
+    articleLink?: {
+      url: string,
+      title?: string
+    },
+    isAigc?: boolean
+  },
+  linkedinData?: {
+    documentTitle?: string,
+    publishImagesAsPDF?: boolean,
+    previewIncluded?: boolean,
+    type?: string,
+    poll?: {
+      question?: string,
+      options?: {
+        text?: string
+      }[],
+      settings?: {
+        duration?: string
+      }
+    }
+  },
+  autolistData?: {
+    id?: string | number,
+    name?: string
+  },
+  brandName?: string,
+  targetBrandId?: string | number,
+  gmbData?: {
+    type?: string
+  },
+  descendants?: JsonValue[],
+  notes?: {
+    id: string | number,
+    postId: string | number,
+    userId?: string | number,
+    agencyId?: string | number,
+    userName: string,
+    created: {
+      dateTime: string,
+      timezone?: string
+    },
+    content: string,
+    updatedDate?: {
+      dateTime: string,
+      timezone?: string
+    },
+    updated?: boolean,
+    deletedDate?: {
+      dateTime: string,
+      timezone?: string
+    },
+    deleted?: boolean,
+    profilePicture?: string,
+    mentions?: {
+      userId?: string | number,
+      agencyId?: string | number,
+      agencyUserId?: string | number,
+      name?: string,
+      deleted?: boolean
+    }[],
+    mentionId?: string | number
+  }[],
+  hasNotReadNotes?: boolean,
+  uuid?: string,
+  copiedFrom?: string,
+  creatorUserMail?: string,
+  creatorUserId?: string | number,
+  creatorAgencyUserMail?: string,
+  creatorAgencyId?: string | number,
+  creatorAgencyUserId?: string | number,
+  postApprovalData?: {
+    approvalStatus?: string,
+    approvalCriteria: string,
+    approvalEvents: {
+      postUuid?: string,
+      postId?: string | number,
+      reviewerId?: string | number,
+      reviewerAgencyUserId?: string | number,
+      reviewerMail: string,
+      reviewerPortalPublicId?: string | number,
+      status?: pending | approved | rejected,
+      updatedDate?: {
+        dateTime: string,
+        timezone?: string
+      },
+      deletedDate?: {
+        dateTime: string,
+        timezone?: string
+      },
+      deleted?: boolean
+    }[],
+    sendMailToReviewers?: boolean,
+    saveData?: boolean,
+    anonymousReviewerLanguage?: string
+  },
+  threadsData?: {
+    allowedCountryCodes?: string[],
+    isSpoiler?: boolean,
+    replyControl?: string,
+    type?: string,
+    shareAsInstagramStory?: boolean,
+    instagramStoryTheme?: string,
+    isAiGenerated?: boolean
+  },
+  blueskyData?: {
+    postLanguages?: string[]
+  },
+  libraryPostId?: string | number,
+  performanceDashboardIds?: (string | number)[],
+  brandTagIds?: (string | number)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="postApprovalData full type">
+
+```text
+{
+  approvalStatus?: string,
+  approvalCriteria: string,
+  approvalEvents: {
+    postUuid?: string,
+    postId?: string | number,
+    reviewerId?: string | number,
+    reviewerAgencyUserId?: string | number,
+    reviewerMail: string,
+    reviewerPortalPublicId?: string | number,
+    status?: pending | approved | rejected,
+    updatedDate?: {
+      dateTime: string,
+      timezone?: string
+    },
+    deletedDate?: {
+      dateTime: string,
+      timezone?: string
+    },
+    deleted?: boolean
+  }[],
+  sendMailToReviewers?: boolean,
+  saveData?: boolean,
+  anonymousReviewerLanguage?: string
+}
+```
+</Accordion>
+
+<Accordion title="threadsData full type">
+
+```text
+{
+  allowedCountryCodes?: string[],
+  isSpoiler?: boolean,
+  replyControl?: string,
+  type?: string,
+  shareAsInstagramStory?: boolean,
+  instagramStoryTheme?: string,
+  isAiGenerated?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="blueskyData full type">
+
+```text
+{
+  postLanguages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  publicationDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  creationDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  text?: string | number | null,
+  firstCommentText?: string | number | null,
+  providers?: {
+    network?: string | number | null,
+    id?: string | number | null,
+    status?: string | number | null,
+    publicUrl?: string | number | null,
+    detailedStatus?: string | number | null
+  }[] | null,
+  media?: (string | number)[] | null,
+  autoPublish?: boolean | number | string | null,
+  saveExternalMediaFiles?: boolean | number | string | null,
+  mediaAltText?: (string | number)[] | null,
+  shortener?: boolean | number | string | null,
+  draft?: boolean | number | string | null,
+  location?: {
+    name?: string | number | null,
+    link?: string | number | null,
+    id?: string | number | null,
+    location?: {
+      city?: string | number | null,
+      country?: string | number | null,
+      state?: string | number | null,
+      street?: string | number | null,
+      zip?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    deleted?: boolean | number | string | null
+  } | null,
+  videoCoverMilliseconds?: number | string | null,
+  videoThumbnailUrl?: string | number | null,
+  parentId?: string | number | null,
+  twitterData?: {
+    tags?: {
+      username?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    replySettings?: string | number | null,
+    type?: string | number | null,
+    poll?: {
+      options?: {
+        text?: string | number | null
+      }[] | null,
+      settings?: {
+        durationMinutes?: number | string | null
+      } | null
+    } | null,
+    isPollChild?: boolean | number | string | null
+  } | null,
+  facebookData?: {
+    boost?: number | string | null,
+    boostPayer?: string | number | null,
+    boostBeneficiary?: string | number | null,
+    type?: string | number | null,
+    title?: string | number | null
+  } | null,
+  smartLinkData?: {
+    targetUrl?: string | number | null,
+    ids?: (string | number)[] | null
+  } | null,
+  instagramData?: {
+    autoPublish?: boolean | number | string | null,
+    tags?: {
+      username?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    productTags?: {
+      productName?: string | number | null,
+      productId?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      catalogId?: string | number | null
+    }[] | null,
+    carouselTags?: Record<string, {
+      username?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      deleted?: boolean | number | string | null
+    }[]> | null,
+    carouselProductTags?: Record<string, {
+      productName?: string | number | null,
+      productId?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      catalogId?: string | number | null
+    }[]> | null,
+    type?: string | number | null,
+    showReelOnFeed?: boolean | number | string | null,
+    isAiGenerated?: boolean | number | string | null,
+    isPaidPartnership?: boolean | number | string | null,
+    paidPartnershipBrands?: (string | number)[] | null,
+    boost?: number | string | null,
+    boostPayer?: string | number | null,
+    boostBeneficiary?: string | number | null,
+    audioName?: string | number | null,
+    audioConfiguration?: {
+      audioId?: string | number | null,
+      audioType?: string | number | null,
+      title?: string | number | null,
+      displayArtist?: string | number | null,
+      igUsername?: string | number | null,
+      coverArtworkUrl?: string | number | null,
+      durationMs?: number | string | null,
+      audioVolume?: number | string | null,
+      videoVolume?: number | string | null
+    } | null,
+    collaborators?: {
+      username?: string | number | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    shareTrialAutomatically?: boolean | number | string | null
+  } | null,
+  pinterestData?: {
+    boardId?: string | number | null,
+    pinTitle?: string | number | null,
+    pinLink?: string | number | null,
+    pinNewFormat?: boolean | number | string | null,
+    isAiGenerated?: boolean | number | string | null,
+    isAiGeneratedPerson?: boolean | number | string | null
+  } | null,
+  youtubeData?: {
+    title?: string | number | null,
+    type?: string | number | null,
+    privacy?: string | number | null,
+    tags?: (string | number)[] | null,
+    category?: string | number | null,
+    playlistId?: string | number | null,
+    madeForKids?: boolean | number | string | null,
+    isAiGeneratedContent?: boolean | number | string | null,
+    notifySubscribers?: boolean | number | string | null
+  } | null,
+  tiktokData?: {
+    disableComment?: boolean | number | string | null,
+    disableDuet?: boolean | number | string | null,
+    disableStitch?: boolean | number | string | null,
+    privacyOption?: string | number | null,
+    commercialContentThirdParty?: boolean | number | string | null,
+    commercialContentOwnBrand?: boolean | number | string | null,
+    title?: string | number | null,
+    autoAddMusic?: boolean | number | string | null,
+    photoCoverIndex?: number | string | null,
+    music?: {
+      musicId?: string | number | null,
+      title?: string | number | null,
+      author?: string | number | null,
+      previewUrl?: string | number | null,
+      thumbnailUrl?: string | number | null,
+      soundVolume?: number | string | null,
+      originalVolume?: number | string | null,
+      startMillis?: number | string | null,
+      endMillis?: number | string | null
+    } | null,
+    articleLink?: {
+      url?: string | number | null,
+      title?: string | number | null
+    } | null,
+    isAigc?: boolean | number | string | null
+  } | null,
+  linkedinData?: {
+    documentTitle?: string | number | null,
+    publishImagesAsPDF?: boolean | number | string | null,
+    previewIncluded?: boolean | number | string | null,
+    type?: string | number | null,
+    poll?: {
+      question?: string | number | null,
+      options?: {
+        text?: string | number | null
+      }[] | null,
+      settings?: {
+        duration?: string | number | null
+      } | null
+    } | null
+  } | null,
+  autolistData?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  brandName?: string | number | null,
+  targetBrandId?: string | number | null,
+  gmbData?: {
+    type?: string | number | null
+  } | null,
+  descendants?: JsonValue[] | null,
+  notes?: {
+    id?: string | number | null,
+    postId?: string | number | null,
+    userId?: string | number | null,
+    agencyId?: string | number | null,
+    userName?: string | number | null,
+    created?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    content?: string | number | null,
+    updatedDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    updated?: boolean | number | string | null,
+    deletedDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    deleted?: boolean | number | string | null,
+    profilePicture?: string | number | null,
+    mentions?: {
+      userId?: string | number | null,
+      agencyId?: string | number | null,
+      agencyUserId?: string | number | null,
+      name?: string | number | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    mentionId?: string | number | null
+  }[] | null,
+  hasNotReadNotes?: boolean | number | string | null,
+  uuid?: string | number | null,
+  copiedFrom?: string | number | null,
+  creatorUserMail?: string | number | null,
+  creatorUserId?: string | number | null,
+  creatorAgencyUserMail?: string | number | null,
+  creatorAgencyId?: string | number | null,
+  creatorAgencyUserId?: string | number | null,
+  postApprovalData?: {
+    approvalStatus?: string | number | null,
+    approvalCriteria?: string | number | null,
+    approvalEvents?: {
+      postUuid?: string | number | null,
+      postId?: string | number | null,
+      reviewerId?: string | number | null,
+      reviewerAgencyId?: string | number | null,
+      reviewerAgencyUserId?: string | number | null,
+      reviewerMail?: string | number | null,
+      reviewerPortalPublicId?: string | number | null,
+      status?: string | number | null,
+      updatedDate?: {
+        dateTime?: string | number | null,
+        timezone?: string | number | null
+      } | null,
+      deletedDate?: {
+        dateTime?: string | number | null,
+        timezone?: string | number | null
+      } | null,
+      deleted?: boolean | number | string | null,
+      label?: string | number | null,
+      reviewerName?: string | number | null
+    }[] | null,
+    sendMailToReviewers?: boolean | number | string | null,
+    saveData?: boolean | number | string | null,
+    anonymousReviewerLanguage?: string | number | null
+  } | null,
+  threadsData?: {
+    allowedCountryCodes?: (string | number)[] | null,
+    isSpoiler?: boolean | number | string | null,
+    replyControl?: string | number | null,
+    type?: string | number | null,
+    shareAsInstagramStory?: boolean | number | string | null,
+    instagramStoryTheme?: string | number | null,
+    isAiGenerated?: boolean | number | string | null
+  } | null,
+  blueskyData?: {
+    postLanguages?: (string | number)[] | null
+  } | null,
+  libraryPostId?: string | number | null,
+  performanceDashboardIds?: (string | number)[] | null,
+  brandTags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null,
+  brandTagIds?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`posts.delete`
+
+Take a post out of the planner, with its thread. It is not removed from the networks. posts.restore brings it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.posts.delete({ id: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | id of the scheduled post |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteNote
+
+`posts.deleteNote`
+
+Delete an internal note from a planned post.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.metricool.api.posts.deleteNote({ postId: 25, noteId: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string \| number` | Yes | Id of the post, from posts.list. |
+| `noteId` | `string \| number` | Yes | Id of the note. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`posts.get`
+
+Get one planned post with the state and public link of each network.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.posts.get({ id: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | id of the scheduled post. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  publicationDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  creationDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  text?: string | number | null,
+  firstCommentText?: string | number | null,
+  providers?: {
+    network?: string | number | null,
+    id?: string | number | null,
+    status?: string | number | null,
+    publicUrl?: string | number | null,
+    detailedStatus?: string | number | null
+  }[] | null,
+  media?: (string | number)[] | null,
+  autoPublish?: boolean | number | string | null,
+  saveExternalMediaFiles?: boolean | number | string | null,
+  mediaAltText?: (string | number)[] | null,
+  shortener?: boolean | number | string | null,
+  draft?: boolean | number | string | null,
+  location?: {
+    name?: string | number | null,
+    link?: string | number | null,
+    id?: string | number | null,
+    location?: {
+      city?: string | number | null,
+      country?: string | number | null,
+      state?: string | number | null,
+      street?: string | number | null,
+      zip?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    deleted?: boolean | number | string | null
+  } | null,
+  videoCoverMilliseconds?: number | string | null,
+  videoThumbnailUrl?: string | number | null,
+  parentId?: string | number | null,
+  twitterData?: {
+    tags?: {
+      username?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    replySettings?: string | number | null,
+    type?: string | number | null,
+    poll?: {
+      options?: {
+        text?: string | number | null
+      }[] | null,
+      settings?: {
+        durationMinutes?: number | string | null
+      } | null
+    } | null,
+    isPollChild?: boolean | number | string | null
+  } | null,
+  facebookData?: {
+    boost?: number | string | null,
+    boostPayer?: string | number | null,
+    boostBeneficiary?: string | number | null,
+    type?: string | number | null,
+    title?: string | number | null
+  } | null,
+  smartLinkData?: {
+    targetUrl?: string | number | null,
+    ids?: (string | number)[] | null
+  } | null,
+  instagramData?: {
+    autoPublish?: boolean | number | string | null,
+    tags?: {
+      username?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    productTags?: {
+      productName?: string | number | null,
+      productId?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      catalogId?: string | number | null
+    }[] | null,
+    carouselTags?: Record<string, {
+      username?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      deleted?: boolean | number | string | null
+    }[]> | null,
+    carouselProductTags?: Record<string, {
+      productName?: string | number | null,
+      productId?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      catalogId?: string | number | null
+    }[]> | null,
+    type?: string | number | null,
+    showReelOnFeed?: boolean | number | string | null,
+    isAiGenerated?: boolean | number | string | null,
+    isPaidPartnership?: boolean | number | string | null,
+    paidPartnershipBrands?: (string | number)[] | null,
+    boost?: number | string | null,
+    boostPayer?: string | number | null,
+    boostBeneficiary?: string | number | null,
+    audioName?: string | number | null,
+    audioConfiguration?: {
+      audioId?: string | number | null,
+      audioType?: string | number | null,
+      title?: string | number | null,
+      displayArtist?: string | number | null,
+      igUsername?: string | number | null,
+      coverArtworkUrl?: string | number | null,
+      durationMs?: number | string | null,
+      audioVolume?: number | string | null,
+      videoVolume?: number | string | null
+    } | null,
+    collaborators?: {
+      username?: string | number | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    shareTrialAutomatically?: boolean | number | string | null
+  } | null,
+  pinterestData?: {
+    boardId?: string | number | null,
+    pinTitle?: string | number | null,
+    pinLink?: string | number | null,
+    pinNewFormat?: boolean | number | string | null,
+    isAiGenerated?: boolean | number | string | null,
+    isAiGeneratedPerson?: boolean | number | string | null
+  } | null,
+  youtubeData?: {
+    title?: string | number | null,
+    type?: string | number | null,
+    privacy?: string | number | null,
+    tags?: (string | number)[] | null,
+    category?: string | number | null,
+    playlistId?: string | number | null,
+    madeForKids?: boolean | number | string | null,
+    isAiGeneratedContent?: boolean | number | string | null,
+    notifySubscribers?: boolean | number | string | null
+  } | null,
+  tiktokData?: {
+    disableComment?: boolean | number | string | null,
+    disableDuet?: boolean | number | string | null,
+    disableStitch?: boolean | number | string | null,
+    privacyOption?: string | number | null,
+    commercialContentThirdParty?: boolean | number | string | null,
+    commercialContentOwnBrand?: boolean | number | string | null,
+    title?: string | number | null,
+    autoAddMusic?: boolean | number | string | null,
+    photoCoverIndex?: number | string | null,
+    music?: {
+      musicId?: string | number | null,
+      title?: string | number | null,
+      author?: string | number | null,
+      previewUrl?: string | number | null,
+      thumbnailUrl?: string | number | null,
+      soundVolume?: number | string | null,
+      originalVolume?: number | string | null,
+      startMillis?: number | string | null,
+      endMillis?: number | string | null
+    } | null,
+    articleLink?: {
+      url?: string | number | null,
+      title?: string | number | null
+    } | null,
+    isAigc?: boolean | number | string | null
+  } | null,
+  linkedinData?: {
+    documentTitle?: string | number | null,
+    publishImagesAsPDF?: boolean | number | string | null,
+    previewIncluded?: boolean | number | string | null,
+    type?: string | number | null,
+    poll?: {
+      question?: string | number | null,
+      options?: {
+        text?: string | number | null
+      }[] | null,
+      settings?: {
+        duration?: string | number | null
+      } | null
+    } | null
+  } | null,
+  autolistData?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  brandName?: string | number | null,
+  targetBrandId?: string | number | null,
+  gmbData?: {
+    type?: string | number | null
+  } | null,
+  descendants?: JsonValue[] | null,
+  notes?: {
+    id?: string | number | null,
+    postId?: string | number | null,
+    userId?: string | number | null,
+    agencyId?: string | number | null,
+    userName?: string | number | null,
+    created?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    content?: string | number | null,
+    updatedDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    updated?: boolean | number | string | null,
+    deletedDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    deleted?: boolean | number | string | null,
+    profilePicture?: string | number | null,
+    mentions?: {
+      userId?: string | number | null,
+      agencyId?: string | number | null,
+      agencyUserId?: string | number | null,
+      name?: string | number | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    mentionId?: string | number | null
+  }[] | null,
+  hasNotReadNotes?: boolean | number | string | null,
+  uuid?: string | number | null,
+  copiedFrom?: string | number | null,
+  creatorUserMail?: string | number | null,
+  creatorUserId?: string | number | null,
+  creatorAgencyUserMail?: string | number | null,
+  creatorAgencyId?: string | number | null,
+  creatorAgencyUserId?: string | number | null,
+  postApprovalData?: {
+    approvalStatus?: string | number | null,
+    approvalCriteria?: string | number | null,
+    approvalEvents?: {
+      postUuid?: string | number | null,
+      postId?: string | number | null,
+      reviewerId?: string | number | null,
+      reviewerAgencyId?: string | number | null,
+      reviewerAgencyUserId?: string | number | null,
+      reviewerMail?: string | number | null,
+      reviewerPortalPublicId?: string | number | null,
+      status?: string | number | null,
+      updatedDate?: {
+        dateTime?: string | number | null,
+        timezone?: string | number | null
+      } | null,
+      deletedDate?: {
+        dateTime?: string | number | null,
+        timezone?: string | number | null
+      } | null,
+      deleted?: boolean | number | string | null,
+      label?: string | number | null,
+      reviewerName?: string | number | null
+    }[] | null,
+    sendMailToReviewers?: boolean | number | string | null,
+    saveData?: boolean | number | string | null,
+    anonymousReviewerLanguage?: string | number | null
+  } | null,
+  threadsData?: {
+    allowedCountryCodes?: (string | number)[] | null,
+    isSpoiler?: boolean | number | string | null,
+    replyControl?: string | number | null,
+    type?: string | number | null,
+    shareAsInstagramStory?: boolean | number | string | null,
+    instagramStoryTheme?: string | number | null,
+    isAiGenerated?: boolean | number | string | null
+  } | null,
+  blueskyData?: {
+    postLanguages?: (string | number)[] | null
+  } | null,
+  libraryPostId?: string | number | null,
+  performanceDashboardIds?: (string | number)[] | null,
+  brandTags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null,
+  brandTagIds?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`posts.list`
+
+List the posts planned or published between two dates, with their ids, uuids, networks and state. A network that failed has its reason in detailedStatus.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.posts.list({
+	blogId: 123456,
+	start: '2026-11-01T00:00:00',
+	end: '2026-11-30T23:59:59',
+	timezone: 'Europe/Madrid',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `start` | `string` | Yes | The start date from you want to return the posts. ('2011-12-03T10:15:30') |
+| `end` | `string` | Yes | The date until you want to return the posts. ('2011-12-04T10:15:30') |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  publicationDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  creationDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  text?: string | number | null,
+  firstCommentText?: string | number | null,
+  providers?: {
+    network?: string | number | null,
+    id?: string | number | null,
+    status?: string | number | null,
+    publicUrl?: string | number | null,
+    detailedStatus?: string | number | null
+  }[] | null,
+  media?: (string | number)[] | null,
+  autoPublish?: boolean | number | string | null,
+  saveExternalMediaFiles?: boolean | number | string | null,
+  mediaAltText?: (string | number)[] | null,
+  shortener?: boolean | number | string | null,
+  draft?: boolean | number | string | null,
+  location?: {
+    name?: string | number | null,
+    link?: string | number | null,
+    id?: string | number | null,
+    location?: {
+      city?: string | number | null,
+      country?: string | number | null,
+      state?: string | number | null,
+      street?: string | number | null,
+      zip?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    deleted?: boolean | number | string | null
+  } | null,
+  videoCoverMilliseconds?: number | string | null,
+  videoThumbnailUrl?: string | number | null,
+  parentId?: string | number | null,
+  twitterData?: {
+    tags?: {
+      username?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    replySettings?: string | number | null,
+    type?: string | number | null,
+    poll?: {
+      options?: {
+        text?: string | number | null
+      }[] | null,
+      settings?: {
+        durationMinutes?: number | string | null
+      } | null
+    } | null,
+    isPollChild?: boolean | number | string | null
+  } | null,
+  facebookData?: {
+    boost?: number | string | null,
+    boostPayer?: string | number | null,
+    boostBeneficiary?: string | number | null,
+    type?: string | number | null,
+    title?: string | number | null
+  } | null,
+  smartLinkData?: {
+    targetUrl?: string | number | null,
+    ids?: (string | number)[] | null
+  } | null,
+  instagramData?: {
+    autoPublish?: boolean | number | string | null,
+    tags?: {
+      username?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    productTags?: {
+      productName?: string | number | null,
+      productId?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      catalogId?: string | number | null
+    }[] | null,
+    carouselTags?: Record<string, {
+      username?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      deleted?: boolean | number | string | null
+    }[]> | null,
+    carouselProductTags?: Record<string, {
+      productName?: string | number | null,
+      productId?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      catalogId?: string | number | null
+    }[]> | null,
+    type?: string | number | null,
+    showReelOnFeed?: boolean | number | string | null,
+    isAiGenerated?: boolean | number | string | null,
+    isPaidPartnership?: boolean | number | string | null,
+    paidPartnershipBrands?: (string | number)[] | null,
+    boost?: number | string | null,
+    boostPayer?: string | number | null,
+    boostBeneficiary?: string | number | null,
+    audioName?: string | number | null,
+    audioConfiguration?: {
+      audioId?: string | number | null,
+      audioType?: string | number | null,
+      title?: string | number | null,
+      displayArtist?: string | number | null,
+      igUsername?: string | number | null,
+      coverArtworkUrl?: string | number | null,
+      durationMs?: number | string | null,
+      audioVolume?: number | string | null,
+      videoVolume?: number | string | null
+    } | null,
+    collaborators?: {
+      username?: string | number | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    shareTrialAutomatically?: boolean | number | string | null
+  } | null,
+  pinterestData?: {
+    boardId?: string | number | null,
+    pinTitle?: string | number | null,
+    pinLink?: string | number | null,
+    pinNewFormat?: boolean | number | string | null,
+    isAiGenerated?: boolean | number | string | null,
+    isAiGeneratedPerson?: boolean | number | string | null
+  } | null,
+  youtubeData?: {
+    title?: string | number | null,
+    type?: string | number | null,
+    privacy?: string | number | null,
+    tags?: (string | number)[] | null,
+    category?: string | number | null,
+    playlistId?: string | number | null,
+    madeForKids?: boolean | number | string | null,
+    isAiGeneratedContent?: boolean | number | string | null,
+    notifySubscribers?: boolean | number | string | null
+  } | null,
+  tiktokData?: {
+    disableComment?: boolean | number | string | null,
+    disableDuet?: boolean | number | string | null,
+    disableStitch?: boolean | number | string | null,
+    privacyOption?: string | number | null,
+    commercialContentThirdParty?: boolean | number | string | null,
+    commercialContentOwnBrand?: boolean | number | string | null,
+    title?: string | number | null,
+    autoAddMusic?: boolean | number | string | null,
+    photoCoverIndex?: number | string | null,
+    music?: {
+      musicId?: string | number | null,
+      title?: string | number | null,
+      author?: string | number | null,
+      previewUrl?: string | number | null,
+      thumbnailUrl?: string | number | null,
+      soundVolume?: number | string | null,
+      originalVolume?: number | string | null,
+      startMillis?: number | string | null,
+      endMillis?: number | string | null
+    } | null,
+    articleLink?: {
+      url?: string | number | null,
+      title?: string | number | null
+    } | null,
+    isAigc?: boolean | number | string | null
+  } | null,
+  linkedinData?: {
+    documentTitle?: string | number | null,
+    publishImagesAsPDF?: boolean | number | string | null,
+    previewIncluded?: boolean | number | string | null,
+    type?: string | number | null,
+    poll?: {
+      question?: string | number | null,
+      options?: {
+        text?: string | number | null
+      }[] | null,
+      settings?: {
+        duration?: string | number | null
+      } | null
+    } | null
+  } | null,
+  autolistData?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  brandName?: string | number | null,
+  targetBrandId?: string | number | null,
+  gmbData?: {
+    type?: string | number | null
+  } | null,
+  descendants?: JsonValue[] | null,
+  notes?: {
+    id?: string | number | null,
+    postId?: string | number | null,
+    userId?: string | number | null,
+    agencyId?: string | number | null,
+    userName?: string | number | null,
+    created?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    content?: string | number | null,
+    updatedDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    updated?: boolean | number | string | null,
+    deletedDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    deleted?: boolean | number | string | null,
+    profilePicture?: string | number | null,
+    mentions?: {
+      userId?: string | number | null,
+      agencyId?: string | number | null,
+      agencyUserId?: string | number | null,
+      name?: string | number | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    mentionId?: string | number | null
+  }[] | null,
+  hasNotReadNotes?: boolean | number | string | null,
+  uuid?: string | number | null,
+  copiedFrom?: string | number | null,
+  creatorUserMail?: string | number | null,
+  creatorUserId?: string | number | null,
+  creatorAgencyUserMail?: string | number | null,
+  creatorAgencyId?: string | number | null,
+  creatorAgencyUserId?: string | number | null,
+  postApprovalData?: {
+    approvalStatus?: string | number | null,
+    approvalCriteria?: string | number | null,
+    approvalEvents?: {
+      postUuid?: string | number | null,
+      postId?: string | number | null,
+      reviewerId?: string | number | null,
+      reviewerAgencyId?: string | number | null,
+      reviewerAgencyUserId?: string | number | null,
+      reviewerMail?: string | number | null,
+      reviewerPortalPublicId?: string | number | null,
+      status?: string | number | null,
+      updatedDate?: {
+        dateTime?: string | number | null,
+        timezone?: string | number | null
+      } | null,
+      deletedDate?: {
+        dateTime?: string | number | null,
+        timezone?: string | number | null
+      } | null,
+      deleted?: boolean | number | string | null,
+      label?: string | number | null,
+      reviewerName?: string | number | null
+    }[] | null,
+    sendMailToReviewers?: boolean | number | string | null,
+    saveData?: boolean | number | string | null,
+    anonymousReviewerLanguage?: string | number | null
+  } | null,
+  threadsData?: {
+    allowedCountryCodes?: (string | number)[] | null,
+    isSpoiler?: boolean | number | string | null,
+    replyControl?: string | number | null,
+    type?: string | number | null,
+    shareAsInstagramStory?: boolean | number | string | null,
+    instagramStoryTheme?: string | number | null,
+    isAiGenerated?: boolean | number | string | null
+  } | null,
+  blueskyData?: {
+    postLanguages?: (string | number)[] | null
+  } | null,
+  libraryPostId?: string | number | null,
+  performanceDashboardIds?: (string | number)[] | null,
+  brandTags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null,
+  brandTagIds?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeleted
+
+`posts.listDeleted`
+
+List posts that were deleted from the planner.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.posts.listDeleted({ blogId: 123456, orderBy: 'publishDate', orderDirection: 'DESC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `page` | `number` | No | Page. Default value 0 |
+| `pageSize` | `number` | No | Number of results per page |
+| `orderBy` | `string` | Yes | Order by field. Available values: publishDate and deletionDate |
+| `orderDirection` | `string` | Yes | Order direction |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  elements?: {
+    postUuid?: string | number | null,
+    postId?: string | number | null,
+    content?: string | number | null,
+    networks?: {
+      network?: string | number | null,
+      id?: string | number | null,
+      status?: string | number | null,
+      publicUrl?: string | number | null,
+      detailedStatus?: string | number | null
+    }[] | null,
+    creationDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    publicationDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    createdByUserName?: string | number | null,
+    createdByUserId?: string | number | null,
+    deletedByUserName?: string | number | null,
+    deletedByUserId?: string | number | null,
+    deletionDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    media?: {
+      url?: string | number | null,
+      altText?: string | number | null
+    }[] | null,
+    draft?: boolean | number | string | null
+  }[] | null,
+  pageNumber?: number | string | null,
+  pageSize?: number | string | null,
+  totalElements?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`posts.listEvents`
+
+List what happened to a post: who made, changed or approved it and when it went out.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.posts.listEvents({ uuid: 'example', blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | The uuid of the post, from posts.list. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  postUuid?: string | number | null,
+  userId?: string | number | null,
+  agencyId?: string | number | null,
+  userName?: string | number | null,
+  type?: string | number | null,
+  version?: number | string | null,
+  date?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  metadata?: Record<string, JsonValue> | null,
+  profilePicture?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMentionable
+
+`posts.listMentionable`
+
+List the people who can be named in a note.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.posts.listMentionable({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  mentionId?: string | number | null,
+  userId?: string | number | null,
+  agencyId?: string | number | null,
+  agencyUserId?: string | number | null,
+  label?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  profilePicture?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNotes
+
+`posts.listNotes`
+
+List the internal notes on a planned post.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.posts.listNotes({ postId: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string \| number` | Yes | Id of the post, from posts.list. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  postId?: string | number | null,
+  userId?: string | number | null,
+  agencyId?: string | number | null,
+  userName?: string | number | null,
+  created?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  content?: string | number | null,
+  updatedDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updated?: boolean | number | string | null,
+  deletedDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  deleted?: boolean | number | string | null,
+  profilePicture?: string | number | null,
+  mentions?: {
+    userId?: string | number | null,
+    agencyId?: string | number | null,
+    agencyUserId?: string | number | null,
+    name?: string | number | null,
+    deleted?: boolean | number | string | null
+  }[] | null,
+  mentionId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTags
+
+`posts.removeTags`
+
+Take brand tags off planned posts.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.posts.removeTags({
+	blogId: 123456,
+	postIds: [25],
+	brandTagIds: [12],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `postIds` | `(string \| number)[]` | Yes | Planner posts to modify, as the planner listing returns them; a repeated id counts once. |
+| `brandTagIds` | `(string \| number)[]` | Yes | Live tags of the brand to remove from every post, keeping the rest. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  succeeded?: {
+    postId?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      color?: string | number | null,
+      createdAt?: string | number | null,
+      usage?: {
+        total?: number | string | null,
+        analytics?: number | string | null,
+        competitors?: number | string | null,
+        planner?: number | string | null,
+        library?: number | string | null,
+        dashboards?: number | string | null
+      } | null,
+      createdBy?: string | number | null
+    }[] | null
+  }[] | null,
+  failures?: {
+    postId?: string | number | null,
+    reason?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      color?: string | number | null,
+      createdAt?: string | number | null,
+      usage?: {
+        total?: number | string | null,
+        analytics?: number | string | null,
+        competitors?: number | string | null,
+        planner?: number | string | null,
+        library?: number | string | null,
+        dashboards?: number | string | null
+      } | null,
+      createdBy?: string | number | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reschedule
+
+`posts.reschedule`
+
+Move a planned post, and the thread below it, to another time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.posts.reschedule({
+	id: 25,
+	blogId: 123456,
+	publicationDate: { dateTime: '2027-01-15T10:00:00', timezone: 'Europe/Madrid' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | id of the post to update |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `publicationDate` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="publicationDate full type">
+
+```text
+{
+  dateTime: string,
+  timezone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`posts.restore`
+
+Bring a deleted post back to the planner. When its date is still to come, it is published then.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.posts.restore({ id: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | id of the deleted scheduled post. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedule
+
+`posts.schedule`
+
+Plan a post for one or more networks. With autoPublish true it goes public at publicationDate; without it the user gets a reminder to publish by hand.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.posts.schedule({
+	blogId: 123456,
+	publicationDate: { dateTime: '2027-01-15T10:00:00', timezone: 'Europe/Madrid' },
+	text: 'Our new opening hours',
+	providers: [{ network: 'facebook' }, { network: 'linkedin' }],
+	media: ['https://example.org/photo.jpg'],
+	firstCommentText: 'See you soon',
+	autoPublish: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `publicationDate` | `object` | Yes | When to publish: local time with its time zone. |
+| `text` | `string` | Yes | — |
+| `firstCommentText` | `string` | No | — |
+| `providers` | `object[]` | Yes | Networks to publish on, such as [&#123;"network": "facebook"&#125;]. Networks: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, gmb, threads, bluesky, twitch. |
+| `media` | `string[]` | No | Public links to pictures or videos. media.normalizeUrl gives a lasting link. |
+| `autoPublish` | `boolean` | No | true publishes the post by itself at publicationDate. false sends a reminder to publish it by hand. |
+| `saveExternalMediaFiles` | `boolean` | No | — |
+| `mediaAltText` | `string[]` | No | — |
+| `shortener` | `boolean` | No | — |
+| `location` | `object` | No | — |
+| `videoCoverMilliseconds` | `number` | No | — |
+| `videoThumbnailUrl` | `string` | No | — |
+| `parentId` | `string \| number` | No | — |
+| `twitterData` | `object` | No | — |
+| `facebookData` | `object` | No | — |
+| `smartLinkData` | `object` | No | — |
+| `instagramData` | `object` | No | — |
+| `pinterestData` | `object` | No | Pinterest-specific options of a scheduled post. |
+| `youtubeData` | `object` | No | — |
+| `tiktokData` | `object` | No | — |
+| `linkedinData` | `object` | No | — |
+| `gmbData` | `object` | No | — |
+| `descendants` | `object[]` | No | The next posts of the thread, each with the same fields as this one. |
+| `postApprovalData` | `object` | No | — |
+| `threadsData` | `object` | No | Threads-specific settings of a scheduled post |
+| `blueskyData` | `object` | No | — |
+| `libraryPostId` | `string \| number` | No | — |
+| `performanceDashboardIds` | `(string \| number)[]` | No | — |
+| `brandTagIds` | `(string \| number)[]` | No | Ids of the brand tags to apply: absent keeps the current ones, empty removes them all, a list replaces them. Ids that are not live tags of the brand are ignored; at most 20. |
+
+<AccordionGroup>
+<Accordion title="publicationDate full type">
+
+```text
+{
+  dateTime: string,
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="providers full type">
+
+```text
+{
+  network?: string,
+  id?: string | number,
+  publicUrl?: string,
+  detailedStatus?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  name?: string,
+  link?: string,
+  id?: string | number,
+  location?: {
+    city?: string,
+    country?: string,
+    state?: string,
+    street?: string,
+    zip?: string,
+    latitude?: number,
+    longitude?: number
+  },
+  deleted?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="twitterData full type">
+
+```text
+{
+  tags?: {
+    username?: string,
+    x?: number,
+    y?: number,
+    deleted?: boolean
+  }[],
+  replySettings?: string,
+  type?: string,
+  poll?: {
+    options?: {
+      text?: string
+    }[],
+    settings?: {
+      durationMinutes?: number
+    }
+  },
+  isPollChild?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="facebookData full type">
+
+```text
+{
+  boost?: number,
+  boostPayer?: string,
+  boostBeneficiary?: string,
+  type?: string,
+  title?: string
+}
+```
+</Accordion>
+
+<Accordion title="smartLinkData full type">
+
+```text
+{
+  targetUrl?: string,
+  ids?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="instagramData full type">
+
+```text
+{
+  autoPublish?: boolean,
+  tags?: {
+    username?: string,
+    x?: number,
+    y?: number,
+    deleted?: boolean
+  }[],
+  productTags?: {
+    productName?: string,
+    productId?: string | number,
+    x?: number,
+    y?: number,
+    catalogId?: string | number
+  }[],
+  carouselTags?: Record<string, {
+    username?: string,
+    x?: number,
+    y?: number,
+    deleted?: boolean
+  }[]>,
+  carouselProductTags?: Record<string, {
+    productName?: string,
+    productId?: string | number,
+    x?: number,
+    y?: number,
+    catalogId?: string | number
+  }[]>,
+  type?: string,
+  showReelOnFeed?: boolean,
+  isAiGenerated?: boolean,
+  isPaidPartnership?: boolean,
+  paidPartnershipBrands?: string[],
+  boost?: number,
+  boostPayer?: string,
+  boostBeneficiary?: string,
+  audioName?: string,
+  audioConfiguration?: {
+    audioId: string | number,
+    audioType?: music | original_sound,
+    title?: string,
+    displayArtist?: string,
+    igUsername?: string,
+    coverArtworkUrl?: string,
+    durationMs?: number,
+    audioVolume?: number,
+    videoVolume?: number
+  },
+  collaborators?: {
+    username?: string,
+    deleted?: boolean
+  }[],
+  shareTrialAutomatically?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="pinterestData full type">
+
+```text
+{
+  boardId?: string | number,
+  pinTitle?: string,
+  pinLink?: string,
+  pinNewFormat?: boolean,
+  isAiGenerated?: boolean,
+  isAiGeneratedPerson?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="youtubeData full type">
+
+```text
+{
+  title?: string,
+  type?: string,
+  privacy?: string,
+  tags?: string[],
+  category?: string,
+  playlistId?: string | number,
+  madeForKids?: boolean,
+  isAiGeneratedContent?: boolean,
+  notifySubscribers?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="tiktokData full type">
+
+```text
+{
+  disableComment?: boolean,
+  disableDuet?: boolean,
+  disableStitch?: boolean,
+  privacyOption?: string,
+  commercialContentThirdParty?: boolean,
+  commercialContentOwnBrand?: boolean,
+  title?: string,
+  autoAddMusic?: boolean,
+  photoCoverIndex?: number,
+  music?: {
+    musicId: string | number,
+    title: string,
+    author: string,
+    previewUrl: string,
+    thumbnailUrl: string,
+    soundVolume?: number,
+    originalVolume?: number,
+    startMillis?: number,
+    endMillis?: number
+  },
+  articleLink?: {
+    url: string,
+    title?: string
+  },
+  isAigc?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="linkedinData full type">
+
+```text
+{
+  documentTitle?: string,
+  publishImagesAsPDF?: boolean,
+  previewIncluded?: boolean,
+  type?: string,
+  poll?: {
+    question?: string,
+    options?: {
+      text?: string
+    }[],
+    settings?: {
+      duration?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="gmbData full type">
+
+```text
+{
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="descendants full type">
+
+```text
+{
+  id?: string | number,
+  publicationDate: {
+    dateTime: string,
+    timezone?: string
+  },
+  creationDate?: {
+    dateTime: string,
+    timezone?: string
+  },
+  text: string,
+  firstCommentText?: string,
+  providers: {
+    network?: string,
+    id?: string | number,
+    publicUrl?: string,
+    detailedStatus?: string
+  }[],
+  media?: string[],
+  autoPublish?: boolean,
+  saveExternalMediaFiles?: boolean,
+  mediaAltText?: string[],
+  shortener?: boolean,
+  draft?: boolean,
+  location?: {
+    name?: string,
+    link?: string,
+    id?: string | number,
+    location?: {
+      city?: string,
+      country?: string,
+      state?: string,
+      street?: string,
+      zip?: string,
+      latitude?: number,
+      longitude?: number
+    },
+    deleted?: boolean
+  },
+  videoCoverMilliseconds?: number,
+  videoThumbnailUrl?: string,
+  parentId?: string | number,
+  twitterData?: {
+    tags?: {
+      username?: string,
+      x?: number,
+      y?: number,
+      deleted?: boolean
+    }[],
+    replySettings?: string,
+    type?: string,
+    poll?: {
+      options?: {
+        text?: string
+      }[],
+      settings?: {
+        durationMinutes?: number
+      }
+    },
+    isPollChild?: boolean
+  },
+  facebookData?: {
+    boost?: number,
+    boostPayer?: string,
+    boostBeneficiary?: string,
+    type?: string,
+    title?: string
+  },
+  smartLinkData?: {
+    targetUrl?: string,
+    ids?: (string | number)[]
+  },
+  instagramData?: {
+    autoPublish?: boolean,
+    tags?: {
+      username?: string,
+      x?: number,
+      y?: number,
+      deleted?: boolean
+    }[],
+    productTags?: {
+      productName?: string,
+      productId?: string | number,
+      x?: number,
+      y?: number,
+      catalogId?: string | number
+    }[],
+    carouselTags?: Record<string, {
+      username?: string,
+      x?: number,
+      y?: number,
+      deleted?: boolean
+    }[]>,
+    carouselProductTags?: Record<string, {
+      productName?: string,
+      productId?: string | number,
+      x?: number,
+      y?: number,
+      catalogId?: string | number
+    }[]>,
+    type?: string,
+    showReelOnFeed?: boolean,
+    isAiGenerated?: boolean,
+    isPaidPartnership?: boolean,
+    paidPartnershipBrands?: string[],
+    boost?: number,
+    boostPayer?: string,
+    boostBeneficiary?: string,
+    audioName?: string,
+    audioConfiguration?: {
+      audioId: string | number,
+      audioType?: music | original_sound,
+      title?: string,
+      displayArtist?: string,
+      igUsername?: string,
+      coverArtworkUrl?: string,
+      durationMs?: number,
+      audioVolume?: number,
+      videoVolume?: number
+    },
+    collaborators?: {
+      username?: string,
+      deleted?: boolean
+    }[],
+    shareTrialAutomatically?: boolean
+  },
+  pinterestData?: {
+    boardId?: string | number,
+    pinTitle?: string,
+    pinLink?: string,
+    pinNewFormat?: boolean,
+    isAiGenerated?: boolean,
+    isAiGeneratedPerson?: boolean
+  },
+  youtubeData?: {
+    title?: string,
+    type?: string,
+    privacy?: string,
+    tags?: string[],
+    category?: string,
+    playlistId?: string | number,
+    madeForKids?: boolean,
+    isAiGeneratedContent?: boolean,
+    notifySubscribers?: boolean
+  },
+  tiktokData?: {
+    disableComment?: boolean,
+    disableDuet?: boolean,
+    disableStitch?: boolean,
+    privacyOption?: string,
+    commercialContentThirdParty?: boolean,
+    commercialContentOwnBrand?: boolean,
+    title?: string,
+    autoAddMusic?: boolean,
+    photoCoverIndex?: number,
+    music?: {
+      musicId: string | number,
+      title: string,
+      author: string,
+      previewUrl: string,
+      thumbnailUrl: string,
+      soundVolume?: number,
+      originalVolume?: number,
+      startMillis?: number,
+      endMillis?: number
+    },
+    articleLink?: {
+      url: string,
+      title?: string
+    },
+    isAigc?: boolean
+  },
+  linkedinData?: {
+    documentTitle?: string,
+    publishImagesAsPDF?: boolean,
+    previewIncluded?: boolean,
+    type?: string,
+    poll?: {
+      question?: string,
+      options?: {
+        text?: string
+      }[],
+      settings?: {
+        duration?: string
+      }
+    }
+  },
+  autolistData?: {
+    id?: string | number,
+    name?: string
+  },
+  brandName?: string,
+  targetBrandId?: string | number,
+  gmbData?: {
+    type?: string
+  },
+  descendants?: JsonValue[],
+  notes?: {
+    id: string | number,
+    postId: string | number,
+    userId?: string | number,
+    agencyId?: string | number,
+    userName: string,
+    created: {
+      dateTime: string,
+      timezone?: string
+    },
+    content: string,
+    updatedDate?: {
+      dateTime: string,
+      timezone?: string
+    },
+    updated?: boolean,
+    deletedDate?: {
+      dateTime: string,
+      timezone?: string
+    },
+    deleted?: boolean,
+    profilePicture?: string,
+    mentions?: {
+      userId?: string | number,
+      agencyId?: string | number,
+      agencyUserId?: string | number,
+      name?: string,
+      deleted?: boolean
+    }[],
+    mentionId?: string | number
+  }[],
+  hasNotReadNotes?: boolean,
+  uuid?: string,
+  copiedFrom?: string,
+  creatorUserMail?: string,
+  creatorUserId?: string | number,
+  creatorAgencyUserMail?: string,
+  creatorAgencyId?: string | number,
+  creatorAgencyUserId?: string | number,
+  postApprovalData?: {
+    approvalStatus?: string,
+    approvalCriteria: string,
+    approvalEvents: {
+      postUuid?: string,
+      postId?: string | number,
+      reviewerId?: string | number,
+      reviewerAgencyUserId?: string | number,
+      reviewerMail: string,
+      reviewerPortalPublicId?: string | number,
+      status?: pending | approved | rejected,
+      updatedDate?: {
+        dateTime: string,
+        timezone?: string
+      },
+      deletedDate?: {
+        dateTime: string,
+        timezone?: string
+      },
+      deleted?: boolean
+    }[],
+    sendMailToReviewers?: boolean,
+    saveData?: boolean,
+    anonymousReviewerLanguage?: string
+  },
+  threadsData?: {
+    allowedCountryCodes?: string[],
+    isSpoiler?: boolean,
+    replyControl?: string,
+    type?: string,
+    shareAsInstagramStory?: boolean,
+    instagramStoryTheme?: string,
+    isAiGenerated?: boolean
+  },
+  blueskyData?: {
+    postLanguages?: string[]
+  },
+  libraryPostId?: string | number,
+  performanceDashboardIds?: (string | number)[],
+  brandTagIds?: (string | number)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="postApprovalData full type">
+
+```text
+{
+  approvalStatus?: string,
+  approvalCriteria: string,
+  approvalEvents: {
+    postUuid?: string,
+    postId?: string | number,
+    reviewerId?: string | number,
+    reviewerAgencyUserId?: string | number,
+    reviewerMail: string,
+    reviewerPortalPublicId?: string | number,
+    status?: pending | approved | rejected,
+    updatedDate?: {
+      dateTime: string,
+      timezone?: string
+    },
+    deletedDate?: {
+      dateTime: string,
+      timezone?: string
+    },
+    deleted?: boolean
+  }[],
+  sendMailToReviewers?: boolean,
+  saveData?: boolean,
+  anonymousReviewerLanguage?: string
+}
+```
+</Accordion>
+
+<Accordion title="threadsData full type">
+
+```text
+{
+  allowedCountryCodes?: string[],
+  isSpoiler?: boolean,
+  replyControl?: string,
+  type?: string,
+  shareAsInstagramStory?: boolean,
+  instagramStoryTheme?: string,
+  isAiGenerated?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="blueskyData full type">
+
+```text
+{
+  postLanguages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  publicationDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  creationDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  text?: string | number | null,
+  firstCommentText?: string | number | null,
+  providers?: {
+    network?: string | number | null,
+    id?: string | number | null,
+    status?: string | number | null,
+    publicUrl?: string | number | null,
+    detailedStatus?: string | number | null
+  }[] | null,
+  media?: (string | number)[] | null,
+  autoPublish?: boolean | number | string | null,
+  saveExternalMediaFiles?: boolean | number | string | null,
+  mediaAltText?: (string | number)[] | null,
+  shortener?: boolean | number | string | null,
+  draft?: boolean | number | string | null,
+  location?: {
+    name?: string | number | null,
+    link?: string | number | null,
+    id?: string | number | null,
+    location?: {
+      city?: string | number | null,
+      country?: string | number | null,
+      state?: string | number | null,
+      street?: string | number | null,
+      zip?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    deleted?: boolean | number | string | null
+  } | null,
+  videoCoverMilliseconds?: number | string | null,
+  videoThumbnailUrl?: string | number | null,
+  parentId?: string | number | null,
+  twitterData?: {
+    tags?: {
+      username?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    replySettings?: string | number | null,
+    type?: string | number | null,
+    poll?: {
+      options?: {
+        text?: string | number | null
+      }[] | null,
+      settings?: {
+        durationMinutes?: number | string | null
+      } | null
+    } | null,
+    isPollChild?: boolean | number | string | null
+  } | null,
+  facebookData?: {
+    boost?: number | string | null,
+    boostPayer?: string | number | null,
+    boostBeneficiary?: string | number | null,
+    type?: string | number | null,
+    title?: string | number | null
+  } | null,
+  smartLinkData?: {
+    targetUrl?: string | number | null,
+    ids?: (string | number)[] | null
+  } | null,
+  instagramData?: {
+    autoPublish?: boolean | number | string | null,
+    tags?: {
+      username?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    productTags?: {
+      productName?: string | number | null,
+      productId?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      catalogId?: string | number | null
+    }[] | null,
+    carouselTags?: Record<string, {
+      username?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      deleted?: boolean | number | string | null
+    }[]> | null,
+    carouselProductTags?: Record<string, {
+      productName?: string | number | null,
+      productId?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      catalogId?: string | number | null
+    }[]> | null,
+    type?: string | number | null,
+    showReelOnFeed?: boolean | number | string | null,
+    isAiGenerated?: boolean | number | string | null,
+    isPaidPartnership?: boolean | number | string | null,
+    paidPartnershipBrands?: (string | number)[] | null,
+    boost?: number | string | null,
+    boostPayer?: string | number | null,
+    boostBeneficiary?: string | number | null,
+    audioName?: string | number | null,
+    audioConfiguration?: {
+      audioId?: string | number | null,
+      audioType?: string | number | null,
+      title?: string | number | null,
+      displayArtist?: string | number | null,
+      igUsername?: string | number | null,
+      coverArtworkUrl?: string | number | null,
+      durationMs?: number | string | null,
+      audioVolume?: number | string | null,
+      videoVolume?: number | string | null
+    } | null,
+    collaborators?: {
+      username?: string | number | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    shareTrialAutomatically?: boolean | number | string | null
+  } | null,
+  pinterestData?: {
+    boardId?: string | number | null,
+    pinTitle?: string | number | null,
+    pinLink?: string | number | null,
+    pinNewFormat?: boolean | number | string | null,
+    isAiGenerated?: boolean | number | string | null,
+    isAiGeneratedPerson?: boolean | number | string | null
+  } | null,
+  youtubeData?: {
+    title?: string | number | null,
+    type?: string | number | null,
+    privacy?: string | number | null,
+    tags?: (string | number)[] | null,
+    category?: string | number | null,
+    playlistId?: string | number | null,
+    madeForKids?: boolean | number | string | null,
+    isAiGeneratedContent?: boolean | number | string | null,
+    notifySubscribers?: boolean | number | string | null
+  } | null,
+  tiktokData?: {
+    disableComment?: boolean | number | string | null,
+    disableDuet?: boolean | number | string | null,
+    disableStitch?: boolean | number | string | null,
+    privacyOption?: string | number | null,
+    commercialContentThirdParty?: boolean | number | string | null,
+    commercialContentOwnBrand?: boolean | number | string | null,
+    title?: string | number | null,
+    autoAddMusic?: boolean | number | string | null,
+    photoCoverIndex?: number | string | null,
+    music?: {
+      musicId?: string | number | null,
+      title?: string | number | null,
+      author?: string | number | null,
+      previewUrl?: string | number | null,
+      thumbnailUrl?: string | number | null,
+      soundVolume?: number | string | null,
+      originalVolume?: number | string | null,
+      startMillis?: number | string | null,
+      endMillis?: number | string | null
+    } | null,
+    articleLink?: {
+      url?: string | number | null,
+      title?: string | number | null
+    } | null,
+    isAigc?: boolean | number | string | null
+  } | null,
+  linkedinData?: {
+    documentTitle?: string | number | null,
+    publishImagesAsPDF?: boolean | number | string | null,
+    previewIncluded?: boolean | number | string | null,
+    type?: string | number | null,
+    poll?: {
+      question?: string | number | null,
+      options?: {
+        text?: string | number | null
+      }[] | null,
+      settings?: {
+        duration?: string | number | null
+      } | null
+    } | null
+  } | null,
+  autolistData?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  brandName?: string | number | null,
+  targetBrandId?: string | number | null,
+  gmbData?: {
+    type?: string | number | null
+  } | null,
+  descendants?: JsonValue[] | null,
+  notes?: {
+    id?: string | number | null,
+    postId?: string | number | null,
+    userId?: string | number | null,
+    agencyId?: string | number | null,
+    userName?: string | number | null,
+    created?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    content?: string | number | null,
+    updatedDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    updated?: boolean | number | string | null,
+    deletedDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    deleted?: boolean | number | string | null,
+    profilePicture?: string | number | null,
+    mentions?: {
+      userId?: string | number | null,
+      agencyId?: string | number | null,
+      agencyUserId?: string | number | null,
+      name?: string | number | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    mentionId?: string | number | null
+  }[] | null,
+  hasNotReadNotes?: boolean | number | string | null,
+  uuid?: string | number | null,
+  copiedFrom?: string | number | null,
+  creatorUserMail?: string | number | null,
+  creatorUserId?: string | number | null,
+  creatorAgencyUserMail?: string | number | null,
+  creatorAgencyId?: string | number | null,
+  creatorAgencyUserId?: string | number | null,
+  postApprovalData?: {
+    approvalStatus?: string | number | null,
+    approvalCriteria?: string | number | null,
+    approvalEvents?: {
+      postUuid?: string | number | null,
+      postId?: string | number | null,
+      reviewerId?: string | number | null,
+      reviewerAgencyId?: string | number | null,
+      reviewerAgencyUserId?: string | number | null,
+      reviewerMail?: string | number | null,
+      reviewerPortalPublicId?: string | number | null,
+      status?: string | number | null,
+      updatedDate?: {
+        dateTime?: string | number | null,
+        timezone?: string | number | null
+      } | null,
+      deletedDate?: {
+        dateTime?: string | number | null,
+        timezone?: string | number | null
+      } | null,
+      deleted?: boolean | number | string | null,
+      label?: string | number | null,
+      reviewerName?: string | number | null
+    }[] | null,
+    sendMailToReviewers?: boolean | number | string | null,
+    saveData?: boolean | number | string | null,
+    anonymousReviewerLanguage?: string | number | null
+  } | null,
+  threadsData?: {
+    allowedCountryCodes?: (string | number)[] | null,
+    isSpoiler?: boolean | number | string | null,
+    replyControl?: string | number | null,
+    type?: string | number | null,
+    shareAsInstagramStory?: boolean | number | string | null,
+    instagramStoryTheme?: string | number | null,
+    isAiGenerated?: boolean | number | string | null
+  } | null,
+  blueskyData?: {
+    postLanguages?: (string | number)[] | null
+  } | null,
+  libraryPostId?: string | number | null,
+  performanceDashboardIds?: (string | number)[] | null,
+  brandTags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null,
+  brandTagIds?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`posts.update`
+
+Change a planned post. Give only what changes: the plugin reads the post first and sends it back with that. It counts as two API calls, and what someone else changes in between is lost. A list or network block you send replaces the old one. With draft false the post is published at its date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.posts.update({ id: 'abc123', blogId: 123456, text: 'Our opening hours in May' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `publicationDate` | `object` | No | When to publish: local time with its time zone. |
+| `text` | `string` | No | — |
+| `firstCommentText` | `string` | No | — |
+| `providers` | `object[]` | No | Networks to publish on, such as [&#123;"network": "facebook"&#125;]. Networks: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, gmb, threads, bluesky, twitch. |
+| `media` | `string[]` | No | Public links to pictures or videos. media.normalizeUrl gives a lasting link. |
+| `autoPublish` | `boolean` | No | true publishes the post by itself at publicationDate. false sends a reminder to publish it by hand. |
+| `saveExternalMediaFiles` | `boolean` | No | — |
+| `mediaAltText` | `string[]` | No | — |
+| `shortener` | `boolean` | No | — |
+| `draft` | `boolean` | No | — |
+| `location` | `object` | No | — |
+| `videoCoverMilliseconds` | `number` | No | — |
+| `videoThumbnailUrl` | `string` | No | — |
+| `parentId` | `string \| number` | No | — |
+| `twitterData` | `object` | No | — |
+| `facebookData` | `object` | No | — |
+| `smartLinkData` | `object` | No | — |
+| `instagramData` | `object` | No | — |
+| `pinterestData` | `object` | No | Pinterest-specific options of a scheduled post. |
+| `youtubeData` | `object` | No | — |
+| `tiktokData` | `object` | No | — |
+| `linkedinData` | `object` | No | — |
+| `gmbData` | `object` | No | — |
+| `descendants` | `object[]` | No | The next posts of the thread, each with the same fields as this one. |
+| `postApprovalData` | `object` | No | — |
+| `threadsData` | `object` | No | Threads-specific settings of a scheduled post |
+| `blueskyData` | `object` | No | — |
+| `libraryPostId` | `string \| number` | No | — |
+| `performanceDashboardIds` | `(string \| number)[]` | No | — |
+| `brandTagIds` | `(string \| number)[]` | No | Ids of the brand tags to apply: absent keeps the current ones, empty removes them all, a list replaces them. Ids that are not live tags of the brand are ignored; at most 20. |
+
+<AccordionGroup>
+<Accordion title="publicationDate full type">
+
+```text
+{
+  dateTime: string,
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="providers full type">
+
+```text
+{
+  network?: string,
+  id?: string | number,
+  publicUrl?: string,
+  detailedStatus?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  name?: string,
+  link?: string,
+  id?: string | number,
+  location?: {
+    city?: string,
+    country?: string,
+    state?: string,
+    street?: string,
+    zip?: string,
+    latitude?: number,
+    longitude?: number
+  },
+  deleted?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="twitterData full type">
+
+```text
+{
+  tags?: {
+    username?: string,
+    x?: number,
+    y?: number,
+    deleted?: boolean
+  }[],
+  replySettings?: string,
+  type?: string,
+  poll?: {
+    options?: {
+      text?: string
+    }[],
+    settings?: {
+      durationMinutes?: number
+    }
+  },
+  isPollChild?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="facebookData full type">
+
+```text
+{
+  boost?: number,
+  boostPayer?: string,
+  boostBeneficiary?: string,
+  type?: string,
+  title?: string
+}
+```
+</Accordion>
+
+<Accordion title="smartLinkData full type">
+
+```text
+{
+  targetUrl?: string,
+  ids?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="instagramData full type">
+
+```text
+{
+  autoPublish?: boolean,
+  tags?: {
+    username?: string,
+    x?: number,
+    y?: number,
+    deleted?: boolean
+  }[],
+  productTags?: {
+    productName?: string,
+    productId?: string | number,
+    x?: number,
+    y?: number,
+    catalogId?: string | number
+  }[],
+  carouselTags?: Record<string, {
+    username?: string,
+    x?: number,
+    y?: number,
+    deleted?: boolean
+  }[]>,
+  carouselProductTags?: Record<string, {
+    productName?: string,
+    productId?: string | number,
+    x?: number,
+    y?: number,
+    catalogId?: string | number
+  }[]>,
+  type?: string,
+  showReelOnFeed?: boolean,
+  isAiGenerated?: boolean,
+  isPaidPartnership?: boolean,
+  paidPartnershipBrands?: string[],
+  boost?: number,
+  boostPayer?: string,
+  boostBeneficiary?: string,
+  audioName?: string,
+  audioConfiguration?: {
+    audioId: string | number,
+    audioType?: music | original_sound,
+    title?: string,
+    displayArtist?: string,
+    igUsername?: string,
+    coverArtworkUrl?: string,
+    durationMs?: number,
+    audioVolume?: number,
+    videoVolume?: number
+  },
+  collaborators?: {
+    username?: string,
+    deleted?: boolean
+  }[],
+  shareTrialAutomatically?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="pinterestData full type">
+
+```text
+{
+  boardId?: string | number,
+  pinTitle?: string,
+  pinLink?: string,
+  pinNewFormat?: boolean,
+  isAiGenerated?: boolean,
+  isAiGeneratedPerson?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="youtubeData full type">
+
+```text
+{
+  title?: string,
+  type?: string,
+  privacy?: string,
+  tags?: string[],
+  category?: string,
+  playlistId?: string | number,
+  madeForKids?: boolean,
+  isAiGeneratedContent?: boolean,
+  notifySubscribers?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="tiktokData full type">
+
+```text
+{
+  disableComment?: boolean,
+  disableDuet?: boolean,
+  disableStitch?: boolean,
+  privacyOption?: string,
+  commercialContentThirdParty?: boolean,
+  commercialContentOwnBrand?: boolean,
+  title?: string,
+  autoAddMusic?: boolean,
+  photoCoverIndex?: number,
+  music?: {
+    musicId: string | number,
+    title: string,
+    author: string,
+    previewUrl: string,
+    thumbnailUrl: string,
+    soundVolume?: number,
+    originalVolume?: number,
+    startMillis?: number,
+    endMillis?: number
+  },
+  articleLink?: {
+    url: string,
+    title?: string
+  },
+  isAigc?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="linkedinData full type">
+
+```text
+{
+  documentTitle?: string,
+  publishImagesAsPDF?: boolean,
+  previewIncluded?: boolean,
+  type?: string,
+  poll?: {
+    question?: string,
+    options?: {
+      text?: string
+    }[],
+    settings?: {
+      duration?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="gmbData full type">
+
+```text
+{
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="descendants full type">
+
+```text
+{
+  id?: string | number,
+  publicationDate: {
+    dateTime: string,
+    timezone?: string
+  },
+  creationDate?: {
+    dateTime: string,
+    timezone?: string
+  },
+  text: string,
+  firstCommentText?: string,
+  providers: {
+    network?: string,
+    id?: string | number,
+    publicUrl?: string,
+    detailedStatus?: string
+  }[],
+  media?: string[],
+  autoPublish?: boolean,
+  saveExternalMediaFiles?: boolean,
+  mediaAltText?: string[],
+  shortener?: boolean,
+  draft?: boolean,
+  location?: {
+    name?: string,
+    link?: string,
+    id?: string | number,
+    location?: {
+      city?: string,
+      country?: string,
+      state?: string,
+      street?: string,
+      zip?: string,
+      latitude?: number,
+      longitude?: number
+    },
+    deleted?: boolean
+  },
+  videoCoverMilliseconds?: number,
+  videoThumbnailUrl?: string,
+  parentId?: string | number,
+  twitterData?: {
+    tags?: {
+      username?: string,
+      x?: number,
+      y?: number,
+      deleted?: boolean
+    }[],
+    replySettings?: string,
+    type?: string,
+    poll?: {
+      options?: {
+        text?: string
+      }[],
+      settings?: {
+        durationMinutes?: number
+      }
+    },
+    isPollChild?: boolean
+  },
+  facebookData?: {
+    boost?: number,
+    boostPayer?: string,
+    boostBeneficiary?: string,
+    type?: string,
+    title?: string
+  },
+  smartLinkData?: {
+    targetUrl?: string,
+    ids?: (string | number)[]
+  },
+  instagramData?: {
+    autoPublish?: boolean,
+    tags?: {
+      username?: string,
+      x?: number,
+      y?: number,
+      deleted?: boolean
+    }[],
+    productTags?: {
+      productName?: string,
+      productId?: string | number,
+      x?: number,
+      y?: number,
+      catalogId?: string | number
+    }[],
+    carouselTags?: Record<string, {
+      username?: string,
+      x?: number,
+      y?: number,
+      deleted?: boolean
+    }[]>,
+    carouselProductTags?: Record<string, {
+      productName?: string,
+      productId?: string | number,
+      x?: number,
+      y?: number,
+      catalogId?: string | number
+    }[]>,
+    type?: string,
+    showReelOnFeed?: boolean,
+    isAiGenerated?: boolean,
+    isPaidPartnership?: boolean,
+    paidPartnershipBrands?: string[],
+    boost?: number,
+    boostPayer?: string,
+    boostBeneficiary?: string,
+    audioName?: string,
+    audioConfiguration?: {
+      audioId: string | number,
+      audioType?: music | original_sound,
+      title?: string,
+      displayArtist?: string,
+      igUsername?: string,
+      coverArtworkUrl?: string,
+      durationMs?: number,
+      audioVolume?: number,
+      videoVolume?: number
+    },
+    collaborators?: {
+      username?: string,
+      deleted?: boolean
+    }[],
+    shareTrialAutomatically?: boolean
+  },
+  pinterestData?: {
+    boardId?: string | number,
+    pinTitle?: string,
+    pinLink?: string,
+    pinNewFormat?: boolean,
+    isAiGenerated?: boolean,
+    isAiGeneratedPerson?: boolean
+  },
+  youtubeData?: {
+    title?: string,
+    type?: string,
+    privacy?: string,
+    tags?: string[],
+    category?: string,
+    playlistId?: string | number,
+    madeForKids?: boolean,
+    isAiGeneratedContent?: boolean,
+    notifySubscribers?: boolean
+  },
+  tiktokData?: {
+    disableComment?: boolean,
+    disableDuet?: boolean,
+    disableStitch?: boolean,
+    privacyOption?: string,
+    commercialContentThirdParty?: boolean,
+    commercialContentOwnBrand?: boolean,
+    title?: string,
+    autoAddMusic?: boolean,
+    photoCoverIndex?: number,
+    music?: {
+      musicId: string | number,
+      title: string,
+      author: string,
+      previewUrl: string,
+      thumbnailUrl: string,
+      soundVolume?: number,
+      originalVolume?: number,
+      startMillis?: number,
+      endMillis?: number
+    },
+    articleLink?: {
+      url: string,
+      title?: string
+    },
+    isAigc?: boolean
+  },
+  linkedinData?: {
+    documentTitle?: string,
+    publishImagesAsPDF?: boolean,
+    previewIncluded?: boolean,
+    type?: string,
+    poll?: {
+      question?: string,
+      options?: {
+        text?: string
+      }[],
+      settings?: {
+        duration?: string
+      }
+    }
+  },
+  autolistData?: {
+    id?: string | number,
+    name?: string
+  },
+  brandName?: string,
+  targetBrandId?: string | number,
+  gmbData?: {
+    type?: string
+  },
+  descendants?: JsonValue[],
+  notes?: {
+    id: string | number,
+    postId: string | number,
+    userId?: string | number,
+    agencyId?: string | number,
+    userName: string,
+    created: {
+      dateTime: string,
+      timezone?: string
+    },
+    content: string,
+    updatedDate?: {
+      dateTime: string,
+      timezone?: string
+    },
+    updated?: boolean,
+    deletedDate?: {
+      dateTime: string,
+      timezone?: string
+    },
+    deleted?: boolean,
+    profilePicture?: string,
+    mentions?: {
+      userId?: string | number,
+      agencyId?: string | number,
+      agencyUserId?: string | number,
+      name?: string,
+      deleted?: boolean
+    }[],
+    mentionId?: string | number
+  }[],
+  hasNotReadNotes?: boolean,
+  uuid?: string,
+  copiedFrom?: string,
+  creatorUserMail?: string,
+  creatorUserId?: string | number,
+  creatorAgencyUserMail?: string,
+  creatorAgencyId?: string | number,
+  creatorAgencyUserId?: string | number,
+  postApprovalData?: {
+    approvalStatus?: string,
+    approvalCriteria: string,
+    approvalEvents: {
+      postUuid?: string,
+      postId?: string | number,
+      reviewerId?: string | number,
+      reviewerAgencyUserId?: string | number,
+      reviewerMail: string,
+      reviewerPortalPublicId?: string | number,
+      status?: pending | approved | rejected,
+      updatedDate?: {
+        dateTime: string,
+        timezone?: string
+      },
+      deletedDate?: {
+        dateTime: string,
+        timezone?: string
+      },
+      deleted?: boolean
+    }[],
+    sendMailToReviewers?: boolean,
+    saveData?: boolean,
+    anonymousReviewerLanguage?: string
+  },
+  threadsData?: {
+    allowedCountryCodes?: string[],
+    isSpoiler?: boolean,
+    replyControl?: string,
+    type?: string,
+    shareAsInstagramStory?: boolean,
+    instagramStoryTheme?: string,
+    isAiGenerated?: boolean
+  },
+  blueskyData?: {
+    postLanguages?: string[]
+  },
+  libraryPostId?: string | number,
+  performanceDashboardIds?: (string | number)[],
+  brandTagIds?: (string | number)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="postApprovalData full type">
+
+```text
+{
+  approvalStatus?: string,
+  approvalCriteria: string,
+  approvalEvents: {
+    postUuid?: string,
+    postId?: string | number,
+    reviewerId?: string | number,
+    reviewerAgencyUserId?: string | number,
+    reviewerMail: string,
+    reviewerPortalPublicId?: string | number,
+    status?: pending | approved | rejected,
+    updatedDate?: {
+      dateTime: string,
+      timezone?: string
+    },
+    deletedDate?: {
+      dateTime: string,
+      timezone?: string
+    },
+    deleted?: boolean
+  }[],
+  sendMailToReviewers?: boolean,
+  saveData?: boolean,
+  anonymousReviewerLanguage?: string
+}
+```
+</Accordion>
+
+<Accordion title="threadsData full type">
+
+```text
+{
+  allowedCountryCodes?: string[],
+  isSpoiler?: boolean,
+  replyControl?: string,
+  type?: string,
+  shareAsInstagramStory?: boolean,
+  instagramStoryTheme?: string,
+  isAiGenerated?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="blueskyData full type">
+
+```text
+{
+  postLanguages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  publicationDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  creationDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  text?: string | number | null,
+  firstCommentText?: string | number | null,
+  providers?: {
+    network?: string | number | null,
+    id?: string | number | null,
+    status?: string | number | null,
+    publicUrl?: string | number | null,
+    detailedStatus?: string | number | null
+  }[] | null,
+  media?: (string | number)[] | null,
+  autoPublish?: boolean | number | string | null,
+  saveExternalMediaFiles?: boolean | number | string | null,
+  mediaAltText?: (string | number)[] | null,
+  shortener?: boolean | number | string | null,
+  draft?: boolean | number | string | null,
+  location?: {
+    name?: string | number | null,
+    link?: string | number | null,
+    id?: string | number | null,
+    location?: {
+      city?: string | number | null,
+      country?: string | number | null,
+      state?: string | number | null,
+      street?: string | number | null,
+      zip?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    deleted?: boolean | number | string | null
+  } | null,
+  videoCoverMilliseconds?: number | string | null,
+  videoThumbnailUrl?: string | number | null,
+  parentId?: string | number | null,
+  twitterData?: {
+    tags?: {
+      username?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    replySettings?: string | number | null,
+    type?: string | number | null,
+    poll?: {
+      options?: {
+        text?: string | number | null
+      }[] | null,
+      settings?: {
+        durationMinutes?: number | string | null
+      } | null
+    } | null,
+    isPollChild?: boolean | number | string | null
+  } | null,
+  facebookData?: {
+    boost?: number | string | null,
+    boostPayer?: string | number | null,
+    boostBeneficiary?: string | number | null,
+    type?: string | number | null,
+    title?: string | number | null
+  } | null,
+  smartLinkData?: {
+    targetUrl?: string | number | null,
+    ids?: (string | number)[] | null
+  } | null,
+  instagramData?: {
+    autoPublish?: boolean | number | string | null,
+    tags?: {
+      username?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    productTags?: {
+      productName?: string | number | null,
+      productId?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      catalogId?: string | number | null
+    }[] | null,
+    carouselTags?: Record<string, {
+      username?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      deleted?: boolean | number | string | null
+    }[]> | null,
+    carouselProductTags?: Record<string, {
+      productName?: string | number | null,
+      productId?: string | number | null,
+      x?: number | string | null,
+      y?: number | string | null,
+      catalogId?: string | number | null
+    }[]> | null,
+    type?: string | number | null,
+    showReelOnFeed?: boolean | number | string | null,
+    isAiGenerated?: boolean | number | string | null,
+    isPaidPartnership?: boolean | number | string | null,
+    paidPartnershipBrands?: (string | number)[] | null,
+    boost?: number | string | null,
+    boostPayer?: string | number | null,
+    boostBeneficiary?: string | number | null,
+    audioName?: string | number | null,
+    audioConfiguration?: {
+      audioId?: string | number | null,
+      audioType?: string | number | null,
+      title?: string | number | null,
+      displayArtist?: string | number | null,
+      igUsername?: string | number | null,
+      coverArtworkUrl?: string | number | null,
+      durationMs?: number | string | null,
+      audioVolume?: number | string | null,
+      videoVolume?: number | string | null
+    } | null,
+    collaborators?: {
+      username?: string | number | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    shareTrialAutomatically?: boolean | number | string | null
+  } | null,
+  pinterestData?: {
+    boardId?: string | number | null,
+    pinTitle?: string | number | null,
+    pinLink?: string | number | null,
+    pinNewFormat?: boolean | number | string | null,
+    isAiGenerated?: boolean | number | string | null,
+    isAiGeneratedPerson?: boolean | number | string | null
+  } | null,
+  youtubeData?: {
+    title?: string | number | null,
+    type?: string | number | null,
+    privacy?: string | number | null,
+    tags?: (string | number)[] | null,
+    category?: string | number | null,
+    playlistId?: string | number | null,
+    madeForKids?: boolean | number | string | null,
+    isAiGeneratedContent?: boolean | number | string | null,
+    notifySubscribers?: boolean | number | string | null
+  } | null,
+  tiktokData?: {
+    disableComment?: boolean | number | string | null,
+    disableDuet?: boolean | number | string | null,
+    disableStitch?: boolean | number | string | null,
+    privacyOption?: string | number | null,
+    commercialContentThirdParty?: boolean | number | string | null,
+    commercialContentOwnBrand?: boolean | number | string | null,
+    title?: string | number | null,
+    autoAddMusic?: boolean | number | string | null,
+    photoCoverIndex?: number | string | null,
+    music?: {
+      musicId?: string | number | null,
+      title?: string | number | null,
+      author?: string | number | null,
+      previewUrl?: string | number | null,
+      thumbnailUrl?: string | number | null,
+      soundVolume?: number | string | null,
+      originalVolume?: number | string | null,
+      startMillis?: number | string | null,
+      endMillis?: number | string | null
+    } | null,
+    articleLink?: {
+      url?: string | number | null,
+      title?: string | number | null
+    } | null,
+    isAigc?: boolean | number | string | null
+  } | null,
+  linkedinData?: {
+    documentTitle?: string | number | null,
+    publishImagesAsPDF?: boolean | number | string | null,
+    previewIncluded?: boolean | number | string | null,
+    type?: string | number | null,
+    poll?: {
+      question?: string | number | null,
+      options?: {
+        text?: string | number | null
+      }[] | null,
+      settings?: {
+        duration?: string | number | null
+      } | null
+    } | null
+  } | null,
+  autolistData?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  brandName?: string | number | null,
+  targetBrandId?: string | number | null,
+  gmbData?: {
+    type?: string | number | null
+  } | null,
+  descendants?: JsonValue[] | null,
+  notes?: {
+    id?: string | number | null,
+    postId?: string | number | null,
+    userId?: string | number | null,
+    agencyId?: string | number | null,
+    userName?: string | number | null,
+    created?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    content?: string | number | null,
+    updatedDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    updated?: boolean | number | string | null,
+    deletedDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    deleted?: boolean | number | string | null,
+    profilePicture?: string | number | null,
+    mentions?: {
+      userId?: string | number | null,
+      agencyId?: string | number | null,
+      agencyUserId?: string | number | null,
+      name?: string | number | null,
+      deleted?: boolean | number | string | null
+    }[] | null,
+    mentionId?: string | number | null
+  }[] | null,
+  hasNotReadNotes?: boolean | number | string | null,
+  uuid?: string | number | null,
+  copiedFrom?: string | number | null,
+  creatorUserMail?: string | number | null,
+  creatorUserId?: string | number | null,
+  creatorAgencyUserMail?: string | number | null,
+  creatorAgencyId?: string | number | null,
+  creatorAgencyUserId?: string | number | null,
+  postApprovalData?: {
+    approvalStatus?: string | number | null,
+    approvalCriteria?: string | number | null,
+    approvalEvents?: {
+      postUuid?: string | number | null,
+      postId?: string | number | null,
+      reviewerId?: string | number | null,
+      reviewerAgencyId?: string | number | null,
+      reviewerAgencyUserId?: string | number | null,
+      reviewerMail?: string | number | null,
+      reviewerPortalPublicId?: string | number | null,
+      status?: string | number | null,
+      updatedDate?: {
+        dateTime?: string | number | null,
+        timezone?: string | number | null
+      } | null,
+      deletedDate?: {
+        dateTime?: string | number | null,
+        timezone?: string | number | null
+      } | null,
+      deleted?: boolean | number | string | null,
+      label?: string | number | null,
+      reviewerName?: string | number | null
+    }[] | null,
+    sendMailToReviewers?: boolean | number | string | null,
+    saveData?: boolean | number | string | null,
+    anonymousReviewerLanguage?: string | number | null
+  } | null,
+  threadsData?: {
+    allowedCountryCodes?: (string | number)[] | null,
+    isSpoiler?: boolean | number | string | null,
+    replyControl?: string | number | null,
+    type?: string | number | null,
+    shareAsInstagramStory?: boolean | number | string | null,
+    instagramStoryTheme?: string | number | null,
+    isAiGenerated?: boolean | number | string | null
+  } | null,
+  blueskyData?: {
+    postLanguages?: (string | number)[] | null
+  } | null,
+  libraryPostId?: string | number | null,
+  performanceDashboardIds?: (string | number)[] | null,
+  brandTags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null,
+  brandTagIds?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNote
+
+`posts.updateNote`
+
+Change an internal note on a planned post.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.posts.updateNote({
+	postId: 25,
+	noteId: 25,
+	blogId: 123456,
+	content: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string \| number` | Yes | Id of the post, from posts.list. |
+| `noteId` | `string \| number` | Yes | Id of the note. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `content` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  postId?: string | number | null,
+  userId?: string | number | null,
+  agencyId?: string | number | null,
+  userName?: string | number | null,
+  created?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  content?: string | number | null,
+  updatedDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updated?: boolean | number | string | null,
+  deletedDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  deleted?: boolean | number | string | null,
+  profilePicture?: string | number | null,
+  mentions?: {
+    userId?: string | number | null,
+    agencyId?: string | number | null,
+    agencyUserId?: string | number | null,
+    name?: string | number | null,
+    deleted?: boolean | number | string | null
+  }[] | null,
+  mentionId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

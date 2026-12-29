@@ -1,0 +1,1124 @@
+{
+  "source": "https://checkvist.com/openapi.yaml",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "checklists.create",
+      "method": "POST",
+      "path": "/checklists.json",
+      "tag": "Checklists",
+      "summary": "Create a checklist",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Checklist name. `#tags` in the name are recognised as list tags and stripped from the name.",
+            "x-corsair-name": "checklist[name]"
+          },
+          "public": {
+            "type": "string",
+            "description": "0 or 1 (optional). 1 makes the list readable without authentication and indexable by search engines; PRO accounts only.",
+            "enum": ["0", "1"],
+            "x-corsair-name": "checklist[public]"
+          },
+          "tags": {
+            "type": "string",
+            "description": "Comma-separated list of tags to set on the list (optional). Merged with any `#tags` found in the name. A tag may only contain letters, digits, `_` and `-`; any other character acts as a separator.",
+            "x-corsair-name": "checklist[tags]"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name"]
+      },
+      "output": {
+        "$ref": "Checklist"
+      }
+    },
+    {
+      "id": "checklists.delete",
+      "method": "DELETE",
+      "path": "/checklists/{checklist_id}.json",
+      "tag": "Checklists",
+      "summary": "Delete a checklist",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id"]
+      },
+      "output": {
+        "$ref": "Checklist"
+      }
+    },
+    {
+      "id": "checklists.exportMarkdown",
+      "method": "GET",
+      "path": "/checklists/{checklist_id}.md",
+      "tag": "Checklists",
+      "summary": "Export a checklist as Markdown",
+      "request": "none",
+      "response": "text",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "export_notes": {
+            "type": "boolean",
+            "description": "`opml`, `md`: include item notes.",
+            "x-corsair-in": "query"
+          },
+          "max_heading": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "`md` only: turn the first N outline levels into markdown headings, 0..6.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id"]
+      }
+    },
+    {
+      "id": "checklists.exportOpml",
+      "method": "GET",
+      "path": "/checklists/{checklist_id}.opml",
+      "tag": "Checklists",
+      "summary": "Export a checklist as OPML",
+      "request": "none",
+      "response": "text",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "export_id": {
+            "type": "boolean",
+            "description": "`opml` only: add the task ID as the `id` attribute of every `<outline>`.",
+            "x-corsair-in": "query"
+          },
+          "export_notes": {
+            "type": "boolean",
+            "description": "`opml`, `md`: include item notes.",
+            "x-corsair-in": "query"
+          },
+          "export_status": {
+            "type": "boolean",
+            "description": "`opml` only: include the open/closed/invalid status of every item.",
+            "x-corsair-in": "query"
+          },
+          "export_color": {
+            "type": "boolean",
+            "description": "`opml` only: include item priority/color.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id"]
+      }
+    },
+    {
+      "id": "checklists.exportText",
+      "method": "GET",
+      "path": "/checklists/{checklist_id}.txt",
+      "tag": "Checklists",
+      "summary": "Export a checklist as plain text",
+      "request": "none",
+      "response": "text",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id"]
+      }
+    },
+    {
+      "id": "checklists.get",
+      "method": "GET",
+      "path": "/checklists/{checklist_id}.json",
+      "tag": "Checklists",
+      "summary": "Get a checklist",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id"]
+      },
+      "output": {
+        "$ref": "Checklist"
+      }
+    },
+    {
+      "id": "checklists.list",
+      "method": "GET",
+      "path": "/checklists.json",
+      "tag": "Checklists",
+      "summary": "List the user's checklists",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "archived": {
+            "type": "boolean",
+            "description": "If `true`, returns archived lists.",
+            "x-corsair-in": "query"
+          },
+          "order": {
+            "type": "string",
+            "enum": ["id:asc", "id:desc", "updated_at:asc"],
+            "description": "Override the sort order.",
+            "x-corsair-in": "query"
+          },
+          "skip_stats": {
+            "type": "boolean",
+            "description": "If `true`, runs faster but omits per-list user/task statistics.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Checklist"
+        }
+      }
+    },
+    {
+      "id": "checklists.update",
+      "method": "PUT",
+      "path": "/checklists/{checklist_id}.json",
+      "tag": "Checklists",
+      "summary": "Update a checklist",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "Checklist name. `#tags` in the name are added to the list tags and stripped from the name.",
+            "x-corsair-name": "checklist[name]"
+          },
+          "public": {
+            "type": "string",
+            "description": "0 or 1 (optional). 1 makes the list readable without authentication and indexable by search engines; PRO accounts only.",
+            "enum": ["0", "1"],
+            "x-corsair-name": "checklist[public]"
+          },
+          "tags": {
+            "type": "string",
+            "description": "Comma-separated list of tags, replacing the list's current tags. Pass an empty string to remove all tags. Omit the parameter to keep the existing tags unchanged. Can be sent without `checklist[name]`. A tag may only contain letters, digits, `_` and `-`; any other character acts as a separator.",
+            "x-corsair-name": "checklist[tags]"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id"]
+      },
+      "output": {
+        "$ref": "Checklist"
+      }
+    },
+    {
+      "id": "notes.create",
+      "method": "POST",
+      "path": "/checklists/{checklist_id}/tasks/{task_id}/comments.json",
+      "tag": "Notes",
+      "summary": "Create a note",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "task_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "comment": {
+            "type": "string",
+            "description": "Note text.",
+            "x-corsair-name": "comment[comment]"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id", "task_id", "comment"]
+      },
+      "output": {
+        "$ref": "Note"
+      }
+    },
+    {
+      "id": "notes.delete",
+      "method": "DELETE",
+      "path": "/checklists/{checklist_id}/tasks/{task_id}/comments/{note_id}.json",
+      "tag": "Notes",
+      "summary": "Delete a note",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "task_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "note_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id", "task_id", "note_id"]
+      },
+      "output": {
+        "$ref": "Note"
+      }
+    },
+    {
+      "id": "notes.list",
+      "method": "GET",
+      "path": "/checklists/{checklist_id}/tasks/{task_id}/comments.json",
+      "tag": "Notes",
+      "summary": "Get notes of a list item",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "task_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id", "task_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Note"
+        }
+      }
+    },
+    {
+      "id": "notes.update",
+      "method": "PUT",
+      "path": "/checklists/{checklist_id}/tasks/{task_id}/comments/{note_id}.json",
+      "tag": "Notes",
+      "summary": "Update a note",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "task_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "note_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "comment": {
+            "type": "string",
+            "description": "Note text.",
+            "x-corsair-name": "comment[comment]"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id", "task_id", "note_id", "comment"]
+      },
+      "output": {
+        "$ref": "Note"
+      }
+    },
+    {
+      "id": "tasks.create",
+      "method": "POST",
+      "path": "/checklists/{checklist_id}/tasks.json",
+      "tag": "List items",
+      "summary": "Create a list item",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "content": {
+            "type": "string",
+            "description": "Task text.",
+            "x-corsair-name": "task[content]"
+          },
+          "parent_id": {
+            "type": "integer",
+            "description": "ID of the parent task (optional).",
+            "x-corsair-name": "task[parent_id]"
+          },
+          "tags": {
+            "type": "string",
+            "description": "Comma-separated list of tags to set on the task.",
+            "x-corsair-name": "task[tags]"
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Due date in Checkvist's smart-syntax format.",
+            "x-corsair-name": "task[due_date]"
+          },
+          "position": {
+            "type": "integer",
+            "description": "1-based position (omit to append to the end).",
+            "minimum": 1,
+            "x-corsair-name": "task[position]"
+          },
+          "priority": {
+            "type": "integer",
+            "description": "Optional priority/color, 0..9.",
+            "minimum": 0,
+            "maximum": 9,
+            "x-corsair-name": "task[priority]"
+          },
+          "status": {
+            "type": "integer",
+            "description": "Task status (optional): 0 open, 1 closed, 2 invalidated.",
+            "minimum": 0,
+            "maximum": 2,
+            "x-corsair-name": "task[status]"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id", "content"]
+      },
+      "output": {
+        "$ref": "Task"
+      }
+    },
+    {
+      "id": "tasks.delete",
+      "method": "DELETE",
+      "path": "/checklists/{checklist_id}/tasks/{task_id}.json",
+      "tag": "List items",
+      "summary": "Delete a list item",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "task_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id", "task_id"]
+      },
+      "output": {
+        "$ref": "Task"
+      }
+    },
+    {
+      "id": "tasks.get",
+      "method": "GET",
+      "path": "/checklists/{checklist_id}/tasks/{task_id}.json",
+      "tag": "List items",
+      "summary": "Get a list item and its parents",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "task_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "with_notes": {
+            "type": "boolean",
+            "description": "If set, the result includes information about notes added to the items.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id", "task_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Task"
+        }
+      }
+    },
+    {
+      "id": "tasks.import",
+      "method": "POST",
+      "path": "/checklists/{checklist_id}/import.json",
+      "tag": "List items",
+      "summary": "Import list items",
+      "request": "form",
+      "response": "json",
+      "timeoutMs": 120000,
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "description": "Target list ID. May also be `tag:tagname` \u2014 the first list tagged with `tagname` is used.",
+            "x-corsair-in": "path",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:[1-9][0-9]*|tag:[^/]+)$"
+              }
+            ]
+          },
+          "import_content": {
+            "type": "string",
+            "description": "List items to import."
+          },
+          "import_content_note": {
+            "type": "string",
+            "description": "If present"
+          },
+          "parent_id": {
+            "type": "integer",
+            "description": "Optional ID of the parent item."
+          },
+          "parse_tasks": {
+            "type": "boolean",
+            "description": "If present, recognise smart syntax like ^due, #tags, !3."
+          },
+          "position": {
+            "type": "integer",
+            "description": "Optional 1-based position for the first imported item.",
+            "minimum": 1
+          },
+          "replace_existing": {
+            "type": "boolean",
+            "description": "Danger: replace the whole content of the list with imported content."
+          },
+          "separate_with_empty_line": {
+            "type": "string",
+            "description": "'singleItem' imports all text as one item; any other value separates items by empty lines; unset treats each line as a separate item."
+          },
+          "status": {
+            "type": "integer",
+            "description": "Optional status for the first imported task: 0, 1 or 2.",
+            "minimum": 0,
+            "maximum": 2
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id", "import_content"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Task"
+        }
+      }
+    },
+    {
+      "id": "tasks.importWithFiles",
+      "method": "POST",
+      "path": "/checklists/{checklist_id}/import.json",
+      "tag": "List items",
+      "summary": "Import list items",
+      "request": "multipart",
+      "response": "json",
+      "timeoutMs": 120000,
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "description": "Target list ID. May also be `tag:tagname` \u2014 the first list tagged with `tagname` is used.",
+            "x-corsair-in": "path",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:[1-9][0-9]*|tag:[^/]+)$"
+              }
+            ]
+          },
+          "import_content": {
+            "type": "string",
+            "description": "List items to import."
+          },
+          "import_content_note": {
+            "type": "string",
+            "description": "Note on the first imported item."
+          },
+          "parent_id": {
+            "type": "integer",
+            "description": "Optional ID of the parent item."
+          },
+          "parse_tasks": {
+            "type": "boolean",
+            "description": "If present, recognise smart syntax like ^due, #tags, !3."
+          },
+          "position": {
+            "type": "integer",
+            "description": "Optional 1-based position for the first imported item."
+          },
+          "replace_existing": {
+            "type": "boolean",
+            "description": "Danger: replace the whole content of the list with imported content."
+          },
+          "separate_with_empty_line": {
+            "type": "string",
+            "description": "'singleItem' imports all text as one item; any other value separates items by empty lines; unset treats each line as a separate item."
+          },
+          "status": {
+            "type": "integer",
+            "description": "Optional status for the first imported task: 0, 1 or 2."
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "format": "binary"
+            },
+            "description": "Files to attach to the first imported item. Available to Checkvist PRO accounts."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id", "import_content", "files"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Task"
+        }
+      }
+    },
+    {
+      "id": "tasks.list",
+      "method": "GET",
+      "path": "/checklists/{checklist_id}/tasks.json",
+      "tag": "List items",
+      "summary": "List items of a checklist",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "with_notes": {
+            "type": "boolean",
+            "description": "If set, the result includes information about notes added to the items.",
+            "x-corsair-in": "query"
+          },
+          "order": {
+            "type": "string",
+            "enum": ["id:asc", "id:desc", "updated_at:asc"],
+            "description": "Override the sort order.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Task"
+        }
+      }
+    },
+    {
+      "id": "tasks.setRepeat",
+      "method": "POST",
+      "path": "/checklists/{checklist_id}/tasks/{task_id}/repeat.json",
+      "tag": "List items",
+      "summary": "Set repeating-task information",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "task_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "period": {
+            "type": "string",
+            "enum": ["daily", "weekly", "monthly", "yearly"],
+            "x-corsair-name": "repeat[period]"
+          },
+          "period_count": {
+            "type": "integer",
+            "description": "e.g. 5 in 'repeat every 5 weeks' (optional, default 1).",
+            "minimum": 1,
+            "x-corsair-name": "repeat[period_count]"
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Start date for the first repeating due.",
+            "x-corsair-name": "repeat[start_date]"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "End date for the repeating due (optional).",
+            "x-corsair-name": "repeat[end_date]"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id", "task_id", "period", "start_date"]
+      },
+      "output": {
+        "$ref": "Task"
+      }
+    },
+    {
+      "id": "tasks.setStatus",
+      "method": "POST",
+      "path": "/checklists/{checklist_id}/tasks/{task_id}/{action}.json",
+      "tag": "List items",
+      "summary": "Change task status (close / reopen / invalidate)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "task_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["close", "reopen", "invalidate"],
+            "description": "The status change to apply.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id", "task_id", "action"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Task"
+        }
+      }
+    },
+    {
+      "id": "tasks.update",
+      "method": "PUT",
+      "path": "/checklists/{checklist_id}/tasks/{task_id}.json",
+      "tag": "List items",
+      "summary": "Update a list item",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "task_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "with_notes": {
+            "type": "boolean",
+            "description": "If set, the result includes information about notes added to the items.",
+            "x-corsair-in": "query"
+          },
+          "content": {
+            "type": "string",
+            "description": "New task text.",
+            "x-corsair-name": "task[content]"
+          },
+          "parent_id": {
+            "type": "integer",
+            "description": "New parent task ID.",
+            "x-corsair-name": "task[parent_id]"
+          },
+          "tags": {
+            "type": "string",
+            "description": "Comma-separated list of tags to set (replaces the whole set).",
+            "x-corsair-name": "task[tags]"
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Due date in Checkvist's smart-syntax format.",
+            "x-corsair-name": "task[due_date]"
+          },
+          "position": {
+            "type": "integer",
+            "description": "1-based position of the task.",
+            "minimum": 1,
+            "x-corsair-name": "task[position]"
+          },
+          "priority": {
+            "type": "integer",
+            "description": "Optional priority/color, 0..9.",
+            "minimum": 0,
+            "maximum": 9,
+            "x-corsair-name": "task[priority]"
+          },
+          "assignee_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Assignee user IDs (optional). Sent as `task[assignee_ids][]=1&task[assignee_ids][]=2`.",
+            "x-corsair-name": "task[assignee_ids]"
+          },
+          "parse": {
+            "type": "boolean",
+            "description": "If true, recognise ^due and #tags smart syntax in the updated item."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id", "task_id"]
+      },
+      "output": {
+        "$ref": "Task"
+      }
+    },
+    {
+      "id": "tasks.updateTags",
+      "method": "POST",
+      "path": "/checklists/{checklist_id}/tasks/{task_id}/tags.json",
+      "tag": "List items",
+      "summary": "Add or remove tags on a list item",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "checklist_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "task_id": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "path"
+          },
+          "delete_tag": {
+            "type": "string",
+            "description": "Name of a single tag to remove from the list item."
+          },
+          "tags": {
+            "type": "string",
+            "description": "Space-separated list of tags to set on the item (used only when `delete_tag` is not given)."
+          },
+          "task_ids": {
+            "type": "string",
+            "description": "Optional comma-separated list of extra list item IDs to apply the same change to several items at once."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["checklist_id", "task_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Task"
+        }
+      }
+    },
+    {
+      "id": "users.getCurrent",
+      "method": "GET",
+      "path": "/auth/curr_user.json",
+      "tag": "Authentication",
+      "summary": "Get the current user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "AuthUser"
+      }
+    }
+  ],
+  "definitions": {
+    "AuthUser": {
+      "type": "object",
+      "description": "Representation of the currently logged-in user (id, username, email and profile/settings data). Field set is not part of the stable contract.",
+      "additionalProperties": true
+    },
+    "Checklist": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "public": {
+          "type": "boolean",
+          "description": "True for a checklist that anyone can read without authentication."
+        },
+        "role": {
+          "type": "integer",
+          "enum": [1, 2, 3],
+          "description": "1 - author, 2 - writer, 3 - reader."
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "Time of the last update (includes task updates, excludes comments). See **Timestamp format** in the introduction."
+        },
+        "task_count": {
+          "type": "integer",
+          "description": "Total number of leaf tasks."
+        },
+        "task_completed": {
+          "type": "integer",
+          "description": "Number of completed leaf tasks."
+        },
+        "read_only": {
+          "type": "boolean",
+          "description": "True if the user's access to this list is read-only."
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "True if the user archived this list."
+        },
+        "tags": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "description": "(JSON only) Map of tag name => isPrivate."
+        },
+        "tags_as_text": {
+          "type": "string",
+          "description": "(JSON only) Comma-separated list of tag names."
+        }
+      }
+    },
+    "Note": {
+      "type": "object",
+      "description": "A note (comment) attached to a list item.",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "comment": {
+          "type": "string",
+          "description": "Note text."
+        },
+        "task_id": {
+          "type": "integer",
+          "description": "Containing task ID."
+        },
+        "user_id": {
+          "type": "integer",
+          "description": "ID of the user who added the note."
+        },
+        "username": {
+          "type": "string",
+          "description": "Username of the user who added the note."
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "Time of the last change. See **Timestamp format** in the introduction."
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Time the note was created. See **Timestamp format** in the introduction."
+        }
+      }
+    },
+    "Task": {
+      "type": "object",
+      "description": "A list item.",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "content": {
+          "type": "string",
+          "description": "Task content."
+        },
+        "status": {
+          "type": "integer",
+          "enum": [0, 1, 2],
+          "description": "0 - open, 1 - closed, 2 - invalidated."
+        },
+        "checklist_id": {
+          "type": "integer",
+          "description": "Containing checklist ID."
+        },
+        "parent_id": {
+          "type": "integer",
+          "description": "Parent task ID. Empty for root-level items in XML, or 0 in JSON."
+        },
+        "comments_count": {
+          "type": "integer",
+          "description": "Number of notes for this item."
+        },
+        "position": {
+          "type": "integer",
+          "description": "1-based position under its parent."
+        },
+        "priority": {
+          "type": "integer",
+          "description": "(JSON only) Optional task priority, 1..9."
+        },
+        "due": {
+          "type": "string",
+          "description": "Due date, when set."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "Present (and `true`) only in the representation of a just-deleted item."
+        },
+        "assignee_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "(JSON only) IDs of the item's assignees."
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "(JSON only) Child task IDs."
+        },
+        "tags": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "description": "(JSON only) Map of tag name => isPrivate. When modifying an item, both a map and a comma-separated string of tag names are accepted."
+        },
+        "tags_as_text": {
+          "type": "string",
+          "description": "(JSON only) Comma-separated list of tag names. Also accepted when modifying an item."
+        },
+        "update_line": {
+          "type": "string",
+          "description": "(JSON only) Text describing the last change, e.g. 'updated by kir'."
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "(JSON only) Time of the last change. See **Timestamp format** in the introduction."
+        },
+        "created_at": {
+          "type": "string",
+          "description": "(JSON only) When the item was created. See **Timestamp format** in the introduction."
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "Note"
+          },
+          "description": "Present when `with_notes` is set."
+        }
+      }
+    }
+  }
+}

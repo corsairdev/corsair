@@ -1,0 +1,896 @@
+---
+title: "Base44 API: Security"
+sidebarTitle: "Security"
+description: "Base44 API reference for Security: 7 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## fixAccessRules
+
+`security.fixAccessRules`
+
+Replace the access rules of entities with the ones the scan recommends. It changes who can read and edit live data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.security.fixAccessRules({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		entity_names: ['Order', 'Customer'],
+		record_security_fix_chat: true,
+		security_fix_total_count: 150,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  entity_names: string[],
+  record_security_fix_chat?: boolean,
+  security_fix_total_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fixed` | `(string \| null)[] \| null` | No | — |
+| `failed` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  entity_name?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHeaders
+
+`security.getHeaders`
+
+Get the security headers of the published app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.security.getHeaders({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  prevent_iframe_embedding?: boolean | null,
+  restrict_browser_features?: boolean | null,
+  embedding_origins?: (string | null)[] | null,
+  org_embedding_origins?: (string | null)[] | null,
+  org_prevent_iframe_embedding?: boolean | null,
+  app_policy?: {
+    mode?: string | null,
+    origins?: (string | null)[] | null
+  } | null,
+  effective_policy?: {
+    mode?: string | null,
+    source?: string | null,
+    origins?: (string | null)[] | null
+  } | null,
+  app_allowlist_locked_by_workspace?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScan
+
+`security.getScan`
+
+Get the last security scan of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.security.getScan({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `static_code_enabled` | `boolean \| null` | No | — |
+| `stream` | `object \| null` | No | — |
+| `worst_finding` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  analysis_summary?: string | null,
+  rls_recommendations?: {
+    entity_name?: string | null,
+    description?: string | null,
+    create_rule?: Record<string, JsonValue> | boolean | null | null,
+    read_rule?: Record<string, JsonValue> | boolean | null | null,
+    update_rule?: Record<string, JsonValue> | boolean | null | null,
+    delete_rule?: Record<string, JsonValue> | boolean | null | null,
+    file_fields?: (string | null)[] | null,
+    lock_file_fields?: boolean | null,
+    fingerprint?: string | null
+  }[] | null,
+  hardcoded_secrets?: {
+    file_path?: string | null,
+    description?: string | null,
+    fingerprint?: string | null,
+    kind?: string | null | null,
+    severity?: string | null | null
+  }[] | null,
+  backend_functions?: {
+    file_path?: string | null,
+    description?: string | null,
+    fingerprint?: string | null
+  }[] | null,
+  open_backend_functions?: {
+    name?: string | null,
+    file_path?: string | null,
+    service_role?: boolean | null,
+    writes_data?: boolean | null,
+    sends_messages?: boolean | null,
+    uses_ai?: boolean | null,
+    calls_external?: boolean | null,
+    secret_names?: (string | null)[] | null,
+    has_caller_check?: boolean | null,
+    caller_count?: number | string | null,
+    caller_paths?: (string | null)[] | null,
+    severity?: string | null | null,
+    findings?: (JsonValue | null)[] | null,
+    fingerprint?: string | null
+  }[] | null,
+  open_public_routes?: {
+    name?: string | null,
+    file_path?: string | null,
+    service_role?: boolean | null,
+    writes_data?: boolean | null,
+    sends_messages?: boolean | null,
+    uses_ai?: boolean | null,
+    calls_external?: boolean | null,
+    secret_names?: (string | null)[] | null,
+    has_caller_check?: boolean | null,
+    caller_count?: number | string | null,
+    caller_paths?: (string | null)[] | null,
+    severity?: string | null,
+    fingerprint?: string | null
+  }[] | null,
+  unlocked_user_fields?: {
+    field?: string | null,
+    declared?: boolean | null,
+    trusted_by?: {
+      entity?: JsonValue | null,
+      uses?: JsonValue | null
+    }[] | null,
+    severity?: string | null,
+    self_writes?: (string | null)[] | null,
+    fingerprint?: string | null
+  }[] | null,
+  exposed_fields?: {
+    entity?: string | null,
+    field?: string | null,
+    reason?: string | null,
+    category?: string | null | null,
+    severity?: string | null | null,
+    fingerprint?: string | null
+  }[] | null,
+  dependency_vulnerabilities?: {
+    package_name?: string | null,
+    current_version?: string | null,
+    vulnerable_range?: string | null | null,
+    fixed_version?: string | null | null,
+    safe_fixed_version?: string | null | null,
+    upgrade_candidate?: string | null | null,
+    fix_unavailable_reason?: string | null | null,
+    vuln_id?: string | number | null,
+    severity?: string | null,
+    summary?: string | null,
+    advisory_url?: string | null,
+    fingerprint?: string | null
+  }[] | null,
+  static_code_findings?: {
+    title?: string | null,
+    severity?: string | null,
+    confidence?: string | null,
+    category?: string | null,
+    file_path?: string | null,
+    line_number?: number | string | null | null,
+    evidence?: string | null,
+    attack_scenario?: string | null,
+    impact?: string | null,
+    recommendation?: string | null,
+    standards?: {
+      framework?: JsonValue | null,
+      id?: JsonValue | null,
+      name?: JsonValue | null
+    }[] | null | null,
+    fingerprint?: string | null
+  }[] | null,
+  header_recommendations?: {
+    flag?: string | null,
+    severity?: string | null,
+    reason_key?: string | null
+  }[] | null,
+  public_upload_finding?: {
+    files?: (string | null)[] | null,
+    severity?: string | null,
+    state?: string | null,
+    fingerprint?: string | null
+  } | null,
+  core_integration_recommendation?: string | null | null,
+  creator_email_exposure?: {
+    state?: string | null,
+    severity?: string | null,
+    reads?: {
+      file_path?: string | null,
+      line?: number | string | null
+    }[] | null
+  } | null | null,
+  ignored_fingerprints?: (string | null)[] | null,
+  scanned_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stream full type">
+
+```text
+{
+  result?: {
+    analysis_summary?: string | null,
+    rls_recommendations?: {
+      entity_name?: string | null,
+      description?: string | null,
+      create_rule?: Record<string, JsonValue> | boolean | null | null,
+      read_rule?: Record<string, JsonValue> | boolean | null | null,
+      update_rule?: Record<string, JsonValue> | boolean | null | null,
+      delete_rule?: Record<string, JsonValue> | boolean | null | null,
+      file_fields?: (string | null)[] | null,
+      lock_file_fields?: boolean | null,
+      fingerprint?: string | null
+    }[] | null,
+    hardcoded_secrets?: {
+      file_path?: string | null,
+      description?: string | null,
+      fingerprint?: string | null,
+      kind?: string | null | null,
+      severity?: string | null | null
+    }[] | null,
+    backend_functions?: {
+      file_path?: string | null,
+      description?: string | null,
+      fingerprint?: string | null
+    }[] | null,
+    open_backend_functions?: {
+      name?: string | null,
+      file_path?: string | null,
+      service_role?: boolean | null,
+      writes_data?: boolean | null,
+      sends_messages?: boolean | null,
+      uses_ai?: boolean | null,
+      calls_external?: boolean | null,
+      secret_names?: (JsonValue | null)[] | null,
+      has_caller_check?: boolean | null,
+      caller_count?: number | string | null,
+      caller_paths?: (JsonValue | null)[] | null,
+      severity?: JsonValue | null | null,
+      findings?: JsonValue | null | null,
+      fingerprint?: string | null
+    }[] | null,
+    open_public_routes?: {
+      name?: string | null,
+      file_path?: string | null,
+      service_role?: boolean | null,
+      writes_data?: boolean | null,
+      sends_messages?: boolean | null,
+      uses_ai?: boolean | null,
+      calls_external?: boolean | null,
+      secret_names?: (JsonValue | null)[] | null,
+      has_caller_check?: boolean | null,
+      caller_count?: number | string | null,
+      caller_paths?: (JsonValue | null)[] | null,
+      severity?: string | null,
+      fingerprint?: string | null
+    }[] | null,
+    unlocked_user_fields?: {
+      field?: string | null,
+      declared?: boolean | null,
+      trusted_by?: JsonValue[] | null,
+      severity?: string | null,
+      self_writes?: (JsonValue | null)[] | null,
+      fingerprint?: string | null
+    }[] | null,
+    exposed_fields?: {
+      entity?: string | null,
+      field?: string | null,
+      reason?: string | null,
+      category?: JsonValue | null | null,
+      severity?: JsonValue | null | null,
+      fingerprint?: string | null
+    }[] | null,
+    dependency_vulnerabilities?: {
+      package_name?: string | null,
+      current_version?: string | null,
+      vulnerable_range?: string | null | null,
+      fixed_version?: string | null | null,
+      safe_fixed_version?: string | null | null,
+      upgrade_candidate?: string | null | null,
+      fix_unavailable_reason?: string | null | null,
+      vuln_id?: string | number | null,
+      severity?: string | null,
+      summary?: string | null,
+      advisory_url?: string | null,
+      fingerprint?: string | null
+    }[] | null,
+    static_code_findings?: {
+      title?: string | null,
+      severity?: string | null,
+      confidence?: string | null,
+      category?: string | null,
+      file_path?: string | null,
+      line_number?: number | string | null | null,
+      evidence?: string | null,
+      attack_scenario?: string | null,
+      impact?: string | null,
+      recommendation?: string | null,
+      standards?: JsonValue[] | null | null,
+      fingerprint?: string | null
+    }[] | null,
+    header_recommendations?: {
+      flag?: string | null,
+      severity?: string | null,
+      reason_key?: string | null
+    }[] | null,
+    public_upload_finding?: {
+      files?: (string | null)[] | null,
+      severity?: string | null,
+      state?: string | null,
+      fingerprint?: string | null
+    } | null,
+    core_integration_recommendation?: string | null | null,
+    creator_email_exposure?: {
+      state?: string | null,
+      severity?: string | null,
+      reads?: {
+        file_path?: JsonValue | null,
+        line?: JsonValue | null
+      }[] | null
+    } | null | null,
+    ignored_fingerprints?: (string | null)[] | null,
+    scanned_at?: string | null | null
+  } | null,
+  sections?: Record<string, string | null> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ignoreFinding
+
+`security.ignoreFinding`
+
+Hide a security finding from later scans.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.security.ignoreFinding({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		fingerprint: '3f9a1c0e8b7d4a6f2e5c9b1d0a8f7e6c5b4a3d2e1f0c9b8a7d6e5f4c3b2a1d0e',
+		finding_type: 'static_code',
+		file_path: 'src/pages/Orders.jsx',
+		title: 'Order lookup trusts a client-supplied ID',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fingerprint: string,
+  finding_type: string,
+  file_path?: string,
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## restoreFinding
+
+`security.restoreFinding`
+
+Show an ignored security finding again.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.security.restoreFinding({ fingerprint: '3f9a1c0e8b7d4a6f2e5c9b1d0a8f7e6c5b4a3d2e1f0c9b8a7d6e5f4c3b2a1d0e', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fingerprint` | `string \| number` | Yes | The fingerprint of the ignored finding, as listed in `ignored_fingerprints` by Get security scan. Up to 128 characters. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## scan
+
+`security.scan`
+
+Scan the code and access rules of an app for problems. An AI model reads the code in the background.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.security.scan({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `language` | `en \| ja \| de \| es \| fr \| pt \| hu \| pl` | No | Language to return generated text in, as a lowercase two-letter code. An unsupported value is rejected with a 422. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `static_code_enabled` | `boolean \| null` | No | — |
+| `stream` | `object \| null` | No | — |
+| `worst_finding` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  analysis_summary?: string | null,
+  rls_recommendations?: {
+    entity_name?: string | null,
+    description?: string | null,
+    create_rule?: Record<string, JsonValue> | boolean | null | null,
+    read_rule?: Record<string, JsonValue> | boolean | null | null,
+    update_rule?: Record<string, JsonValue> | boolean | null | null,
+    delete_rule?: Record<string, JsonValue> | boolean | null | null,
+    file_fields?: (string | null)[] | null,
+    lock_file_fields?: boolean | null,
+    fingerprint?: string | null
+  }[] | null,
+  hardcoded_secrets?: {
+    file_path?: string | null,
+    description?: string | null,
+    fingerprint?: string | null,
+    kind?: string | null | null,
+    severity?: string | null | null
+  }[] | null,
+  backend_functions?: {
+    file_path?: string | null,
+    description?: string | null,
+    fingerprint?: string | null
+  }[] | null,
+  open_backend_functions?: {
+    name?: string | null,
+    file_path?: string | null,
+    service_role?: boolean | null,
+    writes_data?: boolean | null,
+    sends_messages?: boolean | null,
+    uses_ai?: boolean | null,
+    calls_external?: boolean | null,
+    secret_names?: (string | null)[] | null,
+    has_caller_check?: boolean | null,
+    caller_count?: number | string | null,
+    caller_paths?: (string | null)[] | null,
+    severity?: string | null | null,
+    findings?: (JsonValue | null)[] | null,
+    fingerprint?: string | null
+  }[] | null,
+  open_public_routes?: {
+    name?: string | null,
+    file_path?: string | null,
+    service_role?: boolean | null,
+    writes_data?: boolean | null,
+    sends_messages?: boolean | null,
+    uses_ai?: boolean | null,
+    calls_external?: boolean | null,
+    secret_names?: (string | null)[] | null,
+    has_caller_check?: boolean | null,
+    caller_count?: number | string | null,
+    caller_paths?: (string | null)[] | null,
+    severity?: string | null,
+    fingerprint?: string | null
+  }[] | null,
+  unlocked_user_fields?: {
+    field?: string | null,
+    declared?: boolean | null,
+    trusted_by?: {
+      entity?: JsonValue | null,
+      uses?: JsonValue | null
+    }[] | null,
+    severity?: string | null,
+    self_writes?: (string | null)[] | null,
+    fingerprint?: string | null
+  }[] | null,
+  exposed_fields?: {
+    entity?: string | null,
+    field?: string | null,
+    reason?: string | null,
+    category?: string | null | null,
+    severity?: string | null | null,
+    fingerprint?: string | null
+  }[] | null,
+  dependency_vulnerabilities?: {
+    package_name?: string | null,
+    current_version?: string | null,
+    vulnerable_range?: string | null | null,
+    fixed_version?: string | null | null,
+    safe_fixed_version?: string | null | null,
+    upgrade_candidate?: string | null | null,
+    fix_unavailable_reason?: string | null | null,
+    vuln_id?: string | number | null,
+    severity?: string | null,
+    summary?: string | null,
+    advisory_url?: string | null,
+    fingerprint?: string | null
+  }[] | null,
+  static_code_findings?: {
+    title?: string | null,
+    severity?: string | null,
+    confidence?: string | null,
+    category?: string | null,
+    file_path?: string | null,
+    line_number?: number | string | null | null,
+    evidence?: string | null,
+    attack_scenario?: string | null,
+    impact?: string | null,
+    recommendation?: string | null,
+    standards?: {
+      framework?: JsonValue | null,
+      id?: JsonValue | null,
+      name?: JsonValue | null
+    }[] | null | null,
+    fingerprint?: string | null
+  }[] | null,
+  header_recommendations?: {
+    flag?: string | null,
+    severity?: string | null,
+    reason_key?: string | null
+  }[] | null,
+  public_upload_finding?: {
+    files?: (string | null)[] | null,
+    severity?: string | null,
+    state?: string | null,
+    fingerprint?: string | null
+  } | null,
+  core_integration_recommendation?: string | null | null,
+  creator_email_exposure?: {
+    state?: string | null,
+    severity?: string | null,
+    reads?: {
+      file_path?: string | null,
+      line?: number | string | null
+    }[] | null
+  } | null | null,
+  ignored_fingerprints?: (string | null)[] | null,
+  scanned_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stream full type">
+
+```text
+{
+  result?: {
+    analysis_summary?: string | null,
+    rls_recommendations?: {
+      entity_name?: string | null,
+      description?: string | null,
+      create_rule?: Record<string, JsonValue> | boolean | null | null,
+      read_rule?: Record<string, JsonValue> | boolean | null | null,
+      update_rule?: Record<string, JsonValue> | boolean | null | null,
+      delete_rule?: Record<string, JsonValue> | boolean | null | null,
+      file_fields?: (string | null)[] | null,
+      lock_file_fields?: boolean | null,
+      fingerprint?: string | null
+    }[] | null,
+    hardcoded_secrets?: {
+      file_path?: string | null,
+      description?: string | null,
+      fingerprint?: string | null,
+      kind?: string | null | null,
+      severity?: string | null | null
+    }[] | null,
+    backend_functions?: {
+      file_path?: string | null,
+      description?: string | null,
+      fingerprint?: string | null
+    }[] | null,
+    open_backend_functions?: {
+      name?: string | null,
+      file_path?: string | null,
+      service_role?: boolean | null,
+      writes_data?: boolean | null,
+      sends_messages?: boolean | null,
+      uses_ai?: boolean | null,
+      calls_external?: boolean | null,
+      secret_names?: (JsonValue | null)[] | null,
+      has_caller_check?: boolean | null,
+      caller_count?: number | string | null,
+      caller_paths?: (JsonValue | null)[] | null,
+      severity?: JsonValue | null | null,
+      findings?: JsonValue | null | null,
+      fingerprint?: string | null
+    }[] | null,
+    open_public_routes?: {
+      name?: string | null,
+      file_path?: string | null,
+      service_role?: boolean | null,
+      writes_data?: boolean | null,
+      sends_messages?: boolean | null,
+      uses_ai?: boolean | null,
+      calls_external?: boolean | null,
+      secret_names?: (JsonValue | null)[] | null,
+      has_caller_check?: boolean | null,
+      caller_count?: number | string | null,
+      caller_paths?: (JsonValue | null)[] | null,
+      severity?: string | null,
+      fingerprint?: string | null
+    }[] | null,
+    unlocked_user_fields?: {
+      field?: string | null,
+      declared?: boolean | null,
+      trusted_by?: JsonValue[] | null,
+      severity?: string | null,
+      self_writes?: (JsonValue | null)[] | null,
+      fingerprint?: string | null
+    }[] | null,
+    exposed_fields?: {
+      entity?: string | null,
+      field?: string | null,
+      reason?: string | null,
+      category?: JsonValue | null | null,
+      severity?: JsonValue | null | null,
+      fingerprint?: string | null
+    }[] | null,
+    dependency_vulnerabilities?: {
+      package_name?: string | null,
+      current_version?: string | null,
+      vulnerable_range?: string | null | null,
+      fixed_version?: string | null | null,
+      safe_fixed_version?: string | null | null,
+      upgrade_candidate?: string | null | null,
+      fix_unavailable_reason?: string | null | null,
+      vuln_id?: string | number | null,
+      severity?: string | null,
+      summary?: string | null,
+      advisory_url?: string | null,
+      fingerprint?: string | null
+    }[] | null,
+    static_code_findings?: {
+      title?: string | null,
+      severity?: string | null,
+      confidence?: string | null,
+      category?: string | null,
+      file_path?: string | null,
+      line_number?: number | string | null | null,
+      evidence?: string | null,
+      attack_scenario?: string | null,
+      impact?: string | null,
+      recommendation?: string | null,
+      standards?: JsonValue[] | null | null,
+      fingerprint?: string | null
+    }[] | null,
+    header_recommendations?: {
+      flag?: string | null,
+      severity?: string | null,
+      reason_key?: string | null
+    }[] | null,
+    public_upload_finding?: {
+      files?: (string | null)[] | null,
+      severity?: string | null,
+      state?: string | null,
+      fingerprint?: string | null
+    } | null,
+    core_integration_recommendation?: string | null | null,
+    creator_email_exposure?: {
+      state?: string | null,
+      severity?: string | null,
+      reads?: {
+        file_path?: JsonValue | null,
+        line?: JsonValue | null
+      }[] | null
+    } | null | null,
+    ignored_fingerprints?: (string | null)[] | null,
+    scanned_at?: string | null | null
+  } | null,
+  sections?: Record<string, string | null> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateHeaders
+
+`security.updateHeaders`
+
+Change the security headers of the published app right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.security.updateHeaders({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { prevent_iframe_embedding: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prevent_iframe_embedding?: boolean | null,
+  restrict_browser_features?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  prevent_iframe_embedding?: boolean | null,
+  restrict_browser_features?: boolean | null,
+  embedding_origins?: (string | null)[] | null,
+  org_embedding_origins?: (string | null)[] | null,
+  org_prevent_iframe_embedding?: boolean | null,
+  app_policy?: {
+    mode?: string | null,
+    origins?: (string | null)[] | null
+  } | null,
+  effective_policy?: {
+    mode?: string | null,
+    source?: string | null,
+    origins?: (string | null)[] | null
+  } | null,
+  app_allowlist_locked_by_workspace?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

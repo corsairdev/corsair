@@ -1,0 +1,2115 @@
+---
+title: "PushPress API reference"
+sidebarTitle: "API"
+description: "API reference for the PushPress plugin in Corsair: every `pushpress.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Appointments
+
+### get
+
+`appointments.get`
+
+Get one appointment: its kind, start, the person and the staff member.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.appointments.get({ appointmentId: '7b0f6a3e-51c4-4c0e-9d1a-000000000006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `string \| number` | Yes | Appointment ID, from checkins.listAppointments or an appointment event |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `object \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `isLateCancel` | `boolean \| number \| string \| null` | No | — |
+| `customerId` | `string \| number \| null` | No | — |
+| `startTimestamp` | `number \| string \| null` | No | — |
+| `staffId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="type full type">
+
+```text
+{
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Checkins
+
+### count
+
+`checkins.count`
+
+Count check-ins in a period, of everyone or of one person.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.checkins.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `classes \| events \| appointments \| open` | No | Only check-ins of this kind |
+| `type` | `string[]` | No | Only these kinds of classes, events or appointments, by type ID |
+| `customer` | `string` | No | Only of this customer: an ID from customers.list |
+| `after` | `number` | No | Only after this moment, in seconds since 1970 |
+| `before` | `number` | No | Only before this moment, in seconds since 1970 |
+| `includeHistoricalCheckins` | `boolean` | No | false leaves out check-ins that happened outside PushPress. They count if this is left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+### getAppointment
+
+`checkins.getAppointment`
+
+Get one check-in to an appointment.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.checkins.getAppointment({ checkinId: '7b0f6a3e-51c4-4c0e-9d1a-000000000020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkinId` | `string \| number` | Yes | Check-in ID, from checkins.listAppointments |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `customer` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `enrollmentId` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `appointmentId` | `string \| number \| null` | No | — |
+| `typeId` | `string \| number \| null` | No | — |
+| `staffId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### getClass
+
+`checkins.getClass`
+
+Get one check-in to a class, with the reason when it was refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.checkins.getClass({ checkinId: '7b0f6a3e-51c4-4c0e-9d1a-000000000020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkinId` | `string \| number` | Yes | Check-in ID, from checkins.listClasses |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `customer` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `enrollmentId` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `typeId` | `string \| number \| null` | No | — |
+| `classId` | `string \| number \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `result` | `string \| number \| null` | No | — |
+| `failureReason` | `string \| number \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getEvent
+
+`checkins.getEvent`
+
+Get one check-in to an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.checkins.getEvent({ checkinId: '7b0f6a3e-51c4-4c0e-9d1a-000000000020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkinId` | `string \| number` | Yes | Check-in ID, from checkins.listEvents |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `customer` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `enrollmentId` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+| `typeId` | `string \| number \| null` | No | — |
+| `eventId` | `string \| number \| null` | No | — |
+| `type` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getOpen
+
+`checkins.getOpen`
+
+Get one visit during open hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.checkins.getOpen({ checkinId: '7b0f6a3e-51c4-4c0e-9d1a-000000000020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkinId` | `string \| number` | Yes | Check-in ID, from checkins.listOpen |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `customer` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `enrollmentId` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### listAppointments
+
+`checkins.listAppointments`
+
+List check-ins to appointments. Give next from the reply back for more.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.checkins.listAppointments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | From next of the page before |
+| `customer` | `string` | No | Only of this customer: an ID from customers.list |
+| `after` | `number` | No | Only after this moment, in seconds since 1970 |
+| `before` | `number` | No | Only before this moment, in seconds since 1970 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resultArray?: {
+    id?: string | number | null,
+    customer?: string | number | null,
+    company?: string | number | null,
+    timestamp?: number | string | null,
+    enrollmentId?: string | number | null,
+    kind?: string | number | null,
+    name?: string | number | null,
+    appointmentId?: string | number | null,
+    typeId?: string | number | null,
+    staffId?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listClasses
+
+`checkins.listClasses`
+
+List check-ins to classes. Only the ones that worked come, unless you ask for result failure.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.checkins.listClasses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `limit` | `number` | No | How many on one page. 10 if left out |
+| `customer` | `string` | No | Only of this customer: an ID from customers.list |
+| `after` | `number` | No | Only after this moment, in seconds since 1970 |
+| `before` | `number` | No | Only before this moment, in seconds since 1970 |
+| `result` | `success \| failure` | No | success gives the check-ins that worked, which is also what comes when this is left out. failure gives the refused ones |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resultArray?: {
+    id?: string | number | null,
+    customer?: string | number | null,
+    company?: string | number | null,
+    timestamp?: number | string | null,
+    enrollmentId?: string | number | null,
+    kind?: string | number | null,
+    name?: string | number | null,
+    typeId?: string | number | null,
+    classId?: string | number | null,
+    source?: string | number | null,
+    result?: string | number | null,
+    failureReason?: string | number | null,
+    type?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    role?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listEvents
+
+`checkins.listEvents`
+
+List check-ins to events. Only the ones that worked come, unless you ask for result failure.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.checkins.listEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `limit` | `number` | No | How many on one page. 10 if left out |
+| `customer` | `string` | No | Only of this customer: an ID from customers.list |
+| `after` | `number` | No | Only after this moment, in seconds since 1970 |
+| `before` | `number` | No | Only before this moment, in seconds since 1970 |
+| `result` | `success \| failure` | No | success gives the check-ins that worked, which is also what comes when this is left out. failure gives the refused ones |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resultArray?: {
+    id?: string | number | null,
+    customer?: string | number | null,
+    company?: string | number | null,
+    timestamp?: number | string | null,
+    enrollmentId?: string | number | null,
+    kind?: string | number | null,
+    name?: string | number | null,
+    role?: string | number | null,
+    typeId?: string | number | null,
+    eventId?: string | number | null,
+    type?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listOpen
+
+`checkins.listOpen`
+
+List visits during open hours, outside classes. Only the ones that worked come, unless you ask for result failure.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.checkins.listOpen({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `limit` | `number` | No | How many on one page. 10 if left out |
+| `customer` | `string` | No | Only of this customer: an ID from customers.list |
+| `after` | `number` | No | Only after this moment, in seconds since 1970 |
+| `before` | `number` | No | Only before this moment, in seconds since 1970 |
+| `result` | `success \| failure` | No | success gives the check-ins that worked, which is also what comes when this is left out. failure gives the refused ones |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resultArray?: {
+    id?: string | number | null,
+    customer?: string | number | null,
+    company?: string | number | null,
+    timestamp?: number | string | null,
+    enrollmentId?: string | number | null,
+    kind?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Classes
+
+### get
+
+`classes.get`
+
+Get one scheduled class. With expand it also shows where it is and who is booked.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.classes.get({ classId: '7b0f6a3e-51c4-4c0e-9d1a-000000000004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `classId` | `string \| number` | Yes | Class ID, from classes.list |
+| `expand` | `(location \| reservations)[]` | No | What to add: location, the reservations with the people in it, or both |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `coachUuid` | `string \| number \| null` | No | — |
+| `assistantCoachUuid` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `classTypeName` | `string \| number \| null` | No | — |
+| `locationUuid` | `string \| number \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `reservations` | `object[] \| null` | No | — |
+| `start` | `number \| string \| null` | No | — |
+| `end` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reservations full type">
+
+```text
+{
+  id?: string | number | null,
+  reservedId?: string | number | null,
+  customerId?: string | number | null,
+  companyId?: string | number | null,
+  registrationTimestamp?: number | string | null,
+  status?: string | number | null,
+  checkin?: {
+    id?: string | number | null,
+    customer?: string | number | null,
+    company?: string | number | null,
+    timestamp?: number | string | null,
+    enrollmentId?: string | number | null,
+    kind?: string | number | null,
+    name?: string | number | null,
+    typeId?: string | number | null,
+    classId?: string | number | null,
+    eventId?: string | number | null,
+    appointmentId?: string | number | null,
+    staffId?: string | number | null,
+    result?: string | number | null,
+    failureReason?: string | number | null,
+    role?: string | number | null
+  } | null,
+  templateId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getType
+
+`classes.getType`
+
+Get one kind of class with its color and description.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.classes.getType({ typeId: '7b0f6a3e-51c4-4c0e-9d1a-000000000007' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `typeId` | `string \| number` | Yes | Class type ID, from classes.listTypes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`classes.list`
+
+List scheduled classes with coach, start and end. Times are in seconds since 1970. Give startsAfter for the coming ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.classes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `limit` | `number` | No | How many on one page. 10 if left out |
+| `startsAfter` | `number` | No | Only what starts after this moment, in seconds since 1970 |
+| `order` | `ascending \| descending` | No | By start time |
+| `access` | `open \| invite_only` | No | invite_only gives only those that need an invitation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resultArray?: {
+    id?: string | number | null,
+    coachUuid?: string | number | null,
+    assistantCoachUuid?: string | number | null,
+    company?: string | number | null,
+    title?: string | number | null,
+    classTypeName?: string | number | null,
+    locationUuid?: string | number | null,
+    location?: {
+      name?: string | number | null
+    } | null,
+    reservations?: {
+      id?: string | number | null,
+      reservedId?: string | number | null,
+      customerId?: string | number | null,
+      companyId?: string | number | null,
+      registrationTimestamp?: number | string | null,
+      status?: string | number | null,
+      checkin?: {
+        id?: JsonValue | null,
+        customer?: JsonValue | null,
+        company?: JsonValue | null,
+        timestamp?: JsonValue | null,
+        enrollmentId?: JsonValue | null,
+        kind?: JsonValue | null,
+        name?: JsonValue | null,
+        typeId?: JsonValue | null,
+        classId?: JsonValue | null,
+        eventId?: JsonValue | null,
+        appointmentId?: JsonValue | null,
+        staffId?: JsonValue | null,
+        result?: JsonValue | null,
+        failureReason?: JsonValue | null,
+        role?: JsonValue | null
+      } | null,
+      templateId?: string | number | null
+    }[] | null,
+    start?: number | string | null,
+    end?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTypes
+
+`classes.listTypes`
+
+List the kinds of classes the gym has, with the ones no longer in use.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.classes.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resultArray?: {
+    id?: string | number | null,
+    companyId?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    description?: string | number | null,
+    active?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Company
+
+### get
+
+`company.get`
+
+Get the gym the API key belongs to: name, address, time zone, phone, email and website.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.company.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `subdomain` | `string \| number \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `defaultTimezone` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  city?: string | number | null,
+  state?: string | number | null,
+  postalCode?: string | number | null,
+  country?: {
+    name?: string | number | null,
+    iso?: string | number | null
+  } | null,
+  line1?: string | number | null,
+  line2?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Customers
+
+### addAttribution
+
+`customers.addAttribution`
+
+Save where a person came from when they signed up. It is added next to earlier records, and the API can neither change nor delete it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushpress.api.customers.addAttribution({ customerId: '7b0f6a3e-51c4-4c0e-9d1a-000000000002', event: 'signup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string \| number` | Yes | Customer ID, from customers.list |
+| `event` | `signup \| client_signup` | Yes | What the person did |
+| `referer` | `string` | No | Address of the page before |
+| `utmSource` | `string` | No | utm_source of the link |
+| `utmMedium` | `string` | No | utm_medium of the link |
+| `utmCampaign` | `string` | No | utm_campaign of the link |
+| `utmContent` | `string` | No | utm_content of the link |
+| `utmTerm` | `string` | No | utm_term of the link |
+| `rawUrl` | `string` | No | The whole address they came in on |
+| `url` | `string` | No | The same address without the values after the question mark |
+| `fbclid` | `string` | No | Click ID of Facebook |
+| `gclid` | `string` | No | Click ID of Google Ads |
+| `msclkid` | `string` | No | Click ID of Microsoft Ads |
+| `dclid` | `string` | No | Click ID of DoubleClick |
+| `userAgent` | `string` | No | Browser of the person |
+| `ipAddress` | `string` | No | IP address of the person |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string \| number` | Yes | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `event` | `string \| number \| null` | No | — |
+| `referer` | `string \| number \| null` | No | — |
+| `utmSource` | `string \| number \| null` | No | — |
+| `utmMedium` | `string \| number \| null` | No | — |
+| `utmCampaign` | `string \| number \| null` | No | — |
+| `utmContent` | `string \| number \| null` | No | — |
+| `utmTerm` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### create
+
+`customers.create`
+
+Add a lead. PushPress can only add leads this way, not members. Its automatic emails go out: to the admins of the gym, to the lead, and to the person given in assignedToStaffId. If the gym uses PushPress Grow, this can also start automatic emails and texts to this address and phone number. Look with customers.list and the email first: the PushPress app refuses an address that someone has already, and it is not known what the API does.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushpress.api.customers.create({ email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of the lead. Automatic messages go there, so for a child give the one of a parent |
+| `name` | `object` | No | first, last and nickname. null when there is no nickname |
+| `phone` | `string` | No | Phone number. Automatic texts can go there, so for a child give the one of a parent |
+| `assignedToStaffId` | `string \| number` | No | The staff member who looks after the lead: an ID from customers.list with the role coach or admin. They get an email |
+| `address` | `object` | No | line1, line2, city, state, zip and country. An empty text for a part you do not have |
+| `emergencyContact` | `object` | No | name, phone and relationship |
+| `dob` | `string` | No | Birthday |
+| `gender` | `male \| female` | No | Leave it out if it is neither or not known |
+| `account` | `object` | No | type primary for an own account, which is also what comes when this is left out. type linked with primaryCustomerId for someone whose bills another person pays. For a child give the phone of a parent, and the email of a parent with a plus, such as parent+child@example.com. All messages go there |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  first: string,
+  last: string,
+  nickname: string | null
+}
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  line1: string,
+  line2: string,
+  city: string,
+  state: string,
+  zip: string,
+  country: string
+}
+```
+</Accordion>
+
+<Accordion title="emergencyContact full type">
+
+```text
+{
+  name: string,
+  phone: string,
+  relationship: string
+}
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  type: primary
+} | {
+  type: linked,
+  primaryCustomerId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+### get
+
+`customers.get`
+
+Get one person with contact details, birthday, emergency contact and role.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.customers.get({ customerId: '7b0f6a3e-51c4-4c0e-9d1a-000000000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string \| number` | Yes | Customer ID, from customers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `name` | `object \| null` | No | — |
+| `gender` | `string \| number \| null` | No | — |
+| `dob` | `string \| number \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `assignedToStaffId` | `string \| number \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `profileImage` | `string \| number \| null` | No | — |
+| `emergencyContact` | `object \| null` | No | — |
+| `membershipDetails` | `object \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `role` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  nickname?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string | number | null,
+  line2?: string | number | null,
+  city?: string | number | null,
+  country?: string | number | null,
+  state?: string | number | null,
+  zip?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  type?: string | number | null,
+  primaryCustomerId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emergencyContact full type">
+
+```text
+{
+  name?: string | number | null,
+  phone?: string | number | null,
+  relationship?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="membershipDetails full type">
+
+```text
+{
+  initialMembershipStartDate?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`customers.list`
+
+List the people of the gym: members, leads and staff, with contact details, birthday, emergency contact and role. Find one by email with the email filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.customers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `limit` | `number` | No | How many on one page. 10 if left out |
+| `role` | `admin \| frontdesk \| coach \| member` | No | Only people with this role |
+| `email` | `string` | No | Only the person with this email address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resultArray?: {
+    id?: string | number | null,
+    companyId?: string | number | null,
+    name?: {
+      first?: string | number | null,
+      last?: string | number | null,
+      nickname?: string | number | null
+    } | null,
+    gender?: string | number | null,
+    dob?: string | number | null,
+    address?: {
+      line1?: string | number | null,
+      line2?: string | number | null,
+      city?: string | number | null,
+      country?: string | number | null,
+      state?: string | number | null,
+      zip?: string | number | null
+    } | null,
+    assignedToStaffId?: string | number | null,
+    account?: {
+      type?: string | number | null,
+      primaryCustomerId?: string | number | null
+    } | null,
+    profileImage?: string | number | null,
+    emergencyContact?: {
+      name?: string | number | null,
+      phone?: string | number | null,
+      relationship?: string | number | null
+    } | null,
+    membershipDetails?: {
+      initialMembershipStartDate?: string | number | null
+    } | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    role?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listAttributions
+
+`customers.listAttributions`
+
+List where people came from when they signed up: the page before and the campaign values of the link.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.customers.listAttributions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `string` | No | Only of this customer: an ID from customers.list |
+| `attributionEvent` | `signup \| client_signup` | No | Only records of this kind |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resultArray?: {
+    customerId?: string | number | null,
+    companyId?: string | number | null,
+    event?: string | number | null,
+    referer?: string | number | null,
+    utmSource?: string | number | null,
+    utmMedium?: string | number | null,
+    utmCampaign?: string | number | null,
+    utmContent?: string | number | null,
+    utmTerm?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Enrollments
+
+### get
+
+`enrollments.get`
+
+Get one enrollment: the person, the plan, its state, billing dates and used check-ins.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.enrollments.get({ enrollmentId: '7b0f6a3e-51c4-4c0e-9d1a-000000000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrollmentId` | `string \| number` | Yes | Enrollment ID, from enrollments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `customerId` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `planId` | `string \| number \| null` | No | — |
+| `billingSchedule` | `object \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+| `lastCharge` | `string \| number \| null` | No | — |
+| `nextCharge` | `string \| number \| null` | No | — |
+| `paidUntil` | `string \| number \| null` | No | — |
+| `checkinDetails` | `object \| null` | No | — |
+| `entitlements` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billingSchedule full type">
+
+```text
+{
+  period?: string | number | null,
+  interval?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="checkinDetails full type">
+
+```text
+{
+  checkins?: number | string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="entitlements full type">
+
+```text
+{
+  type?: string | number | null,
+  id?: string | number | null,
+  interval?: string | number | null,
+  quantity?: number | string | null,
+  metadata?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`enrollments.list`
+
+List who is on which plan, with state, billing dates and how many check-ins are used. A check-in limit of -1 means no limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.enrollments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `limit` | `number` | No | How many on one page. 10 if left out |
+| `customerId` | `string \| number` | No | Only of this customer: an ID from customers.list |
+| `status` | `active \| alert \| canceled \| completed \| paused \| pendactivation \| pendcancel` | No | Only in this state. pendactivation waits to start, pendcancel is set to end |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resultArray?: {
+    id?: string | number | null,
+    customerId?: string | number | null,
+    companyId?: string | number | null,
+    planId?: string | number | null,
+    billingSchedule?: {
+      period?: string | number | null,
+      interval?: number | string | null
+    } | null,
+    status?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    lastCharge?: string | number | null,
+    nextCharge?: string | number | null,
+    paidUntil?: string | number | null,
+    checkinDetails?: {
+      checkins?: number | string | null,
+      limit?: number | string | null
+    } | null,
+    entitlements?: {
+      type?: string | number | null,
+      id?: string | number | null,
+      interval?: string | number | null,
+      quantity?: number | string | null,
+      metadata?: Record<string, JsonValue> | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Events
+
+### get
+
+`events.get`
+
+Get one event. With expand it also shows where it is and who is booked.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.events.get({ eventId: '7b0f6a3e-51c4-4c0e-9d1a-000000000005' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | Event ID, from events.list |
+| `expand` | `(location \| reservations)[]` | No | What to add: location, the reservations with the people in it, or both |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `coachUuid` | `string \| number \| null` | No | — |
+| `access` | `string \| number \| null` | No | — |
+| `assistantCoachUuid` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `locationUuid` | `string \| number \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `reservations` | `object[] \| null` | No | — |
+| `start` | `number \| string \| null` | No | — |
+| `end` | `number \| string \| null` | No | — |
+| `isAllDay` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reservations full type">
+
+```text
+{
+  id?: string | number | null,
+  reservedId?: string | number | null,
+  customerId?: string | number | null,
+  companyId?: string | number | null,
+  registrationTimestamp?: number | string | null,
+  status?: string | number | null,
+  checkin?: {
+    id?: string | number | null,
+    customer?: string | number | null,
+    company?: string | number | null,
+    timestamp?: number | string | null,
+    enrollmentId?: string | number | null,
+    kind?: string | number | null,
+    name?: string | number | null,
+    typeId?: string | number | null,
+    classId?: string | number | null,
+    eventId?: string | number | null,
+    appointmentId?: string | number | null,
+    staffId?: string | number | null,
+    result?: string | number | null,
+    failureReason?: string | number | null,
+    role?: string | number | null
+  } | null,
+  templateId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`events.list`
+
+List events such as workshops and tests, with coach, start, end and whether people need an invitation. Times are in seconds since 1970.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `limit` | `number` | No | How many on one page. 10 if left out |
+| `startsAfter` | `number` | No | Only what starts after this moment, in seconds since 1970 |
+| `order` | `ascending \| descending` | No | By start time |
+| `access` | `open \| invite_only` | No | invite_only gives only those that need an invitation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resultArray?: {
+    id?: string | number | null,
+    coachUuid?: string | number | null,
+    access?: string | number | null,
+    assistantCoachUuid?: string | number | null,
+    company?: string | number | null,
+    title?: string | number | null,
+    locationUuid?: string | number | null,
+    location?: {
+      name?: string | number | null
+    } | null,
+    reservations?: {
+      id?: string | number | null,
+      reservedId?: string | number | null,
+      customerId?: string | number | null,
+      companyId?: string | number | null,
+      registrationTimestamp?: number | string | null,
+      status?: string | number | null,
+      checkin?: {
+        id?: JsonValue | null,
+        customer?: JsonValue | null,
+        company?: JsonValue | null,
+        timestamp?: JsonValue | null,
+        enrollmentId?: JsonValue | null,
+        kind?: JsonValue | null,
+        name?: JsonValue | null,
+        typeId?: JsonValue | null,
+        classId?: JsonValue | null,
+        eventId?: JsonValue | null,
+        appointmentId?: JsonValue | null,
+        staffId?: JsonValue | null,
+        result?: JsonValue | null,
+        failureReason?: JsonValue | null,
+        role?: JsonValue | null
+      } | null,
+      templateId?: string | number | null
+    }[] | null,
+    start?: number | string | null,
+    end?: number | string | null,
+    isAllDay?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Invitations
+
+### create
+
+`invitations.create`
+
+Invite people to an event. They can then see and book an event that is by invitation only. It is not known whether PushPress sends them a message about it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushpress.api.invitations.create({
+	eventId: '7b0f6a3e-51c4-4c0e-9d1a-000000000005',
+	customerIds: ['7b0f6a3e-51c4-4c0e-9d1a-000000000002'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | Event ID, from events.list |
+| `customerIds` | `string[]` | Yes | The people to invite: IDs from customers.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`invitations.delete`
+
+Take back an invitation to an event. A booking the person has already made may stay: look with reservations.list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushpress.api.invitations.delete({ invitationId: '7b0f6a3e-51c4-4c0e-9d1a-000000000012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitationId` | `string \| number` | Yes | Invitation ID, from invitations.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`invitations.get`
+
+Get one invitation: the event and the person.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.invitations.get({ invitationId: '7b0f6a3e-51c4-4c0e-9d1a-000000000012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitationId` | `string \| number` | Yes | Invitation ID, from invitations.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `eventId` | `string \| number \| null` | No | — |
+| `customerId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`invitations.list`
+
+List who is invited to an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.invitations.list({ eventId: '7b0f6a3e-51c4-4c0e-9d1a-000000000005' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `limit` | `number` | No | How many on one page. 10 if left out |
+| `eventId` | `string \| number` | Yes | Event ID, from events.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resultArray?: {
+    id?: string | number | null,
+    eventId?: string | number | null,
+    customerId?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Plans
+
+### get
+
+`plans.get`
+
+Get one plan: its name, how it renews and what it lets a member do. The API has no list of plans; enrollments name their plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.plans.get({ planId: '7b0f6a3e-51c4-4c0e-9d1a-000000000009' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planId` | `string \| number` | Yes | Plan ID, from the planId of an enrollment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `recurrenceDetails` | `object \| null` | No | — |
+| `policies` | `object \| null` | No | — |
+| `category` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrenceDetails full type">
+
+```text
+{
+  type?: string | number | null,
+  occurrences?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  allowClassCheckins?: boolean | number | string | null,
+  allowOpenGymCheckins?: boolean | number | string | null,
+  allow24HourAccess?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Reservations
+
+### get
+
+`reservations.get`
+
+Get one reservation with its state and, once the person came, the check-in.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.reservations.get({ reservationId: '7b0f6a3e-51c4-4c0e-9d1a-000000000010' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `string \| number` | Yes | Reservation ID, from reservations.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `reservedId` | `string \| number \| null` | No | — |
+| `customerId` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `registrationTimestamp` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `checkin` | `object \| null` | No | — |
+| `templateId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkin full type">
+
+```text
+{
+  id?: string | number | null,
+  customer?: string | number | null,
+  company?: string | number | null,
+  timestamp?: number | string | null,
+  enrollmentId?: string | number | null,
+  kind?: string | number | null,
+  name?: string | number | null,
+  typeId?: string | number | null,
+  classId?: string | number | null,
+  eventId?: string | number | null,
+  appointmentId?: string | number | null,
+  staffId?: string | number | null,
+  result?: string | number | null,
+  failureReason?: string | number | null,
+  role?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`reservations.list`
+
+List who is booked in a class or an event, with waitlisted and canceled places.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.reservations.list({ calendarItemId: '7b0f6a3e-51c4-4c0e-9d1a-000000000004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `limit` | `number` | No | How many on one page. 10 if left out |
+| `calendarItemId` | `string \| number` | Yes | ID of the class or event, from classes.list or events.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resultArray?: {
+    id?: string | number | null,
+    reservedId?: string | number | null,
+    customerId?: string | number | null,
+    companyId?: string | number | null,
+    registrationTimestamp?: number | string | null,
+    status?: string | number | null,
+    checkin?: {
+      id?: string | number | null,
+      customer?: string | number | null,
+      company?: string | number | null,
+      timestamp?: number | string | null,
+      enrollmentId?: string | number | null,
+      kind?: string | number | null,
+      name?: string | number | null,
+      typeId?: string | number | null,
+      classId?: string | number | null,
+      eventId?: string | number | null,
+      appointmentId?: string | number | null,
+      staffId?: string | number | null,
+      result?: string | number | null,
+      failureReason?: string | number | null,
+      role?: string | number | null
+    } | null,
+    templateId?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhooks
+
+### activate
+
+`webhooks.activate`
+
+Turn a webhook on again. Events about the gym and its members go to its address from then on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushpress.api.webhooks.activate({ webhookId: '7b0f6a3e-51c4-4c0e-9d1a-000000000011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | Webhook ID, from webhooks.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+### create
+
+`webhooks.create`
+
+Send events about the gym and its members to an address, starting now. The reply holds the signing secret that the receiver needs. This is the only time the plugin shows it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushpress.api.webhooks.create({
+	url: 'https://example.org/hooks/gym',
+	eventTypes: ['checkin.created', 'reservation.canceled'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | https address that receives the events |
+| `eventTypes` | `(appointment.scheduled \| appointment.rescheduled \| appointment.noshowed \| appointment.canceled \| checkin.created \| checkin.updated \| checkin.failed \| checkin.deleted \| class.canceled \| customer.created \| customer.details.changed \| customer.status.changed \| customer.deleted \| enrollment.created \| enrollment.status.changed \| enrollment.deleted \| memberapp.updated \| reservation.created \| reservation.waitlisted \| reservation.canceled \| reservation.noshowed \| app.installed \| app.uninstalled)[]` | Yes | The events to send. app.installed and app.uninstalled are for app makers: they need appId and cannot be mixed with others |
+| `appId` | `string \| number` | No | Your app ID, only for app.installed and app.uninstalled |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `url` | `string \| number \| null` | No | — |
+| `appId` | `string \| number \| null` | No | — |
+| `eventTypes` | `(string \| number)[] \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `signingSecret` | `string` | Yes | — |
+
+
+
+---
+
+### deactivate
+
+`webhooks.deactivate`
+
+Turn a webhook off without deleting it. Its receiver gets no events until webhooks.activate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushpress.api.webhooks.deactivate({ webhookId: '7b0f6a3e-51c4-4c0e-9d1a-000000000011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | Webhook ID, from webhooks.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Delete a webhook for good. Its receiver gets no more events. webhooks.deactivate only pauses it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pushpress.api.webhooks.delete({ webhookId: '7b0f6a3e-51c4-4c0e-9d1a-000000000011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | Webhook ID, from webhooks.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`webhooks.get`
+
+Get one webhook with its events and whether it is on. The path of its address and its signing secret are hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.webhooks.get({ webhookId: '7b0f6a3e-51c4-4c0e-9d1a-000000000011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | Webhook ID, from webhooks.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `url` | `string \| number \| null` | No | — |
+| `appId` | `string \| number \| null` | No | — |
+| `eventTypes` | `(string \| number)[] \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+List the webhooks of the gym with their events and whether they are on. The path of each address and the signing secrets are hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpress.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null,
+  appId?: string | number | null,
+  eventTypes?: (string | number)[] | null,
+  active?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rotateSecret
+
+`webhooks.rotateSecret`
+
+Replace the signing secret of a webhook and get the new one. A receiver that still checks with the old one refuses the events, so give it the new one right away.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pushpress.api.webhooks.rotateSecret({ webhookId: '7b0f6a3e-51c4-4c0e-9d1a-000000000011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | Webhook ID, from webhooks.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUuid` | `string \| number \| null` | No | — |
+| `signingSecret` | `string` | Yes | — |
+
+
+
+---
+
+### update
+
+`webhooks.update`
+
+Change the events of a webhook, and its address if you give one. The list of events replaces the old one as a whole.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushpress.api.webhooks.update({
+	webhookId: '7b0f6a3e-51c4-4c0e-9d1a-000000000011',
+	eventTypes: ['checkin.created', 'reservation.canceled'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | Webhook ID, from webhooks.list |
+| `eventTypes` | `(appointment.scheduled \| appointment.rescheduled \| appointment.noshowed \| appointment.canceled \| checkin.created \| checkin.updated \| checkin.failed \| checkin.deleted \| class.canceled \| customer.created \| customer.details.changed \| customer.status.changed \| customer.deleted \| enrollment.created \| enrollment.status.changed \| enrollment.deleted \| memberapp.updated \| reservation.created \| reservation.waitlisted \| reservation.canceled \| reservation.noshowed \| app.installed \| app.uninstalled)[]` | Yes | Every event it should send from now on. Others stop |
+| `url` | `string` | No | The new https address. The old one stays if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `url` | `string \| number \| null` | No | — |
+| `appId` | `string \| number \| null` | No | — |
+| `eventTypes` | `(string \| number)[]` | Yes | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

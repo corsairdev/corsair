@@ -1,0 +1,662 @@
+---
+title: "Kustomer webhooks"
+sidebarTitle: "Webhooks"
+description: "Kustomer incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Kustomer plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/kustomer/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `conversation`
+  - `create` (`conversation.create`)
+  - `update` (`conversation.update`)
+- `customer`
+  - `create` (`customer.create`)
+  - `update` (`customer.update`)
+- `message`
+  - `create` (`message.create`)
+  - `update` (`message.update`)
+- `tag`
+  - `create` (`tag.create`)
+  - `update` (`tag.update`)
+- `team`
+  - `create` (`team.create`)
+  - `update` (`team.update`)
+- `user`
+  - `create` (`user.create`)
+  - `update` (`user.update`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Conversation
+
+### Create
+
+`conversation.create`
+
+Verified event identifiers for kustomer.conversation.create
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `kustomer.customer.create \| kustomer.customer.update \| kustomer.conversation.create \| kustomer.conversation.update \| kustomer.message.create \| kustomer.message.update \| kustomer.user.create \| kustomer.user.update \| kustomer.team.create \| kustomer.team.update \| kustomer.tag.create \| kustomer.tag.update` | Yes | — |
+| `org` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: customer | conversation | message | user | team | tag
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+kustomer({
+    webhookHooks: {
+        conversation: {
+            create: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Update
+
+`conversation.update`
+
+Verified event identifiers for kustomer.conversation.update
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `kustomer.customer.create \| kustomer.customer.update \| kustomer.conversation.create \| kustomer.conversation.update \| kustomer.message.create \| kustomer.message.update \| kustomer.user.create \| kustomer.user.update \| kustomer.team.create \| kustomer.team.update \| kustomer.tag.create \| kustomer.tag.update` | Yes | — |
+| `org` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: customer | conversation | message | user | team | tag
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+kustomer({
+    webhookHooks: {
+        conversation: {
+            update: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Customer
+
+### Create
+
+`customer.create`
+
+Verified event identifiers for kustomer.customer.create
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `kustomer.customer.create \| kustomer.customer.update \| kustomer.conversation.create \| kustomer.conversation.update \| kustomer.message.create \| kustomer.message.update \| kustomer.user.create \| kustomer.user.update \| kustomer.team.create \| kustomer.team.update \| kustomer.tag.create \| kustomer.tag.update` | Yes | — |
+| `org` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: customer | conversation | message | user | team | tag
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+kustomer({
+    webhookHooks: {
+        customer: {
+            create: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Update
+
+`customer.update`
+
+Verified event identifiers for kustomer.customer.update
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `kustomer.customer.create \| kustomer.customer.update \| kustomer.conversation.create \| kustomer.conversation.update \| kustomer.message.create \| kustomer.message.update \| kustomer.user.create \| kustomer.user.update \| kustomer.team.create \| kustomer.team.update \| kustomer.tag.create \| kustomer.tag.update` | Yes | — |
+| `org` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: customer | conversation | message | user | team | tag
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+kustomer({
+    webhookHooks: {
+        customer: {
+            update: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Message
+
+### Create
+
+`message.create`
+
+Verified event identifiers for kustomer.message.create
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `kustomer.customer.create \| kustomer.customer.update \| kustomer.conversation.create \| kustomer.conversation.update \| kustomer.message.create \| kustomer.message.update \| kustomer.user.create \| kustomer.user.update \| kustomer.team.create \| kustomer.team.update \| kustomer.tag.create \| kustomer.tag.update` | Yes | — |
+| `org` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: customer | conversation | message | user | team | tag
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+kustomer({
+    webhookHooks: {
+        message: {
+            create: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Update
+
+`message.update`
+
+Verified event identifiers for kustomer.message.update
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `kustomer.customer.create \| kustomer.customer.update \| kustomer.conversation.create \| kustomer.conversation.update \| kustomer.message.create \| kustomer.message.update \| kustomer.user.create \| kustomer.user.update \| kustomer.team.create \| kustomer.team.update \| kustomer.tag.create \| kustomer.tag.update` | Yes | — |
+| `org` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: customer | conversation | message | user | team | tag
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+kustomer({
+    webhookHooks: {
+        message: {
+            update: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Tag
+
+### Create
+
+`tag.create`
+
+Verified event identifiers for kustomer.tag.create
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `kustomer.customer.create \| kustomer.customer.update \| kustomer.conversation.create \| kustomer.conversation.update \| kustomer.message.create \| kustomer.message.update \| kustomer.user.create \| kustomer.user.update \| kustomer.team.create \| kustomer.team.update \| kustomer.tag.create \| kustomer.tag.update` | Yes | — |
+| `org` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: customer | conversation | message | user | team | tag
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+kustomer({
+    webhookHooks: {
+        tag: {
+            create: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Update
+
+`tag.update`
+
+Verified event identifiers for kustomer.tag.update
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `kustomer.customer.create \| kustomer.customer.update \| kustomer.conversation.create \| kustomer.conversation.update \| kustomer.message.create \| kustomer.message.update \| kustomer.user.create \| kustomer.user.update \| kustomer.team.create \| kustomer.team.update \| kustomer.tag.create \| kustomer.tag.update` | Yes | — |
+| `org` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: customer | conversation | message | user | team | tag
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+kustomer({
+    webhookHooks: {
+        tag: {
+            update: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Team
+
+### Create
+
+`team.create`
+
+Verified event identifiers for kustomer.team.create
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `kustomer.customer.create \| kustomer.customer.update \| kustomer.conversation.create \| kustomer.conversation.update \| kustomer.message.create \| kustomer.message.update \| kustomer.user.create \| kustomer.user.update \| kustomer.team.create \| kustomer.team.update \| kustomer.tag.create \| kustomer.tag.update` | Yes | — |
+| `org` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: customer | conversation | message | user | team | tag
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+kustomer({
+    webhookHooks: {
+        team: {
+            create: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Update
+
+`team.update`
+
+Verified event identifiers for kustomer.team.update
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `kustomer.customer.create \| kustomer.customer.update \| kustomer.conversation.create \| kustomer.conversation.update \| kustomer.message.create \| kustomer.message.update \| kustomer.user.create \| kustomer.user.update \| kustomer.team.create \| kustomer.team.update \| kustomer.tag.create \| kustomer.tag.update` | Yes | — |
+| `org` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: customer | conversation | message | user | team | tag
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+kustomer({
+    webhookHooks: {
+        team: {
+            update: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## User
+
+### Create
+
+`user.create`
+
+Verified event identifiers for kustomer.user.create
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `kustomer.customer.create \| kustomer.customer.update \| kustomer.conversation.create \| kustomer.conversation.update \| kustomer.message.create \| kustomer.message.update \| kustomer.user.create \| kustomer.user.update \| kustomer.team.create \| kustomer.team.update \| kustomer.tag.create \| kustomer.tag.update` | Yes | — |
+| `org` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: customer | conversation | message | user | team | tag
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+kustomer({
+    webhookHooks: {
+        user: {
+            create: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Update
+
+`user.update`
+
+Verified event identifiers for kustomer.user.update
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `kustomer.customer.create \| kustomer.customer.update \| kustomer.conversation.create \| kustomer.conversation.update \| kustomer.message.create \| kustomer.message.update \| kustomer.user.create \| kustomer.user.update \| kustomer.team.create \| kustomer.team.update \| kustomer.tag.create \| kustomer.tag.update` | Yes | — |
+| `org` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: customer | conversation | message | user | team | tag
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+kustomer({
+    webhookHooks: {
+        user: {
+            update: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

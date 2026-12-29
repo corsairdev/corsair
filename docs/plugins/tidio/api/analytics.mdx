@@ -1,0 +1,1361 @@
+---
+title: "Tidio API: Analytics"
+sidebarTitle: "Analytics"
+description: "Tidio API reference for Analytics: 19 `tidio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tidio API reference](/plugins/tidio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listAgents
+
+`analytics.listAgents`
+
+List support agents, one row each.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listAgents({
+	_updated_at: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,_updated_at',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `agent_id` | `string \| string[]` | No | Unique identifier for the agent. |
+| `agent_name` | `string \| string[]` | No | Agent name displayed in the Tidio panel. |
+| `agent_email` | `string \| string[]` | No | Email address of the agent. |
+| `ind_agent_activated` | `string \| string[]` | No | Indicator if the agent is activated. |
+| `agent_role` | `string \| string[]` | No | Role of the agent. |
+| `agent_deleted_at` | `string \| string[]` | No | Datetime of agent deletion. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  agent_id?: number | string | null,
+  agent_name?: string | null,
+  agent_email?: string | null,
+  ind_agent_activated?: number | null,
+  agent_role?: string | null,
+  agent_deleted_at?: string | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAgentStatistics
+
+`analytics.listAgentStatistics`
+
+Read each agent's replies, response times and ratings per day.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listAgentStatistics({
+	period_date: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,period_date',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. Composed from project_id, agent_id and period_date. |
+| `agent_id` | `string \| string[]` | No | Unique agent identifier. |
+| `period_date` | `string \| string[]` | No | The date corresponding to the information in the row. |
+| `cnt_replied_live_conversations` | `string \| string[]` | No | Total number of customer conversations the agent replied to on the given date. |
+| `avg_live_conversation_first_response_time_sec` | `string \| string[]` | No | The average time (in seconds) needed for the agent to respond to the first customer's message in a new live conversation started on the given date. |
+| `avg_live_conversation_duration_sec` | `string \| string[]` | No | The average duration (in seconds) of all live conversations started on the given date and replied to by the agent. |
+| `avg_live_conversation_satisfaction_rate` | `string \| string[]` | No | Average customer satisfaction score given to the live conversations started on the given date and replied to by the agent. |
+| `cnt_live_conversations_rated` | `string \| string[]` | No | Number of rated live conversations started on the given date and replied to by the agent. |
+| `cnt_replied_tickets` | `string \| string[]` | No | Total number of tickets the agent publicly replied to on the given date. |
+| `avg_ticket_first_response_time_sec` | `string \| string[]` | No | The average first response time (in seconds) of tickets created on the given date, for which the agent sent the first response. |
+| `avg_ticket_satisfaction_rate` | `string \| string[]` | No | Average customer satisfaction score of tickets created on the given date in which the agent was involved. |
+| `cnt_tickets_rated` | `string \| string[]` | No | Number of rated tickets created on the given date in which the agent was involved. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  agent_id?: number | string | null,
+  period_date?: string | null,
+  cnt_replied_live_conversations?: number | null,
+  avg_live_conversation_first_response_time_sec?: number | null,
+  avg_live_conversation_duration_sec?: number | null,
+  avg_live_conversation_satisfaction_rate?: number | null,
+  cnt_live_conversations_rated?: number | null,
+  cnt_replied_tickets?: number | null,
+  avg_ticket_first_response_time_sec?: number | null,
+  avg_ticket_satisfaction_rate?: number | null,
+  cnt_tickets_rated?: number | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAgentThreadIntents
+
+`analytics.listAgentThreadIntents`
+
+Count per day what visitors wanted in threads handled by people.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listAgentThreadIntents({
+	period_date: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,period_date',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `period_date` | `string \| string[]` | No | The date corresponding to the information in the row. |
+| `thread_intent` | `string \| string[]` | No | Identified intent of the thread. |
+| `cnt_threads_with_intent` | `string \| string[]` | No | Number of threads with the given intent. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  period_date?: string | null,
+  thread_intent?: string | null,
+  cnt_threads_with_intent?: number | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAgentThreads
+
+`analytics.listAgentThreads`
+
+List chat threads handled by people, with response time and duration.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listAgentThreads({
+	thread_started_at: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,thread_started_at',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `thread_id` | `string \| string[]` | No | Unique identifier for the conversation thread. |
+| `thread_started_at` | `string \| string[]` | No | Timestamp indicating when the thread started. |
+| `thread_ended_at` | `string \| string[]` | No | Timestamp indicating when the thread ended. |
+| `conversation_id` | `string \| string[]` | No | Unique identifier for the conversation. |
+| `visitor_id` | `string \| string[]` | No | Unique identifier for the visitor. |
+| `thread_first_message_id` | `string \| string[]` | No | Identifier of the first message of agent thread. |
+| `thread_last_message_id` | `string \| string[]` | No | Identifier of the last message of agent thread. |
+| `ind_missed_thread` | `string \| string[]` | No | Indicator of whether the thread was missed by agents (not replied to). |
+| `ind_agent_thread_taken_over_by_flow` | `string \| string[]` | No | Indicator of threads that were initially available to be picked up by agents but didn't receive any response and were eventually taken over by a Flow. As such, they disappeared from the Unassigned section. |
+| `thread_first_response_time_seconds` | `string \| string[]` | No | The time (in seconds) taken for the first agent response in the thread. |
+| `thread_duration_seconds` | `string \| string[]` | No | The time (in seconds) from first to last message. Is calculated only when a thread contains both agent and visitor messages. |
+| `thread_first_response_agent_id` | `string \| string[]` | No | The identifier of the agent who made the first response in the thread. |
+| `thread_intent` | `string \| string[]` | No | The identified intent of the conversation thread. |
+| `initial_message_actor` | `string \| string[]` | No | Determines the actor responsible for sending the first message, including flows, Lyro AI agent, Lyro Task, agent and visitor. |
+| `initial_message_channel` | `string \| string[]` | No | Determines the channel of the first message. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  thread_id?: number | string | null,
+  thread_started_at?: string | null,
+  thread_ended_at?: string | null,
+  conversation_id?: number | string | null,
+  visitor_id?: string | null,
+  thread_first_message_id?: number | string | null,
+  thread_last_message_id?: number | string | null,
+  ind_missed_thread?: number | null,
+  ind_agent_thread_taken_over_by_flow?: number | null,
+  thread_first_response_time_seconds?: number | null,
+  thread_duration_seconds?: number | null,
+  thread_first_response_agent_id?: number | string | null,
+  thread_intent?: string | null,
+  initial_message_actor?: string | null,
+  initial_message_channel?: string | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAssistedSales
+
+`analytics.listAssistedSales`
+
+Read per day the sales that chat, Lyro or flows helped with.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listAssistedSales({
+	period_date: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,period_date',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `period_date` | `string \| string[]` | No | The date corresponding to the information in the row. |
+| `sum_sales_assisted_usd` | `string \| string[]` | No | Total value (USD) of all assisted orders paid on the given date. |
+| `cnt_orders_assisted` | `string \| string[]` | No | Total number of assisted orders paid on the given date. |
+| `avg_order_value_assisted_usd` | `string \| string[]` | No | Average value (USD) of an assisted order paid on the given date. |
+| `sum_sales_flows_assisted_usd` | `string \| string[]` | No | Total value (USD) of orders assisted by Flows paid on the given date. |
+| `cnt_orders_flows_assisted` | `string \| string[]` | No | Number of orders assisted by Flows paid on the given date. |
+| `avg_order_value_flows_assisted_usd` | `string \| string[]` | No | Average value (USD) of an order assisted by Flows paid on the given date. |
+| `sum_sales_ai_assisted_usd` | `string \| string[]` | No | Total value (USD) of orders assisted by Lyro AI Agent paid on the given date. |
+| `cnt_orders_ai_assisted` | `string \| string[]` | No | Number of orders assisted by Lyro AI Agent paid on the given date. |
+| `avg_order_value_ai_assisted_usd` | `string \| string[]` | No | Average value (USD) of an order assisted by Lyro AI Agent paid on the given date. |
+| `sum_sales_human_agent_assisted_usd` | `string \| string[]` | No | Total value (USD) of orders assisted by human agents paid on the given date. |
+| `cnt_orders_human_agent_assisted` | `string \| string[]` | No | Number of orders assisted by human agents paid on the given date. |
+| `avg_order_value_human_agent_assisted_usd` | `string \| string[]` | No | Average value (USD) of an order assisted by a human agent paid on the given date. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  period_date?: string | null,
+  sum_sales_assisted_usd?: number | null,
+  cnt_orders_assisted?: number | null,
+  avg_order_value_assisted_usd?: number | null,
+  sum_sales_flows_assisted_usd?: number | null,
+  cnt_orders_flows_assisted?: number | null,
+  avg_order_value_flows_assisted_usd?: number | null,
+  sum_sales_ai_assisted_usd?: number | null,
+  cnt_orders_ai_assisted?: number | null,
+  avg_order_value_ai_assisted_usd?: number | null,
+  sum_sales_human_agent_assisted_usd?: number | null,
+  cnt_orders_human_agent_assisted?: number | null,
+  avg_order_value_human_agent_assisted_usd?: number | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listChatMessages
+
+`analytics.listChatMessages`
+
+List single chat messages with their text and sender. Use a page size of 500 or less.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listChatMessages({
+	time_sent: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,time_sent',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `visitor_id` | `string \| string[]` | No | Unique identifier for the visitor. |
+| `thread_id` | `string \| string[]` | No | Unique identifier for the conversation thread. |
+| `message_id` | `string \| string[]` | No | Unique identifier for the message. |
+| `time_sent` | `string \| string[]` | No | Timestamp when the message was sent. |
+| `channel` | `string \| string[]` | No | The communication channel through which the message was sent. |
+| `actor` | `string \| string[]` | No | Determines the actor responsible for sending the message, including flows, Lyro AI agent, Lyro Simple/Smart Action, Lyro Proactive Role, Lyro Procedure, agent and visitor. |
+| `internal_actor_id` | `string \| string[]` | No | Identifier for the internal actor (agent or flow), null for Lyro and Lyro Smart Action messages. |
+| `message_content` | `string \| string[]` | No | The content of the message sent. |
+| `conversation_link` | `string \| string[]` | No | URL link to the conversation in the Tidio panel. |
+| `visitor_message_sent_from_url` | `string \| string[]` | No | URL link to the page from which visitor sent the message. The URL may not always be available. |
+| `lyro_smart_action_id` | `string \| string[]` | No | Identifier of Lyro Smart Action. Applies to messages where the actor is Lyro Smart Action or Procedure (as Smart Actions can be executed as part of Procedures). |
+| `lyro_smart_action_name` | `string \| string[]` | No | Name of Lyro Smart Action. Applies to messages where the actor is Lyro Smart Action or Procedure (as Smart Actions can be executed as part of Procedures). |
+| `lyro_proactive_role_id` | `string \| string[]` | No | Identifier of Lyro Proactive Role. Applies to messages where the actor is Lyro Proactive Role. |
+| `lyro_proactive_role_name` | `string \| string[]` | No | Name of Lyro Proactive Role. Applies to messages where the actor is Lyro Proactive Role. |
+| `lyro_procedure_id` | `string \| string[]` | No | Identifier of Lyro Procedure. Applies to messages where the actor is Lyro Procedure. |
+| `lyro_procedure_name` | `string \| string[]` | No | Name of Lyro Procedure. Applies to messages where the actor is Lyro Procedure. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  visitor_id?: string | null,
+  thread_id?: number | string | null,
+  message_id?: number | string | null,
+  time_sent?: string | null,
+  channel?: string | null,
+  actor?: string | null,
+  internal_actor_id?: number | string | null,
+  message_content?: string | null,
+  conversation_link?: string | null,
+  visitor_message_sent_from_url?: string | null,
+  lyro_smart_action_id?: string | null,
+  lyro_smart_action_name?: string | null,
+  lyro_proactive_role_id?: string | null,
+  lyro_proactive_role_name?: string | null,
+  lyro_procedure_id?: string | null,
+  lyro_procedure_name?: string | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listChatRatings
+
+`analytics.listChatRatings`
+
+List the ratings visitors gave to chats.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listChatRatings({
+	rate_created_at: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,rate_created_at',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `thread_id` | `string \| string[]` | No | Unique identifier for the conversation thread. |
+| `visitor_id` | `string \| string[]` | No | Unique identifier for the visitor. |
+| `rating_type` | `string \| string[]` | No | Type of rating, either 'agent' for human agents or 'Lyro AI Agent'. |
+| `rate_created_at` | `string \| string[]` | No | Timestamp when the rating was created. |
+| `thread_ended_at` | `string \| string[]` | No | Timestamp indicating when the thread ended. |
+| `thread_rate` | `string \| string[]` | No | Customer satisfaction score given to the thread. |
+| `thread_rate_comment` | `string \| string[]` | No | Optional comment left by the customer regarding the thread. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  thread_id?: number | string | null,
+  visitor_id?: string | null,
+  rating_type?: string | null,
+  rate_created_at?: string | null,
+  thread_ended_at?: string | null,
+  thread_rate?: number | null,
+  thread_rate_comment?: string | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFlowStatistics
+
+`analytics.listFlowStatistics`
+
+Read how often each chatbot flow ran per day, and what visitors did with it.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listFlowStatistics({
+	period_date: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,period_date',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `flow_id` | `string \| string[]` | No | Unique flow identifier. |
+| `flow_name` | `string \| string[]` | No | Name of the flow. |
+| `period_date` | `string \| string[]` | No | The date corresponding to the information in the row. |
+| `cnt_flow_triggers` | `string \| string[]` | No | Total number of times the flow was triggered on the given date. |
+| `cnt_flow_interactions_with_visitor` | `string \| string[]` | No | Total number of interactions between the flow and visitors on the given date. |
+| `cnt_flow_executed_action` | `string \| string[]` | No | Total number of times the flow was executed on the given date. |
+| `cnt_unique_visitor_flow_triggers` | `string \| string[]` | No | Number of unique visitors for whom a flow was triggered on the given date. |
+| `cnt_unique_visitor_flow_interactions_with_visitor` | `string \| string[]` | No | Number of unique visitors that interacted with the flow on the given date |
+| `cnt_unique_visitor_flow_executed_action` | `string \| string[]` | No | Number of unique visitors for whom a flow was executed on the given date. |
+| `cnt_flow_aborted_action` | `string \| string[]` | No | Total number of times the flow execution was aborted on the given date. |
+| `cnt_helpfulness_showed` | `string \| string[]` | No | Total number of times the helpfulness prompt was shown on the given date. |
+| `cnt_helpfulness_clicked` | `string \| string[]` | No | Total number of times the helpfulness prompt was clicked ('helpful' or 'not helpful') on the given date. |
+| `cnt_helpful_selected` | `string \| string[]` | No | Total number of times a visitor assessed the conversation as 'helpful' on the given date. |
+| `cnt_not_helpful_selected` | `string \| string[]` | No | Total number of times a visitor assessed the conversation 'not helpful' was selected on the given date. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  flow_id?: number | string | null,
+  flow_name?: string | null,
+  period_date?: string | null,
+  cnt_flow_triggers?: number | null,
+  cnt_flow_interactions_with_visitor?: number | null,
+  cnt_flow_executed_action?: number | null,
+  cnt_unique_visitor_flow_triggers?: number | null,
+  cnt_unique_visitor_flow_interactions_with_visitor?: number | null,
+  cnt_unique_visitor_flow_executed_action?: number | null,
+  cnt_flow_aborted_action?: number | null,
+  cnt_helpfulness_showed?: number | null,
+  cnt_helpfulness_clicked?: number | null,
+  cnt_helpful_selected?: number | null,
+  cnt_not_helpful_selected?: number | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLyroDataSources
+
+`analytics.listLyroDataSources`
+
+List Lyro's questions and answers with how often each was used.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listLyroDataSources({
+	created_at: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,created_at',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `data_source_id` | `string \| string[]` | No | A unique identifier for each Data Source. |
+| `question` | `string \| string[]` | No | The content of the data source question. |
+| `answer` | `string \| string[]` | No | The content of the data source answer. |
+| `created_at` | `string \| string[]` | No | Date and time when the data source was created. |
+| `updated_at` | `string \| string[]` | No | Last updated timestamp of the data source. |
+| `used_by_lyro` | `string \| string[]` | No | Indicates whether the data source is used by Lyro AI Agent. |
+| `used_by_copilot` | `string \| string[]` | No | Indicates whether the data source is used by Copilot. |
+| `origin` | `string \| string[]` | No | Data source origin. |
+| `source_url` | `string \| string[]` | No | The URL of the website source, if applicable. |
+| `usage_count` | `string \| string[]` | No | Number of times the data source was used by Lyro AI Agent to generate an answer. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  data_source_id?: string | null,
+  question?: string | null,
+  answer?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  used_by_lyro?: number | null,
+  used_by_copilot?: number | null,
+  origin?: string | null,
+  source_url?: string | null,
+  usage_count?: number | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLyroIntents
+
+`analytics.listLyroIntents`
+
+Count per day what visitors wanted in messages to Lyro.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listLyroIntents({
+	period_date: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,period_date',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `intent` | `string \| string[]` | No | Identified intent of the visitor message. |
+| `period_date` | `string \| string[]` | No | The date corresponding to the information in the row. |
+| `cnt_messages_with_intent` | `string \| string[]` | No | Count of visitor messages with a given intent. |
+| `cnt_threads_with_first_message_intent` | `string \| string[]` | No | Count of Lyro AI Agent threads with first visitor messages with a given intent. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  intent?: string | null,
+  period_date?: string | null,
+  cnt_messages_with_intent?: number | null,
+  cnt_threads_with_first_message_intent?: number | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLyroSuggestions
+
+`analytics.listLyroSuggestions`
+
+List questions visitors ask that Lyro suggests you add an answer for.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listLyroSuggestions({
+	_updated_at: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,_updated_at',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `question` | `string \| string[]` | No | Question content of suggestion. |
+| `answer` | `string \| string[]` | No | Suggested answer. Available only for inbox suggestions. |
+| `intent` | `string \| string[]` | No | The identified intent of the suggestion. |
+| `occurrences` | `string \| string[]` | No | Number of times this question or similar variants have been asked. |
+| `last_asked` | `string \| string[]` | No | Timestamp representing the most recent time this question (or a similar variant) was asked. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  question?: string | null,
+  answer?: string | null,
+  intent?: string | null,
+  occurrences?: number | null,
+  last_asked?: string | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLyroThreads
+
+`analytics.listLyroThreads`
+
+List chat threads handled by Lyro and how each ended.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listLyroThreads({
+	thread_started_at: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,thread_started_at',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `thread_id` | `string \| string[]` | No | Unique identifier of the Lyro AI Agent thread. |
+| `thread_started_at` | `string \| string[]` | No | Timestamp when the Lyro AI Agent thread started. |
+| `thread_ended_at` | `string \| string[]` | No | Timestamp when the Lyro AI Agent thread ended. |
+| `conversation_id` | `string \| string[]` | No | Identifier of the conversation associated with the Lyro AI Agent thread. |
+| `visitor_id` | `string \| string[]` | No | Identifier of the visitor who participated in the conversation. |
+| `first_message_intent` | `string \| string[]` | No | Intent of the first message in the thread. |
+| `initial_message_channel` | `string \| string[]` | No | Determines the channel on which the first thread message was sent. |
+| `ind_thread_transferred_to_agent` | `string \| string[]` | No | Indicator of whether the thread was transferred to a human agent. |
+| `thread_resolution` | `string \| string[]` | No | Resolution status or outcome of the Lyro AI Agent thread (resolved/unresolved). |
+| `thread_first_message_id` | `string \| string[]` | No | Identifier of the first message of Lyro AI Agent thread. |
+| `thread_last_message_id` | `string \| string[]` | No | Identifier of the last message of Lyro AI Agent thread. |
+| `ind_thread_initiated_by_lyro_proactive_role` | `string \| string[]` | No | Indicator of whether the thread was initiated by Lyro Proactive Role. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  thread_id?: number | string | null,
+  thread_started_at?: string | null,
+  thread_ended_at?: string | null,
+  conversation_id?: number | string | null,
+  visitor_id?: string | null,
+  first_message_intent?: string | null,
+  initial_message_channel?: string | null,
+  ind_thread_transferred_to_agent?: number | null,
+  thread_resolution?: string | null,
+  thread_first_message_id?: number | string | null,
+  thread_last_message_id?: number | string | null,
+  ind_thread_initiated_by_lyro_proactive_role?: number | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProductRecommendations
+
+`analytics.listProductRecommendations`
+
+Read per day how often Lyro recommended each product, with clicks and orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listProductRecommendations({
+	period_date: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,period_date',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `period_date` | `string \| string[]` | No | The date corresponding to the information in the row. |
+| `product_id` | `string \| string[]` | No | Unique product identifier. |
+| `product_name` | `string \| string[]` | No | Latest known name of the product, as recommended by Lyro AI Agent. Null if the product never appeared in a Lyro answer. |
+| `cnt_product_answers` | `string \| string[]` | No | Number of Lyro AI Agent answers including the product on the given date. |
+| `cnt_product_card_answers` | `string \| string[]` | No | Number of Lyro AI Agent answers including the product as a product card on the given date. |
+| `cnt_product_card_clicked` | `string \| string[]` | No | Number of clicks on the product card recommended by Lyro AI Agent on the given date. |
+| `cnt_product_recommendation_orders` | `string \| string[]` | No | Number of orders containing the product recommended by Lyro AI Agent on the given date. |
+| `sum_product_recommendation_sales_assisted_usd` | `string \| string[]` | No | Total value (USD) of orders containing the product recommended by Lyro AI Agent on the given date. |
+| `avg_product_recommendation_sales_assisted_order_value_usd` | `string \| string[]` | No | Average value (USD) of an order containing the product recommended by Lyro AI Agent on the given date. Null if there were no orders. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  period_date?: string | null,
+  product_id?: number | string | null,
+  product_name?: string | null,
+  cnt_product_answers?: number | null,
+  cnt_product_card_answers?: number | null,
+  cnt_product_card_clicked?: number | null,
+  cnt_product_recommendation_orders?: number | null,
+  sum_product_recommendation_sales_assisted_usd?: number | null,
+  avg_product_recommendation_sales_assisted_order_value_usd?: number | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProjectStatistics
+
+`analytics.listProjectStatistics`
+
+Read the daily totals of the whole project: chats, tickets, Lyro, flows and ratings.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listProjectStatistics({
+	period_date: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,period_date',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `period_date` | `string \| string[]` | No | The date corresponding to the information in the row. |
+| `cnt_flow_triggers` | `string \| string[]` | No | Number of flow triggers on the given date. |
+| `cnt_flow_interactions_with_visitor` | `string \| string[]` | No | Total number of interactions between flows and visitors on the given date. |
+| `cnt_flow_executed_action` | `string \| string[]` | No | Total number of flow executions on the given date. |
+| `cnt_unique_visitor_flow_triggers` | `string \| string[]` | No | Number of unique visitors for whom a flow was triggered on the given date. |
+| `cnt_unique_visitor_flow_interactions_with_visitor` | `string \| string[]` | No | Number of unique visitors that interacted with a flow on the given date |
+| `cnt_unique_visitor_flow_executed_action` | `string \| string[]` | No | Number of unique visitors with a flow execution on the given date. |
+| `cnt_codes_sent` | `string \| string[]` | No | Total number of coupon codes sent by flows on the given date. |
+| `cnt_codes_used` | `string \| string[]` | No | Total number of coupon codes used on the given date. |
+| `cnt_messages_lyro_answered` | `string \| string[]` | No | The count of messages from Lyro AI Agent classified as answered. |
+| `cnt_messages_lyro_unanswered` | `string \| string[]` | No | The count of messages from Lyro AI Agent classified as unanswered. |
+| `cnt_messages_lyro` | `string \| string[]` | No | The total count of messages from Lyro AI Agent (cnt_messages_lyro_answered + cnt_messages_lyro_unanswered). |
+| `cnt_threads_lyro_resolved` | `string \| string[]` | No | The count of threads resolved by Lyro AI Agent. A thread is considered resolved when it was closed within 15 minutes since the last message, the last message was classified as answered, and there was no transfer to a human agent. |
+| `cnt_threads_lyro_unresolved` | `string \| string[]` | No | The count of threads unresolved by Lyro AI Agent. A thread is considered unresolved when it was closed within 15 minutes since the last message and either the last message was not classified as answered or there was a transfer to a human… |
+| `cnt_threads_lyro` | `string \| string[]` | No | The total count of threads handled by Lyro AI Agent (cnt_threads_lyro_resolved + cnt_threads_lyro_unresolved). |
+| `cnt_transfers_to_agent_from_lyro` | `string \| string[]` | No | The count of transfers from Lyro AI Agent to an agent. |
+| `cnt_new_tickets` | `string \| string[]` | No | Total number of new tickets on the given date (tickets whose first message from the contact was sent on that date). |
+| `cnt_replied_agent_tickets` | `string \| string[]` | No | Total number of tickets that received at least one public reply from an agent on the given date. |
+| `cnt_solved_agent_tickets` | `string \| string[]` | No | Total number of tickets solved by an agent on the given date. |
+| `cnt_new_agent_threads` | `string \| string[]` | No | The total number of agent threads on a given date. |
+| `cnt_replied_agent_threads` | `string \| string[]` | No | Total number of agent threads on the given date where the visitor received a reply from a human agent or the conversation was started by an agent. |
+| `cnt_missed_agent_threads` | `string \| string[]` | No | Total number of agent threads on the given date where an agent did not reply within 3 hours of the visitor’s first message. |
+| `cnt_agent_threads_taken_over_by_flow` | `string \| string[]` | No | The number of agent threads on the given date that were initially available to be picked up by agents but didn't receive any response and were eventually taken over by a Flow. As such, they disappeared from the Unassigned section. |
+| `avg_first_response_time_sec` | `string \| string[]` | No | Average time (expressed in seconds) needed from agent to respond to the first message in a new thread on a given date. Is calculated only when a thread contains both agent and visitor message. |
+| `avg_agent_thread_duration_sec` | `string \| string[]` | No | Average time (expressed in seconds) from first to last message in the threads started on a given date. Is calculated only when a thread contains both agent and visitor messages. |
+| `cnt_leads_from_agent_threads` | `string \| string[]` | No | Total number of leads created from agent threads on a given date. |
+| `cnt_leads_from_flows` | `string \| string[]` | No | Total number of leads acquired through lead generation flows on the given date. |
+| `cnt_leads_from_prechat_survey` | `string \| string[]` | No | Total number of leads created from pre-chat survey on a given date. |
+| `cnt_leads_from_whatsapp` | `string \| string[]` | No | Total number of leads created from whatsapp threads on a given date. |
+| `cnt_leads_from_instagram` | `string \| string[]` | No | Total number of leads created from instagram threads on a given date. |
+| `cnt_leads_from_messenger` | `string \| string[]` | No | Total number of contacts leads from messenger threads on a given date. |
+| `cnt_leads_from_tickets` | `string \| string[]` | No | Total number of leads created from tickets on a given date. |
+| `cnt_leads_from_import_csv` | `string \| string[]` | No | Total number of leads created from an imported csv file on a given date. |
+| `cnt_leads_from_person_details` | `string \| string[]` | No | Total number of leads created from person details on a given date. |
+| `cnt_leads_from_open_api` | `string \| string[]` | No | Total number of leads created from Open API integration on a given date. |
+| `cnt_leads_from_import_shopify` | `string \| string[]` | No | Total number of leads imported from Shopify on a given date. |
+| `cnt_leads_from_emails` | `string \| string[]` | No | Total number of leads created from emails on a given date. |
+| `cnt_leads_from_review` | `string \| string[]` | No | Total number of leads created from review on a given date. |
+| `cnt_leads_from_shopify_abandoned_cart` | `string \| string[]` | No | — |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  project_public_key?: string | null,
+  period_date?: string | null,
+  cnt_flow_triggers?: number | null,
+  cnt_flow_interactions_with_visitor?: number | null,
+  cnt_flow_executed_action?: number | null,
+  cnt_unique_visitor_flow_triggers?: number | null,
+  cnt_unique_visitor_flow_interactions_with_visitor?: number | null,
+  cnt_unique_visitor_flow_executed_action?: number | null,
+  cnt_codes_sent?: number | null,
+  cnt_codes_used?: number | null,
+  cnt_messages_lyro_answered?: number | null,
+  cnt_messages_lyro_unanswered?: number | null,
+  cnt_messages_lyro?: number | null,
+  cnt_threads_lyro_resolved?: number | null,
+  cnt_threads_lyro_unresolved?: number | null,
+  cnt_threads_lyro?: number | null,
+  cnt_transfers_to_agent_from_lyro?: number | null,
+  cnt_new_tickets?: number | null,
+  cnt_replied_agent_tickets?: number | null,
+  cnt_solved_agent_tickets?: number | null,
+  cnt_new_agent_threads?: number | null,
+  cnt_replied_agent_threads?: number | null,
+  cnt_missed_agent_threads?: number | null,
+  cnt_agent_threads_taken_over_by_flow?: number | null,
+  avg_first_response_time_sec?: number | null,
+  avg_agent_thread_duration_sec?: number | null,
+  cnt_leads_from_agent_threads?: number | null,
+  cnt_leads_from_flows?: number | null,
+  cnt_leads_from_prechat_survey?: number | null,
+  cnt_leads_from_whatsapp?: number | null,
+  cnt_leads_from_instagram?: number | null,
+  cnt_leads_from_messenger?: number | null,
+  cnt_leads_from_tickets?: number | null,
+  cnt_leads_from_import_csv?: number | null,
+  cnt_leads_from_person_details?: number | null,
+  cnt_leads_from_open_api?: number | null,
+  cnt_leads_from_import_shopify?: number | null,
+  cnt_leads_from_emails?: number | null,
+  cnt_leads_from_review?: number | null,
+  cnt_leads_from_shopify_abandoned_cart?: number | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSmartActions
+
+`analytics.listSmartActions`
+
+Read per day how often each Lyro smart action ran and worked.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listSmartActions({
+	period_date: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,period_date',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `smart_action_id` | `string \| string[]` | No | Unique smart action identifier. |
+| `smart_action_name` | `string \| string[]` | No | Name of the smart action. |
+| `period_date` | `string \| string[]` | No | The date corresponding to the information in the row. |
+| `cnt_executed` | `string \| string[]` | No | Total number of times the action was executed on the given date. |
+| `cnt_successful` | `string \| string[]` | No | Total number of action executions that completed without errors. |
+| `cnt_in_progress` | `string \| string[]` | No | Total number of action executions that are not completed yet, as they're in progress or awaiting confirmation. |
+| `success_rate` | `string \| string[]` | No | Share of action executions completed successfully, calcuolated as cnt_successful/cnt_executed. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  smart_action_id?: string | null,
+  smart_action_name?: string | null,
+  period_date?: string | null,
+  cnt_executed?: number | null,
+  cnt_successful?: number | null,
+  cnt_in_progress?: number | null,
+  success_rate?: number | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTicketMessages
+
+`analytics.listTicketMessages`
+
+List single ticket messages with their text. Use a page size of 500 or less.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listTicketMessages({
+	time_sent: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,time_sent',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `ticket_message_id` | `string \| string[]` | No | Unique identifier for each ticket message. |
+| `contact_id` | `string \| string[]` | No | Unique identifier for the contact. |
+| `ticket_id` | `string \| string[]` | No | Unique identifier for the ticket. |
+| `time_sent` | `string \| string[]` | No | Timestamp when the message was sent. |
+| `message_type` | `string \| string[]` | No | Type of the ticket message. Possible values: internal, public. |
+| `message_content` | `string \| string[]` | No | Content of the ticket message. |
+| `actor` | `string \| string[]` | No | Actor who sent the message. Possible values: 'Lyro AI Agent', 'visitor', 'worfklow' or 'agent'. |
+| `agent_id` | `string \| string[]` | No | Internal identifier for the agent handling the message. NULL if generated by AI or visitor. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  ticket_message_id?: string | null,
+  project_id?: number | string | null,
+  contact_id?: number | string | null,
+  ticket_id?: number | string | null,
+  time_sent?: string | null,
+  message_type?: string | null,
+  message_content?: string | null,
+  actor?: string | null,
+  agent_id?: number | string | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTicketRatings
+
+`analytics.listTicketRatings`
+
+List the ratings customers gave to tickets.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listTicketRatings({
+	rate_created_at: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,rate_created_at',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `ticket_id` | `string \| string[]` | No | Unique identifier for the ticket. |
+| `contact_id` | `string \| string[]` | No | Unique identifier for the contact. |
+| `ticket_created_at` | `string \| string[]` | No | Timestamp indicating when the ticket was created. |
+| `rating_type` | `string \| string[]` | No | Type of rating, either 'agent' for human agents or 'Lyro AI Agent'. |
+| `rate_created_at` | `string \| string[]` | No | Timestamp when the rating was created. |
+| `ticket_rate` | `string \| string[]` | No | Customer satisfaction score given to the ticket. |
+| `ticket_rate_comment` | `string \| string[]` | No | Optional comment left by the customer regarding the ticket. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  ticket_id?: number | string | null,
+  contact_id?: number | string | null,
+  ticket_created_at?: string | null,
+  rating_type?: string | null,
+  rate_created_at?: string | null,
+  ticket_rate?: number | null,
+  ticket_rate_comment?: string | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTickets
+
+`analytics.listTickets`
+
+List tickets with status, tags, source and who solved them. Use a page size of 500 or less.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listTickets({
+	created_at: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,created_at',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `ticket_id` | `string \| string[]` | No | Unique identifier for the ticket. |
+| `ticket_link` | `string \| string[]` | No | URL link to the ticket in the Tidio panel. |
+| `subject` | `string \| string[]` | No | Subject of the ticket. |
+| `contact_id` | `string \| string[]` | No | Unique identifier for the contact. |
+| `priority` | `string \| string[]` | No | Priority of the ticket. |
+| `status` | `string \| string[]` | No | Status of the ticket. |
+| `assigned_agent_id` | `string \| string[]` | No | Unique identifier of the agent assigned to the ticket. Important: once the ticket is being marked as solved the assignment is being reset to null, that’s why for reporting purposes we recommend using last_involved_operator_id column. |
+| `last_involved_agent_id` | `string \| string[]` | No | Unique identifier of the agent that sent last message in the ticket. |
+| `assigned_department_id` | `string \| string[]` | No | Unique identifier of the department assigned to the ticket. |
+| `assigned_department_name` | `string \| string[]` | No | Name of the department assigned to the ticket. |
+| `created_at` | `string \| string[]` | No | Timestamp indicating when the ticket was created. |
+| `source` | `string \| string[]` | No | Source where the ticket was created. |
+| `tags` | `string \| string[]` | No | List of tags assigned to the ticket. |
+| `solved_at` | `string \| string[]` | No | Timestamp indicating when the last message in the ticket was sent, if the ticket has status 'solved'. |
+| `solved_by_agent_id` | `string \| string[]` | No | Unique identifier of the agent who most recently changed the ticket status to 'solved'. |
+| `ind_ai_assistant_involved` | `string \| string[]` | No | Indicator of whether a ticket has been routed to a Lyro AI agent to attempt to generate a response to a question from the ticket. |
+| `ind_has_ai_assistant_actor` | `string \| string[]` | No | Indicator of whether Lyro AI Agent generated a response to a question from the ticket. |
+| `ticket_custom_fields` | `string \| string[]` | No | List of custom fields assigned to the ticket. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  project_id?: number | string | null,
+  ticket_id?: number | string | null,
+  ticket_link?: string | null,
+  subject?: string | null,
+  contact_id?: number | string | null,
+  priority?: string | null,
+  status?: string | null,
+  assigned_agent_id?: number | string | null,
+  last_involved_agent_id?: number | string | null,
+  assigned_department_id?: number | string | null,
+  assigned_department_name?: string | null,
+  created_at?: string | null,
+  source?: string | null,
+  tags?: string | null,
+  solved_at?: string | null,
+  solved_by_agent_id?: string | null,
+  ind_ai_assistant_involved?: number | null,
+  ind_has_ai_assistant_actor?: number | null,
+  ticket_custom_fields?: string | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVisitors
+
+`analytics.listVisitors`
+
+List visitors, one row each. Use a page size of 500 or less.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.analytics.listVisitors({
+	created_at: ['gte.2026-12-01', 'lt.2026-12-08'],
+	select: '_unique_id,created_at',
+	order: '_unique_id.asc',
+	limit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_unique_id` | `string \| string[]` | No | Technical field used as primary key of the model. |
+| `visitor_id` | `string \| string[]` | No | Unique identifier for the visitor. |
+| `contact_id` | `string \| string[]` | No | Unique identifier for the contact. |
+| `created_at` | `string \| string[]` | No | Timestamp indicating when the visitor appeared for the first time. |
+| `visitor_notes` | `string \| string[]` | No | Json containing all the notes added by operators to the conversation with a given visitor. |
+| `properties` | `string \| string[]` | No | Json containing all the information about the visitor or the contact, e.g. first name, last name country, email. Includes also custom contact properties associated with the visitor or the contact. |
+| `_updated_at` | `string \| string[]` | No | Technical timestamp (UTC, NTZ) |
+| `select` | `string` | No | Columns to return, separated by commas |
+| `order` | `string` | No | Sorting, for example period_date.desc |
+| `offset` | `number` | No | Rows to skip. Use it with order. |
+| `limit` | `number` | Yes | Most rows to return. Keep it at 1000 or less, or the query can time out. |
+| `or` | `string` | No | A group of filters where one is enough, for example (status.eq.open,status.eq.pending) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _unique_id?: number | string | null,
+  visitor_id?: string | null,
+  contact_id?: number | string | null,
+  project_id?: number | string | null,
+  created_at?: string | null,
+  visitor_notes?: string | null,
+  properties?: JsonValue | null,
+  _updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

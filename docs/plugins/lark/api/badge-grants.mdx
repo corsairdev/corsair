@@ -1,0 +1,347 @@
+---
+title: "Lark API: Badge Grants"
+sidebarTitle: "Badge Grants"
+description: "Lark API reference for Badge Grants: 5 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`badgeGrants.create`
+
+Create a grant list. Through this API, a list of grants can be created for a specific badge, and up to 1,000 grant lists can be created under one badge. The badge is shown on the people's profiles. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge.grant`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.badgeGrants.create({
+	badge_id: 'm_DjMzaK',
+	name: 'Incentive badge grant list.',
+	grant_type: 0,
+	time_zone: 'Asia/Shanghai',
+	rule_detail: {
+		effective_time: '1649606400',
+		expiration_time: '1649692799',
+		anniversary: 1,
+		effective_period: 1,
+	},
+	is_grant_all: false,
+	user_ids: ['u273y71'],
+	department_ids: ['h121921'],
+	group_ids: ['g122817'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call. Values: `department_id`: Identify departments with custom department_id; `open_department_id`: Identify departments by open_department_id |
+| `badge_id` | `string` | Yes | Badge ID |
+| `name` | `string` | Yes | Grant list names, up to 100 characters. |
+| `grant_type` | `0 \| 1` | Yes | Grant List Type Values: `0`: Manually select valid period; `1`: Matching system date of employment |
+| `time_zone` | `string` | Yes | The time zone corresponding to the effective time of the grant list, used to check whether the value of RuleDetail's timestamp is standardized, and the value range is TZ database name. |
+| `rule_detail` | `object` | Yes | Rules Details |
+| `is_grant_all` | `boolean` | Yes | Whether to grant to all employees. 1. When false, 1 to 500 client bases need to be associated. 2. When true, users, user groups, and departments cannot be associated. |
+| `user_ids` | `string[]` | No | Granted user ID list, this field is not returned in the return result of the grant list list interface, but only returned in the detail API. |
+| `department_ids` | `string[]` | No | List of granted department IDs, this field is not returned in the return result of the grant list list interface, but only returned in the detail API. |
+| `group_ids` | `string[]` | No | Granted user group ID list, this field is not returned in the return result of the grant list list interface, but only returned in the details API. |
+
+<AccordionGroup>
+<Accordion title="rule_detail full type">
+
+```text
+{
+  effective_time?: string,
+  expiration_time?: string,
+  anniversary?: number,
+  effective_period?: 1 | 2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant` | `object \| null` | No | Information on the grant list |
+
+<AccordionGroup>
+<Accordion title="grant full type">
+
+```text
+{
+  id?: string | null,
+  badge_id?: string | null,
+  name?: string | null,
+  grant_type?: number | null,
+  time_zone?: string | null,
+  rule_detail?: {
+    effective_time?: string | null,
+    expiration_time?: string | null,
+    anniversary?: number | null,
+    effective_period?: number | null
+  } | null,
+  is_grant_all?: boolean | null,
+  user_ids?: string[] | null,
+  department_ids?: string[] | null,
+  group_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`badgeGrants.delete`
+
+Delete the grant list. This API allows you to delete information for a specific grant. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge.grant`. Rate limit: 100 per minute.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.badgeGrants.delete({ badge_id: 'm_DjMzaK', grant_id: 'g_uS4yux' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `badge_id` | `string` | Yes | Unique ID for the enterprise badge. |
+| `grant_id` | `string` | Yes | A unique identifier of a grant list within a tenant, randomly generated by the system. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`badgeGrants.get`
+
+Get the grant list detail. Information on specific grant can be obtained through this API. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge.grant`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.badgeGrants.get({ badge_id: 'm_DjMzaK', grant_id: 'g_uS4yux' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call. Values: `department_id`: Identify departments with custom department_id.; `open_department_id`: Identify departments by open_department_id. |
+| `badge_id` | `string` | Yes | A unique identifier of a medal within a tenant, randomly generated by the system. |
+| `grant_id` | `string` | Yes | A unique identifier of a grant list within a tenant, randomly generated by the system. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant` | `object \| null` | No | Grant information. |
+
+<AccordionGroup>
+<Accordion title="grant full type">
+
+```text
+{
+  id?: string | null,
+  badge_id?: string | null,
+  name?: string | null,
+  grant_type?: number | null,
+  time_zone?: string | null,
+  rule_detail?: {
+    effective_time?: string | null,
+    expiration_time?: string | null,
+    anniversary?: number | null,
+    effective_period?: number | null
+  } | null,
+  is_grant_all?: boolean | null,
+  user_ids?: string[] | null,
+  department_ids?: string[] | null,
+  group_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`badgeGrants.list`
+
+List of grants to receive badge. Through this API, you can obtain a list of grant lists under a specific badge, and the order of the grant lists is displayed in descending order according to the creation time. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge.grant`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.badgeGrants.list({ page_size: 10, badge_id: 'm_DjMzaK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | Yes | Page size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call. Values: `department_id`: Identify departments with custom department_id.; `open_department_id`: Identify departments by open_department_id. |
+| `name` | `string` | No | Grant list name, exact match. |
+| `badge_id` | `string` | Yes | Unique ID for the enterprise badge. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grants` | `object[] \| null` | No | List of grant lists. |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="grants full type">
+
+```text
+{
+  id?: string | null,
+  badge_id?: string | null,
+  name?: string | null,
+  grant_type?: number | null,
+  time_zone?: string | null,
+  rule_detail?: {
+    effective_time?: string | null,
+    expiration_time?: string | null,
+    anniversary?: number | null,
+    effective_period?: number | null
+  } | null,
+  is_grant_all?: boolean | null,
+  user_ids?: string[] | null,
+  department_ids?: string[] | null,
+  group_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`badgeGrants.update`
+
+Modify the grant list. Through this API, information about a specific grant list can be modified. The badge is shown on the people's profiles. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:badge.grant`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.badgeGrants.update({
+	badge_id: 'm_DjMzaK',
+	grant_id: 'g_uS4yux',
+	name: 'Incentive badge grant list.',
+	grant_type: 0,
+	time_zone: 'Asia/Shanghai',
+	rule_detail: {
+		effective_time: '1649606400',
+		expiration_time: '1649692799',
+		anniversary: 1,
+		effective_period: 1,
+	},
+	is_grant_all: false,
+	user_ids: ['u273y71'],
+	department_ids: ['h121921'],
+	group_ids: ['g122817'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call. Values: `department_id`: Identify departments with custom department_id.; `open_department_id`: Identify departments by open_department_id. |
+| `badge_id` | `string` | Yes | Badge ID |
+| `grant_id` | `string` | Yes | Grant List ID |
+| `name` | `string` | Yes | Grant list names, up to 100 characters. |
+| `grant_type` | `0 \| 1` | Yes | Grant List Type Values: `0`: Manually select valid period; `1`: Matching system date of employment |
+| `time_zone` | `string` | Yes | The time zone corresponding to the effective time of the grant list, used to check whether the value of RuleDetail's timestamp is standardized, and the value range is TZ database name. |
+| `rule_detail` | `object` | Yes | Rules Details |
+| `is_grant_all` | `boolean` | Yes | Whether to grant to all employees. 1. When false, 1 to 500 client bases need to be associated. 2. When true, users, user groups, and departments cannot be associated. |
+| `user_ids` | `string[]` | No | Granted user ID list, this field is not returned in the return result of the grant list list interface, but only returned in the detail API. |
+| `department_ids` | `string[]` | No | List of granted department IDs, this field is not returned in the return result of the grant list list interface, but only returned in the detail API. |
+| `group_ids` | `string[]` | No | Granted user group ID list, this field is not returned in the return result of the grant list list interface, but only returned in the details API. |
+
+<AccordionGroup>
+<Accordion title="rule_detail full type">
+
+```text
+{
+  effective_time?: string,
+  expiration_time?: string,
+  anniversary?: number,
+  effective_period?: 1 | 2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant` | `object \| null` | No | Grant List |
+
+<AccordionGroup>
+<Accordion title="grant full type">
+
+```text
+{
+  id?: string | null,
+  badge_id?: string | null,
+  name?: string | null,
+  grant_type?: number | null,
+  time_zone?: string | null,
+  rule_detail?: {
+    effective_time?: string | null,
+    expiration_time?: string | null,
+    anniversary?: number | null,
+    effective_period?: number | null
+  } | null,
+  is_grant_all?: boolean | null,
+  user_ids?: string[] | null,
+  department_ids?: string[] | null,
+  group_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

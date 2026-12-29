@@ -26,6 +26,11 @@ const MondayColumnValueSchema = z
 	.object({
 		id: z.string(),
 		title: z.string().optional(),
+		column: z
+			.object({ title: z.string().nullable().optional() })
+			.loose()
+			.nullable()
+			.optional(),
 		text: z.string().nullable().optional(),
 		value: z.string().nullable().optional(),
 		type: z.string().optional(),

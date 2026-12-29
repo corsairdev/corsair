@@ -13,6 +13,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { Files, Folders } from './endpoints';
 import type { BoxEndpointInputs, BoxEndpointOutputs } from './endpoints/types';
 import {
@@ -68,7 +69,7 @@ import {
 } from './webhooks/types';
 
 export type BoxPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	key?: string;
 	webhookSecret?: string;
 	hooks?: InternalBoxPlugin['hooks'];
@@ -295,7 +296,8 @@ const boxEndpointMeta = {
 	},
 	'files.download': {
 		riskLevel: 'read',
-		description: 'Download the content of a Box file',
+		description:
+			'Download a file. A text file comes back as text, any other file as base64, up to about 700 KB; size and type are always returned.',
 	},
 	'files.search': {
 		riskLevel: 'read',
@@ -307,7 +309,7 @@ const boxEndpointMeta = {
 	},
 	'files.upload': {
 		riskLevel: 'write',
-		description: 'Upload a new file to Box',
+		description: 'Upload a new file: any type in file, or text in content',
 	},
 	'folders.get': {
 		riskLevel: 'read',
@@ -509,6 +511,9 @@ export const boxAuthConfig = {
 	api_key: {
 		account: ['webhook_id', 'user_id'] as const,
 	},
+	managed: {
+		account: [] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 export type BaseBoxPlugin<T extends BoxPluginOptions> = CorsairPlugin<
@@ -580,6 +585,10 @@ export function box<const T extends BoxPluginOptions>(
 					throw new AuthMissingError('box', 'oauth_2');
 				}
 				return res;
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'box');
 			}
 
 			throw new AuthMissingError('box', 'oauth_2');

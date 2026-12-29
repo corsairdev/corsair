@@ -1,0 +1,693 @@
+---
+title: "Sendcloud API: Orders"
+sidebarTitle: "Orders"
+description: "Sendcloud API reference for Orders: 5 `sendcloud.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sendcloud API reference](/plugins/sendcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrders
+
+`orders.createOrders`
+
+Create/Update orders in batch
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendcloud.api.orders.createOrders({
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  order_id?: string,
+  order_number?: string,
+  order_details?: {
+    integration: {
+      id: number
+    },
+    status: {
+      code: string,
+      message?: string
+    },
+    order_created_at: string,
+    order_updated_at?: string,
+    order_items: {
+      item_id?: string,
+      product_id?: string,
+      variant_id?: string,
+      image_url?: string,
+      name: string,
+      description?: string,
+      quantity: number,
+      sku?: string,
+      hs_code?: string,
+      country_of_origin?: string,
+      properties?: Record<string, JsonValue>,
+      unit_price?: {
+        value?: JsonValue,
+        currency?: JsonValue
+      },
+      total_price: {
+        value?: JsonValue,
+        currency?: JsonValue
+      },
+      measurement?: {
+        dimension?: JsonValue,
+        weight?: JsonValue,
+        volume?: JsonValue
+      },
+      ean?: string,
+      delivery_dates?: {
+        handover_at?: JsonValue,
+        deliver_at?: JsonValue
+      },
+      mid_code?: string,
+      material_content?: string,
+      intended_use?: string,
+      manufacturer_product_id?: string,
+      manufacturer_product_id_std?: string,
+      dangerous_goods?: {
+        chemical_record_identifier?: JsonValue,
+        regulation_set?: JsonValue,
+        packaging_type_quantity?: JsonValue,
+        packaging_type?: JsonValue,
+        packaging_instruction_code?: JsonValue,
+        id_number?: JsonValue,
+        class_division_number?: JsonValue,
+        quantity?: JsonValue,
+        unit_of_measurement?: JsonValue,
+        proper_shipping_name?: JsonValue,
+        commodity_regulated_level_code?: JsonValue,
+        transportation_mode?: JsonValue,
+        emergency_contact_name?: JsonValue,
+        emergency_contact_phone?: JsonValue,
+        adr_packing_group_letter?: JsonValue,
+        local_proper_shipping_name?: JsonValue,
+        transport_category?: JsonValue,
+        tunnel_restriction_code?: JsonValue,
+        weight_type?: JsonValue
+      },
+      dds_reference?: string,
+      taric_code?: string,
+      cpsc?: string
+    }[],
+    notes?: string,
+    tags?: string[]
+  },
+  payment_details?: {
+    is_cash_on_delivery?: boolean,
+    total_price: {
+      value?: number,
+      currency?: string
+    },
+    subtotal_price?: {
+      value?: number,
+      currency?: string
+    },
+    estimated_shipping_price?: {
+      value?: number,
+      currency?: string
+    },
+    estimated_tax_price?: {
+      value?: number,
+      currency?: string
+    },
+    status: {
+      code: string,
+      message?: string
+    },
+    invoice_date?: string,
+    discount_granted?: {
+      value?: number,
+      currency?: string
+    },
+    insurance_costs?: {
+      value?: number,
+      currency?: string
+    },
+    freight_costs?: {
+      value?: number,
+      currency?: string
+    },
+    other_costs?: {
+      value?: number,
+      currency?: string
+    }
+  },
+  customs_details?: {
+    commercial_invoice_number?: string,
+    shipment_type?: gift | documents | commercial_goods | commercial_sample | returned_goods | personal_use,
+    export_type?: private | commercial_b2c | commercial_b2b,
+    tax_numbers?: {
+      sender?: {
+        name?: JsonValue,
+        country_code?: JsonValue,
+        value?: JsonValue
+      }[],
+      receiver?: {
+        name?: JsonValue,
+        country_code?: JsonValue,
+        value?: JsonValue
+      }[],
+      importer_of_record?: {
+        name?: JsonValue,
+        country_code?: JsonValue,
+        value?: JsonValue
+      }[]
+    }
+  },
+  customer_details?: {
+    name: string,
+    phone_number?: string,
+    email?: string
+  },
+  billing_address?: {
+    name?: string,
+    company_name?: string,
+    address_line_1?: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code?: string,
+    city?: string,
+    po_box?: string,
+    state_province_code?: string,
+    country_code?: string,
+    email?: string,
+    phone_number?: string
+  },
+  shipping_address?: {
+    name?: string,
+    company_name?: string,
+    address_line_1?: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code?: string,
+    city?: string,
+    po_box?: string,
+    state_province_code?: string,
+    country_code?: string,
+    email?: string,
+    phone_number?: string
+  },
+  shipping_details?: {
+    is_local_pickup?: boolean,
+    delivery_indicator?: string,
+    measurement?: {
+      dimension?: {
+        length: number,
+        width: number,
+        height: number,
+        unit: cm | mm | m | yd | ft | in
+      },
+      weight?: {
+        value: number,
+        unit: kg | g | lbs | oz
+      },
+      volume?: {
+        value: number,
+        unit: m3 | cm3 | l | ml | gal
+      }
+    },
+    ship_with?: {
+      type: shipping_option_code,
+      properties: {
+        shipping_option_code: string,
+        contract_id?: number
+      }
+    }
+  },
+  service_point_details?: {
+    id: string,
+    post_number?: string,
+    latitude?: string,
+    longitude?: string,
+    type?: string,
+    extra_data?: Record<string, JsonValue>
+  } | {
+    carrier_service_point_id: string,
+    post_number?: string,
+    latitude?: string,
+    longitude?: string,
+    type?: string,
+    extra_data?: Record<string, JsonValue>
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  order_id?: string | null,
+  order_number?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteOrder
+
+`orders.deleteOrder`
+
+Delete an order
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendcloud.api.orders.deleteOrder({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## listOrders
+
+`orders.listOrders`
+
+Retrieve a list of orders
+
+**Risk:** `read`
+
+```ts
+await corsair.sendcloud.api.orders.listOrders({ page_size: 1, cursor: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration` | `number` | No | — |
+| `order_number` | `string` | No | — |
+| `order_id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `order_created_at` | `string` | No | — |
+| `order_created_at_min` | `string` | No | — |
+| `order_created_at_max` | `string` | No | — |
+| `order_updated_at` | `string` | No | — |
+| `order_updated_at_min` | `string` | No | — |
+| `order_updated_at_max` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  order_id?: string | null,
+  order_number?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  billing_address?: JsonValue | null,
+  shipping_address?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## partialUpdateOrder
+
+`orders.partialUpdateOrder`
+
+Update an order
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendcloud.api.orders.partialUpdateOrder({
+	id: 'sample 42',
+	body: { order_id: '42' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_id?: string,
+  order_number?: string,
+  order_details?: {
+    integration?: {
+      id?: number
+    },
+    status?: {
+      code?: string,
+      message?: string
+    },
+    order_created_at?: string,
+    order_updated_at?: string,
+    order_items?: {
+      item_id?: string,
+      product_id?: string,
+      variant_id?: string,
+      image_url?: string,
+      name?: string,
+      description?: string,
+      quantity?: number,
+      sku?: string,
+      hs_code?: string,
+      country_of_origin?: string,
+      properties?: Record<string, JsonValue>,
+      unit_price?: {
+        value?: number,
+        currency?: string
+      },
+      total_price?: {
+        value?: number,
+        currency?: string
+      },
+      measurement?: {
+        dimension?: {
+          length: JsonValue,
+          width: JsonValue,
+          height: JsonValue,
+          unit: JsonValue
+        },
+        weight?: {
+          value: JsonValue,
+          unit: JsonValue
+        },
+        volume?: {
+          value: JsonValue,
+          unit: JsonValue
+        }
+      },
+      ean?: string,
+      dangerous_goods?: {
+        chemical_record_identifier?: string,
+        regulation_set?: IATA | ADR,
+        packaging_type_quantity?: string,
+        packaging_type?: string,
+        packaging_instruction_code?: string,
+        id_number?: string,
+        class_division_number?: string,
+        quantity?: string,
+        unit_of_measurement?: kg | g | l | ml,
+        proper_shipping_name?: string,
+        commodity_regulated_level_code?: LQ | EQ,
+        transportation_mode?: Highway | Ground | PAX | CAO,
+        emergency_contact_name?: string,
+        emergency_contact_phone?: string,
+        adr_packing_group_letter?: I | II | III,
+        local_proper_shipping_name?: string,
+        transport_category?: string,
+        tunnel_restriction_code?: string,
+        weight_type?: net | gross
+      },
+      mid_code?: string,
+      material_content?: string,
+      intended_use?: string,
+      manufacturer_product_id?: string,
+      manufacturer_product_id_std?: string,
+      delivery_dates?: {
+        handover_at?: string,
+        deliver_at?: string
+      },
+      dds_reference?: string,
+      taric_code?: string,
+      cpsc?: string
+    }[],
+    notes?: string,
+    tags?: string[]
+  },
+  payment_details?: {
+    total_price?: {
+      value?: number,
+      currency?: string
+    },
+    subtotal_price?: {
+      value?: number,
+      currency?: string
+    },
+    estimated_shipping_price?: {
+      value?: number,
+      currency?: string
+    },
+    estimated_tax_price?: {
+      value?: number,
+      currency?: string
+    },
+    status?: {
+      code?: string,
+      message?: string
+    },
+    invoice_date?: string,
+    discount_granted?: {
+      value?: number,
+      currency?: string
+    },
+    insurance_costs?: {
+      value?: number,
+      currency?: string
+    },
+    freight_costs?: {
+      value?: number,
+      currency?: string
+    },
+    other_costs?: {
+      value?: number,
+      currency?: string
+    }
+  },
+  customs_details?: {
+    commercial_invoice_number?: string,
+    shipment_type?: gift | documents | commercial_goods | commercial_sample | returned_goods | personal_use,
+    export_type?: private | commercial_b2c | commercial_b2b,
+    tax_numbers?: {
+      sender?: {
+        name?: string,
+        country_code?: string,
+        value?: string
+      }[],
+      receiver?: {
+        name?: string,
+        country_code?: string,
+        value?: string
+      }[],
+      importer_of_record?: {
+        name?: string,
+        country_code?: string,
+        value?: string
+      }[]
+    }
+  },
+  customer_details?: {
+    name?: string,
+    phone_number?: string,
+    email?: string
+  },
+  billing_address?: {
+    name?: string,
+    company_name?: string,
+    address_line_1?: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code?: string,
+    city?: string,
+    po_box?: string,
+    state_province_code?: string,
+    country_code?: string,
+    email?: string,
+    phone_number?: string
+  },
+  shipping_address?: {
+    name?: string,
+    company_name?: string,
+    address_line_1?: string,
+    house_number?: string,
+    address_line_2?: string,
+    postal_code?: string,
+    city?: string,
+    po_box?: string,
+    state_province_code?: string,
+    country_code?: string,
+    email?: string,
+    phone_number?: string
+  },
+  shipping_details?: {
+    is_local_pickup?: boolean,
+    delivery_indicator?: string,
+    measurement?: {
+      dimension?: {
+        length?: number,
+        width?: number,
+        height?: number,
+        unit?: cm | mm | m | yd | ft | in
+      },
+      weight?: {
+        value?: number,
+        unit?: kg | g | lbs | oz
+      },
+      volume?: {
+        value?: number,
+        unit?: m3 | cm3 | l | ml | gal
+      }
+    },
+    ship_with?: {
+      type: shipping_option_code,
+      properties: {
+        shipping_option_code: string,
+        contract_id?: number
+      }
+    }
+  },
+  service_point_details?: {
+    id: string,
+    post_number?: string,
+    latitude?: string,
+    longitude?: string,
+    type?: string,
+    extra_data?: Record<string, JsonValue>
+  } | {
+    carrier_service_point_id: string,
+    post_number?: string,
+    latitude?: string,
+    longitude?: string,
+    type?: string,
+    extra_data?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  order_id?: string | null,
+  order_number?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveOrder
+
+`orders.retrieveOrder`
+
+Retrieve an order
+
+**Risk:** `read`
+
+```ts
+await corsair.sendcloud.api.orders.retrieveOrder({ id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  order_id?: string | null,
+  order_number?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  billing_address?: JsonValue | null,
+  shipping_address?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

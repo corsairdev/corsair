@@ -1,0 +1,237 @@
+---
+title: "Nager.Date API reference"
+sidebarTitle: "API"
+description: "API reference for the Nager.Date plugin in Corsair: every `nagerdate.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Countries
+
+### get
+
+`countries.get`
+
+Get names, region and neighboring countries for an ISO alpha-2 code.
+
+**Risk:** `read`
+
+```ts
+await corsair.nagerdate.api.countries.get({ countryCode: 'at' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCode` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCode` | `string` | Yes | — |
+| `commonName` | `string` | Yes | — |
+| `nativeName` | `string` | Yes | — |
+| `officialName` | `string` | Yes | — |
+| `region` | `string` | Yes | — |
+| `borders` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="borders full type">
+
+```text
+{
+  countryCode: string,
+  commonName: string,
+  nativeName: string,
+  officialName: string,
+  region: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`countries.list`
+
+List supported countries and ISO alpha-2 codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.nagerdate.api.countries.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  countryCode: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Holidays
+
+### isToday
+
+`holidays.isToday`
+
+Check whether today is a holiday in a country or subdivision with an optional UTC offset in hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.nagerdate.api.holidays.isToday({ isoCode: 'AT-1', offset: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isoCode` | `string` | Yes | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isHoliday` | `boolean` | Yes | — |
+
+
+
+---
+
+### list
+
+`holidays.list`
+
+List public holidays by country and calendar year, including subdivision codes and holiday types.
+
+**Risk:** `read`
+
+```ts
+await corsair.nagerdate.api.holidays.list({ countryCode: 'at', year: 2026 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCode` | `string` | Yes | — |
+| `year` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date: string,
+  countryCode: string,
+  name: string,
+  nationalHoliday?: boolean,
+  subdivisionCodes?: string[] | null,
+  holidayTypes: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### next
+
+`holidays.next`
+
+Get upcoming holidays in a country over the next 365 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.nagerdate.api.holidays.next({ countryCode: 'AT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCode` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date: string,
+  countryCode: string,
+  name: string,
+  nationalHoliday?: boolean,
+  subdivisionCodes?: string[] | null,
+  holidayTypes: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Service
+
+### version
+
+`service.version`
+
+Read the library version currently running on Nager.Date.
+
+**Risk:** `read`
+
+```ts
+await corsair.nagerdate.api.service.version({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+---

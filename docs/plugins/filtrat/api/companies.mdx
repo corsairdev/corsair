@@ -1,0 +1,81 @@
+---
+title: "Filtrat API: Companies"
+sidebarTitle: "Companies"
+description: "Filtrat API reference for Companies: 2 `filtrat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## findProfile
+
+`companies.findProfile`
+
+A company's LinkedIn page from its `name`, `domain` and/or `linkedin_url`. Add `country` (and `city`) when you know them: they rule out companies of the same name elsewhere. Each candidate's page is read and checked against what you sent (name, website, headquarters). `status` is `matched` (`confidence`: `verified` or `likely`), `possible` (the closest page, which we couldn't fully confirm: `reason` says what's missing, often a country, city or domain to tell namesakes apart) or `not_found` (free; `reason` says why). `company` has the page's `linkedin_url`, `name`, `website`, `domain`, `industry`, `size` (LinkedIn's range: `2-10`, `11-50`, `51-200`, `201-500`, `501-1,000`, `1,001-5,000`, `5,001-10,000`, `10,001+`), `employees_on_linkedin` (when known) and `headquarters`. A page that comes back (matched or possible) costs by how it was found (`matched_by`): 20 credits from your LinkedIn URL, 50 from the domain, 150 by name. A company you were charged for in the last 30 days is free again, and the same request within 30 days answers from the last result (`is_cached: true`) unless you set `fresh`. Takes 1–3 seconds by domain, 5–25 by name; a lookup still running at 25 seconds answers `not_found`, free. Rate limit: 60 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.companies.findProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `name` | `string \| null` | No | The company's name, e.g. Acme Robotics |
+| `domain` | `string \| null` | No | Its website or domain, e.g. acmerobotics.com: the strongest evidence |
+| `country` | `string \| null` | No | Its country, as an ISO code (DE) or a name: rules out namesakes elsewhere |
+| `city` | `string \| null` | No | Its town or city |
+| `linkedin_url` | `string \| null` | No | A LinkedIn company page you already have, to look up and check |
+| `fresh` | `boolean` | No | Search again instead of using the answer kept from the same request in the last 30 days (a company charged then still isn't charged twice) |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## resolve
+
+`companies.resolve`
+
+Finds the website domain (and basic details) of companies from their names. Rate limit: 10 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.companies.resolve({
+	companies: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `companies` | `object[]` | Yes | The companies to look up (1 to 100). |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```text
+{
+  company_name?: string,
+  company_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---

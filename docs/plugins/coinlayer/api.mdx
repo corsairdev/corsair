@@ -1,0 +1,348 @@
+---
+title: "Coinlayer API reference"
+sidebarTitle: "API"
+description: "API reference for the Coinlayer plugin in Corsair: every `coinlayer.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Currencies
+
+### list
+
+`currencies.list`
+
+List cryptocurrency details and fiat currencies.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinlayer.api.currencies.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `terms` | `string` | No | — |
+| `privacy` | `string` | No | — |
+| `crypto` | `object` | Yes | — |
+| `fiat` | `Record<string, string>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="crypto full type">
+
+```text
+Record<string, {
+  symbol: string,
+  name: string,
+  name_full?: string | null,
+  max_supply?: string | number | null,
+  icon_url?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Rates
+
+### change
+
+`rates.change`
+
+Compare rates and percentage changes between two dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinlayer.api.rates.change({ start_date: '2018-04-29', end_date: '2018-04-30', symbols: 'BTC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | No | — |
+| `symbols` | `string` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `terms` | `string` | No | — |
+| `privacy` | `string` | No | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+| `change` | `true` | Yes | — |
+| `target` | `string` | Yes | — |
+| `rates` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rates full type">
+
+```text
+Record<string, {
+  start_rate: number,
+  end_rate: number,
+  change: number,
+  change_pct: number
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### convert
+
+`rates.convert`
+
+Convert a currency amount using a current or historical rate.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinlayer.api.rates.convert({ from: 'BTC', to: 'USD', amount: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `terms` | `string` | No | — |
+| `privacy` | `string` | No | — |
+| `query` | `object` | Yes | — |
+| `info` | `object` | Yes | — |
+| `result` | `number` | Yes | — |
+| `date` | `string` | No | — |
+| `historical` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  from: string,
+  to: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```text
+{
+  timestamp: number,
+  rate: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### historical
+
+`rates.historical`
+
+Get rates on one date.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinlayer.api.rates.historical({ date: '2018-04-30', symbols: 'BTC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | No | — |
+| `symbols` | `string` | No | — |
+| `expand` | `0 \| 1` | No | — |
+| `compare` | `string` | No | — |
+| `date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `terms` | `string` | No | — |
+| `privacy` | `string` | No | — |
+| `timestamp` | `number` | Yes | — |
+| `target` | `string` | Yes | — |
+| `rates` | `object` | Yes | — |
+| `historical` | `true` | Yes | — |
+| `date` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rates full type">
+
+```text
+Record<string, number | {
+  rate: number,
+  high?: number | null,
+  low?: number | null,
+  vol?: number | null,
+  cap?: number | null,
+  sup?: number | null,
+  change?: number | null,
+  change_pct?: number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### live
+
+`rates.live`
+
+Get recent rates and optional market statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinlayer.api.rates.live({ symbols: 'BTC', target: 'USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | No | — |
+| `symbols` | `string` | No | — |
+| `expand` | `0 \| 1` | No | — |
+| `compare` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `terms` | `string` | No | — |
+| `privacy` | `string` | No | — |
+| `timestamp` | `number` | Yes | — |
+| `target` | `string` | Yes | — |
+| `rates` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rates full type">
+
+```text
+Record<string, number | {
+  rate: number,
+  high?: number | null,
+  low?: number | null,
+  vol?: number | null,
+  cap?: number | null,
+  sup?: number | null,
+  change?: number | null,
+  change_pct?: number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### timeframe
+
+`rates.timeframe`
+
+Read daily exchange rates for a window of up to 367 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinlayer.api.rates.timeframe({ start_date: '2018-04-29', end_date: '2018-04-30', symbols: 'BTC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | No | — |
+| `symbols` | `string` | No | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+| `expand` | `0 \| 1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `terms` | `string` | No | — |
+| `privacy` | `string` | No | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+| `timeframe` | `true` | Yes | — |
+| `target` | `string` | Yes | — |
+| `rates` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rates full type">
+
+```text
+Record<string, Record<string, number | {
+  rate: number,
+  high?: number | null,
+  low?: number | null,
+  vol?: number | null,
+  cap?: number | null,
+  sup?: number | null,
+  change?: number | null,
+  change_pct?: number | null
+}>>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

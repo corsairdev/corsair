@@ -1,0 +1,233 @@
+---
+title: "Firstbase API: Disposition Requests"
+sidebarTitle: "Disposition Requests"
+description: "Firstbase API reference for Disposition Requests: 3 `firstbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dispositionRequests.create`
+
+Create ITAD requests from a list of inventory IDs. Items are automatically grouped by warehouse, creating one request per warehouse.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.dispositionRequests.create({
+	createdById: 'example',
+	inventoryIds: ['9c3efafb-101b-4279-a080-74d9ca231598'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventoryIds` | `string[]` | Yes | List of inventory IDs to include in the ITAD request(s). Items will be grouped by warehouse. |
+| `createdById` | `string` | Yes | ID of the person creating the request (must belong to the organization) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  completedAt?: string | null,
+  cancelledAt?: string | null,
+  totalEstimatedResaleValue?: number | null,
+  totalResaleValue?: number | null,
+  submittedVia?: string | null,
+  createdByActor?: string | null,
+  warehouseId?: string | null,
+  warehouseName?: string | null,
+  organizationId?: string | null,
+  organizationName?: string | null,
+  createdById?: string | null,
+  createdByName?: string | null,
+  lotCodDocumentId?: string | null,
+  lotCodUploadedAt?: string | null,
+  settlementReportDocumentId?: string | null,
+  settlementReportGeneratedAt?: string | null,
+  parentItadRequestId?: string | null,
+  items?: {
+    id?: string | null,
+    inventoryId?: string | null,
+    serialNumber?: string | null,
+    skuTitle?: string | null,
+    categoryCode?: string | null,
+    estimatedResaleValue?: number | null,
+    resaleValue?: number | null,
+    estimatedMaxCreditValueAtRequest?: number | null,
+    rmsStatus?: string | null,
+    status?: string | null,
+    settledAmount?: number | null,
+    grossSaleAmount?: number | null,
+    currencyCode?: string | null,
+    cancelledAt?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`dispositionRequests.get`
+
+Returns full details for a single IT Asset Disposition (ITAD) request belonging to the caller's organization, including all items in the request and their individual disposition statuses.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.dispositionRequests.get({ requestId: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique request ID |
+| `status` | `string \| null` | No | Current request status |
+| `createdAt` | `string \| null` | No | Timestamp when the request was created |
+| `completedAt` | `string \| null` | No | Timestamp when the request was completed |
+| `cancelledAt` | `string \| null` | No | Timestamp when the request was cancelled |
+| `totalEstimatedResaleValue` | `number \| null` | No | Total estimated resale value of all items |
+| `totalResaleValue` | `number \| null` | No | Total actual resale value of all items |
+| `submittedVia` | `string \| null` | No | How the request was submitted |
+| `createdByActor` | `string \| null` | No | Actor who created the request |
+| `warehouseId` | `string \| null` | No | ID of the warehouse |
+| `warehouseName` | `string \| null` | No | Name of the warehouse |
+| `organizationId` | `string \| null` | No | ID of the organization |
+| `organizationName` | `string \| null` | No | Name of the organization |
+| `createdById` | `string \| null` | No | ID of the person who created the request |
+| `createdByName` | `string \| null` | No | Name of the person who created the request |
+| `lotCodDocumentId` | `string \| null` | No | Lot Certificate of Destruction document ID |
+| `lotCodUploadedAt` | `string \| null` | No | Timestamp when the lot CoD was uploaded |
+| `settlementReportDocumentId` | `string \| null` | No | Settlement report document ID |
+| `settlementReportGeneratedAt` | `string \| null` | No | Timestamp when the settlement report was generated |
+| `parentItadRequestId` | `string \| null` | No | Parent ITAD request ID for multi-warehouse bulk submissions |
+| `items` | `object[] \| null` | No | Items in this request (included in detail responses only) |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  inventoryId?: string | null,
+  serialNumber?: string | null,
+  skuTitle?: string | null,
+  categoryCode?: string | null,
+  estimatedResaleValue?: number | null,
+  resaleValue?: number | null,
+  estimatedMaxCreditValueAtRequest?: number | null,
+  rmsStatus?: string | null,
+  status?: string | null,
+  settledAmount?: number | null,
+  grossSaleAmount?: number | null,
+  currencyCode?: string | null,
+  cancelledAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dispositionRequests.list`
+
+Returns a paginated list of ITAD (IT Asset Disposition) requests for the organization. Each request represents a scheduled disposition event for one or more inventory items. Use query parameters to filter by status or date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.dispositionRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number (1-based) |
+| `size` | `number` | No | Number of results per page |
+| `status` | `PENDING_DATA_DESTRUCTION \| REQUIRES_ACTION \| AWAITING_RECHECK \| PENDING_SETTLEMENT \| COMPLETED \| CANCELLED` | No | Filter by request status |
+| `warehouseId` | `string` | No | Filter by warehouse ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  completedAt?: string | null,
+  cancelledAt?: string | null,
+  totalEstimatedResaleValue?: number | null,
+  totalResaleValue?: number | null,
+  submittedVia?: string | null,
+  createdByActor?: string | null,
+  warehouseId?: string | null,
+  warehouseName?: string | null,
+  organizationId?: string | null,
+  organizationName?: string | null,
+  createdById?: string | null,
+  createdByName?: string | null,
+  lotCodDocumentId?: string | null,
+  lotCodUploadedAt?: string | null,
+  settlementReportDocumentId?: string | null,
+  settlementReportGeneratedAt?: string | null,
+  parentItadRequestId?: string | null,
+  items?: {
+    id?: string | null,
+    inventoryId?: string | null,
+    serialNumber?: string | null,
+    skuTitle?: string | null,
+    categoryCode?: string | null,
+    estimatedResaleValue?: number | null,
+    resaleValue?: number | null,
+    estimatedMaxCreditValueAtRequest?: number | null,
+    rmsStatus?: string | null,
+    status?: string | null,
+    settledAmount?: number | null,
+    grossSaleAmount?: number | null,
+    currencyCode?: string | null,
+    cancelledAt?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -441,13 +441,31 @@ describe('Google Docs endpoint routing (mocked HTTP)', () => {
 			expect(config.BASE).toBe(SHEETS_BASE);
 			expect(options).toMatchObject({
 				method: 'GET',
-				url: '/spreadsheets/sheet1/values/Sheet1!A:Z',
+				url: '/spreadsheets/sheet1/values/Sheet1!A%3AZ',
 				query: {
 					valueRenderOption: 'FORMATTED_VALUE',
 					dateTimeRenderOption: 'FORMATTED_STRING',
 				},
 			});
 		});
+
+		it.each(['Order #5', 'Q1/Q2', 'Who?'])(
+			'readValues sends the whole name of the tab %s',
+			async (sheetName) => {
+				mockRequest.mockResolvedValue({ values: [] });
+				await SheetsEndpoints.readValues(ctx, {
+					spreadsheetId: 'sheet1',
+					sheetName,
+				});
+
+				const { config, options } = lastCall();
+				const url = new URL(config.BASE + options.url);
+				expect([url.hash, url.search]).toEqual(['', '']);
+				expect(url.pathname).toBe(
+					`/v4/spreadsheets/sheet1/values/${encodeURIComponent(`${sheetName}!A:Z`)}`,
+				);
+			},
+		);
 
 		it('exportDocumentAsPdf fetches the Drive export URL and base64-encodes', async () => {
 			const pdfBytes = Buffer.from('pdf-data');
@@ -468,11 +486,14 @@ describe('Google Docs endpoint routing (mocked HTTP)', () => {
 					headers: { Authorization: 'Bearer test-token' },
 				}),
 			);
-			expect(result).toEqual({
-				fileId: 'file9',
+			// The id is the input; fileId in the output is only where a host saved the file.
+			expect(result).toMatchObject({
 				mimeType: 'application/pdf',
+				contentType: 'application/pdf',
+				byteLength: pdfBytes.byteLength,
 				data: pdfBytes.toString('base64'),
 			});
+			expect(result.fileId).toBeUndefined();
 			fetchMock.mockRestore();
 		});
 
@@ -498,8 +519,12 @@ describe('Google Docs endpoint routing (mocked HTTP)', () => {
 				fileId: 'file9',
 			});
 
-			expect(fetchMock).toHaveBeenCalledTimes(2);
-			expect(fetchMock.mock.calls[1]?.[1]).toMatchObject({
+			// Two export requests (the 401, then the refreshed retry); the name lookup is separate.
+			const exportCalls = fetchMock.mock.calls.filter(([url]) =>
+				String(url).includes('/export?'),
+			);
+			expect(exportCalls).toHaveLength(2);
+			expect(exportCalls[1]?.[1]).toMatchObject({
 				headers: { Authorization: 'Bearer fresh-token' },
 			});
 			fetchMock.mockRestore();

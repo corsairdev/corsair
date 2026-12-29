@@ -1,0 +1,922 @@
+{
+  "id": "podbean",
+  "displayName": "Podbean",
+  "description": "Manage Podbean podcasts, episode drafts, publication, chapters, file uploads and listening reports.",
+  "npmPackageName": "@corsair-dev/podbean",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 23,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "entertainment",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "client_id",
+        "podcast_id"
+      ]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Client secret from your Podbean developer app"
+      },
+      "client_id": {
+        "label": "Client ID on the My Apps page",
+        "required": true
+      },
+      "podcast_id": {
+        "label": "Podcast ID from your dashboard",
+        "needed_for": "a podcast other than the default"
+      }
+    },
+    "check": {
+      "op": "podcast.get",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "podbean.api.chapters.list",
+      "shortPath": "chapters.list",
+      "description": "Get Chapters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episodeId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ title: string, start_time: number | string }[] | { chapters: { title: string, start_time: number | string }[] }"
+      }
+    },
+    {
+      "path": "podbean.api.chapters.replace",
+      "shortPath": "chapters.replace",
+      "description": "Replace all chapters. An empty list removes them all.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episodeId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "chapters",
+            "optional": false,
+            "type": "{ title: string, start_time: number | string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "podbean.api.embed.get",
+      "shortPath": "embed.get",
+      "description": "oEmbed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json",
+            "description": "Defaults to \"json\"."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "podbean.api.episodes.createDraft",
+      "shortPath": "episodes.createDraft",
+      "description": "Save an unpublished episode draft.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "logo_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "media_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transcripts_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "remote_logo_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "remote_media_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "remote_transcripts_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "season_number",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "episode_number",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "apple_episode_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content_explicit",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode",
+            "optional": false,
+            "type": "{ publish_time?: number | string | null, id: string | number, title?: string | null, content?: string | null, status?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "podbean.api.episodes.delete",
+      "shortPath": "episodes.delete",
+      "description": "Delete an episode and optionally its media file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episodeId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "delete_media_file",
+            "optional": true,
+            "type": "yes | no"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "podbean.api.episodes.get",
+      "shortPath": "episodes.get",
+      "description": "Read Episode.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episodeId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode",
+            "optional": false,
+            "type": "{ publish_time?: number | string | null, id: string | number, title?: string | null, content?: string | null, status?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "podbean.api.episodes.list",
+      "shortPath": "episodes.list",
+      "description": "Get Episodes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episodes",
+            "optional": false,
+            "type": "{ publish_time?: number | string | null, id: string | number, title?: string | null, content?: string | null, status?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "podbean.api.episodes.publish",
+      "shortPath": "episodes.publish",
+      "description": "Always create a new episode. Use status publish to release it or future with publish_timestamp to schedule it. To publish an existing draft, use episodes.update with its ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "publish | draft | future"
+          },
+          {
+            "key": "logo_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "media_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transcripts_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "remote_logo_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "remote_media_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "remote_transcripts_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "season_number",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "episode_number",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "apple_episode_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_timestamp",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "content_explicit",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode",
+            "optional": false,
+            "type": "{ publish_time?: number | string | null, id: string | number, title?: string | null, content?: string | null, status?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "podbean.api.episodes.update",
+      "shortPath": "episodes.update",
+      "description": "Change or release an existing episode. Omitting publish_timestamp when publishing resets its publication date to now. Pass the original publish_time from episodes.get to preserve feed order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episodeId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "publish | draft | future"
+          },
+          {
+            "key": "logo_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "media_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transcripts_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "remote_media_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "remote_logo_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "remote_transcripts_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "season_number",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "episode_number",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "apple_episode_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_timestamp",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "content_explicit",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode",
+            "optional": false,
+            "type": "{ publish_time?: number | string | null, id: string | number, title?: string | null, content?: string | null, status?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "podbean.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a media file and return its file key for publication.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "podbean.api.podcast.get",
+      "shortPath": "podcast.get",
+      "description": "Get Podcast.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast",
+            "optional": false,
+            "type": "{ title?: string | null, desc?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "podbean.api.podcast.update",
+      "shortPath": "podcast.update",
+      "description": "Update Podcast.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "desc",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "category_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "copyright",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "logo_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "remote_logo_url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast",
+            "optional": false,
+            "type": "{ title?: string | null, desc?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "podbean.api.reports.downloads",
+      "shortPath": "reports.downloads",
+      "description": "Raw data reports for podcast downloads.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "year",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "download_urls",
+            "optional": false,
+            "type": "Record<string, string | false> | string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "podbean.api.reports.engagement",
+      "shortPath": "reports.engagement",
+      "description": "Raw data reports on podcast engagement.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "year",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "download_urls",
+            "optional": false,
+            "type": "Record<string, string | false> | string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "podbean.api.stats.countries",
+      "shortPath": "stats.countries",
+      "description": "Country Stats.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": false,
+            "type": "d | m"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, number | string>"
+      }
+    },
+    {
+      "path": "podbean.api.stats.downloads",
+      "shortPath": "stats.downloads",
+      "description": "Download Stats.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "d | m"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, number | string>"
+      }
+    },
+    {
+      "path": "podbean.api.stats.engagement",
+      "shortPath": "stats.engagement",
+      "description": "Episode Engagement stats.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "period",
+            "optional": false,
+            "type": "all_time | this_month | last_month"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, number | string>"
+      }
+    },
+    {
+      "path": "podbean.api.stats.networkListeners",
+      "shortPath": "stats.networkListeners",
+      "description": "Daily listener reports on network.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "month",
+            "optional": false,
+            "type": "string | number",
+            "description": "Calendar month as YYYYMM"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, number | string>"
+      }
+    },
+    {
+      "path": "podbean.api.stats.platforms",
+      "shortPath": "stats.platforms",
+      "description": "Platform Stats.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": false,
+            "type": "d | m"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, number | string>"
+      }
+    },
+    {
+      "path": "podbean.api.stats.podcastListeners",
+      "shortPath": "stats.podcastListeners",
+      "description": "Daily listener reports on podcast.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "month",
+            "optional": false,
+            "type": "string | number",
+            "description": "Calendar month as YYYYMM"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, number | string>"
+      }
+    },
+    {
+      "path": "podbean.api.stats.retention",
+      "shortPath": "stats.retention",
+      "description": "User Retention.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period",
+            "optional": false,
+            "type": "m | w"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { listeners: number | string, retention: number | string }[]>"
+      }
+    },
+    {
+      "path": "podbean.api.stats.sources",
+      "shortPath": "stats.sources",
+      "description": "Source Stats.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": false,
+            "type": "d | m"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, number | string>"
+      }
+    },
+    {
+      "path": "podbean.api.stats.summary",
+      "shortPath": "stats.summary",
+      "description": "Request one or more types such as followers, likes, comments or total_episode_length.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "types",
+            "optional": false,
+            "type": "(followers | likes | comments | total_episode_length)[]"
+          },
+          {
+            "key": "podcast_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, number | string>"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

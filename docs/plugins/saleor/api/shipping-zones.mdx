@@ -1,0 +1,643 @@
+---
+title: "Saleor API: Shipping Zones"
+sidebarTitle: "Shipping Zones"
+description: "Saleor API reference for Shipping Zones: 6 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDelete
+
+`shippingZones.bulkDelete`
+
+Delete several shipping zones with their methods. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.shippingZones.bulkDelete({
+	ids: ['U2hpcHBpbmdab25lOjcy'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List of shipping zone IDs to delete. The number of items is limited to 100 by default. Exceeding the limit returns an INVALID error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  field?: string | number | null,
+  path?: string | number | null,
+  message?: string | number | null,
+  code?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`shippingZones.create`
+
+Create a shipping zone for countries. default makes it the zone for all countries no other zone has.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.shippingZones.create({
+	input: {
+		name: 'Benelux',
+		countries: ['NL', 'BE', 'LU'],
+		addChannels: ['Q2hhbm5lbDo3Mg=='],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to create a shipping zone. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  countries: string[],
+  default?: boolean,
+  addWarehouses?: string[],
+  addChannels?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingZone` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shippingZone full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  default?: boolean | number | string | null,
+  countries?: {
+    code?: string | number | null,
+    country?: string | number | null
+  }[] | null,
+  channels?: {
+    id?: string | number | null,
+    slug?: string | number | null
+  }[] | null,
+  warehouses?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  shippingMethods?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    minimumDeliveryDays?: number | string | null,
+    maximumDeliveryDays?: number | string | null,
+    minimumOrderWeight?: {
+      unit?: string | number | null,
+      value?: number | string | null
+    } | null,
+    maximumOrderWeight?: {
+      unit?: string | number | null,
+      value?: number | string | null
+    } | null,
+    taxClass?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    postalCodeRules?: {
+      id?: string | number | null,
+      start?: string | number | null,
+      end?: string | number | null,
+      inclusionType?: string | number | null
+    }[] | null,
+    channelListings?: {
+      id?: string | number | null,
+      channel?: {
+        id?: string | number | null,
+        slug?: string | number | null
+      } | null,
+      price?: {
+        currency?: string | number | null,
+        amount?: number | string | null
+      } | null,
+      minimumOrderPrice?: {
+        currency?: string | number | null,
+        amount?: number | string | null
+      } | null,
+      maximumOrderPrice?: {
+        currency?: string | number | null,
+        amount?: number | string | null
+      } | null
+    }[] | null,
+    metadata?: {
+      key?: string | number | null,
+      value?: string | number | null
+    }[] | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shippingZones.delete`
+
+Delete a shipping zone with its methods. Customers there can no longer order. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.shippingZones.delete({ id: 'U2hpcHBpbmdab25lOjcy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a shipping zone to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingZone` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shippingZone full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`shippingZones.get`
+
+Get a shipping zone with its methods, warehouses and channels.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.shippingZones.get({ id: 'U2hpcHBpbmdab25lOjcy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the shipping zone. |
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `default` | `boolean \| number \| string \| null` | No | — |
+| `countries` | `object[] \| null` | No | — |
+| `channels` | `object[] \| null` | No | — |
+| `warehouses` | `object[] \| null` | No | — |
+| `shippingMethods` | `object[] \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="countries full type">
+
+```text
+{
+  code?: string | number | null,
+  country?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="channels full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warehouses full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippingMethods full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  minimumDeliveryDays?: number | string | null,
+  maximumDeliveryDays?: number | string | null,
+  minimumOrderWeight?: {
+    unit?: string | number | null,
+    value?: number | string | null
+  } | null,
+  maximumOrderWeight?: {
+    unit?: string | number | null,
+    value?: number | string | null
+  } | null,
+  taxClass?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  postalCodeRules?: {
+    id?: string | number | null,
+    start?: string | number | null,
+    end?: string | number | null,
+    inclusionType?: string | number | null
+  }[] | null,
+  channelListings?: {
+    id?: string | number | null,
+    channel?: {
+      id?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    price?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null,
+    minimumOrderPrice?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null,
+    maximumOrderPrice?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shippingZones.list`
+
+List shipping zones with their methods and prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.shippingZones.list({ first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | Conditions that must all hold. |
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  search?: string,
+  channels?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  default?: boolean | number | string | null,
+  countries?: {
+    code?: string | number | null,
+    country?: string | number | null
+  }[] | null,
+  channels?: {
+    id?: string | number | null,
+    slug?: string | number | null
+  }[] | null,
+  warehouses?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  shippingMethods?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    minimumDeliveryDays?: number | string | null,
+    maximumDeliveryDays?: number | string | null,
+    minimumOrderWeight?: {
+      unit?: string | number | null,
+      value?: number | string | null
+    } | null,
+    maximumOrderWeight?: {
+      unit?: string | number | null,
+      value?: number | string | null
+    } | null,
+    taxClass?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    postalCodeRules?: {
+      id?: string | number | null,
+      start?: string | number | null,
+      end?: string | number | null,
+      inclusionType?: string | number | null
+    }[] | null,
+    channelListings?: {
+      id?: string | number | null,
+      channel?: {
+        id?: string | number | null,
+        slug?: string | number | null
+      } | null,
+      price?: {
+        currency?: string | number | null,
+        amount?: number | string | null
+      } | null,
+      minimumOrderPrice?: {
+        currency?: string | number | null,
+        amount?: number | string | null
+      } | null,
+      maximumOrderPrice?: {
+        currency?: string | number | null,
+        amount?: number | string | null
+      } | null
+    }[] | null,
+    metadata?: {
+      key?: string | number | null,
+      value?: string | number | null
+    }[] | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`shippingZones.update`
+
+Change a shipping zone. Checkouts follow at once. countries replaces the whole list. removeChannels also deletes the shipping prices there. default has to be given, as Saleor turns it off when it is left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.shippingZones.update({
+	id: 'U2hpcHBpbmdab25lOjcy',
+	input: {
+		default: false,
+		countries: ['NL', 'BE'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a shipping zone to update. |
+| `input` | `object` | Yes | Fields required to update a shipping zone. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  countries?: string[],
+  default: boolean,
+  addWarehouses?: string[],
+  addChannels?: string[],
+  removeWarehouses?: string[],
+  removeChannels?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingZone` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shippingZone full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  default?: boolean | number | string | null,
+  countries?: {
+    code?: string | number | null,
+    country?: string | number | null
+  }[] | null,
+  channels?: {
+    id?: string | number | null,
+    slug?: string | number | null
+  }[] | null,
+  warehouses?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  shippingMethods?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    minimumDeliveryDays?: number | string | null,
+    maximumDeliveryDays?: number | string | null,
+    minimumOrderWeight?: {
+      unit?: string | number | null,
+      value?: number | string | null
+    } | null,
+    maximumOrderWeight?: {
+      unit?: string | number | null,
+      value?: number | string | null
+    } | null,
+    taxClass?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    postalCodeRules?: {
+      id?: string | number | null,
+      start?: string | number | null,
+      end?: string | number | null,
+      inclusionType?: string | number | null
+    }[] | null,
+    channelListings?: {
+      id?: string | number | null,
+      channel?: {
+        id?: string | number | null,
+        slug?: string | number | null
+      } | null,
+      price?: {
+        currency?: string | number | null,
+        amount?: number | string | null
+      } | null,
+      minimumOrderPrice?: {
+        currency?: string | number | null,
+        amount?: number | string | null
+      } | null,
+      maximumOrderPrice?: {
+        currency?: string | number | null,
+        amount?: number | string | null
+      } | null
+    }[] | null,
+    metadata?: {
+      key?: string | number | null,
+      value?: string | number | null
+    }[] | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

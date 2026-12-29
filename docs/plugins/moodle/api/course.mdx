@@ -1,0 +1,912 @@
+---
+title: "Moodle API: Course"
+sidebarTitle: "Course"
+description: "Moodle API reference for Course: 26 `moodle.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Moodle API reference](/plugins/moodle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContentItemToUserFavourites
+
+`course.addContentItemToUserFavourites`
+
+Adds a content item (activity, resource or their subtypes) to the favourites for the user. Calls core_course_add_content_item_to_user_favourites.
+
+**Risk:** `write`
+
+```ts
+await corsair.moodle.api.course.addContentItemToUserFavourites({ componentname: 'mod_assign', contentitemid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `componentname` | `string` | Yes | — |
+| `contentitemid` | `number` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## checkUpdates
+
+`course.checkUpdates`
+
+Check if there is updates affecting the user for the given course and contexts. Calls core_course_check_updates.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.course.checkUpdates({
+	courseid: 3,
+	tocheck: [{ contextlevel: 'module', id: 2, since: 1700000000 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseid` | `number` | Yes | — |
+| `tocheck` | `Record<string, any>[]` | Yes | — |
+| `filter` | `Record<string, any>[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instances` | `JsonValue[] \| null` | No | — |
+| `contextlevel` | `JsonValue \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `updates` | `JsonValue \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `timeupdated` | `JsonValue \| null` | No | — |
+| `itemids` | `JsonValue \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## createCategories
+
+`course.createCategories`
+
+Create course categories. Calls core_course_create_categories.
+
+**Risk:** `write`
+
+```ts
+await corsair.moodle.api.course.createCategories({
+	categories: [{ name: 'Science' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  name: string,
+  parent?: number,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## createCourses
+
+`course.createCourses`
+
+Create hidden records. Use course.createCoursesWithVisibility to publish.
+
+**Risk:** `write`
+
+```ts
+await corsair.moodle.api.course.createCourses({
+	courses: [{ fullname: 'Statistics', shortname: 'Stats', categoryid: 1 }],
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  courses: {
+    fullname: string,
+    shortname: string,
+    categoryid: number,
+    summary?: string | null,
+    visible?: boolean | 0 | 1
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## createCoursesWithVisibility
+
+`course.createCoursesWithVisibility`
+
+Create new courses. Calls core_course_create_courses. Allows changes to visibility, status or notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.course.createCoursesWithVisibility({
+	courses: [{ fullname: 'Statistics', shortname: 'Stats', categoryid: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courses` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="courses full type">
+
+```text
+{
+  fullname: string,
+  shortname: string,
+  categoryid: number,
+  summary?: string | null,
+  visible?: boolean | 0 | 1
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## deleteCategories
+
+`course.deleteCategories`
+
+Delete course categories. Calls core_course_delete_categories.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.course.deleteCategories({
+	categories: [{ id: 2 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteCourses
+
+`course.deleteCourses`
+
+Deletes all specified courses. Calls core_course_delete_courses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.course.deleteCourses({
+	courseids: [3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseids` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## deleteModules
+
+`course.deleteModules`
+
+Deletes all specified module instances. Calls core_course_delete_modules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.course.deleteModules({
+	cmids: [3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cmids` | `number[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## duplicateCourse
+
+`course.duplicateCourse`
+
+Copy a hidden course without users. Use course.duplicateWithUsers to include users or publish.
+
+**Risk:** `write`
+
+```ts
+await corsair.moodle.api.course.duplicateCourse({
+	courseid: 3,
+	fullname: 'Statistics copy',
+	shortname: 'STATS2',
+	categoryid: 3,
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  courseid: number,
+  fullname: string,
+  shortname: string,
+  categoryid: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `shortname` | `string` | Yes | — |
+
+
+
+---
+
+## duplicateWithUsers
+
+`course.duplicateWithUsers`
+
+Duplicate a course with enrollment or publication settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.course.duplicateWithUsers({
+	courseid: 3,
+	fullname: 'Statistics copy',
+	shortname: 'STATS2',
+	categoryid: 3,
+	visible: 1,
+	options: [{ name: 'users', value: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseid` | `number` | Yes | — |
+| `fullname` | `string` | Yes | — |
+| `shortname` | `string` | Yes | — |
+| `categoryid` | `number` | Yes | — |
+| `visible` | `number` | No | — |
+| `options` | `Record<string, any>[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `shortname` | `string` | Yes | — |
+
+
+
+---
+
+## editModule
+
+`course.editModule`
+
+Performs an action on course module (change visibility, duplicate, delete, etc.). Calls core_course_edit_module.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.course.editModule({ id: 2, action: 'show' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `sectionreturn` | `number` | No | — |
+| `action` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## editSection
+
+`course.editSection`
+
+Performs an action on course section (change visibility, set marker, delete). Calls core_course_edit_section.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.course.editSection({ id: 2, action: 'show' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `sectionreturn` | `number` | No | — |
+| `action` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getCourseContentItems
+
+`course.getCourseContentItems`
+
+Fetch all the content items (activities, resources and their subtypes) for the activity picker. Calls core_course_get_course_content_items.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.course.getCourseContentItems({ courseid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseid` | `number` | Yes | — |
+| `sectionnum` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_items` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## getEnrolledCoursesByTimelineClassification
+
+`course.getEnrolledCoursesByTimelineClassification`
+
+List of enrolled courses for the given timeline classification (past, inprogress, or future). Calls core_course_get_enrolled_courses_by_timeline_classification.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.course.getEnrolledCoursesByTimelineClassification({
+	classification: 'inprogress',
+	requiredfields: ['id'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `classification` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `customfieldname` | `string` | No | — |
+| `customfieldvalue` | `string` | No | — |
+| `searchvalue` | `string` | No | — |
+| `requiredfields` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courses` | `JsonValue[] \| null` | No | — |
+| `nextoffset` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## getEnrolledUsersByCmid
+
+`course.getEnrolledUsersByCmid`
+
+List users by course module id, filter by group and active enrolment status. Calls core_course_get_enrolled_users_by_cmid.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.course.getEnrolledUsersByCmid({ cmid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cmid` | `number` | Yes | — |
+| `groupid` | `number` | No | — |
+| `onlyactive` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `JsonValue[] \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## getModule
+
+`course.getModule`
+
+Returns html with one activity module on course page. Calls core_course_get_module.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.course.getModule({ id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `sectionreturn` | `number` | No | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getRecentCourses
+
+`course.getRecentCourses`
+
+List of courses a user has accessed most recently. Calls core_course_get_recent_courses.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.course.getRecentCourses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userid` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `sort` | `string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## getUserNavigationOptions
+
+`course.getUserNavigationOptions`
+
+Return a list of navigation options in a set of courses that are avaialable or not for the current user. Calls core_course_get_user_navigation_options.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.course.getUserNavigationOptions({
+	courseids: [3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseids` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courses` | `JsonValue[] \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `options` | `JsonValue \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `available` | `JsonValue \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## importCourse
+
+`course.importCourse`
+
+Import course data from a course into another course. Does not include any user data. Calls core_course_import_course.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.course.importCourse({ importfrom: 3, importto: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importfrom` | `number` | Yes | — |
+| `importto` | `number` | Yes | — |
+| `deletecontent` | `number` | No | — |
+| `options` | `Record<string, any>[]` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeContentItemFromUserFavourites
+
+`course.removeContentItemFromUserFavourites`
+
+Removes a content item (activity, resource or their subtypes) from the favourites for the user. Calls core_course_remove_content_item_from_user_favourites.
+
+**Risk:** `write`
+
+```ts
+await corsair.moodle.api.course.removeContentItemFromUserFavourites({ componentname: 'mod_assign', contentitemid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `componentname` | `string` | Yes | — |
+| `contentitemid` | `number` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## setFavouriteCourses
+
+`course.setFavouriteCourses`
+
+Add a list of courses to the list of favourite courses. Calls core_course_set_favourite_courses.
+
+**Risk:** `write`
+
+```ts
+await corsair.moodle.api.course.setFavouriteCourses({
+	courses: [{ id: 2, favourite: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courses` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## toggleActivityRecommendation
+
+`course.toggleActivityRecommendation`
+
+Adds or removes an activity as a recommendation in the activity chooser. Calls core_course_toggle_activity_recommendation.
+
+**Risk:** `write`
+
+```ts
+await corsair.moodle.api.course.toggleActivityRecommendation({ area: 'mod', id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `area` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `area` | `JsonValue \| null` | No | — |
+| `status` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateCategories
+
+`course.updateCategories`
+
+Update categories. Calls core_course_update_categories.
+
+**Risk:** `write`
+
+```ts
+await corsair.moodle.api.course.updateCategories({
+	categories: [{ id: 2, name: 'Science' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id: number,
+  name?: string,
+  parent?: number,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateCourses
+
+`course.updateCourses`
+
+Update courses. Calls core_course_update_courses. Use course.updateCoursesWithVisibility to change live settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.moodle.api.course.updateCourses({
+	courses: [{ id: 2 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courses` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="courses full type">
+
+```text
+{
+  id: number,
+  fullname?: string,
+  shortname?: string,
+  categoryid?: number,
+  summary?: string | null,
+  visible?: boolean | 0 | 1
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## updateCoursesWithVisibility
+
+`course.updateCoursesWithVisibility`
+
+Update courses. Calls core_course_update_courses. Allows changes to visibility, status or notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.course.updateCoursesWithVisibility({
+	courses: [{ id: 2 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courses` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="courses full type">
+
+```text
+{
+  id: number,
+  fullname?: string,
+  shortname?: string,
+  categoryid?: number,
+  summary?: string | null,
+  visible?: boolean | 0 | 1
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## viewCourse
+
+`course.viewCourse`
+
+Log that the course was viewed. Calls core_course_view_course.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.course.viewCourse({ courseid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseid` | `number` | Yes | — |
+| `sectionnumber` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+

@@ -1,13 +1,23 @@
 ---
-title: Overview
-description: "Edge cloud platform for DNS, CDN, security, Workers, and internet infrastructure services."
+title: "Cloudflare plugin"
+sidebarTitle: "Overview"
+description: "Cloudflare API v4: zones, DNS, cache, SSL/TLS, rulesets, Workers, KV, R2, D1, Queues, Pages, Tunnels, Zero Trust, Email Routing, Turnstile, AI Gateway, analytics, Radar and account settings (3352 operations)."
 ---
 
 Use **Cloudflare** through Corsair: one client, typed API calls, local DB sync.
 
+Create an API token in the Cloudflare dashboard (My Profile &gt; API Tokens for a user token, or Manage Account &gt; API Tokens for an account token) with the permissions you need, and connect it with your account id (the 32-character id on the account home page). Things to know:
+
+- **Account and zone.** Routes under `/accounts/{account_id}` take `account_id`; leave it out to use the connected account. Zone routes take `zone_id` (find it with `zones.list`). Routes Cloudflare serves at both levels (rulesets, Access, custom pages, logpush, load balancers, tags...) take `account_id` or `zone_id`: pass `zone_id` for the zone's copy, or leave both out for the connected account.
+- **Results.** JSON routes that use Cloudflare's envelope `{ success, errors, messages, result }` return `result`. Paged reads return `{ result, result_info }`: pass `page` (and `per_page`) or the `cursor` from `result_info` to read the next page. A `success: false` answer is an error with Cloudflare's codes and messages (`Cloudflare 400: [1004] DNS Validation Error`). Downloads return a file, text routes (the BIND export, SQL output) `{ text, contentType }`, and routes with no body `{ success: true }`.
+- **Files.** Worker uploads, Pages deployments, Images, Stream captions and DNS zone imports are multipart: file fields take a URL, `{ base64, filename, contentType }` or a Blob. Worker modules need `contentType: application/javascript+module` and are named by `metadata.main_module`. R2 objects go up as the raw body (`r2.buckets.objects.upload`) and come back as a file.
+- **Risk.** Deletes, cache purges, R2 prefix-delete jobs, token minting and rolling, billing and subscription changes, domain registration, Workers AI runs, D1 SQL and test webhooks are `destructive`. With a permission mode such as `cautious` or `strict`, Corsair asks before running them.
+- **Tokens.** `user.tokens.verify` checks a user token; account tokens (`cfat_...`) verify with `accounts.tokens.verify`.
+- **Names.** Operations are named from Cloudflare's routes: `dns.list` is `GET /zones/{zone_id}/dns_records`, `r2.buckets.objects.upload` is `PUT .../r2/buckets/{bucket_name}/objects/{object_key}`. The names of the earlier 24-operation plugin still work.
+
 **What you get:**
 
-- 24 typed API operations
+- 3352 typed API operations (every non-deprecated route of Cloudflare's OpenAPI spec)
 - 5 synced entities (`dnsRecords`, `rulesets`, `workerRoutes`, `workerScripts`, `zones`) for fast `.search()` / `.list()`
 
 ## Setup
@@ -17,16 +27,20 @@ Use **Cloudflare** through Corsair: one client, typed API calls, local DB sync.
 <Step title="Install">
 <CodeGroup>
 ```bash npm
-npm install corsair @corsair-dev/cloudflare
+npm install corsair @corsair-dev/cloudflare better-sqlite3
+npm install --save-dev @types/better-sqlite3
 ```
 ```bash yarn
-yarn add corsair @corsair-dev/cloudflare
+yarn add corsair @corsair-dev/cloudflare better-sqlite3
+yarn add --dev @types/better-sqlite3
 ```
 ```bash pnpm
-pnpm install corsair @corsair-dev/cloudflare
+pnpm install corsair @corsair-dev/cloudflare better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
 ```
 ```bash bun
-bun add corsair @corsair-dev/cloudflare
+bun add corsair @corsair-dev/cloudflare better-sqlite3
+bun add --dev @types/better-sqlite3
 ```
 </CodeGroup>
 
@@ -44,6 +58,7 @@ export const corsair = createCorsair({
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
 	hub: {
 		projectApiKey: process.env.CORSAIR_API_KEY!,
 		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
@@ -51,15 +66,15 @@ export const corsair = createCorsair({
 });
 ```
 
-Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
 
 </Step>
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="API Key (Recommended)">
+<Tab title="API Token (Recommended)">
 
-No setup required yet. When you make your first request as a tenant, Corsair prompts for the API key.
+Store the Cloudflare API token and account id before the first call: `pnpm corsair setup --plugin=cloudflare --tenant=acme api_key=<your-token> account_id=<your-account-id>` (leave out `--tenant` without `multiTenancy`), or pass them as `key` and `accountId` in the plugin options. With Hub, each tenant enters their own token on the connect page. See [API key auth](/concepts/api-key).
 
 Provider walkthrough: [Get Credentials](/plugins/cloudflare/get-credentials).
 
@@ -70,7 +85,37 @@ cloudflare()
 More: [API Key](/concepts/api-key)
 
 </Tab>
+<Tab title="Managed OAuth">
+
+Corsair hosts the Cloudflare OAuth client: tenants sign in to Cloudflare through Hub and approve access. Until Cloudflare lists the client publicly, only members of Corsair's Cloudflare account can sign in with it.
+
+```ts
+cloudflare({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Create an OAuth client in Cloudflare (Manage Account > OAuth clients) with your redirect URI, the authorization code and refresh token grants, and the scopes the plugin asks for (`CLOUDFLARE_OAUTH_SCOPES`, which includes `offline_access`). Then enter its **client ID** and **client secret** in [hub.corsair.dev](https://hub.corsair.dev/dashboard).
+
+Provider walkthrough: [Get Credentials](/plugins/cloudflare/get-credentials).
+
+```ts
+cloudflare({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
 </Tabs>
+
+An OAuth token isn't tied to one account. When the connection has no `account_id`, the plugin asks Cloudflare which accounts the token reaches, uses the only one and stores it. If the token reaches several accounts, pass `account_id` (or store it on the connection).
 
 </Step>
 
@@ -91,11 +136,13 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**`dns.get`**
+**`zones.list`**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.cloudflare.api.dns.get({});
+const { result: zones, result_info } = await tenant.cloudflare.api.zones.list({
+	per_page: 20,
+});
 ```
 
 
@@ -103,7 +150,24 @@ await tenant.cloudflare.api.dns.get({});
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.cloudflare.api.dns.create({});
+await tenant.cloudflare.api.dns.create({
+	zone_id: '023e105f4ecef8ad9ca31a8372d0c353',
+	type: 'A',
+	name: 'www.example.com',
+	content: '203.0.113.10',
+	ttl: 3600,
+	proxied: false,
+});
+```
+
+
+**`cache.purge`** (destructive)
+
+```ts
+await tenant.cloudflare.api.cache.purge({
+	zone_id: '023e105f4ecef8ad9ca31a8372d0c353',
+	files: ['https://example.com/styles.css'],
+});
 ```
 
 
@@ -111,7 +175,7 @@ See the full list on the [API](/plugins/cloudflare/api) page.
 
 ## Query synced data
 
-Synced entities support `tenant.cloudflare.db.<entity>.search()` and `.list()`: `dnsRecords`, `rulesets`, `workerRoutes`, `workerScripts`, `zones`.
+`zones`, `dns`, `workers.scripts`, `workers.routes` and zone `rulesets` operations save what they read. Synced entities support `tenant.cloudflare.db.<entity>.search()` and `.list()`: `dnsRecords`, `rulesets`, `workerRoutes`, `workerScripts`, `zones`.
 
 See [Database](/plugins/cloudflare/database) for filters and operators.
 

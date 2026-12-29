@@ -1,0 +1,133 @@
+---
+title: "DocuGenerate plugin"
+sidebarTitle: "Overview"
+description: "Manage DocuGenerate templates and generate documents from structured data or spreadsheets."
+---
+
+Use **DocuGenerate** through Corsair: one client, typed API calls.
+
+Set region to your account's region code (us, eu, uk or au); a full URL override, such as a proxy, goes in baseUrl instead. The API key is under Settings → Developers. Generate a document from a template and inline data or an uploaded spreadsheet. Set return_binary for a file without cloud storage. Use download on documents.get or templates.get to retrieve private file content without exposing its signed URL. Files come back as base64 up to 50 MiB; when a host keeps files, larger ones come back as a fileId. If no file arrives, the result carries fileUnavailable instead.
+
+**What you get:**
+
+- 10 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/docugenerate better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/docugenerate better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/docugenerate better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/docugenerate better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { docugenerate } from '@corsair-dev/docugenerate';
+
+export const corsair = createCorsair({
+	plugins: [
+		docugenerate(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the DocuGenerate API key before the first call: `pnpm corsair setup --plugin=docugenerate --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+docugenerate()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'docugenerate',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List templates**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.docugenerate.api.templates.list({});
+```
+
+
+**Generate a PDF from a template**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.docugenerate.api.documents.generate({
+	template_id: 'sample-template',
+	data: { Name: 'Example Company' },
+	output_format: '.pdf',
+});
+```
+
+
+See the full list on the [API](/plugins/docugenerate/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/docugenerate/api">
+    Every `docugenerate.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

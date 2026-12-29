@@ -1,0 +1,168 @@
+---
+title: "Carta plugin"
+sidebarTitle: "Overview"
+description: "Work with Carta through its API Platform: issuer cap tables, securities, stakeholders, valuations and secondary transactions; investor firms, funds, partners, capital calls, management fees, carried interest and waterfalls; portfolio holdings and fund documents; draft issuers, files and Open Cap Table packages (89 operations)."
+---
+
+Use **Carta** through Corsair: one client, typed API calls.
+
+The plugin covers Carta's API Platform (`https://api.carta.com/v1alpha1`) as Carta documents it at docs.carta.com/api-platform/reference: the Issuer API (cap tables, certificates, options, RSUs, RSAs, warrants, convertible notes, SARs, PIUs, phantoms, share classes, stakeholders, transactions, valuations, option exercises, draft option grants, secondary transactions), the Investor API (firms, funds, partners, investments and their cap tables, cash balances, metrics, waterfalls, capital calls, management fees, carried interest), the Portfolio API (a holder's portfolios, issuers, securities and fund documents), draft issuers, file uploads, Open Cap Table packages, compensation benchmarks and the signed-in user. Operations are grouped by API: `issuers.listStakeholders`, `investors.createCapitalCall`, `portfolios.listPortfolioIssuers`.
+
+Sign-in uses OAuth 2.0 with an app Carta registers for you (Carta's API is in beta: ask your Carta representative for access).
+
+- **Client credentials** (`api_key`, the default): an app for your own firm or company. Store its client secret as `api_key`, its `client_id`, and the `scopes` it was granted (separated by spaces or commas). Without `scopes` the plugin asks for every scope, which Carta refuses when the app wasn't granted one. Tokens last an hour; the plugin keeps one per account and asks for a new one five minutes before it expires.
+- **Authorization code** (`oauth_2`): a Carta user signs in and picks the firms the token may reach; a request for any other firm answers 403 `ACCESS_TO_RESOURCE_RESTRICTED`.
+
+Reading: list operations return a page (`pageSize`, at most 50 for most lists) and a `nextPageToken`; pass it back as `pageToken` for the next page. Investor lists take `-` as the fund id to read across all funds of a firm.
+
+Files: `files.uploadFile` and `openCapTables.uploadOpenCapTable` take the file's bytes base64-encoded, as Carta's reference describes them. `portfolios.downloadFundInvestmentDocument` returns the document itself: the plugin fetches it through Carta's short-lived download link and never returns the link.
+
+Answers never carry a fund's bank account number (`cashBalances[].accountNumber`); the account id and bank name stay.
+
+Approval: capital calls (booking and adjusting), management fees, carried interest allocations, option exercise money movement and tax withholding, secondary transactions (creating one soft-locks its securities and starts the issuer's review; finalizing confirms the money moved) and Open Cap Table uploads need approval. A released capital call, a posted management fee and a finalized secondary transaction can't be undone through the API. Draft issuers, draft option grants and file uploads are writes.
+
+Rate limits: 10 requests a second and 300 a minute. Carta answers 429 past them and names the wait in `RateLimit-Reset`; the plugin waits and tries again up to three times while the waits add up to a minute or less, and otherwise returns the 429 with its `retryAfter` at once. A 5xx is retried twice for GET only. Errors keep Carta's reason codes (`INSUFFICIENT_SCOPE`, `ACCESS_TO_RESOURCE_RESTRICTED`, `MISSING_INTERNAL_PERMISSION`) and field violations.
+
+Webhooks: Carta's API Platform has none.
+
+**What you get:**
+
+- 89 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/carta better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/carta better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/carta better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/carta better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { carta } from '@corsair-dev/carta';
+
+export const corsair = createCorsair({
+	plugins: [
+		carta(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Carta API key before the first call: `pnpm corsair setup --plugin=carta --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+carta()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Carta OAuth app.
+
+```ts
+carta({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'carta',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the stakeholders of an issuer**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.carta.api.issuers.listStakeholders({ issuerId: '611', pageSize: 50 });
+```
+
+
+**Book a draft capital call into a fund**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.carta.api.investors.createCapitalCall({
+	firmId: '186fb573-a22d-4c82-8ad3-3186f9095a41',
+	fundId: '4b6a4f7b-e79d-42d2-9dc9-d35fb0df6a07',
+	externalReferenceId: 'CALL-2026-Q1-0001',
+	sourceSystem: 'fund-admin',
+	dueDate: { value: '2026-03-31' },
+	amount: { value: '1000000.00' },
+	purpose: 'Follow-on investment',
+	postAsDraft: true,
+});
+```
+
+
+See the full list on the [API](/plugins/carta/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/carta/api">
+    Every `carta.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

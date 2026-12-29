@@ -1,0 +1,500 @@
+---
+title: "OneLogin API: Hooks"
+sidebarTitle: "Hooks"
+description: "OneLogin API reference for Hooks: 9 `onelogin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OneLogin API reference](/plugins/onelogin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`hooks.create`
+
+Create a pre-authentication Smart Hook. An account can have one. The code decides for each sign-in which policy counts, so it can pick a weaker one and skip the second factor. Code with a fault can stop everybody from signing in, so create it with disabled true and test it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.hooks.create({
+	body: {
+		type: 'pre-authentication',
+		function: 'ZXhwb3J0cy5oYW5kbGVyID0gYXN5bmMgKGMpID0+ICh7IHVzZXI6IGMudXNlciB9KTs=',
+		disabled: true,
+		runtime: 'nodejs22.x',
+		timeout: 1,
+		retries: 0,
+		env_vars: ['API_KEY'],
+		packages: { axios: '1.7.2' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: pre-authentication,
+  function: string,
+  disabled: boolean,
+  runtime: string,
+  context_version?: string,
+  timeout: number,
+  retries: number,
+  env_vars: string[],
+  packages: Record<string, string>,
+  options?: Record<string, boolean>,
+  conditions?: {
+    source: string,
+    operator: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `packages` | `Record<string, JsonValue> \| null` | No | — |
+| `runtime` | `string \| null` | No | — |
+| `retries` | `number \| string \| null` | No | — |
+| `timeout` | `number \| string \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `env_vars` | `JsonValue[] \| null` | No | — |
+| `options` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `function` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  location_enabled?: boolean | null,
+  risk_enabled?: boolean | null,
+  mfa_device_info_enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createVariable
+
+`hooks.createVariable`
+
+Save a variable for Smart Hooks. A hook sees it once its name is in env_vars.
+
+**Risk:** `write`
+
+```ts
+await corsair.onelogin.api.hooks.createVariable({
+	body: { name: 'SUPPORT_URL', value: 'https://example.org/support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`hooks.delete`
+
+Delete a Smart Hook with its code. OneLogin only queues it, so the hook can run for some minutes more: hooks.list shows when it is gone. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.hooks.delete({ hook_id: 'example-hook-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteVariable
+
+`hooks.deleteVariable`
+
+Delete a variable for all Smart Hooks. Code that reads it can fail, and with it the sign-in. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.hooks.deleteVariable({ env_id: 'example-env-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `env_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`hooks.get`
+
+Read one Smart Hook with its code in base64.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.hooks.get({ hook_id: 'd360aded-6063-4c60-8add-45f32772ff71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `packages` | `Record<string, JsonValue> \| null` | No | — |
+| `runtime` | `string \| null` | No | — |
+| `context_version` | `string \| null` | No | — |
+| `retries` | `number \| string \| null` | No | — |
+| `timeout` | `number \| string \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `env_vars` | `string[] \| null` | No | — |
+| `options` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `function` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  location_enabled?: boolean | null,
+  risk_enabled?: boolean | null,
+  mfa_device_info_enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`hooks.list`
+
+List the Smart Hooks: your own code that OneLogin runs when somebody signs in or is moved over from another directory.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.hooks.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `cursor` | `string` | No | next_cursor or previous_cursor of the reply before. Give the same filters again, but no limit and no page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | How many there are on all pages. |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `next_cursor` | `string` | No | Pass it as cursor for the next page. Missing on the last one. |
+| `previous_cursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  packages?: Record<string, JsonValue> | null,
+  runtime?: string | null,
+  context_version?: string | null,
+  retries?: number | string | null,
+  timeout?: number | string | null,
+  disabled?: boolean | null,
+  status?: string | null,
+  env_vars?: string[] | null,
+  options?: {
+    location_enabled?: boolean | null,
+    risk_enabled?: boolean | null,
+    mfa_device_info_enabled?: boolean | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVariables
+
+`hooks.listVariables`
+
+List the variables that Smart Hooks can use. Their values are never shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.hooks.listVariables({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setVariable
+
+`hooks.setVariable`
+
+Give a variable another value. Every Smart Hook that uses it gets the new one, and the old one is lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.hooks.setVariable({
+	env_id: 'example-env-id',
+	body: { value: 'https://example.org/help' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `env_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`hooks.update`
+
+Replace a Smart Hook. OneLogin takes the whole hook only, so read it first and send all of it back, conditions and options too. The code decides for each sign-in which policy counts, so it can pick a weaker one and skip the second factor. Code with a fault can stop everybody from signing in, so save it with disabled true and test it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.hooks.update({
+	hook_id: 'example-hook-id',
+	body: {
+		type: 'pre-authentication',
+		function: 'ZXhwb3J0cy5oYW5kbGVyID0gYXN5bmMgKGMpID0+ICh7IHVzZXI6IGMudXNlciB9KTs=',
+		disabled: true,
+		runtime: 'nodejs22.x',
+		timeout: 1,
+		retries: 0,
+		env_vars: ['API_KEY'],
+		packages: { axios: '1.7.2' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: pre-authentication,
+  function: string,
+  disabled: boolean,
+  runtime: string,
+  context_version?: string,
+  timeout: number,
+  retries: number,
+  env_vars: string[],
+  packages: Record<string, string>,
+  options?: Record<string, boolean>,
+  conditions?: {
+    source: string,
+    operator: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `packages` | `Record<string, JsonValue> \| null` | No | — |
+| `runtime` | `string \| null` | No | — |
+| `retries` | `number \| string \| null` | No | — |
+| `timeout` | `number \| string \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `env_vars` | `JsonValue[] \| null` | No | — |
+| `options` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `function` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  location_enabled?: boolean | null,
+  risk_enabled?: boolean | null,
+  mfa_device_info_enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

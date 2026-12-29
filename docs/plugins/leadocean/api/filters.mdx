@@ -1,0 +1,203 @@
+---
+title: "LeadOcean API: Filters"
+sidebarTitle: "Filters"
+description: "LeadOcean API reference for Filters: 4 `leadocean.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadOcean API reference](/plugins/leadocean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`filters.list`
+
+List the common search filter contract and enum index for people and companies.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadocean.api.filters.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | What GET /v1/filters and its two narrower forms answer with. The narrow forms carry `scope` and one filter set; GET /v1/filters carries both sets under `filters` and `companyFilters`, plus an inline enum index. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  scope?: string | null,
+  filters?: {
+  } | null,
+  companyFilters?: {
+  } | null,
+  enums?: {
+  } | null,
+  enums_url?: string | null,
+  schema?: string | null,
+  notes?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanies
+
+`filters.listCompanies`
+
+List the built-in company filters, their input types and the matching enumeration names. This operation is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadocean.api.filters.listCompanies({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | What GET /v1/filters and its two narrower forms answer with. The narrow forms carry `scope` and one filter set; GET /v1/filters carries both sets under `filters` and `companyFilters`, plus an inline enum index. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  scope?: string | null,
+  filters?: {
+  } | null,
+  companyFilters?: {
+  } | null,
+  enums?: {
+  } | null,
+  enums_url?: string | null,
+  schema?: string | null,
+  notes?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPeople
+
+`filters.listPeople`
+
+List the built-in people filters, their input types and the matching enumeration names. This operation is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadocean.api.filters.listPeople({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | What GET /v1/filters and its two narrower forms answer with. The narrow forms carry `scope` and one filter set; GET /v1/filters carries both sets under `filters` and `companyFilters`, plus an inline enum index. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  scope?: string | null,
+  filters?: {
+  } | null,
+  companyFilters?: {
+  } | null,
+  enums?: {
+  } | null,
+  enums_url?: string | null,
+  schema?: string | null,
+  notes?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggest
+
+`filters.suggest`
+
+Values that exist in the index for a free-entry filter, suggested as a person types: technology, naics, sic, state, hq_city, company. A filter entry in /v1/filters names its list in `suggest`. Needs an API key or a session (401 without one); FREE — no records are spent and nothing is metered; limited to 300 requests a minute per account; answers are cached for an hour (the NAICS list for a day). The filters themselves accept any value, suggested or not.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadocean.api.filters.suggest({ name: 'company', q: 'Acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `technology \| naics \| sic \| state \| hq_city \| company` | Yes | — |
+| `q` | `string` | No | What the person has typed. hq_city and company need 2 characters or more. |
+| `country` | `string[]` | No | ISO country codes (comma-separated) scoping state and hq_city; the person side of state is read only when one is given. |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  q?: string | null,
+  country?: string[] | null,
+  cached?: boolean | null,
+  values?: {
+    value?: string | null,
+    label?: string | null,
+    count?: number | null,
+    id?: string | null,
+    country?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

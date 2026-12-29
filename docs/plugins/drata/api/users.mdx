@@ -1,0 +1,200 @@
+---
+title: "Drata API: Users"
+sidebarTitle: "Users"
+description: "Drata API reference for Users: 2 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Get the full detail of a User record.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.users.get({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand[]` | `(backgroundChecks \| documents \| personnel \| identities \| roles)[]` | No | — |
+| `userId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `jobTitle` | `string \| null` | No | — |
+| `avatarUrl` | `string \| null` | No | — |
+| `drataTermsAgreedAt` | `string \| null` | No | — |
+| `roles` | `string[] \| null` | No | — |
+| `backgroundChecks` | `object[] \| null` | No | — |
+| `documents` | `object[] \| null` | No | — |
+| `identities` | `object[] \| null` | No | — |
+| `flags` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="backgroundChecks full type">
+
+```text
+{
+  id: number | string,
+  userId: number | string | null,
+  status: string,
+  caseId: string | null,
+  caseInvitationId: string,
+  url: string,
+  manualCheckDate: string | null,
+  manuallyCheckUrl: string | null,
+  type: string,
+  source: string | null,
+  reportData: string,
+  outOfScopeReason: string | null,
+  outOfScopeAt: string | null,
+  invitationEmail: string | null,
+  linkedAt: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  id: number | string,
+  userId: number | string,
+  name: string,
+  type: string,
+  fileUrl: string | null,
+  renewalDate: string,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="identities full type">
+
+```text
+{
+  id: number | string,
+  identityId: string,
+  username: string | null,
+  connectedAt: string | null,
+  disconnectedAt: string | null,
+  hasMfa: boolean | null,
+  userId: number | string | null,
+  connectionId: number | string | null,
+  connection: {
+    id: number | string,
+    clientType: string,
+    clientId: string | null,
+    clientAlias: string | null,
+    state: string,
+    createdAt: string | null,
+    updatedAt: string | null,
+    connectedAt: string | null,
+    failedAt: string | null,
+    deletedAt: string | null
+  },
+  email: string | null,
+  secondaryEmail: string | null,
+  firstName: string | null,
+  lastName: string | null,
+  startedAt: string | null,
+  separatedAt: string | null,
+  jobTitle: string | null,
+  managerId: string | null,
+  managerName: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Find Users matching the provided filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.users.list({ size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `(backgroundChecks \| documents \| personnel \| identities \| roles)[]` | No | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  email: string,
+  createdAt: string,
+  updatedAt: string,
+  flags: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

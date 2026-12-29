@@ -1,0 +1,501 @@
+---
+title: "Lark API: Apps"
+sidebarTitle: "Apps"
+description: "Lark API reference for Apps: 8 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkVisibility
+
+`apps.checkVisibility`
+
+Obtain whether user in app visility white or black list. This api is used to query whether the user, department, or user group is in the white or black list of the application. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `application:application:self_manage`, `admin:app.info:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.apps.checkVisibility({
+	app_id: 'cli_a3a3d00b40b8d01b',
+	user_ids: ['ou_d317f090b7258ad0372aa53963cda70d'],
+	department_ids: ['od-aa2c50a04769feefededb7a05b7525a8'],
+	group_ids: ['96815a9cd9beg8g4'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Department id categories Values: `department_id`: Identifies a department with a custom department_id; `open_department_id`: Identifies a department with open_department_id |
+| `app_id` | `string` | Yes | The AppID of the application can be viewed on the Developer Console &gt; Credentials & Basic Info. When you need to query other application information, you must apply for admin:app.info:readonly Permissions, when only querying the information of this application, you can fill the AppID of the application itself. Example value: "cli_a3a3d00b40b8d01b" |
+| `user_ids` | `string[]` | No | The id list of the user you want to query, entered according to user_id_type, up to 100. You can call the Obtain the list of users directly under a department interface to obtain. |
+| `department_ids` | `string[]` | No | The id list of the department you want to query, up to 100. You can call the Obtain the list of sub-departments interface to obtain. |
+| `group_ids` | `string[]` | No | the id list of the user group you want to query, up to 100. You can call the Query the list of user groups interface to obtain it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_visibility_list` | `object[] \| null` | No | List of user visibility results for the query, the app is visible if the user is on the whitelist or paid list and not on the blacklist |
+| `department_visibility_list` | `object[] \| null` | No | List of department visibility results for the query, the app is visible if the department is on the whitelist and not on the blacklist |
+| `group_visibility_list` | `object[] \| null` | No | List of user group visibility results for the query, the app is visible if the user group is on the whitelist and not on the blacklist |
+
+<AccordionGroup>
+<Accordion title="user_visibility_list full type">
+
+```text
+{
+  user_id?: string | null,
+  in_white_list?: boolean | null,
+  in_black_list?: boolean | null,
+  in_paid_list?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="department_visibility_list full type">
+
+```text
+{
+  department_id?: string | null,
+  in_white_list?: boolean | null,
+  in_black_list?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="group_visibility_list full type">
+
+```text
+{
+  group_id?: string | null,
+  in_white_list?: boolean | null,
+  in_black_list?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`apps.get`
+
+Get Application Information. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `application:application:self_manage`, `admin:app.info:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.apps.get({ app_id: 'cli_9b445f5258795107', lang: 'zh_cn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | App's app_id. To query the information of other apps, you must request the Obtain apps information scope. To only query the information of this app, enter "me" or the app_id. |
+| `lang` | `string` | Yes | Specifies the language in which the app information is obtained - `zh_cn`: Chinese - `en_us`: English - `ja_jp`: Japanese |
+| `user_id_type` | `string` | No | User ID categories - `open_id`: user's open id - `union_id`: user's union id - `user_id`: user's user id When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `object \| null` | No | App data |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  app_id?: string | null,
+  creator_id?: string | null,
+  status?: number | null,
+  scene_type?: number | null,
+  redirect_urls?: string[] | null,
+  online_version_id?: string | null,
+  unaudit_version_id?: string | null,
+  app_name?: string | null,
+  avatar_url?: string | null,
+  description?: string | null,
+  scopes?: {
+    scope?: string | null,
+    description?: string | null,
+    level?: string | number | null
+  }[] | null,
+  back_home_url?: string | null,
+  i18n?: {
+    i18n_key?: string | null,
+    name?: string | null,
+    description?: string | null,
+    help_use?: string | null
+  }[] | null,
+  primary_language?: string | null,
+  common_categories?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContactsRange
+
+`apps.getContactsRange`
+
+Get the Range of Contacts Data an App Can Access. Obtains the contacts range configuration information of an app based on app_id. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:app.info:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.apps.getContactsRange({ app_id: 'cli_9b445f5258795107' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Page size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of the returned department ID Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `app_id` | `string` | Yes | App's app_id, get it from Developer Console &gt; Credentials & Basic Info |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts_range` | `object \| null` | No | Obtain the configuration of the contact permission range that has taken effect online |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+
+<AccordionGroup>
+<Accordion title="contacts_range full type">
+
+```text
+{
+  contacts_scope_type?: string | null,
+  visible_list?: {
+    open_ids?: string[] | null,
+    department_ids?: string[] | null,
+    group_ids?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUnderReview
+
+`apps.listUnderReview`
+
+Get Application Release Request List. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:app.info:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.apps.listUnderReview({ lang: 'zh_cn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lang` | `string` | Yes | Specifies the language of returned results - `zh_cn`: Chinese - `en_us`: English - `ja_jp`: Japanese |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | Page size |
+| `user_id_type` | `string` | No | User ID categories - `open_id`: user's open id - `union_id`: user's union id - `user_id`: user's user id When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of apps pending review |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  app_id?: string | null,
+  creator_id?: string | null,
+  status?: number | null,
+  scene_type?: number | null,
+  redirect_urls?: string[] | null,
+  online_version_id?: string | null,
+  unaudit_version_id?: string | null,
+  app_name?: string | null,
+  avatar_url?: string | null,
+  description?: string | null,
+  scopes?: {
+    scope?: string | null,
+    description?: string | null,
+    level?: string | number | null
+  }[] | null,
+  back_home_url?: string | null,
+  i18n?: {
+    i18n_key?: string | null,
+    name?: string | null,
+    description?: string | null,
+    help_use?: string | null
+  }[] | null,
+  primary_language?: string | null,
+  common_categories?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setEnabled
+
+`apps.setEnabled`
+
+Enable or disable application. It turns the app on or off for the whole organization. Scopes (any one): `admin:app.enable:write`. Rate limit: 10 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.apps.setEnabled({ app_id: 'cli_a4517c8461f8100a', enable: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | App ID |
+| `enable` | `boolean` | No | Enable/Deactivate Apps |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`apps.update`
+
+Update application information. It changes the app for everyone in the organization. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `application:application`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.apps.update({
+	app_id: 'cli_9b445f5258795107',
+	lang: 'zh_cn',
+	common_categories: ['Analysis tools'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | App ID |
+| `lang` | `string` | Yes | Specifies the language of returned results - `zh_cn`: Chinese - `en_us`: English - `ja_jp`: Japanese |
+| `common_categories` | `string[]` | No | Internationalized description of categories |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateContactsRange
+
+`apps.updateContactsRange`
+
+Update the contacts permission scope an app can access. It changes which people and departments the app can read. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `application:application.contacts_range:write`. Rate limit: 20 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.apps.updateContactsRange({
+	app_id: 'cli_dsfjksdfee1',
+	contacts_range_type: 'some',
+	add_visible_list: {
+		user_ids: ['ou_7dab8a3d3cdcc9da365777c7ad535d62'],
+		department_ids: ['od-4e6ac4d14bcd5071a37a39de902c7141'],
+		group_ids: ['g12334'],
+	},
+	del_visible_list: {
+		user_ids: ['ou_7dab8a3d3cdcc9da365777c7ad535d62'],
+		department_ids: ['od-4e6ac4d14bcd5071a37a39de902c7141'],
+		group_ids: ['g12334'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `open_department_id \| department_id` | No | Department ID categories Values: `open_department_id`: Identify the department with open_department_id; `department_id`: Identify the department with the custom department_id |
+| `app_id` | `string` | Yes | App's app_id, get it from Developer Console &gt; Credentials & Basic Info |
+| `contacts_range_type` | `equal_to_availability \| some \| all` | Yes | indicates the way how to update Values: `equal_to_availability`: the permission range of contacts will keep consistent with the range of App availability; `some`: the permission range of contacts will be partial, parameter "add_visible_list/del_visible_list" will take effect and do incremental updates; `all`: All contacts data can be accessed |
+| `add_visible_list` | `object` | No | indicate some list which will add to visible list，The infomation of members within visible list can be accessed by app This parameter take effect only if "contacts_range_type" is set to be "some" |
+| `del_visible_list` | `object` | No | indicate some list which will be deleted from visible list This parameter take effect only if "contacts_range_type" is set to be "some" |
+
+<AccordionGroup>
+<Accordion title="add_visible_list full type">
+
+```text
+{
+  user_ids?: string[],
+  department_ids?: string[],
+  group_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="del_visible_list full type">
+
+```text
+{
+  user_ids?: string[],
+  department_ids?: string[],
+  group_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateVisibility
+
+`apps.updateVisibility`
+
+Update app availability. It changes who in the organization can use the app. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:app.visibility`. Rate limit: 20 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.apps.updateVisibility({
+	app_id: 'cli_9b445f5258795107',
+	add_visible_list: {
+		user_ids: ['ou_84aad35d084aa403a838cf73ee18467'],
+		department_ids: ['od-4e6ac4d14bcd5071a37a39de902c7141'],
+		group_ids: ['g193821'],
+	},
+	del_visible_list: {
+		user_ids: ['ou_84aad35d084aa403a838cf73ee18467'],
+		department_ids: ['od-4e6ac4d14bcd5071a37a39de902c7141'],
+		group_ids: ['g193821'],
+	},
+	add_invisible_list: {
+		user_ids: ['ou_84aad35d084aa403a838cf73ee18467'],
+		department_ids: ['od-4e6ac4d14bcd5071a37a39de902c7141'],
+		group_ids: ['g193821'],
+	},
+	del_invisible_list: {
+		user_ids: ['ou_84aad35d084aa403a838cf73ee18467'],
+		department_ids: ['od-4e6ac4d14bcd5071a37a39de902c7141'],
+		group_ids: ['g193821'],
+	},
+	is_visible_to_all: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_id_type` | `open_department_id \| department_id` | No | Department ID categories Values: `open_department_id`: Identify the department with open_department_id; `department_id`: Identify the department with the custom department_id |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `app_id` | `string` | Yes | App's app_id, get it from Developer Console &gt; Credentials & Basic Info |
+| `add_visible_list` | `object` | No | indicate some list which will add to the white list, members within white list can see and use the App this parameter will not take effect If the parameter "is_visible_to_all" is not specified and the current range of App avaliablity is all members OR If the parameter "is_visible_to_all" is set to be "true" |
+| `del_visible_list` | `object` | No | indicate some list which will be deleted from the white list this parameter will not take effect If the parameter "is_visible_to_all" is not specified and the current range of App avaliablity is all members OR If the parameter "is_visible_to_all" is set to be "true" |
+| `add_invisible_list` | `object` | No | indicate some list which will add to the block list, members within block list can not see or use the App |
+| `del_invisible_list` | `object` | No | indicate some list which will be deleted from the block list |
+| `is_visible_to_all` | `boolean` | No | whether the App is available to all members in enterprise true: Yes; false: No; not specified: Maintain current status parameter "add_visible_list/del_visible_list" will not take effect If this parameter is not specified and the current range of App avaliablity is all members OR If this parameter is set to be "true" |
+
+<AccordionGroup>
+<Accordion title="add_visible_list full type">
+
+```text
+{
+  user_ids?: string[],
+  department_ids?: string[],
+  group_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="del_visible_list full type">
+
+```text
+{
+  user_ids?: string[],
+  department_ids?: string[],
+  group_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="add_invisible_list full type">
+
+```text
+{
+  user_ids?: string[],
+  department_ids?: string[],
+  group_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="del_invisible_list full type">
+
+```text
+{
+  user_ids?: string[],
+  department_ids?: string[],
+  group_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

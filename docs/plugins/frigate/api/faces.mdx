@@ -1,0 +1,215 @@
+---
+title: "Frigate API: Faces"
+sidebarTitle: "Faces"
+description: "Frigate API reference for Faces: 5 `frigate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Frigate API reference](/plugins/frigate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addImage
+
+`faces.addImage`
+
+Teaches Frigate the face of a person with a picture. A name that is new makes a new person. Ask the person first: this is biometric data.
+
+**Risk:** `write`
+
+```ts
+await corsair.frigate.api.faces.addImage({
+	name: 'Example Person',
+	image: { url: 'https://example.org/photos/person.jpg' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the person, as faces.list shows it |
+| `image` | `string \| object` | Yes | Picture with the face of this person, as JPEG, PNG or WebP. The face is cut out of it |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `images` | `(string \| number)[]` | Yes | — |
+| `new_person` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## deleteImages
+
+`faces.deleteImages`
+
+Deletes pictures of a known person. Without its last picture Frigate forgets the person. It can go on recognizing them until the next change of a face or a restart.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.frigate.api.faces.deleteImages({
+	name: 'Example Person',
+	images: ['Kim_1798412076.62457.webp'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the person, as faces.list shows it |
+| `images` | `string[]` | Yes | Names of the pictures, as faces.list shows them |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`faces.list`
+
+Lists the people whose faces Frigate knows, with the pictures of each.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.faces.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people` | `object[]` | Yes | — |
+| `unsorted_images` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  name?: string | number | null,
+  images?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recognize
+
+`faces.recognize`
+
+Tells which known person is in a picture. Nothing is kept.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.faces.recognize({
+	image: { url: 'https://example.org/photos/person.jpg' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string \| object` | Yes | Picture with one face, as JPEG, PNG or WebP |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recognized` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## rename
+
+`faces.rename`
+
+Renames a known person. Detections of the past keep the old name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigate.api.faces.rename({ name: 'Example Person', new_name: 'Another Person' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the person, as faces.list shows it |
+| `new_name` | `string` | Yes | New name. It must not be the name of another person |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `images` | `(string \| number)[] \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

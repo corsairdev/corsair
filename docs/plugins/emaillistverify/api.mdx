@@ -1,0 +1,720 @@
+---
+title: "EmailListVerify API reference"
+sidebarTitle: "API"
+description: "API reference for EmailListVerify: every `emaillistverify.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getCredits
+
+`account.getCredits`
+
+Read on-demand and subscription credit balances
+
+**Risk:** `read`
+
+```ts
+await corsair.emaillistverify.api.account.getCredits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `onDemand` | `object` | Yes | — |
+| `subscription` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="onDemand full type">
+
+```text
+{
+  available: number
+}
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  available: number,
+  expiresAt: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Contacts
+
+### find
+
+`contacts.find`
+
+Find candidate addresses for five credits with a name or ten for domain only
+
+**Risk:** `read`
+
+```ts
+await corsair.emaillistverify.api.contacts.find({ firstName: 'River', lastName: 'Reed', domain: 'example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email: string,
+  result?: ok | unknown | dead_server | invalid_mx | email_disabled | antispam_system | ok_for_all | smtp_protocol | invalid_syntax | disposable | spamtrap,
+  internalResult?: string | null,
+  mxServer?: string | null,
+  mxServerIp?: string | null,
+  esp?: string | null,
+  account?: string | null,
+  tag?: string | null,
+  isRole?: boolean | true | false | null,
+  isFree?: boolean | true | false | null,
+  isNoReply?: boolean | true | false | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  gender?: string | null,
+  confidence: unknown | low | medium | high
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Domains
+
+### checkBlocklists
+
+`domains.checkBlocklists`
+
+Check sender reputation for up to ten credits
+
+**Risk:** `read`
+
+```ts
+await corsair.emaillistverify.api.domains.checkBlocklists({ value: 'example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string \| string \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `IPv4 \| IPv6 \| Domain` | Yes | — |
+| `value` | `string` | Yes | — |
+| `blacklists` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="blacklists full type">
+
+```text
+{
+  name: string,
+  url: string,
+  domain: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### checkDisposable
+
+`domains.checkDisposable`
+
+Check a domain for disposable addresses for one credit
+
+**Risk:** `read`
+
+```ts
+await corsair.emaillistverify.api.domains.checkDisposable({ domain: 'example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `result` | `ok \| disposable \| dead_server \| invalid_mx \| unknown` | Yes | — |
+| `internalResult` | `string \| null` | No | — |
+| `mxServer` | `string \| null` | No | — |
+| `mxServerIp` | `string \| null` | No | — |
+
+
+
+---
+
+## Email
+
+### getDetails
+
+`email.getDetails`
+
+Get deliverability and mailbox metadata for one credit
+
+**Risk:** `read`
+
+```ts
+await corsair.emaillistverify.api.email.getDetails({ email: 'reader@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `result` | `ok \| unknown \| dead_server \| invalid_mx \| email_disabled \| antispam_system \| ok_for_all \| smtp_protocol \| invalid_syntax \| disposable \| spamtrap` | Yes | — |
+| `internalResult` | `string \| null` | No | — |
+| `mxServer` | `string \| null` | No | — |
+| `mxServerIp` | `string \| null` | No | — |
+| `esp` | `string \| null` | No | — |
+| `account` | `string \| null` | No | — |
+| `tag` | `string \| null` | No | — |
+| `isRole` | `boolean \| true \| false \| null` | No | — |
+| `isFree` | `boolean \| true \| false \| null` | No | — |
+| `isNoReply` | `boolean \| true \| false \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `gender` | `string \| null` | No | — |
+
+
+
+---
+
+### verify
+
+`email.verify`
+
+Get a deliverability verdict for one credit
+
+**Risk:** `read`
+
+```ts
+await corsair.emaillistverify.api.email.verify({ email: 'reader@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output:** `ok \| unknown \| dead_server \| invalid_mx \| email_disabled \| antispam_system \| ok_for_all \| smtp_protocol \| invalid_syntax \| disposable \| spamtrap`
+
+
+---
+
+## Jobs
+
+### create
+
+`jobs.create`
+
+Queue verification of one address for one credit
+
+**Risk:** `read`
+
+```ts
+await corsair.emaillistverify.api.jobs.create({ email: 'reader@example.org', quality: 'standard' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `quality` | `standard` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `quality` | `standard \| high` | Yes | — |
+
+
+
+---
+
+### get
+
+`jobs.get`
+
+Poll a single-address job for its verdict
+
+**Risk:** `read`
+
+```ts
+await corsair.emaillistverify.api.jobs.get({ id: '67fa2fb9eff3c4a985b4ee52' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `quality` | `standard \| high` | Yes | — |
+| `status` | `processing \| finished` | Yes | — |
+| `hasGreylist` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `finishedAt` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  email: string,
+  result: ok | unknown | dead_server | invalid_mx | email_disabled | antispam_system | ok_for_all | smtp_protocol | invalid_syntax | disposable | spamtrap,
+  internalResult?: string | null,
+  mxServer?: string | null,
+  mxServerIp?: string | null,
+  esp?: string | null,
+  account?: string | null,
+  tag?: string | null,
+  isRole?: boolean | true | false | null,
+  isFree?: boolean | true | false | null,
+  isNoReply?: boolean | true | false | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  gender?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Lists
+
+### delete
+
+`lists.delete`
+
+Permanently delete a verified list
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emaillistverify.api.lists.delete({ id: '15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+### download
+
+`lists.download`
+
+Download the default CSV result columns for a completed list
+
+**Risk:** `read`
+
+```ts
+await corsair.emaillistverify.api.lists.download({
+	id: '15',
+	results: ['ok', 'unknown'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `results` | `(ok \| unknown \| dead_server \| invalid_mx \| email_disabled \| antispam_system \| ok_for_all \| smtp_protocol \| invalid_syntax \| disposable \| spamtrap)[]` | No | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+### getProgress
+
+`lists.getProgress`
+
+Poll verification progress and credits charged
+
+**Risk:** `read`
+
+```ts
+await corsair.emaillistverify.api.lists.getProgress({ id: '15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `uploaded \| processing \| finished \| inQueue \| starting \| error` | Yes | — |
+| `progress` | `number` | Yes | — |
+| `quality` | `standard \| high` | Yes | — |
+| `deepScan` | `object` | Yes | — |
+| `credits` | `object` | Yes | — |
+| `name` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="deepScan full type">
+
+```text
+{
+  scheduled: boolean,
+  applied: boolean
+}
+```
+</Accordion>
+
+<Accordion title="credits full type">
+
+```text
+{
+  charged: number | null,
+  returned: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### reverify
+
+`lists.reverify`
+
+Start Deep Scan for up to three credits per unresolved address
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emaillistverify.api.lists.reverify({ id: '15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `starting \| inQueue` | Yes | — |
+
+
+
+---
+
+### upload
+
+`lists.upload`
+
+Verify a CSV or TXT list for one credit per unique valid address plus up to three per Deep Scan retry
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emaillistverify.api.lists.upload({
+	filename: 'readers.csv',
+	content: 'reader@example.org',
+	quality: 'standard',
+	deepScan: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `quality` | `standard` | No | — |
+| `deepScan` | `boolean` | No | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## Schedules
+
+### delete
+
+`schedules.delete`
+
+Permanently remove a recurring verification schedule
+
+**Risk:** `destructive`
+
+```ts
+await corsair.emaillistverify.api.schedules.delete({ id: '15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`schedules.get`
+
+Get one verification schedule
+
+**Risk:** `read`
+
+```ts
+await corsair.emaillistverify.api.schedules.get({ id: '15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `pending \| active \| paused` | Yes | — |
+| `listId` | `number` | Yes | — |
+| `frequency` | `daily \| weekly \| monthly` | Yes | — |
+| `dayOfWeek` | `number \| null` | Yes | — |
+| `dayOfMonth` | `number \| null` | Yes | — |
+| `hour` | `number` | Yes | — |
+| `timezone` | `string` | Yes | — |
+| `quality` | `standard \| high` | Yes | — |
+| `deepScan` | `boolean` | Yes | — |
+| `nextRunAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`schedules.list`
+
+List recurring verification schedules without webhook URLs
+
+**Risk:** `read`
+
+```ts
+await corsair.emaillistverify.api.schedules.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedules` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schedules full type">
+
+```text
+{
+  id: number,
+  name: string,
+  status: pending | active | paused,
+  listId: number,
+  frequency: daily | weekly | monthly,
+  dayOfWeek: number | null,
+  dayOfMonth: number | null,
+  hour: number,
+  timezone: string,
+  quality: standard | high,
+  deepScan: boolean,
+  nextRunAt: string | null,
+  createdAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listRuns
+
+`schedules.listRuns`
+
+Read run history and credit charges
+
+**Risk:** `read`
+
+```ts
+await corsair.emaillistverify.api.schedules.listRuns({ id: '15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  id: number,
+  scheduledFor: string,
+  status: string,
+  listId: number | null,
+  counts?: {
+    total: number,
+    valid: number,
+    invalid: number,
+    risky: number,
+    unknown: number
+  } | null,
+  credits?: {
+    charged?: number | null,
+    needed?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

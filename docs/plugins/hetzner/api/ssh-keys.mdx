@@ -1,0 +1,268 @@
+---
+title: "Hetzner Cloud API: Ssh Keys"
+sidebarTitle: "Ssh Keys"
+description: "Hetzner Cloud API reference for Ssh Keys: 5 `hetzner.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hetzner Cloud API reference](/plugins/hetzner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sshKeys.create`
+
+Creates a new SSH key with the given `name` and `public_key`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hetzner.api.sshKeys.create({
+	body: { name: 'example', public_key: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGxX3oOmKLC53i9QcZPlJSxJSEirsghx3KQJXu7CJITa user@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  public_key: string,
+  labels?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ssh_key` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ssh_key full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  fingerprint?: string | null,
+  public_key?: string | null,
+  labels?: Record<string, JsonValue> | null,
+  created?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sshKeys.delete`
+
+Deletes an SSH key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hetzner.api.sshKeys.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`sshKeys.get`
+
+Returns a specific SSH key object.
+
+**Risk:** `read`
+
+```ts
+await corsair.hetzner.api.sshKeys.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ssh_key` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ssh_key full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  fingerprint?: string | null,
+  public_key?: string | null,
+  labels?: Record<string, JsonValue> | null,
+  created?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sshKeys.list`
+
+Returns all SSH key objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.hetzner.api.sshKeys.list({ page: 1, per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `(id \| id:asc \| id:desc \| name \| name:asc \| name:desc)[]` | No | — |
+| `name` | `string` | No | — |
+| `fingerprint` | `string` | No | — |
+| `label_selector` | `string` | No | — |
+| `page` | `number \| string` | No | — |
+| `per_page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ssh_keys` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ssh_keys full type">
+
+```text
+{
+  id?: JsonValue | null,
+  name?: JsonValue | null,
+  labels?: JsonValue | null,
+  created?: JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sshKeys.update`
+
+Rename the SSH key or edit its labels without changing the public key. Supplying labels replaces all existing labels.
+
+**Risk:** `write`
+
+```ts
+await corsair.hetzner.api.sshKeys.update({
+	id: 1,
+	body: {
+		name: 'deployment',
+		labels: { environment: 'production' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  labels?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ssh_key` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ssh_key full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  fingerprint?: string | null,
+  public_key?: string | null,
+  labels?: Record<string, JsonValue> | null,
+  created?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

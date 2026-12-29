@@ -1,0 +1,371 @@
+---
+title: "Copernicus Data Space API: Catalog"
+sidebarTitle: "Catalog"
+description: "Copernicus Data Space API reference for Catalog: 5 `copernicus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Copernicus Data Space API reference](/plugins/copernicus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCollection
+
+`catalog.getCollection`
+
+Get one collection with its extent, bands and assets. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.catalog.getCollection({ collectionId: 'sentinel-2-l2a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `license` | `string \| null` | No | — |
+| `extent` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extent full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string,
+  rel: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getItem
+
+`catalog.getItem`
+
+Get one image from a collection with links to every file it contains. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.catalog.getItem({ collectionId: 'sentinel-2-l2a', itemId: 'S2B_MSIL2A_20260628T100029_N0512_R122_T33TTG_20260628T135323' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+| `itemId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `collection` | `string \| null` | No | — |
+| `bbox` | `number[] \| null` | No | — |
+| `geometry` | `object \| null` | No | — |
+| `properties` | `object \| null` | No | — |
+| `assets` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="geometry full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string,
+  rel: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCollections
+
+`catalog.listCollections`
+
+List satellite data collections, such as Sentinel-1, Sentinel-2 and Copernicus land products. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.catalog.listCollections({ q: 'sentinel-2', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `q` | `string` | No | Free-text search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections` | `object[]` | Yes | — |
+| `numberMatched` | `number \| null` | No | — |
+| `numberReturned` | `number \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="collections full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  description?: string | null,
+  license?: string | null,
+  extent?: {
+  } | null,
+  links?: {
+    href: string,
+    rel: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string,
+  rel: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQueryables
+
+`catalog.listQueryables`
+
+List the properties a search can filter on, for one collection or for all. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.catalog.listQueryables({ collectionId: 'sentinel-2-l2a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | — |
+| `properties` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## search
+
+`catalog.search`
+
+Find satellite images by place, time, cloud cover and other properties. No account needed. File links are left out unless includeAssets is true, because one image can list over 100.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.catalog.search({
+	collections: ['sentinel-2-l2a'],
+	bbox: [12.45, 41.86, 12.53, 41.92],
+	datetime: '2026-06-01T00:00:00Z/2026-06-30T00:00:00Z',
+	filter: {
+		op: '<=',
+		args: [{ property: 'eo:cloud_cover' }, 20],
+	},
+	sortby: [{ field: 'datetime', direction: 'desc' }],
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datetime` | `string` | No | An RFC 3339 time or range, for example 2026-06-01T00:00:00Z/2026-06-10T00:00:00Z. Use .. for an open end. |
+| `bbox` | `number[]` | No | [west, south, east, north] in degrees, longitude first. |
+| `intersects` | `object` | No | GeoJSON geometry. Use this or bbox. |
+| `ids` | `string[]` | No | — |
+| `filter` | `object` | No | CQL2 JSON, for example &#123;"op":"&lt;=","args":[&#123;"property":"eo:cloud_cover"&#125;,20]&#125;. |
+| `fields` | `object` | No | — |
+| `collections` | `string[]` | Yes | Collection IDs, for example ["sentinel-2-l2a"]. |
+| `limit` | `number` | No | — |
+| `sortby` | `object[]` | No | For example [&#123;"field":"datetime","direction":"desc"&#125;]. |
+| `includeAssets` | `boolean` | No | — |
+| `token` | `string` | No | nextToken from the previous page. |
+
+<AccordionGroup>
+<Accordion title="intersects full type">
+
+```text
+{
+  type: Point,
+  coordinates: number[]
+} | {
+  type: LineString,
+  coordinates: number[][]
+} | {
+  type: Polygon,
+  coordinates: number[][][]
+} | {
+  type: MultiPolygon,
+  coordinates: number[][][][]
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="sortby full type">
+
+```text
+{
+  field: string,
+  direction: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `features` | `object[]` | Yes | — |
+| `numberReturned` | `number \| null` | No | — |
+| `numberMatched` | `number \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+| `nextToken` | `string` | No | Pass as token to read the next page. Missing on the last one. |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  id: string,
+  collection?: string | null,
+  bbox?: number[] | null,
+  geometry?: {
+  } | null,
+  properties?: {
+  } | null,
+  assets?: Record<string, {
+  }> | null,
+  links?: {
+    href: string,
+    rel: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string,
+  rel: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

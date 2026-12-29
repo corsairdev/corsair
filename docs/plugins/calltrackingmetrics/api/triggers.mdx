@@ -1,0 +1,260 @@
+---
+title: "CallTrackingMetrics API: Triggers"
+sidebarTitle: "Triggers"
+description: "CallTrackingMetrics API reference for Triggers: 5 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`triggers.create`
+
+Make a trigger. It acts on calls from now on, and can text or email people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.triggers.create({
+	body: {
+		automator: {
+			name: 'Tag long calls',
+			position: 'end',
+			routing_rules: [{
+				actions: [{ type: 'ga_event', category_name: 'Calls', action_name: '{{source}}' }],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  automator: {
+    name: string,
+    description?: string,
+    position: start | answered | session | hangup | manual_update | end | end_delayed | sale | form | paid | geokey | keyword,
+    always_run?: boolean,
+    routing_rules?: {
+      actions?: {
+        type: string
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`triggers.get`
+
+Get one trigger.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.triggers.get({ trigger_id: 'ATO0123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `trigger_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`triggers.list`
+
+List triggers, which act on calls by themselves.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.triggers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`triggers.remove`
+
+Delete a trigger.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.triggers.remove({ trigger_id: 'ATO0123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `trigger_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`triggers.update`
+
+Change a trigger. routing_rules can replace the saved rules, so send all of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.triggers.update({
+	trigger_id: 'ATO0123',
+	body: {
+		automator: { name: 'Tag long calls' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `trigger_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  automator: {
+    name?: string,
+    description?: string,
+    position?: start | answered | session | hangup | manual_update | end | end_delayed | sale | form | paid | geokey | keyword,
+    always_run?: boolean,
+    routing_rules?: {
+      actions?: {
+        type: string
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

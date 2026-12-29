@@ -1,0 +1,71 @@
+import type { z } from 'zod';
+import { endpointSchemas } from './catalog';
+export const EndpointInputSchemas = {
+	'photos.trackDownload': endpointSchemas['photos.trackDownload'].input,
+	'collections.list': endpointSchemas['collections.list'].input,
+	'collections.create': endpointSchemas['collections.create'].input,
+	'collections.addPhoto': endpointSchemas['collections.addPhoto'].input,
+	'collections.listPhotos': endpointSchemas['collections.listPhotos'].input,
+	'collections.removePhoto': endpointSchemas['collections.removePhoto'].input,
+	'collections.listRelated': endpointSchemas['collections.listRelated'].input,
+	'collections.delete': endpointSchemas['collections.delete'].input,
+	'collections.get': endpointSchemas['collections.get'].input,
+	'collections.update': endpointSchemas['collections.update'].input,
+	'profile.get': endpointSchemas['profile.get'].input,
+	'profile.update': endpointSchemas['profile.update'].input,
+	'photos.list': endpointSchemas['photos.list'].input,
+	'photos.getRandom': endpointSchemas['photos.getRandom'].input,
+	'photos.get': endpointSchemas['photos.get'].input,
+	'photos.update': endpointSchemas['photos.update'].input,
+	'photos.getStatistics': endpointSchemas['photos.getStatistics'].input,
+	'collections.search': endpointSchemas['collections.search'].input,
+	'photos.search': endpointSchemas['photos.search'].input,
+	'users.search': endpointSchemas['users.search'].input,
+	'statistics.getMonthly': endpointSchemas['statistics.getMonthly'].input,
+	'statistics.getTotal': endpointSchemas['statistics.getTotal'].input,
+	'topics.get': endpointSchemas['topics.get'].input,
+	'topics.listPhotos': endpointSchemas['topics.listPhotos'].input,
+	'topics.list': endpointSchemas['topics.list'].input,
+	'users.listCollections': endpointSchemas['users.listCollections'].input,
+	'users.listPhotos': endpointSchemas['users.listPhotos'].input,
+	'users.getStatistics': endpointSchemas['users.getStatistics'].input,
+	'users.get': endpointSchemas['users.get'].input,
+};
+export const EndpointOutputSchemas = {
+	'photos.trackDownload': endpointSchemas['photos.trackDownload'].output,
+	'collections.list': endpointSchemas['collections.list'].output,
+	'collections.create': endpointSchemas['collections.create'].output,
+	'collections.addPhoto': endpointSchemas['collections.addPhoto'].output,
+	'collections.listPhotos': endpointSchemas['collections.listPhotos'].output,
+	'collections.removePhoto': endpointSchemas['collections.removePhoto'].output,
+	'collections.listRelated': endpointSchemas['collections.listRelated'].output,
+	'collections.delete': endpointSchemas['collections.delete'].output,
+	'collections.get': endpointSchemas['collections.get'].output,
+	'collections.update': endpointSchemas['collections.update'].output,
+	'profile.get': endpointSchemas['profile.get'].output,
+	'profile.update': endpointSchemas['profile.update'].output,
+	'photos.list': endpointSchemas['photos.list'].output,
+	'photos.getRandom': endpointSchemas['photos.getRandom'].output,
+	'photos.get': endpointSchemas['photos.get'].output,
+	'photos.update': endpointSchemas['photos.update'].output,
+	'photos.getStatistics': endpointSchemas['photos.getStatistics'].output,
+	'collections.search': endpointSchemas['collections.search'].output,
+	'photos.search': endpointSchemas['photos.search'].output,
+	'users.search': endpointSchemas['users.search'].output,
+	'statistics.getMonthly': endpointSchemas['statistics.getMonthly'].output,
+	'statistics.getTotal': endpointSchemas['statistics.getTotal'].output,
+	'topics.get': endpointSchemas['topics.get'].output,
+	'topics.listPhotos': endpointSchemas['topics.listPhotos'].output,
+	'topics.list': endpointSchemas['topics.list'].output,
+	'users.listCollections': endpointSchemas['users.listCollections'].output,
+	'users.listPhotos': endpointSchemas['users.listPhotos'].output,
+	'users.getStatistics': endpointSchemas['users.getStatistics'].output,
+	'users.get': endpointSchemas['users.get'].output,
+};
+export type UnsplashOperationId = keyof typeof EndpointInputSchemas;
+export type UnsplashEndpointInputs = {
+	[K in UnsplashOperationId]: z.input<(typeof EndpointInputSchemas)[K]>;
+};
+export type UnsplashEndpointOutputs = {
+	[K in UnsplashOperationId]: z.output<(typeof EndpointOutputSchemas)[K]>;
+};

@@ -1,0 +1,524 @@
+---
+title: "GitBook API: Change Requests Reviews"
+sidebarTitle: "Change Requests Reviews"
+description: "GitBook API reference for Change Requests Reviews: 4 `gitbook.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GitBook API reference](/plugins/gitbook/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getChangeRequestReviewById
+
+`changeRequestsReviews.getChangeRequestReviewById`
+
+Get a specific review on a change request by its ID
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.changeRequestsReviews.getChangeRequestReviewById({
+	spaceId: 'sample',
+	changeRequestId: 'sample',
+	reviewId: 'sample',
+	query: { format: 'document' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `changeRequestId` | `string` | Yes | — |
+| `reviewId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  format?: document | markdown
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+| `reviewer` | `object \| null` | No | — |
+| `requestedBy` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `outdated` | `boolean \| null` | No | — |
+| `comment` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `urls` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviewer full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  photoURL?: string | null,
+  urls?: {
+    location?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="requestedBy full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  photoURL?: string | null,
+  urls?: {
+    location?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comment full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  postedBy?: {
+    object?: string | null,
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    photoURL?: string | null,
+    urls?: {
+      location?: string | null
+    } | null
+  } | null,
+  postedAt?: string | null,
+  editedAt?: string | null,
+  reactions?: {
+    emoji?: string | null,
+    count?: number | null,
+    users?: {
+      user?: JsonValue | null,
+      reactedAt?: JsonValue | null
+    }[] | null
+  }[] | null,
+  replies?: number | null,
+  repliers?: {
+    updatedAt?: JsonValue | null,
+    count?: number | null,
+    user?: JsonValue | null
+  }[] | null,
+  body?: JsonValue | null,
+  target?: {
+    node?: {
+      id?: string | null
+    } | null,
+    tableCell?: {
+      record?: string | null,
+      definition?: string | null
+    } | null,
+    changeRequest?: string | null,
+    review?: string | null,
+    page?: {
+      id?: string | null
+    } | null,
+    space?: string | null,
+    revision?: string | null
+  } | null,
+  urls?: {
+    location?: string | null
+  } | null,
+  permissions?: {
+    view?: boolean | null,
+    edit?: boolean | null,
+    reply?: boolean | null,
+    delete?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="urls full type">
+
+```text
+{
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReviewsByChangeRequestId
+
+`changeRequestsReviews.getReviewsByChangeRequestId`
+
+List all formal reviews submitted for a change request
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.changeRequestsReviews.getReviewsByChangeRequestId({
+	spaceId: 'sample',
+	changeRequestId: 'sample',
+	query: {
+		format: 'document',
+		outdated: true,
+		page: 'sample',
+		limit: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `changeRequestId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  format?: document | markdown,
+  outdated?: boolean,
+  page?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  revision?: string | null,
+  reviewer?: {
+    object?: string | null,
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    photoURL?: string | null,
+    urls?: {
+      location?: string | null
+    } | null
+  } | null,
+  requestedBy?: {
+    object?: string | null,
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    photoURL?: string | null,
+    urls?: {
+      location?: string | null
+    } | null
+  } | null,
+  status?: string | null,
+  outdated?: boolean | null,
+  comment?: {
+    object?: string | null,
+    id?: string | null,
+    postedBy?: JsonValue | null,
+    postedAt?: JsonValue | null,
+    editedAt?: JsonValue | null,
+    reactions?: JsonValue | null,
+    replies?: number | null,
+    repliers?: JsonValue[] | null,
+    body?: JsonValue | null,
+    target?: {
+      node?: {
+        id?: string | null
+      } | null,
+      tableCell?: JsonValue | null,
+      changeRequest?: string | null,
+      review?: string | null,
+      page?: {
+        id?: string | null
+      } | null,
+      space?: string | null,
+      revision?: string | null
+    } | null,
+    urls?: {
+      location?: string | null
+    } | null,
+    permissions?: {
+      view?: boolean | null,
+      edit?: boolean | null,
+      reply?: boolean | null,
+      delete?: boolean | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  urls?: {
+    location?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReviewStatsByChangeRequestId
+
+`changeRequestsReviews.getReviewStatsByChangeRequestId`
+
+Get review totals for a change request
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.changeRequestsReviews.getReviewStatsByChangeRequestId({
+	spaceId: 'sample',
+	changeRequestId: 'sample',
+	query: { outdated: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `changeRequestId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  outdated?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approved` | `number \| null` | No | — |
+| `changes-requested` | `number \| null` | No | — |
+
+
+
+---
+
+## submitChangeRequestReview
+
+`changeRequestsReviews.submitChangeRequestReview`
+
+Submit an approve or request-changes review for a change request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitbook.api.changeRequestsReviews.submitChangeRequestReview({
+	spaceId: 'sample',
+	changeRequestId: 'sample',
+	body: { status: 'changes-requested' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `changeRequestId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: changes-requested | approved,
+  comment?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+| `reviewer` | `object \| null` | No | — |
+| `requestedBy` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `outdated` | `boolean \| null` | No | — |
+| `comment` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `urls` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviewer full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  photoURL?: string | null,
+  urls?: {
+    location?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="requestedBy full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  photoURL?: string | null,
+  urls?: {
+    location?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comment full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  postedBy?: {
+    object?: string | null,
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    photoURL?: string | null,
+    urls?: {
+      location?: string | null
+    } | null
+  } | null,
+  postedAt?: string | null,
+  editedAt?: string | null,
+  reactions?: {
+    emoji?: string | null,
+    count?: number | null,
+    users?: {
+      user?: JsonValue | null,
+      reactedAt?: JsonValue | null
+    }[] | null
+  }[] | null,
+  replies?: number | null,
+  repliers?: {
+    updatedAt?: JsonValue | null,
+    count?: number | null,
+    user?: JsonValue | null
+  }[] | null,
+  body?: JsonValue | null,
+  target?: {
+    node?: {
+      id?: string | null
+    } | null,
+    tableCell?: {
+      record?: string | null,
+      definition?: string | null
+    } | null,
+    changeRequest?: string | null,
+    review?: string | null,
+    page?: {
+      id?: string | null
+    } | null,
+    space?: string | null,
+    revision?: string | null
+  } | null,
+  urls?: {
+    location?: string | null
+  } | null,
+  permissions?: {
+    view?: boolean | null,
+    edit?: boolean | null,
+    reply?: boolean | null,
+    delete?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="urls full type">
+
+```text
+{
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

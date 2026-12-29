@@ -1,0 +1,163 @@
+displayName: Campaign Monitor
+domain: campaignmonitor.com
+category: marketing
+description: "Manage Campaign Monitor lists and subscribers, send campaigns and review campaign and journey reports."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { label: "API key", required: true }
+  check:
+    op: clients.list
+    args: {}
+overviewNote: |
+  Use a [Campaign Monitor API key](https://www.campaignmonitor.com/api/v3-3/getting-started/) for your own account. For customers, register a web application with its redirect URI and use `oauth_2`. Corsair refreshes OAuth tokens. The default scope is `ViewReports`. Set the `scopes` option to the grants needed by your workflow, including `ViewSubscribersInReports` for recipient reports, `Automation` for journeys, `ManageLists` for list management, `ImportSubscribers` for subscriber changes, `ManageTemplates` for templates, `CreateCampaigns` for drafts and `SendCampaigns` for sending. Administrative reads may require `AdministerAccount`.
+
+  Start with `clients.list` and `clients.lists`. For paged reads use `page` starting at 1, and `pagesize` from 10 to 1,000. Continue through `NumberOfPages`. Dates and send times use the client's time zone. Journey reports cover the last year.
+
+  Obtain and retain permission to email before adding subscribers. The API treats tracking and SMS permissions separately. Set `ConsentToTrack` explicitly. Campaign Monitor can treat `Unchanged` as permission when no previous choice exists. Use `No` if tracking has not been authorized. Never resubscribe an address without renewed permission. Use `subscribers.unsubscribe` for opt-outs. Deletion alone leaves the address eligible for later additions.
+
+  Subscription changes can trigger automation. Preview and send calls deliver emails. A failed import may have added some subscribers. Check current state before retrying writes. Empty acknowledgments return the HTTP status. Responses omit account credentials, private preview links and recipient URLs. No signed list webhook format is documented.
+examples:
+  read:
+    path: subscribers.active
+    title: Check active subscribers and their preferences
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","page":1,"pagesize":50,"orderdirection":"desc","orderfield":"date","includetrackingpreference":true,"includesmspreference":true}
+  write:
+    path: subscribers.add
+    title: Add a consenting subscriber with tracking disabled
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","body":{"EmailAddress":"subscriber@example.com","Name":"Casey","ConsentToTrack":"No","Resubscribe":false}}
+apiExamples:
+  clients.list:
+    args: {}
+  account.billing:
+    args: {}
+  account.countries:
+    args: {}
+  account.timezones:
+    args: {}
+  account.date:
+    args: {}
+  clients.lists:
+    args: {"clientId":"4a397ccaaa55eb4e6aa1221e1e2d7122"}
+  clients.listsForEmail:
+    args: {"clientId":"4a397ccaaa55eb4e6aa1221e1e2d7122","email":"subscriber@example.com"}
+  clients.segments:
+    args: {"clientId":"4a397ccaaa55eb4e6aa1221e1e2d7122"}
+  suppressions.list:
+    args: {"clientId":"4a397ccaaa55eb4e6aa1221e1e2d7122","page":1,"pagesize":50,"orderdirection":"desc","orderfield":"date"}
+  suppressions.add:
+    args: {"clientId":"4a397ccaaa55eb4e6aa1221e1e2d7122","body":{"EmailAddresses":["subscriber@example.com"]}}
+  templates.list:
+    args: {"clientId":"4a397ccaaa55eb4e6aa1221e1e2d7122"}
+  templates.get:
+    args: {"templateId":"5cac213cf061dd4e008de5a82b7a3621"}
+  clients.tags:
+    args: {"clientId":"4a397ccaaa55eb4e6aa1221e1e2d7122"}
+  campaigns.sent:
+    args: {"clientId":"4a397ccaaa55eb4e6aa1221e1e2d7122","page":1,"pagesize":50,"orderdirection":"desc","sentFromDate":"2026-01-01","sentToDate":"2026-01-31","tags":["winter","newsletter"]}
+  campaigns.scheduled:
+    args: {"clientId":"4a397ccaaa55eb4e6aa1221e1e2d7122"}
+  campaigns.drafts:
+    args: {"clientId":"4a397ccaaa55eb4e6aa1221e1e2d7122"}
+  lists.create:
+    args: {"clientId":"4a397ccaaa55eb4e6aa1221e1e2d7122","body":{"Title":"Newsletter","ConfirmedOptIn":true,"UnsubscribeSetting":"AllClientLists"}}
+  lists.get:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965"}
+  lists.stats:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965"}
+  fields.list:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965"}
+  lists.segments:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965"}
+  lists.update:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","body":{"Title":"Newsletter","ConfirmedOptIn":true,"UnsubscribeSetting":"AllClientLists"}}
+  fields.create:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","body":{"FieldName":"Preference","VisibleInPreferenceCenter":true,"DataType":"MultiSelectOne","Options":["Daily","Weekly"]}}
+  fields.update:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","key":"[Preference]","body":{"FieldName":"Frequency","VisibleInPreferenceCenter":true}}
+  fields.updateOptions:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","key":"[Preference]","body":{"KeepExistingOptions":true,"Options":["Monthly"]}}
+  fields.delete:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","key":"[Preference]"}
+  lists.delete:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965"}
+  subscribers.active:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","page":1,"pagesize":50,"orderdirection":"desc","orderfield":"date","includetrackingpreference":true,"includesmspreference":true}
+  subscribers.unconfirmed:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","page":1,"pagesize":50,"orderdirection":"desc","orderfield":"date","includetrackingpreference":true,"includesmspreference":true}
+  subscribers.unsubscribed:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","page":1,"pagesize":50,"orderdirection":"desc","orderfield":"date","includetrackingpreference":true,"includesmspreference":true}
+  subscribers.bounced:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","page":1,"pagesize":50,"orderdirection":"desc","orderfield":"date","includetrackingpreference":true,"includesmspreference":true}
+  subscribers.deleted:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","page":1,"pagesize":50,"orderdirection":"desc","orderfield":"date","includetrackingpreference":true,"includesmspreference":true}
+  subscribers.add:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","body":{"EmailAddress":"subscriber@example.com","Name":"Casey","ConsentToTrack":"No","Resubscribe":false}}
+  subscribers.update:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","email":"subscriber@example.com","body":{"EmailAddress":"subscriber@example.com","Name":"Casey","ConsentToTrack":"No","Resubscribe":false}}
+  subscribers.importMany:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","body":{"Subscribers":[{"EmailAddress":"subscriber@example.com","Name":"Casey","ConsentToTrack":"No"}],"Resubscribe":false,"QueueSubscriptionBasedAutoResponders":false}}
+  subscribers.history:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","email":"subscriber@example.com"}
+  subscribers.unsubscribe:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","body":{"EmailAddress":"subscriber@example.com"}}
+  subscribers.delete:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","email":"subscriber@example.com"}
+  subscribers.get:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","email":"subscriber@example.com","includetrackingpreference":true}
+  segments.create:
+    args: {"listId":"a58ee1d3039b8bec838e6d1482a8a965","body":{"Title":"New subscribers","RuleGroups":[{"Rules":[{"RuleType":"DateSubscribed","Clause":"AFTER 2026-01-01"}]}]}}
+  segments.update:
+    args: {"segmentId":"46aa5e01fd43381863d4e42cf277d3a9","body":{"Title":"New subscribers","RuleGroups":[{"Rules":[{"RuleType":"DateSubscribed","Clause":"AFTER 2026-01-01"}]}]}}
+  segments.addRules:
+    args: {"segmentId":"46aa5e01fd43381863d4e42cf277d3a9","body":{"Rules":[{"RuleType":"DateSubscribed","Clause":"AFTER 2026-01-01"}]}}
+  segments.get:
+    args: {"segmentId":"46aa5e01fd43381863d4e42cf277d3a9"}
+  segments.delete:
+    args: {"segmentId":"46aa5e01fd43381863d4e42cf277d3a9"}
+  segments.clearRules:
+    args: {"segmentId":"46aa5e01fd43381863d4e42cf277d3a9"}
+  segments.active:
+    args: {"segmentId":"46aa5e01fd43381863d4e42cf277d3a9","page":1,"pagesize":50,"orderdirection":"desc"}
+  campaigns.create:
+    args: {"clientId":"4a397ccaaa55eb4e6aa1221e1e2d7122","body":{"Name":"Weekly update","Subject":"Weekly update","FromName":"Editorial","FromEmail":"news@example.com","ReplyTo":"team@example.com","HtmlUrl":"https://example.com/newsletter.html","ListIDs":["a58ee1d3039b8bec838e6d1482a8a965"]}}
+  campaigns.send:
+    args: {"campaignId":"fc0ce7105baeaf97f47c99be31d02a91","body":{"ConfirmationEmail":"owner@example.com","SendDate":"2030-01-01 11:00"}}
+  campaigns.preview:
+    args: {"campaignId":"fc0ce7105baeaf97f47c99be31d02a91","body":{"PreviewRecipients":["editor@example.com"]}}
+  campaigns.emailClientUsage:
+    args: {"campaignId":"fc0ce7105baeaf97f47c99be31d02a91"}
+  campaigns.audience:
+    args: {"campaignId":"fc0ce7105baeaf97f47c99be31d02a91"}
+  campaigns.recipients:
+    args: {"campaignId":"fc0ce7105baeaf97f47c99be31d02a91","page":1,"pagesize":50,"orderdirection":"desc"}
+  campaigns.bounces:
+    args: {"campaignId":"fc0ce7105baeaf97f47c99be31d02a91","page":1,"pagesize":50,"orderdirection":"desc","date":"2026-01-13 12:30"}
+  campaigns.opens:
+    args: {"campaignId":"fc0ce7105baeaf97f47c99be31d02a91","page":1,"pagesize":50,"orderdirection":"desc","date":"2026-01-13 12:30"}
+  campaigns.clicks:
+    args: {"campaignId":"fc0ce7105baeaf97f47c99be31d02a91","page":1,"pagesize":50,"orderdirection":"desc","date":"2026-01-13 12:30"}
+  campaigns.unsubscribes:
+    args: {"campaignId":"fc0ce7105baeaf97f47c99be31d02a91","page":1,"pagesize":50,"orderdirection":"desc","date":"2026-01-13 12:30"}
+  campaigns.spam:
+    args: {"campaignId":"fc0ce7105baeaf97f47c99be31d02a91","page":1,"pagesize":50,"orderdirection":"desc","date":"2026-01-13 12:30"}
+  campaigns.delete:
+    args: {"campaignId":"fc0ce7105baeaf97f47c99be31d02a91"}
+  campaigns.unschedule:
+    args: {"campaignId":"fc0ce7105baeaf97f47c99be31d02a91"}
+  campaigns.summary:
+    args: {"campaignId":"fc0ce7105baeaf97f47c99be31d02a91"}
+  journeys.list:
+    args: {"clientId":"4a397ccaaa55eb4e6aa1221e1e2d7122"}
+  journeys.get:
+    args: {"journeyId":"b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"}
+  journeys.recipients:
+    args: {"emailId":"b1b1b1b1b1b1b1b1b1b1","page":1,"pagesize":50,"orderdirection":"desc","date":"2026-01-01 12:00"}
+  journeys.opens:
+    args: {"emailId":"b1b1b1b1b1b1b1b1b1b1","page":1,"pagesize":50,"orderdirection":"desc","date":"2026-01-01 12:00"}
+  journeys.clicks:
+    args: {"emailId":"b1b1b1b1b1b1b1b1b1b1","page":1,"pagesize":50,"orderdirection":"desc","date":"2026-01-01 12:00"}
+  journeys.bounces:
+    args: {"emailId":"b1b1b1b1b1b1b1b1b1b1","page":1,"pagesize":50,"orderdirection":"desc","date":"2026-01-01 12:00"}
+  journeys.unsubscribes:
+    args: {"emailId":"b1b1b1b1b1b1b1b1b1b1","page":1,"pagesize":50,"orderdirection":"desc","date":"2026-01-01 12:00"}

@@ -1,0 +1,196 @@
+---
+title: "Drip API: Metrics"
+sidebarTitle: "Metrics"
+description: "Drip API reference for Metrics: 3 `drip.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drip API reference](/plugins/drip/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## email
+
+`metrics.email`
+
+Get campaign, broadcast and workflow performance over a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.drip.api.metrics.email({ account_id: '9999999', start_date: '2026-01-01', end_date: '2026-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `broadcast_ids` | `(string \| number)[]` | No | — |
+| `workflow_ids` | `(string \| number)[]` | No | — |
+| `campaign_ids` | `(string \| number)[]` | No | — |
+| `limit` | `number` | No | — |
+| `interval` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `emails_total` | `string \| number \| null` | No | — |
+| `emails_truncated` | `boolean \| null` | No | — |
+| `emails` | `JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## links
+
+`metrics.links`
+
+Get click counts for the links in one broadcast or email. Supply exactly one of broadcast_id or email_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.drip.api.metrics.links({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `broadcast_id` | `string \| number` | No | — |
+| `email_id` | `string \| number` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `basis` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcast_id` | `string \| number \| null` | No | — |
+| `email_ids` | `JsonValue[]` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `basis` | `string \| null` | No | — |
+| `sends` | `string \| number \| null` | No | — |
+| `links_total` | `string \| number \| null` | No | — |
+| `links_truncated` | `boolean \| null` | No | — |
+| `links` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listClickers
+
+`metrics.listClickers`
+
+List the subscribers who clicked a link. Supply exactly one of broadcast_id or email_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.drip.api.metrics.listClickers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `broadcast_id` | `string \| number` | No | — |
+| `email_id` | `string \| number` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `basis` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `broadcast_id` | `string \| number \| null` | No | — |
+| `email_ids` | `JsonValue[]` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `basis` | `string \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
+| `active_count` | `string \| number \| null` | No | — |
+| `subscribers` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscribers full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  sms_number?: string | null,
+  sms_consent?: boolean | null,
+  eu_consent?: string | null,
+  time_zone?: string | null,
+  utc_offset?: string | number | null,
+  visitor_uuid?: string | null,
+  deliverable?: boolean | null,
+  custom_fields?: {
+  } | null,
+  tags?: JsonValue[] | null,
+  ip_address?: string | null,
+  user_agent?: string | null,
+  original_referrer?: string | null,
+  landing_url?: string | null,
+  prospect?: boolean | null,
+  lead_score?: string | number | null,
+  lifetime_value?: string | number | null,
+  created_at?: string | null,
+  href?: string | null,
+  user_id?: string | number | null,
+  base_lead_score?: string | number | null,
+  links?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

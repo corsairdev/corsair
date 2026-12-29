@@ -1,0 +1,185 @@
+---
+title: "authentik API: Tasks"
+sidebarTitle: "Tasks"
+description: "authentik API reference for Tasks: 4 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`tasks.get`
+
+Shows a background task with its log.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.tasks.get({ taskId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Id of the task, from tasks.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  description?: string | number | null,
+  state?: string | number | null,
+  status?: string | number | null,
+  updated?: string | number | null,
+  retries?: number | string | null,
+  eta?: string | number | null,
+  log?: {
+    time?: string | number | null,
+    level?: string | number | null,
+    text?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`tasks.getSummary`
+
+Counts background tasks by outcome.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.tasks.getSummary({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queued` | `number \| string \| null` | No | — |
+| `running` | `number \| string \| null` | No | — |
+| `done` | `number \| string \| null` | No | — |
+| `info` | `number \| string \| null` | No | — |
+| `warning` | `number \| string \| null` | No | — |
+| `error` | `number \| string \| null` | No | — |
+| `rejected` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Lists what authentik does in the background, newest first, such as sending mail, syncing users and applying blueprints.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.tasks.list({ status: 'error' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `queued \| running \| done \| info \| warning \| error \| rejected` | No | Only with this outcome |
+| `name` | `string` | No | Exact name, such as authentik.stages.email.tasks.send_mail |
+| `search` | `string` | No | Words in the name |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  description?: string | number | null,
+  state?: string | number | null,
+  status?: string | number | null,
+  updated?: string | number | null,
+  retries?: number | string | null,
+  eta?: string | number | null,
+  log?: {
+    time?: string | number | null,
+    level?: string | number | null,
+    text?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retry
+
+`tasks.retry`
+
+Runs a failed background task again. A mail that did go out is sent twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.tasks.retry({ taskId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Id of the task, from tasks.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

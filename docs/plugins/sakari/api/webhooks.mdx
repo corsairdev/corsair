@@ -1,0 +1,147 @@
+---
+title: "Sakari API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Sakari API reference for Webhooks: 3 `sakari.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sakari API reference](/plugins/sakari/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`webhooks.list`
+
+List the addresses Sakari sends events to. Only the server of each address is shown, as the rest can hold a token.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagination.hasNext is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  eventTypes?: (string | number)[] | null,
+  destination?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscribe
+
+`webhooks.subscribe`
+
+Have Sakari send events to an address of yours. They hold phone numbers and message texts, so use only a server you trust. Sakari does not sign them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.webhooks.subscribe({
+	url: 'https://example.org/page',
+	eventTypes: ['message-received'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `url` | `string` | Yes | Address that gets the events |
+| `eventTypes` | `(message-received \| message-sent \| message-status \| conversation-started \| conversation-closed \| contact-created \| contact-updated \| contact-removed \| contact-opt-out \| contact-opt-in \| list-opt-out \| list-opt-in)[]` | Yes | Events to send |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  eventTypes?: (string | number)[] | null,
+  destination?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unsubscribe
+
+`webhooks.unsubscribe`
+
+Stop sending events to an address. Give the id of the webhook or its whole address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sakari.api.webhooks.unsubscribe({ url: 'https://example.org/hook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `url` | `string` | No | The whole address, as it was given to webhooks.subscribe |
+| `webhookId` | `string \| number` | No | Id of the webhook, from webhooks.list |
+
+
+
+**Output:** `null`
+
+
+---
+

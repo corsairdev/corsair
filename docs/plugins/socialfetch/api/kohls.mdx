@@ -1,0 +1,377 @@
+---
+title: "Social Fetch API: Kohls"
+sidebarTitle: "Kohls"
+description: "Social Fetch API reference for Kohls: 3 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getProductQuestions
+
+`kohls.getProductQuestions`
+
+List shopper questions about a Kohl's product with their answers. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.kohls.getProductQuestions({ productId: '1695762' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| number` | Yes | Kohl's product id, the number after `prd-` in the product page URL (`1695762`), or the product page URL (`https://www.kohls.com/product/prd-1695762/gloria-vanderbilt-amanda-tapered-jeans-womens.jsp`). |
+| `sort` | `newest \| oldest \| most_answered \| recently_answered` | No | Order of the questions: `newest` (default), `oldest`, `most_answered` or `recently_answered`. |
+| `limit` | `number` | No | Questions per page, 1 to 100. Default: 20. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  productId?: string | null,
+  totalResults?: number | null,
+  questions?: {
+    id?: string | null,
+    productId?: string | null,
+    text?: string | null,
+    details?: string | null,
+    submittedAt?: string | null,
+    authorNickname?: string | null,
+    authorLocation?: string | null,
+    answerCount?: number | null,
+    helpfulCount?: number | null,
+    notHelpfulCount?: number | null,
+    answers?: {
+      id?: string | null,
+      text?: string | null,
+      submittedAt?: string | null,
+      authorNickname?: string | null,
+      authorLocation?: string | null,
+      isBrandAnswer?: boolean | null,
+      isBestAnswer?: boolean | null,
+      helpfulCount?: number | null,
+      notHelpfulCount?: number | null
+    }[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductReviews
+
+`kohls.getProductReviews`
+
+List reviews for a Kohl's product. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.kohls.getProductReviews({ productId: '1695762' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| number` | Yes | Kohl's product id, the number after `prd-` in the product page URL (`1695762`), or the product page URL (`https://www.kohls.com/product/prd-1695762/gloria-vanderbilt-amanda-tapered-jeans-womens.jsp`). |
+| `sort` | `newest \| oldest \| highest_rating \| lowest_rating \| most_helpful` | No | Order of the reviews: `newest` (default), `oldest`, `highest_rating`, `lowest_rating` or `most_helpful`. |
+| `rating` | `number` | No | Only reviews with this many stars, 1 to 5. Default: every rating. |
+| `limit` | `number` | No | Reviews per page, 1 to 100. Default: 30. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. It only works with the same filters. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  productId?: string | null,
+  totalResults?: number | null,
+  stats?: {
+    averageRating?: number | null,
+    reviewCount?: number | null,
+    recommendedCount?: number | null,
+    notRecommendedCount?: number | null,
+    ratingDistribution?: {
+      rating?: number | null,
+      count?: number | null
+    }[] | null,
+    photoCount?: number | null,
+    firstReviewAt?: string | null,
+    lastReviewAt?: string | null,
+    secondaryRatingAverages?: {
+      id?: string | null,
+      label?: string | null,
+      displayType?: string | string | null | null,
+      averageRating?: number | null,
+      maxValue?: number | null,
+      minLabel?: string | null,
+      maxLabel?: string | null
+    }[] | null
+  } | null,
+  reviews?: {
+    id?: string | null,
+    productId?: string | null,
+    productName?: string | null,
+    rating?: number | null,
+    title?: string | null,
+    text?: string | null,
+    isRatingsOnly?: boolean | null,
+    submittedAt?: string | null,
+    authorNickname?: string | null,
+    authorLocation?: string | null,
+    isRecommended?: boolean | null,
+    isIncentivized?: boolean | null,
+    isVerifiedPurchaser?: boolean | null,
+    isStaff?: boolean | null,
+    isSyndicated?: boolean | null,
+    syndicationSource?: string | null,
+    helpfulCount?: number | null,
+    notHelpfulCount?: number | null,
+    locale?: string | null,
+    secondaryRatings?: {
+      id?: string | null,
+      label?: string | null,
+      displayType?: string | string | null | null,
+      value?: number | null,
+      maxValue?: number | null,
+      valueLabel?: string | null,
+      minLabel?: string | null,
+      maxLabel?: string | null
+    }[] | null,
+    attributes?: {
+      id?: string | null,
+      label?: string | null,
+      value?: string | null,
+      valueLabel?: string | null
+    }[] | null,
+    pros?: string[] | null,
+    cons?: string[] | null,
+    badges?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    photos?: {
+      id?: string | null,
+      url?: string | null,
+      thumbnailUrl?: string | null,
+      caption?: string | null
+    }[] | null,
+    videos?: {
+      id?: string | null,
+      url?: string | null,
+      thumbnailUrl?: string | null,
+      caption?: string | null
+    }[] | null,
+    brandResponses?: {
+      name?: string | null,
+      text?: string | null,
+      respondedAt?: string | null
+    }[] | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`kohls.search`
+
+Search Kohl's products by keyword. Cost: 4 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.kohls.search({ query: 'jeans' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Words to search for, up to 200 characters (`jeans`). |
+| `sort` | `featured \| newest \| price_low_to_high \| price_high_to_low \| top_rated \| percent_off` | No | Order of the products: `featured` (default), `newest`, `price_low_to_high`, `price_high_to_low`, `top_rated` or `percent_off`. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. It only works with the same query and sort. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  correctedQuery?: string | null,
+  redirect?: {
+    name?: string | null,
+    url?: string | null
+  } | null,
+  totalResults?: number | null,
+  products?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    imageUrl?: string | null,
+    alternateImageUrl?: string | null,
+    price?: {
+      currency?: string | null,
+      regular?: {
+        min?: number | null,
+        max?: number | null
+      } | null,
+      sale?: {
+        min?: number | null,
+        max?: number | null
+      } | null,
+      yourPrice?: {
+        min?: number | null,
+        max?: number | null
+      } | null,
+      regularText?: string | null,
+      regularLabel?: string | null,
+      saleText?: string | null,
+      saleLabel?: string | null,
+      yourPriceText?: string | null,
+      priceType?: string | null,
+      offerCodes?: string[] | null,
+      promotions?: string[] | null,
+      isHidden?: boolean | null,
+      hiddenText?: string | null
+    } | null,
+    rating?: number | null,
+    reviewCount?: number | null,
+    colors?: string[] | null,
+    swatches?: {
+      color?: string | null,
+      imageUrl?: string | null
+    }[] | null,
+    variations?: string | null,
+    badges?: string[] | null,
+    seller?: string | null,
+    skuIds?: string[] | null,
+    isAvailableForShipping?: boolean | null,
+    isAvailableForPickup?: boolean | null,
+    isCouponEligible?: boolean | null
+  }[] | null,
+  facets?: {
+    id?: string | null,
+    label?: string | null,
+    values?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null
+  }[] | null,
+  relatedSearches?: string[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

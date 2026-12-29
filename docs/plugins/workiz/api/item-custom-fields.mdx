@@ -1,0 +1,215 @@
+---
+title: "Workiz API: Item Custom Fields"
+sidebarTitle: "Item Custom Fields"
+description: "Workiz API reference for Item Custom Fields: 5 `workiz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Workiz API reference](/plugins/workiz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`itemCustomFields.create`
+
+Defines a new custom field for the items of the account. Items and line items have no value for it until one is set.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.itemCustomFields.create({
+	body: { name: 'Warranty length', type: 'text' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: text | number | quantity,
+  visible?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `visible` | `boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`itemCustomFields.delete`
+
+Deletes the custom field. Items and line items stop showing it, and its ID is no longer accepted in customFields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workiz.api.itemCustomFields.delete({ id: 'ICF-63f1a0c8be24d975' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The item custom field ID (prefix ICF-). |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`itemCustomFields.get`
+
+Retrieves a custom field defined for the items of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.itemCustomFields.get({ id: 'ICF-63f1a0c8be24d975' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The item custom field ID (prefix ICF-). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `visible` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`itemCustomFields.list`
+
+Retrieves the custom fields defined for the items of the account, oldest first. Use their IDs in the customFields of an item or of an estimate line item.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.itemCustomFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Number of records to return per page. |
+| `page` | `number` | No | The page index. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `totalResults` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  visible?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`itemCustomFields.update`
+
+Changes the fields sent: name and visible. The type cannot be changed, as in the web; delete the field and create a new one instead. Values already stored on items and line items are kept.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.itemCustomFields.update({
+	id: 'ICF-63f1a0c8be24d975',
+	body: { name: 'Warranty length' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The item custom field ID (prefix ICF-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  visible?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `visible` | `boolean \| null` | No | — |
+
+
+
+---
+

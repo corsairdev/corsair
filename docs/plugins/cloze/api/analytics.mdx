@@ -1,0 +1,265 @@
+---
+title: "Cloze API: Analytics"
+sidebarTitle: "Analytics"
+description: "Cloze API reference for Analytics: 6 `cloze.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cloze API reference](/plugins/cloze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## queryFunnel
+
+`analytics.queryFunnel`
+
+Counts how many people or deals entered each stage in a period, and how long they took. Metrics include leadcount, futurecount, currentcount, pendingcount, woncount and lostcount. Cloze marks this call as beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloze.api.analytics.queryFunnel({
+	body: {
+		queries: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  usertags?: string[],
+  queries: Record<string, {
+    start?: string,
+    bounds?: open | start,
+    scale?: year | quarter | month | week | day,
+    relative?: number,
+    mode?: step | segment | leadsource | user,
+    segment?: string,
+    leadsegment?: string,
+    metrics?: string[],
+    leadsources?: string[],
+    tag?: string,
+    users?: string[],
+    submetrics?: JsonValue
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## queryLeads
+
+`analytics.queryLeads`
+
+Returns lead qualification data.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloze.api.analytics.queryLeads({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, any>` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## queryMyActivity
+
+`analytics.queryMyActivity`
+
+Returns activity data for the user.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloze.api.analytics.queryMyActivity({
+	body: {
+		queries: {
+			advisorqtr: {
+				max: 30,
+				scale: 'quarter',
+				tag: 'advisor',
+				measures: ['sentmails', 'rcvdstandard', 'meetings', 'inbcalls', 'outbcalls'],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, any>` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  stamp?: number | string | null,
+  sentmails?: number | string | null,
+  rcvdstandard?: number | string | null,
+  rcvdbulk?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryProjects
+
+`analytics.queryProjects`
+
+Returns for data about projects/deals that are active or in the pipeline. You can select projects according to where their start, active and end dates fall relative to a reporting period, and retrieve various metrics for each.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloze.api.analytics.queryProjects({
+	body: {
+		queries: {
+			dealsqtr: {
+				mode: 'pipeline',
+				always: 'in-period',
+				scale: 'quarter',
+				relative: 0,
+				metrics: ['stage', 'segment', 'nextstep', 'meta_value', 'project_start', 'project_end'],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## queryTeamActivity
+
+`analytics.queryTeamActivity`
+
+Returns activity data for the user's team.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloze.api.analytics.queryTeamActivity({
+	body: {
+		queries: {
+			advisorqtr: {
+				max: 30,
+				scale: 'quarter',
+				tag: 'advisor',
+				measures: ['sentmails', 'rcvdstandard', 'meetings', 'inbcalls', 'outbcalls'],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, any>` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## refreshTeamActivity
+
+`analytics.refreshTeamActivity`
+
+Refreshes the activity numbers of the team. Cloze skips it when the last one was under 15 minutes ago.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloze.api.analytics.refreshTeamActivity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | No | Tag that identifies which team members to update |
+| `wait` | `string` | No | Amount of time (in ms) to wait for update to complete (default is 1 minute) |
+| `skip` | `string` | No | Do not start an update, just return the most recent update date |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `oldest` | `number \| string \| null` | No | — |
+| `newest` | `number \| string \| null` | No | — |
+| `users` | `number \| string \| null` | No | — |
+| `skipped` | `number \| string \| null` | No | — |
+| `updated` | `number \| string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,205 @@
+---
+title: "Neon API: Data Api"
+sidebarTitle: "Data Api"
+description: "Neon API reference for Data Api: 4 `neon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Neon API reference](/plugins/neon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createProjectBranchDataAPI
+
+`dataApi.createProjectBranchDataAPI`
+
+Create Neon Data API. Creates a new instance of Neon Data API in the specified branch. The Data API exposes a REST interface over the branch database. The `database_name` path parameter determines which database the API serves.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.dataApi.createProjectBranchDataAPI({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `database_name` | `string` | Yes | The database name |
+| `auth_provider` | `neon_auth \| external` | No | Authentication provider for the Neon Data API. `neon_auth`: use Neon's built-in managed authentication (no JWKS configuration required). `external`: use an external JWT provider, which requires `jwks_url`. When omitted, no auth provider is configured (existing setup is kept). |
+| `jwks_url` | `string` | No | URL of the JWKS endpoint used to verify JWTs for this Data API. Required when configuring JWT-based authentication; omit when using a non-JWT auth provider. |
+| `provider_name` | `string` | No | Display name for the authentication provider. Accepted values include "Clerk", "Stytch", and "Auth0", but any non-empty string is valid. Optional field. |
+| `jwt_audience` | `string` | No | Expected `aud` claim in incoming JWTs. When set, tokens with a different audience are rejected; tokens with no audience are still accepted. Omit to skip audience validation. |
+| `add_default_grants` | `boolean` | No | Grant all permissions to the tables in the public schema to authenticated users |
+| `skip_auth_schema` | `boolean` | No | Skip creating the auth schema and RLS functions |
+| `settings` | `object` | No | Auth and schema configuration for the Data API. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  db_aggregates_enabled?: boolean,
+  db_anon_role?: string,
+  db_extra_search_path?: string,
+  db_max_rows?: number,
+  db_schemas?: string[],
+  jwt_role_claim_key?: string,
+  jwt_cache_max_lifetime?: number,
+  openapi_mode?: string,
+  server_cors_allowed_origins?: string,
+  server_timing_enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | URL of the created Data API endpoint. |
+
+
+
+---
+
+## deleteProjectBranchDataAPI
+
+`dataApi.deleteProjectBranchDataAPI`
+
+Delete Neon Data API. Deletes the Neon Data API for the specified branch. Existing connections using the Data API endpoint will fail after deletion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neon.api.dataApi.deleteProjectBranchDataAPI({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `database_name` | `string` | Yes | The database name |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getProjectBranchDataAPI
+
+`dataApi.getProjectBranchDataAPI`
+
+Retrieve Neon Data API configuration. Retrieves the Neon Data API configuration for the specified branch, including endpoint URL, enabled state, and database settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.dataApi.getProjectBranchDataAPI({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `database_name` | `string` | Yes | The database name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The URL of the Neon Data API |
+| `status` | `string \| null` | No | The status of the Neon Data API deployment |
+| `settings` | `object \| null` | No | Configuration settings for the Data API (SubZero only) |
+| `available_schemas` | `(string \| null)[] \| null \| null` | No | List of available database schemas (SubZero only) |
+| `observed_at` | `string \| null` | No | When `settings` and `available_schemas` were read from the database. While the compute is suspended they are served from that read, so a change made directly in the database since then shows up in the first response served while the compute is active. |
+| `auth_provider` | `neon_auth \| external \| string \| null` | No | How this Data API verifies JWTs, as recorded by the last create that named a provider. `neon_auth` verifies Neon Auth tokens; `external` verifies tokens from a third-party identity provider via `jwks_url`. Absent when no provider is recorded: the Data API was created before providers were recorded, or it was created without naming one. Treat an absent value as unknown and fall back to the branch's Neon Auth state (`GET /projects/{project_id}/branches/{branch_id}/auth`). |
+| `jwks_url` | `string \| null` | No | URL of the JWKS endpoint the Data API verifies JWTs against. Only set when `auth_provider` is `external`. |
+| `provider_name` | `string \| null` | No | Display name of the external authentication provider, as given at creation (for example "Clerk"). Only set when `auth_provider` is `external` and a name was given. |
+| `jwt_audience` | `string \| null` | No | Expected `aud` claim in incoming JWTs, as given at creation. Only set when `auth_provider` is `external` and an audience was given. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  db_aggregates_enabled?: boolean | null,
+  db_anon_role?: string | null,
+  db_extra_search_path?: string | null,
+  db_max_rows?: number | null,
+  db_schemas?: (string | null)[] | null,
+  jwt_role_claim_key?: string | null,
+  jwt_cache_max_lifetime?: number | null,
+  openapi_mode?: string | null,
+  server_cors_allowed_origins?: string | null,
+  server_timing_enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProjectBranchDataAPI
+
+`dataApi.updateProjectBranchDataAPI`
+
+Update Neon Data API. Updates the Neon Data API configuration for the specified branch. You can optionally provide settings to update the Data API configuration. The schema cache is always refreshed as part of this operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.dataApi.updateProjectBranchDataAPI({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `database_name` | `string` | Yes | The database name |
+| `settings` | `object` | No | Configuration settings for the Neon Data API. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  db_aggregates_enabled?: boolean,
+  db_anon_role?: string,
+  db_extra_search_path?: string,
+  db_max_rows?: number,
+  db_schemas?: string[],
+  jwt_role_claim_key?: string,
+  jwt_cache_max_lifetime?: number,
+  openapi_mode?: string,
+  server_cors_allowed_origins?: string,
+  server_timing_enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

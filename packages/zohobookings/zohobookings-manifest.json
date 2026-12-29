@@ -1,0 +1,1835 @@
+{
+  "source": "https://www.zoho.com/bookings/help/api/v1/oauthauthentication.html",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "appointments.book",
+      "method": "POST",
+      "path": "/bookings/v1/json/appointment",
+      "tag": "appointments",
+      "summary": "Book Appointment in Zoho Bookings",
+      "request": "multipart",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unique id of the service for which the appointment is booked."
+          },
+          "staff_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resource_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "group_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from_time": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The starting time from which the appointment needs to be booked. (24-hour time format) format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00)"
+          },
+          "to_time": {
+            "type": "string",
+            "minLength": 1,
+            "description": "End time till which the resource has to be booked. Applicable only for resource booking service.(24-hour time) format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00)"
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The timezone under which the appointment needs to be booked."
+          },
+          "customer_details": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "The details of the customer which needs to be recorded for booking the appointment. They are the customer's name, email address and contact number. They must be represented as a JSON like below. e.g. {\"name\":\"John\", \"email\":\"john@email.com\", \"phone_number\":\"9876543201\"}"
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Additional information about the appointment."
+          },
+          "additional_fields": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Additional details of the customer to be captured through custom fields can be recorded while booking the appointment. Assume the 7 fields for the different types of custom fields - Participant2 ( Single Line ); Description ( Multi Line ); Email ( Email ); Interests ( Checkbox ); Gender ( Radio button ); Location ( Drop down ); DOB ( Date ) and Address ( Address ). These fields are represented as key-value pairs. They must be represented as a JSON like below. e.g. {\"Participant2\":\"Peter\", \"Email\":\"peter@email.com\", \"Description\":\"I am a guest user\", \"Location\":\"Adelaide\", \"Gender\":\"Male\", \"DOB\":\"30-Jul-1997\", \"Interests\":[\"Football\",\"Tennis\"],\"Address\":{\"addr_1\":\"125 Brighton Road\",\"addr_2\":\"Suite 12000\",\"city\":\"San Francisco\",\"state\":\"California\",\"postal\":\"94105\",\"country\":\"United States\"}}"
+          },
+          "payment_info": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The amount a user has paid for the booking. e.g.{\"cost_paid\":\"100.00\"}"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["service_id", "from_time", "customer_details"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "appointments.get",
+      "method": "GET",
+      "path": "/bookings/v1/json/getappointment",
+      "tag": "appointments",
+      "summary": "Get Appointment in Zoho Bookings",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unique id of the previously booked appointment",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["booking_id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "appointments.list",
+      "method": "POST",
+      "path": "/bookings/v1/json/fetchappointment",
+      "tag": "appointments",
+      "summary": "Fetch Appointment in Zoho Bookings",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unique ID of the service for which the appointments need to be fetched."
+          },
+          "staff_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resource_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from_time": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Start date and time from when the appointments have to be fetched format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00)"
+          },
+          "to_time": {
+            "type": "string",
+            "minLength": 1,
+            "description": "End date and time until when the appointments have to be fetched format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00)"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UPCOMING",
+              "CANCEL",
+              "ONGOING",
+              "PENDING",
+              "COMPLETED",
+              "NO_SHOW",
+              "PENDING_PAYMENT",
+              "PAYMENT_FAILURE"
+            ],
+            "description": "Status of the appointment. It can have any one of the following values: UPCOMING, CANCEL, ONGOING, PENDING, COMPLETED, NO_SHOW, PENDING_PAYMENT, PAYMENT_FAILURE."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Indicates how many appointments are returned on each page. Learn more in the Notes section."
+          },
+          "need_customer_more_info": {
+            "type": "string",
+            "minLength": 1,
+            "description": "If true, fetches custom fields. values: true, false"
+          },
+          "customer_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Denotes name of the customer. Fetches appointments that contains this particular customer's name."
+          },
+          "customer_email": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Denotes email address of the customer. Fetches appointments that contains this particular customer's email address."
+          },
+          "customer_phone_number": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Denotes contact number of the customer. Fetches appointments that contains this particular customer's phone number. Note: All the above customer parameters are fetched based on 'contains' logic and not 'equal to' logic. That is, they are searched if the passed value is present, rather than requiring an exact match."
+          },
+          "appointment_created_from": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Start date and time from when the appointments booked should be fetched. Format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00)"
+          },
+          "appointment_created_till": {
+            "type": "string",
+            "minLength": 1,
+            "description": "End date and time until when the appointments booked should be fetched. Format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00)"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "appointments.reschedule",
+      "method": "POST",
+      "path": "/bookings/v1/json/rescheduleappointment",
+      "tag": "appointments",
+      "summary": "Reschedule Appointment in Zoho Bookings",
+      "request": "multipart",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unique id of the previously booked appointment."
+          },
+          "staff_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "group_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "start_time": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": ["booking_id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "appointments.update",
+      "method": "POST",
+      "path": "/bookings/v1/json/updateappointment",
+      "tag": "appointments",
+      "summary": "Update Appointment in Zoho Bookings",
+      "request": "multipart",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unique id of the previously booked appointment"
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The action to perform. Possible values: completed , cancel , noshow , edit_appointment_info ."
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Use the notes key to update appointment notes and the custom_fields key to update custom booking fields. Pass the booking field labels as keys and their corresponding values as key-value pairs inside the data object."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["booking_id", "action"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "availability.list",
+      "method": "GET",
+      "path": "/bookings/v1/json/availableslots",
+      "tag": "availability",
+      "summary": "Fetch Availability in Zoho Bookings",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unique id of the service for which availability is to be fetched.",
+            "x-corsair-in": "query"
+          },
+          "staff_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "group_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "resource_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "selected_date": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Date for which availability is to be fetched. Format: dd-MMM-yyyy . Mandatory if date_list is not specified.",
+            "x-corsair-in": "query"
+          },
+          "date_list": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "A JSON array of dates for which availability is to be fetched. A maximum of 31 dates can be specified in a single request. Dates must be in dd-MMM-yyyy format, and the array must be URL-encoded. Applicable only to group services.",
+            "x-corsair-in": "query",
+            "minItems": 1,
+            "maxItems": 31
+          },
+          "additional_fields": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "A JSON object returns available slots if time zone is specified. If not specified, the business time zone is used. Example: {\"timezone\":\"Asia/Kolkata\"}",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["service_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "returnvalue": {
+                "type": "object",
+                "properties": {
+                  "reponse": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "time_zone": {
+                    "type": "string"
+                  },
+                  "response": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "customers.create",
+      "method": "POST",
+      "path": "/bookings/v1/json/addcustomer",
+      "tag": "customers",
+      "summary": "Create Customer in Zoho Bookings",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "customerMap": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "first_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "last_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "email": {
+                "type": "string",
+                "minLength": 1
+              },
+              "contact_number": {
+                "type": "string",
+                "minLength": 1
+              },
+              "phone_number": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["customerMap"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "returnvalue": {
+                "type": "object",
+                "properties": {
+                  "response": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "contact_number": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "customers.delete",
+      "method": "POST",
+      "path": "/bookings/v1/json/deletecustomer",
+      "tag": "customers",
+      "summary": "Delete Customer in Zoho Bookings",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "customerMap": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "first_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "last_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "email": {
+                "type": "string",
+                "minLength": 1
+              },
+              "contact_number": {
+                "type": "string",
+                "minLength": 1
+              },
+              "phone_number": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["ID"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["customerMap"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "returnvalue": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "customers.update",
+      "method": "POST",
+      "path": "/bookings/v1/json/updatecustomer",
+      "tag": "customers",
+      "summary": "Update Customer in Zoho Bookings",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "customerMap": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "first_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "last_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "email": {
+                "type": "string",
+                "minLength": 1
+              },
+              "contact_number": {
+                "type": "string",
+                "minLength": 1
+              },
+              "phone_number": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["ID"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["customerMap"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "returnvalue": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "contact_number": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "dateOverrides.create",
+      "method": "POST",
+      "path": "/bookings/v1/json/createdateoverrides",
+      "tag": "dateOverrides",
+      "summary": "Create Date Override in Zoho Bookings",
+      "request": "multipart",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "availability_for": {
+            "type": "string",
+            "enum": ["business", "staff", "resource"],
+            "description": "Specifies for which the override is created. Allowed values: business, staff, resource."
+          },
+          "availability_for_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ID of the staff or resource for which the override is created. This parameter is not required when availability_for is business."
+          },
+          "overrides": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "description": "List of date overrides to be created."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["availability_for", "overrides"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "returnvalue": {
+                "type": "object",
+                "properties": {
+                  "availability_for": {
+                    "type": "string"
+                  },
+                  "availability_for_id": {
+                    "type": "string"
+                  },
+                  "overrides": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "mode": {
+                          "type": "string"
+                        },
+                        "dates": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "all_day": {
+                          "type": "boolean"
+                        },
+                        "available_times": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "from_time": {
+                                "type": "string"
+                              },
+                              "to_time": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "reason": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "dateOverrides.deleteMany",
+      "method": "POST",
+      "path": "/bookings/v1/json/deletedateoverrides",
+      "tag": "dateOverrides",
+      "summary": "Delete Date Override in Zoho Bookings",
+      "request": "multipart",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["ids"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "returnvalue": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                }
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "dateOverrides.list",
+      "method": "GET",
+      "path": "/bookings/v1/json/fetchdateoverrides",
+      "tag": "dateOverrides",
+      "summary": "Fetch Date Override in Zoho Bookings",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "availability_for": {
+            "type": "string",
+            "enum": ["business", "staff", "resource"],
+            "description": "Specifies for which the override is created. Allowed values: business, staff, resource.",
+            "x-corsair-in": "query"
+          },
+          "availability_for_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ID of the staff or resource for which the override is created. This parameter is not required when availability_for is business.",
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Specifies whether the override marks as unavailable or adds extra availability. Allowed values: unavailability, additional_availability.",
+            "x-corsair-in": "query"
+          },
+          "from_time": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Start time of the period for which date overrides are to be retrieved.",
+            "x-corsair-in": "query"
+          },
+          "to_time": {
+            "type": "string",
+            "minLength": 1,
+            "description": "End time of the period for which date overrides are to be retrieved.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Specifies the page number used to retrieve date overrides. Each page returns up to 50 overrides.",
+            "x-corsair-in": "query"
+          },
+          "from_date": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "to_date": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["availability_for"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "returnvalue": {
+                "type": "object",
+                "properties": {
+                  "availability_for": {
+                    "type": "string"
+                  },
+                  "availability_for_id": {
+                    "type": "string"
+                  },
+                  "overrides": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "mode": {
+                          "type": "string"
+                        },
+                        "dates": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "all_day": {
+                          "type": "boolean"
+                        },
+                        "available_times": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "from_time": {
+                                "type": "string"
+                              },
+                              "to_time": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "reason": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "next_page_available": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "dateOverrides.update",
+      "method": "POST",
+      "path": "/bookings/v1/json/updatedateoverrides",
+      "tag": "dateOverrides",
+      "summary": "Update Date Override in Zoho Bookings",
+      "request": "multipart",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "overrides": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "description": "ist of date overrides to be updated."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["overrides"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "resources.create",
+      "method": "POST",
+      "path": "/bookings/v1/json/addresource",
+      "tag": "resources",
+      "summary": "Create Resource in Zoho Bookings",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "resourceMap": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "assigned_workspaces": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "assigned_services": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "ignorePastAppointments": {
+                "type": "boolean"
+              }
+            },
+            "required": ["name", "assigned_workspaces"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["resourceMap"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "returnvalue": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "resources.delete",
+      "method": "POST",
+      "path": "/bookings/v1/json/deleteresource",
+      "tag": "resources",
+      "summary": "Delete Resource in Zoho Bookings",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "resourceMap": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "assigned_workspaces": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "assigned_services": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "ignorePastAppointments": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["resourceMap"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "returnvalue": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "resources.list",
+      "method": "GET",
+      "path": "/bookings/v1/json/resources",
+      "tag": "resources",
+      "summary": "Fetch Resources in Zoho Bookings",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unique id of the resource which needs to be fetched.",
+            "x-corsair-in": "query"
+          },
+          "service_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unique id of the service under which resources needs to be fetched.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "returnvalue": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "resources.update",
+      "method": "POST",
+      "path": "/bookings/v1/json/updateresource",
+      "tag": "resources",
+      "summary": "Update Resource in Zoho Bookings",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "resourceMap": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "assigned_workspaces": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "assigned_services": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "user_in_charge": {
+                "type": "string",
+                "format": "email",
+                "description": "Email address of the user assigned as resource in-charge."
+              },
+              "ignorePastAppointments": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["resourceMap"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "returnvalue": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "number"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "assigned_workspaces": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "assigned_services": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "user_in_charge": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "result_message": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "services.create",
+      "method": "POST",
+      "path": "/bookings/v1/json/createservice",
+      "tag": "services",
+      "summary": "Create Service in Zoho Bookings",
+      "request": "multipart",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Name of the service."
+          },
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Unique ID of the workspace where the service is created."
+          },
+          "duration": {
+            "type": "number",
+            "description": "Duration of the service in minutes. The default value is 30."
+          },
+          "service_type": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Type of service to create. Possible values: one_on_one , resource , class , or collective . The values are not case-sensitive. If no value is provided, a one_on_one service will be created by default."
+          },
+          "cost": {
+            "type": "number",
+            "description": "Cost of the service. The default value is 0."
+          },
+          "pre_buffer": {
+            "type": "number",
+            "description": "Buffer time before the service (in minutes)."
+          },
+          "post_buffer": {
+            "type": "number",
+            "description": "Buffer time after the service (in minutes)."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Description of the service."
+          },
+          "assigned_staffs": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Unique IDs of the staff members assigned to the service. For group service, exactly one staff ID must be specified."
+          },
+          "assigned_resources": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The resources assigned to the service."
+          },
+          "meeting_mode": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The mode in which the appointment is conducted. Possible values: online , offline"
+          },
+          "meeting_type": {
+            "type": "string",
+            "description": "Optional--> when meeting_mode is offline Possible values:\"\" (empty string) , In-person location value belonging to the same workspace Mandatory--> when meeting_mode is online Possible values: zohomeeting, zoom,teams,gmeet"
+          },
+          "visibility": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Visibility of the service. Possible values: public or private ."
+          },
+          "group_booking": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Contains the configuration details of a group service. Mandatory when service_type is set to class . Refer to group booking parameters below."
+          },
+          "staff_groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "description": "Contains the list of staff groups assigned to a collective service. Mandatory when service_type is set to collective . Refer to staff group parameters below."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name", "workspace_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "returnvalue": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "services.delete",
+      "method": "POST",
+      "path": "/bookings/v1/json/deleteservice",
+      "tag": "services",
+      "summary": "Delete Service in Zoho Bookings",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Unique ID of the service to be deleted."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "services.list",
+      "method": "GET",
+      "path": "/bookings/v1/json/services",
+      "tag": "services",
+      "summary": "Fetch Services in Zoho Bookings",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unique id of the workspace whose services need to be fetched.",
+            "x-corsair-in": "query"
+          },
+          "service_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unique id of the service under a specified workspace which needs to be fetched.",
+            "x-corsair-in": "query"
+          },
+          "staff_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unique id of the staff under a specified service which needs to be fetched.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["workspace_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "properties": {
+              "returnvalue": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "duration": {
+                          "type": "string"
+                        },
+                        "buffertime": {
+                          "type": "string"
+                        },
+                        "embed_url": {
+                          "type": "string"
+                        },
+                        "service_type": {
+                          "type": "string"
+                        },
+                        "price": {
+                          "type": "number"
+                        },
+                        "assigned_staffs": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "let_customer_select_staff": {
+                          "type": "boolean"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "assigned_workspace": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "services.update",
+      "method": "POST",
+      "path": "/bookings/v1/json/editservice",
+      "tag": "services",
+      "summary": "Update Service in Zoho Bookings",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Unique ID of the service."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Updated name of the service."
+          },
+          "duration": {
+            "type": "number",
+            "description": "Updated duration in minutes."
+          },
+          "cost": {
+            "type": "number",
+            "description": "Updated cost."
+          },
+          "pre_buffer": {
+            "type": "number",
+            "description": "Updated buffer time before the service."
+          },
+          "post_buffer": {
+            "type": "number",
+            "description": "Updated buffer time after the service."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Description of the service."
+          },
+          "assigned_staffs": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The staffs assigned to the service."
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The status of the service. Allowed values are \"active\" and \"in_active\"."
+          },
+          "meeting_mode": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The mode in which the appointment is conducted. Possible values: online,offline"
+          },
+          "meeting_type": {
+            "type": "string",
+            "description": "Optional--> when meeting_mode is offline Possible values:\"\" (empty string) , In-person location value belonging to the same workspace Mandatory--> when meeting_mode is online Possible values: zohomeeting, zoom,teams,gmeet"
+          },
+          "visibility": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Specifies the visibility of the service. Allowed values: public, private."
+          },
+          "mail_notifications": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Contains the email notification settings for the service."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "staff.create",
+      "method": "POST",
+      "path": "/bookings/v1/json/addstaff",
+      "tag": "staff",
+      "summary": "Add Staff in Zoho Bookings",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The name of the staff"
+          },
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The email id of the staff"
+          },
+          "gender": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The gender of the staff"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The role of the staff. It can take any of the these values - Admin, Manager, Staff."
+          },
+          "dob": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The date of birth of the staff format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00) (or) dd-MMM-yyyy hh:mm:ss (e.g. 30-Apr-2019 10:00:00 PM)"
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The phone number of the staff"
+          },
+          "designation": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The designation of the staff"
+          },
+          "assigned_services": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "The services that the staff has been assigned to. You can send a single service or a list of services in the below format. [\"service_id\"] (OR) [\"service_id_1\", service_id_2\"]"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name", "email"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "staff.list",
+      "method": "GET",
+      "path": "/bookings/v1/json/staffs",
+      "tag": "staff",
+      "summary": "Fetch Staff in Zoho Bookings",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "staff_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unique id of the staff which must be fetched.",
+            "x-corsair-in": "query"
+          },
+          "service_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unique id if the service which must be fetched.",
+            "x-corsair-in": "query"
+          },
+          "staff_email": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Unique email address of the staff whose details must be fetched. Note: This parameter is fetched based on 'contains' logic and not 'equal to' logic. That is, staff emails are searched if the passed value is present rather than requiring an exact match.",
+            "x-corsair-in": "query"
+          },
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unique id of the workspace .",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "workspaces.create",
+      "method": "POST",
+      "path": "/bookings/v1/json/createworkspace",
+      "tag": "workspaces",
+      "summary": "Create Workspace in Zoho Bookings",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The name of the workspace to be created"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "workspaces.delete",
+      "method": "POST",
+      "path": "/bookings/v1/json/deleteworkspace",
+      "tag": "workspaces",
+      "summary": "Delete Workspace in Zoho Bookings",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unique id of the workspace to be deleted"
+          },
+          "ignorePastAppointment": {
+            "type": "boolean",
+            "description": "Allowed values: true, false If true, workspace will be deleted even if past appointments are present. If false, workspace will not be deleted if past appointments are present. (when no value is passed, false will be the default) Refer to the Points to Consider section to learn more."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["workspaceId"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "workspaces.list",
+      "method": "GET",
+      "path": "/bookings/v1/json/workspaces",
+      "tag": "workspaces",
+      "summary": "Fetch Workspaces in Zoho Bookings",
+      "request": "none",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unique id of the workspace which needs to be fetched.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "workspaces.update",
+      "method": "POST",
+      "path": "/bookings/v1/json/updateworkspace",
+      "tag": "workspaces",
+      "summary": "Update Workspace in Zoho Bookings",
+      "request": "form",
+      "response": "json",
+      "singleAttempt": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dataMap": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["workspaceId", "dataMap"]
+      },
+      "output": {
+        "type": "object"
+      }
+    }
+  ],
+  "definitions": {}
+}

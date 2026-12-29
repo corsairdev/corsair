@@ -1,0 +1,257 @@
+---
+title: "Bitrix24 API: Activities"
+sidebarTitle: "Activities"
+description: "Bitrix24 API reference for Activities: 5 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`activities.complete`
+
+Completes an activity by ID, regardless of the CRM items it is bound to. A repeated call for a completed activity changes nothing and also returns true.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.activities.complete({ id: 8463 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`activities.delete`
+
+Deletes an activity by ID, regardless of the CRM items it is bound to. If the Recycle Bin is enabled in the CRM settings, the activity is moved to the Recycle Bin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.activities.delete({ id: 8467 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`activities.get`
+
+Returns an activity by ID, regardless of the CRM items it is bound to.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.activities.get({
+	id: 8463,
+	select: ['id', 'type', 'providerId', 'subject', 'isCompleted', 'assignedById', 'deadlineTime', 'bindings'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `select` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`activities.list`
+
+Returns activities of the entire Bitrix24 with filtering, sorting, and pagination. The list includes only the activities the user can see: those whose primary item — the ownerTypeId and ownerId fields — the user can view, or those the user is responsible for.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.activities.list({
+	filter: {
+		binding: { entityTypeId: 1038, entityId: 41 },
+		conditions: [['isCompleted', '=', false]],
+	},
+	select: ['id', 'subject', 'isCompleted', 'deadlineTime'],
+	order: { id: 'desc' },
+	pagination: { limit: 50 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, JsonValue>` | No | — |
+| `select` | `JsonValue[]` | No | — |
+| `order` | `Record<string, JsonValue>` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  page?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  items: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reopen
+
+`activities.reopen`
+
+Reopens a completed activity by ID, regardless of the CRM items it is bound to. A repeated call for an open activity changes nothing and also returns true.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.activities.reopen({ id: 8463 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

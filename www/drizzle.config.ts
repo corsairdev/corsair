@@ -9,6 +9,7 @@ export default defineConfig({
 		'./src/db/auth-schema.ts',
 		'./src/db/corsair-schema.ts',
 		'./src/db/catalog-schema.ts',
+		'./src/db/blog-schema.ts',
 	],
 	out: './drizzle',
 	dialect: 'postgresql',

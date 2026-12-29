@@ -1,0 +1,109 @@
+---
+title: "Lark API: Attendance Files"
+sidebarTitle: "Attendance Files"
+description: "Lark API reference for Attendance Files: 2 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`attendanceFiles.download`
+
+Download Files. Downloads the specified file by a file ID. Needs an app (tenant) token: the `api_key` sign-in.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.attendanceFiles.download({ file_id: '6b30e7636a38861bbe02869c726a4612' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | File ID. Example value: "xxxxxb306842b1c189bc5212eefxxxxx" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## upload
+
+`attendanceFiles.upload`
+
+Upload Files. Uploads a file and obtains its file ID. This ID can be used as the face_key parameter in the "Modify user settings" API. Needs an app (tenant) token: the `api_key` sign-in.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.attendanceFiles.upload({
+	file_name: 'face.png',
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', filename: 'chart.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | File name |
+| `file` | `string \| object \| custom` | Yes | File |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object \| null` | No | File |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  file_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

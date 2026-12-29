@@ -1,0 +1,511 @@
+displayName: "Aiven"
+domain: aiven.io
+description: "Manage Aiven projects, services, Kafka topics, private networks, integrations and organization access."
+category: cloud
+readmeAuthLine: "In the Aiven console, open your profile, select Authentication, and create an expiring token with the required project permissions."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key":{"required":true,"label":"Aiven authentication token"}}
+  check: {"op":"organizations.list","args":{}}
+overviewNote: |
+  In the Aiven console, open your profile, select Authentication, and create an expiring token with the required project permissions. Pass organization_id from organizations.list to organizations.listProjects. Use project_id as project in services.list, then pass service_name to services.get. Service creation and scaling can start billing. Use services.get to check state before retrying. Reads keep nonsecret tuning settings. They omit connection strings, credentials and endpoint_config. Save the password returned when creating a service user. Later reads omit it. Use the tag PATCH operations for partial edits.
+
+  See the [Aiven API reference](https://api.aiven.io/doc/openapi.json).
+examples:
+  read:
+    path: organizations.list
+    title: "List organizations the user belongs to."
+    args: {}
+apiExamples:
+  accounts.createAuthenticationMethod:
+    args: {"account_id":"123","body":{"auth_token_extend_when_used":true,"auth_token_max_age_seconds":42,"authentication_method_name":"Main SAML service","authentication_method_type":"internal","auto_join_team_id":"at29872a9e","auto_join_user_group_id":"ug22ba494e096","linked_domains":[{"domain_id":"domain-a9s7d6f98as7d6"}],"saml_assertion_signed_enabled":true,"saml_authn_requests_signed_enabled":true,"saml_certificate":"-----BEGIN CERTIFICATE...","saml_digest_algorithm":"sha256","saml_entity_id":"https://example.com/saml2/entity","saml_field_mapping":{"email":"email","first_name":"first_name","groups":"groups","identity":"email","last_name":"last_name","real_name":"full_name"},"saml_idp_login_allowed":true,"saml_idp_url":"https://example.com/saml2/idp","saml_join_groups":true,"saml_requested_authn_context_enabled":true,"saml_signature_algorithm":"rsa-sha256","saml_variant":"adfs","scim_enabled":true}}
+  accounts.listAuthenticationMethods:
+    args: {"account_id":"123"}
+  accounts.create:
+    args: {"body":{"account_name":"Aiven Ltd","parent_account_id":"a22ba494e096","primary_billing_group_id":"ffb3f0cd-5532-4eb9-8867-f2cac5823492"}}
+  accounts.list:
+    args: {}
+  accounts.delete:
+    args: {"account_id":"123"}
+  accounts.get:
+    args: {"account_id":"123"}
+  accounts.update:
+    args: {"account_id":"123","body":{"account_name":"Aiven Ltd","primary_billing_group_id":"ffb3f0cd-5532-4eb9-8867-f2cac5823492"}}
+  accounts.move:
+    args: {"account_id":"123","body":{"parent_account_id":"a22ba494e096"}}
+  accounts.listUserProjects:
+    args: {"account_id":"123","user_id":"123"}
+  organizations.listDiscoveredOrganization:
+    args: {"organization_id":"123"}
+  organizations.getAuthenticationConfig:
+    args: {"organization_id":"123"}
+  organizations.updateAuthenticationConfig:
+    args: {"organization_id":"123","body":{"mcp_enabled":false,"mcp_read_only":false,"oauth_enabled":false,"password_auth_enabled":false,"personal_tokens_enabled":false,"personal_tokens_require_allowed_auth_method":false,"saml_allow_external":false,"saml_enabled":false,"two_factor_required":false}}
+  organizations.getBillingReport:
+    args: {"organization_id":"123","body":{"billing_group_name":"My Billing Group","ending_date":"2025-02-01T00:00:00+00:00","service_name":"pg-12345678","starting_date":"2025-01-01T00:00:00+00:00"}}
+  organizations.delete:
+    args: {"organization_id":"123","recursive":false}
+  organizations.get:
+    args: {"organization_id":"123"}
+  organizations.update:
+    args: {"organization_id":"123","body":{"name":"Aiven Ltd","tier":"business"}}
+  organizations.getEventLogs:
+    args: {"organization_id":"123","body":{"asset_filters":{"*":"acme","actor":"alice@example.com","actor_user_id":"u1a2b3c4d5e","billing_group_id":"53e00702-8204-4e6f-802f-7a9a9b3ede37","project_id":"my-project","service_id":"my-service","unit_id":"a3fd7a594e01"},"cursor":"PHJCgEwphXc5ppuKobUhX6D2bPvLGXKZxvECzqJalM0UBaeDIpPuZ50tAuPyhnYKTPsTfBFb0GBrJRxyPcqpUToxhQX06p8vooNxVtXizYXZVVKnYgvYcNujLpfIw2aIOVQT60mAlDtypJsIS8y84eIgFQhmFywt5qdDZvphS6N3cp66FErAElmtia5Wg16y20NRe4TYnWmkb7Jl3oKeYuhh6A4s6yyiBb2NBHugWvbBebiCBg==","event_types":["organization_create","unit_create"],"from_time":"2026-06-15T10:00:00Z","limit":100,"order_by":"create_time:desc","to_time":"2026-07-15T10:00:00Z"}}
+  organizations.createGovernanceAccess:
+    args: {"organization_id":"123","body":{"access_data":{"acls":[{"host":"*","operation":"Write","permission_type":"ALLOW","resource_name":"events","resource_type":"Topic"}],"project_name":"project-1","service_name":"service-1","username":"api3"},"access_name":"My Access","access_type":"KAFKA","owner_user_group_id":"ug22ba494e096"}}
+  organizations.listGovernanceAccess:
+    args: {"organization_id":"123","limit":30}
+  organizations.deleteGovernanceAccess:
+    args: {"organization_id":"123","access_id":"123"}
+  organizations.getGovernanceAccess:
+    args: {"organization_id":"123","access_id":"123"}
+  organizations.getIpAllowList:
+    args: {"organization_id":"123"}
+  organizations.setIpAllowList:
+    args: {"organization_id":"123","body":{"api_client_ip_allowlist":["192.168.0.0/24","2001:db8::/32"],"api_client_ip_allowlist_enabled":true}}
+  organizations.createProjects:
+    args: {"organization_id":"123","body":{"base_port":10000,"billing_group_id":"721bf796-1d89-402d-9195-425a23c4efdc","parent_id":"a3fd7a594e01","project_id":"project-1","tags":{"ANY":"value"},"tech_emails":"[{\"email\": \"jane@aiven.io\"}]"}}
+  organizations.listProjects:
+    args: {"organization_id":"123"}
+  organizations.deleteProjects:
+    args: {"organization_id":"123","project_id":"123"}
+  organizations.getProjects:
+    args: {"organization_id":"123","project_id":"123"}
+  organizations.updateProjects:
+    args: {"organization_id":"123","project_id":"123","body":{"base_port":10000,"billing_group_id":"721bf796-1d89-402d-9195-425a23c4efdc","organization_id":"org1234abcd","parent_id":"a3fd7a594e01","project_name":"project-1","tags":{"ANY":"value"},"tech_emails":"[{\"email\": \"jane@aiven.io\"}]"}}
+  organizations.getServiceLogCounts:
+    args: {"organization_id":"123","project_id":"123","service_id":"123","body":{"build_id":"01984214-5ea7-7573-9229-f62c10f68b4e","component":"postgresql-16.service","from_time":"2026-04-23T10:00:00Z","hostname":"my-pg-service-1","interval_seconds":150,"log_type":"application-build","node_role":"master","severity":"warning","to_time":"2026-04-23T11:00:00Z"}}
+  organizations.getServiceLogs:
+    args: {"organization_id":"123","project_id":"123","service_id":"123","body":{"build_id":"01984214-5ea7-7573-9229-f62c10f68b4e","component":"postgresql-16.service","cursor":"dhx9xu6vwDjcknJVkK76pyEIgNbDVQhqaSaYTypojfGT8op0PttdBQgSCbSijatNLCKY2rzJeEzC208dUluuVQga7JSgF0DviWXv8Rl00vWEtqEvsUytsj1x4KqWbQcSGst3tZMvXxASsukIVteLJpCIp75jZO8BVdwSUTTkhXjzUgOlliZxHatnEaxxc5Uyp6iubvhFuHzT0w==","from_time":"2026-04-23T10:00:00Z","hostname":"my-pg-service-1","limit":100,"log_type":"application-build","node_role":"master","order_by":"log_time:desc","severity":"warning","to_time":"2026-04-23T11:00:00Z"}}
+  organizations.acceptInvitation:
+    args: {"organization_id":"123","user_email":"sample","body":{"action":"accept"}}
+  organizations.deleteUserInvitation:
+    args: {"organization_id":"123","user_email":"sample"}
+  organizations.listUserInvitations:
+    args: {"organization_id":"123"}
+  organizations.inviteUser:
+    args: {"organization_id":"123","body":{"user_email":"jane@example.com"}}
+  organizations.getProjectEventLogs:
+    args: {"organization_id":"123","project_id":"123","body":{"asset_filters":{"*":"acme","actor":"alice@example.com","actor_user_id":"u1a2b3c4d5e","service_id":"my-service"},"cursor":"PHJCgEwphXc5ppuKobUhX6D2bPvLGXKZxvECzqJalM0UBaeDIpPuZ50tAuPyhnYKTPsTfBFb0GBrJRxyPcqpUToxhQX06p8vooNxVtXizYXZVVKnYgvYcNujLpfIw2aIOVQT60mAlDtypJsIS8y84eIgFQhmFywt5qdDZvphS6N3cp66FErAElmtia5Wg16y20NRe4TYnWmkb7Jl3oKeYuhh6A4s6yyiBb2NBHugWvbBebiCBg==","event_types":["organization_create","unit_create"],"from_time":"2026-06-15T10:00:00Z","limit":100,"order_by":"create_time:desc","to_time":"2026-07-15T10:00:00Z"}}
+  organizations.createUserOrganization:
+    args: {"body":{"organization_name":"Aiven Ltd","primary_billing_group_id":"adcf7194-d877-4505-a47a-91fefd96e3b8","tier":"business"}}
+  organizations.list:
+    args: {}
+  organizations.listVcsIntegration:
+    args: {"organization_id":"123"}
+  organizations.listVcsIntegrationRepositoryBranch:
+    args: {"organization_id":"123","vcs_integration_id":"123","remote_repository_id":"123","limit":30}
+  organizations.listVcsIntegrationRepositoryContainerManifestFiles:
+    args: {"organization_id":"123","vcs_integration_id":"123","remote_repository_id":"123","commit_sha":"sample"}
+  organizations.listVcsIntegrationRepository:
+    args: {"organization_id":"123","vcs_integration_id":"123","limit":30}
+  projects.getListProjectVpcPeeringConnectionTypes:
+    args: {"project":"sample"}
+  projects.listAlerts:
+    args: {"project":"sample"}
+  projects.getGenerateSbomDownloadUrl:
+    args: {"project":"sample","file_format":"sample"}
+  projects.listPrivatelinkAvailability:
+    args: {"project":"sample"}
+  projects.listServicePlan:
+    args: {"project":"sample","service_type":"sample"}
+  projects.getServicePlanPrice:
+    args: {"project":"sample","service_type":"sample","service_plan":"sample","cloud":"sample"}
+  projects.getServicePlanSpecs:
+    args: {"project":"sample","service_type":"sample","service_plan":"sample"}
+  projects.getServiceTypes:
+    args: {"project":"sample","service_type":"sample"}
+  projects.listServiceTypes:
+    args: {"project":"sample"}
+  projects.listTags:
+    args: {"project":"sample"}
+  projects.updateTags:
+    args: {"project":"sample","body":{"tags":{}}}
+  projects.createVpc:
+    args: {"project":"sample","body":{"cloud_name":"aws-eu-central-1","network_cidr":"192.168.6.0/24","peering_connections":[{"peer_azure_app_id":"adcf7194-d877-4505-a47a-91fefd96e3b8","peer_azure_tenant_id":"adcf7194-d877-4505-a47a-91fefd96e3b8","peer_cloud_account":"123456789012","peer_region":"us-east-1","peer_resource_group":"my-peered-rg","peer_vpc":"vpc-2f09a348","user_peer_network_cidrs":["192.168.6.0/24"]}]}}
+  projects.listVpc:
+    args: {"project":"sample"}
+  projects.deleteVpc:
+    args: {"project":"sample","project_vpc_id":"123"}
+  projects.getVpc:
+    args: {"project":"sample","project_vpc_id":"123"}
+  projects.createVpcPeeringConnection:
+    args: {"project":"sample","project_vpc_id":"123","body":{"peer_azure_app_id":"adcf7194-d877-4505-a47a-91fefd96e3b8","peer_azure_tenant_id":"adcf7194-d877-4505-a47a-91fefd96e3b8","peer_cloud_account":"123456789012","peer_region":"us-east-1","peer_resource_group":"my-peered-rg","peer_vpc":"vpc-2f09a348","user_peer_network_cidrs":["192.168.6.0/24"]}}
+  projects.deleteVpcPeeringConnection:
+    args: {"project":"sample","project_vpc_id":"123","peer_cloud_account":"sample","peer_vpc":"sample"}
+  projects.updateVpcPeeringConnection:
+    args: {"project":"sample","project_vpc_id":"123","body":{"add":[{"cidr":"192.168.6.0/24","peer_cloud_account":"123456789012","peer_resource_group":"my-peered-rg","peer_vpc":"vpc-2f09a348"}],"delete":["192.168.6.0/24"]}}
+  projects.deleteVpcPeeringConnectionWithRegion:
+    args: {"project":"sample","project_vpc_id":"123","peer_cloud_account":"sample","peer_vpc":"sample","peer_region":"sample"}
+  projects.deleteVpcPeeringConnectionWithResourceGroup:
+    args: {"project":"sample","project_vpc_id":"123","peer_cloud_account":"sample","peer_resource_group":"sample","peer_vpc":"sample"}
+  projects.refreshVpcPeeringConnections:
+    args: {"project":"sample","project_vpc_id":"123"}
+  kafka.addAcl:
+    args: {"project":"sample","service_name":"sample","body":{"permission":"readwrite","topic":"top*","username":"admin*"}}
+  kafka.listAcl:
+    args: {"project":"sample","service_name":"sample"}
+  kafka.deleteAcl:
+    args: {"project":"sample","service_name":"sample","kafka_acl_id":"123"}
+  kafka.addNativeAcl:
+    args: {"project":"sample","service_name":"sample","body":{"host":"*","operation":"Read","pattern_type":"LITERAL","permission_type":"ALLOW","principal":"User:alice","resource_name":"events","resource_type":"Topic"}}
+  kafka.listNativeAcl:
+    args: {"project":"sample","service_name":"sample"}
+  kafka.deleteNativeAcl:
+    args: {"project":"sample","service_name":"sample","kafka_acl_id":"123"}
+  kafka.getNativeAcl:
+    args: {"project":"sample","service_name":"sample","kafka_acl_id":"123"}
+  kafka.createQuota:
+    args: {"project":"sample","service_name":"sample","body":{"client-id":"abc123","consumer_byte_rate":"1048576","producer_byte_rate":"1048576","request_percentage":"25","user":"alice"}}
+  kafka.deleteQuota:
+    args: {"project":"sample","service_name":"sample"}
+  kafka.listQuota:
+    args: {"project":"sample","service_name":"sample"}
+  kafka.getQuotaDescribe:
+    args: {"project":"sample","service_name":"sample"}
+  kafka.getTieredStorageStorageUsageByTopic:
+    args: {"project":"sample","service_name":"sample"}
+  kafka.getTieredStorageStorageUsageTotal:
+    args: {"project":"sample","service_name":"sample"}
+  kafka.getTieredStorageSummary:
+    args: {"project":"sample","service_name":"sample"}
+  kafka.createTopic:
+    args: {"project":"sample","service_name":"sample","body":{"cleanup_policy":"delete","config":{"cleanup_policy":"delete","compression_type":"zstd","delete_retention_ms":0,"diskless_enable":false,"file_delete_delay_ms":0,"flush_messages":0,"flush_ms":0,"index_interval_bytes":0,"local_retention_bytes":-2,"local_retention_ms":-2,"max_compaction_lag_ms":0,"max_message_bytes":0,"message_downconversion_enable":true,"message_format_version":"2.7-IV2","message_timestamp_after_max_ms":0,"message_timestamp_before_max_ms":0,"message_timestamp_difference_max_ms":0,"message_timestamp_type":"CreateTime","min_cleanable_dirty_ratio":0.5,"min_compaction_lag_ms":0,"min_insync_replicas":2,"preallocate":false,"remote_storage_enable":false,"retention_bytes":-1,"retention_ms":604800000,"segment_bytes":1073741824,"segment_index_bytes":0,"segment_jitter_ms":0,"segment_ms":1,"unclean_leader_election_enable":false},"min_insync_replicas":2,"owner_user_group_id":"ug22ba494e096","partitions":1,"replication":2,"retention_bytes":-1,"retention_hours":72,"tags":[{"key":"My-tag_key","value":"My tag value, value."}],"topic_description":"Platform events","topic_name":"mytopic"}}
+  kafka.listTopic:
+    args: {"project":"sample","service_name":"sample"}
+  kafka.deleteTopic:
+    args: {"project":"sample","service_name":"sample","topic_name":"sample"}
+  kafka.getTopic:
+    args: {"project":"sample","service_name":"sample","topic_name":"sample"}
+  kafka.updateTopic:
+    args: {"project":"sample","service_name":"sample","topic_name":"sample","body":{"config":{"cleanup_policy":"delete","compression_type":"zstd","delete_retention_ms":0,"diskless_enable":false,"file_delete_delay_ms":0,"flush_messages":0,"flush_ms":0,"index_interval_bytes":0,"local_retention_bytes":-2,"local_retention_ms":-2,"max_compaction_lag_ms":0,"max_message_bytes":0,"message_downconversion_enable":true,"message_format_version":"2.7-IV2","message_timestamp_after_max_ms":0,"message_timestamp_before_max_ms":0,"message_timestamp_difference_max_ms":0,"message_timestamp_type":"CreateTime","min_cleanable_dirty_ratio":0.5,"min_compaction_lag_ms":0,"min_insync_replicas":2,"preallocate":false,"remote_storage_enable":false,"retention_bytes":-1,"retention_ms":604800000,"segment_bytes":1073741824,"segment_index_bytes":0,"segment_jitter_ms":0,"segment_ms":1,"unclean_leader_election_enable":false},"min_insync_replicas":2,"owner_user_group_id":"ug22ba494e096","partitions":1,"replication":2,"retention_bytes":-1,"retention_hours":72,"tags":[{"key":"My-tag_key","value":"My tag value, value."}],"topic_description":"Platform events"}}
+  kafka.listTopicMessage:
+    args: {"project":"sample","service_name":"sample","topic_name":"sample","body":{"format":"json","max_bytes":67108864,"partitions":{},"timeout":3000}}
+  kafka.produceMessage:
+    args: {"project":"sample","service_name":"sample","topic_name":"sample","body":{"format":"binary","key_schema":"{\\\"name\\\": \\\"int\\\", \\\"type\\\": \\\"int\\\"}","key_schema_id":123,"records":[{"key":{},"partition":1,"value":{}}],"value_schema":"{\\\"name\\\": \\\"int\\\", \\\"type\\\": \\\"int\\\"}","value_schema_id":123}}
+  kafka.addSchemaRegistryAcl:
+    args: {"project":"sample","service_name":"sample","body":{"permission":"schema_registry_read","resource":"Config:","username":"admin*"}}
+  kafka.listSchemaRegistryAcl:
+    args: {"project":"sample","service_name":"sample"}
+  kafka.deleteSchemaRegistryAcl:
+    args: {"project":"sample","service_name":"sample","schema_registry_acl_id":"123"}
+  kafka.checkSchemaCompatibility:
+    args: {"project":"sample","service_name":"sample","subject_name":"sample","version_id":"123","body":{"schema":"{\"type\": \"string\"}","schemaType":"AVRO"}}
+  kafka.getSchemaRegistrySchema:
+    args: {"project":"sample","service_name":"sample","schema_id":"123"}
+  kafka.deleteSchemaRegistrySubject:
+    args: {"project":"sample","service_name":"sample","subject_name":"sample"}
+  kafka.deleteSchemaRegistrySubjectVersion:
+    args: {"project":"sample","service_name":"sample","subject_name":"sample","version_id":"123"}
+  kafka.getSchemaRegistrySubjectVersion:
+    args: {"project":"sample","service_name":"sample","subject_name":"sample","version_id":"123"}
+  kafka.registerSchemaVersion:
+    args: {"project":"sample","service_name":"sample","subject_name":"sample","body":{"references":[{"name":"container1.proto","subject":"topic1-values","version":1}],"schema":"{\"type\": \"string\"}","schemaType":"AVRO"}}
+  kafka.getSchemaRegistrySubjectVersions:
+    args: {"project":"sample","service_name":"sample","subject_name":"sample"}
+  kafka.getSchemaRegistrySubjects:
+    args: {"project":"sample","service_name":"sample"}
+  services.getListProjectServiceTypes:
+    args: {"project":"sample"}
+  services.getLogs:
+    args: {"project":"sample","service_name":"sample","body":{"build_id":"01984214-5ea7-7573-9229-f62c10f68b4e","limit":100,"log_type":"application-run","offset":"23425325","severity":"warning","sort_order":"asc"}}
+  services.listProjectServiceTags:
+    args: {"project":"sample","service_name":"sample"}
+  services.updateProjectServiceTags:
+    args: {"project":"sample","service_name":"sample","body":{"tags":{}}}
+  services.listAlerts:
+    args: {"project":"sample","service_name":"sample"}
+  services.getBackupReport:
+    args: {"project":"sample","service_name":"sample","body":{"kafka_topic_name":"customer_accounts_topic","period":"hour"}}
+  services.getBackups:
+    args: {"project":"sample","service_name":"sample"}
+  services.create:
+    args: {"project":"sample","body":{"cloud":"aws-eu-central-1","cmk_id":"12345678-1234-1234-1234-12345678abcd","copy_tags":true,"disk_space_mb":65536,"group_name":"mygroup","maintenance":{"dow":"sunday","time":"12:30:00"},"plan":"hobbyist","project_vpc_id":"1007a317-aa2a-4fb4-9056-93924c5ee46f","service_integrations":[{"integration_type":"read_replica","source_service":"myservice"}],"service_name":"db123","service_type":"pg","static_ips":["ip350351b76da"],"tags":{},"tech_emails":[{"email":"jane@example.com"}],"termination_protection":true,"user_config":{}}}
+  services.list:
+    args: {"project":"sample"}
+  services.createDatabase:
+    args: {"project":"sample","service_name":"sample","body":{"database":"testdb","lc_collate":"en_US.UTF-8","lc_ctype":"en_US.UTF-8"}}
+  services.listDatabase:
+    args: {"project":"sample","service_name":"sample"}
+  services.deleteDatabase:
+    args: {"project":"sample","service_name":"sample","dbname":"sample"}
+  services.delete:
+    args: {"project":"sample","service_name":"sample"}
+  services.get:
+    args: {"project":"sample","service_name":"sample"}
+  services.update:
+    args: {"project":"sample","service_name":"sample","body":{"cloud":"aws-eu-central-1","cmk_id":"12345678-1234-1234-1234-12345678abcd","disk_space_mb":65536,"group_name":"mygroup","karapace":true,"maintenance":{"dow":"sunday","time":"12:30:00"},"plan":"hobbyist","powered":true,"project_vpc_id":"1007a317-aa2a-4fb4-9056-93924c5ee46f","schema_registry_authz":true,"tech_emails":[{"email":"jane@example.com"}],"termination_protection":true,"user_config":{}}}
+  services.enableWrites:
+    args: {"project":"sample","service_name":"sample"}
+  services.getGetMigrationStatus:
+    args: {"project":"sample","service_name":"sample"}
+  services.startMaintenance:
+    args: {"project":"sample","service_name":"sample"}
+  services.listPrivatelinkAwsConnection:
+    args: {"project":"sample","service_name":"sample"}
+  services.createPrivatelinkAws:
+    args: {"project":"sample","service_name":"sample","body":{"principals":["arn:aws:iam::012345678901:root"],"supported_regions":["eu-west-1"]}}
+  services.deletePrivatelinkAws:
+    args: {"project":"sample","service_name":"sample"}
+  services.getPrivatelinkAws:
+    args: {"project":"sample","service_name":"sample"}
+  services.updatePrivatelinkAws:
+    args: {"project":"sample","service_name":"sample","body":{"principals":["arn:aws:iam::012345678901:root"],"supported_regions":["eu-west-1"]}}
+  services.approveAzureConnection:
+    args: {"project":"sample","service_name":"sample","privatelink_connection_id":"123"}
+  services.listPrivatelinkAzureConnection:
+    args: {"project":"sample","service_name":"sample"}
+  services.updatePrivatelinkAzureConnection:
+    args: {"project":"sample","service_name":"sample","privatelink_connection_id":"123","body":{"user_ip_address":"10.20.30.40"}}
+  services.createPrivatelinkAzure:
+    args: {"project":"sample","service_name":"sample","body":{"user_subscription_ids":["adcf7194-d877-4505-a47a-91fefd96e3b8"]}}
+  services.deletePrivatelinkAzure:
+    args: {"project":"sample","service_name":"sample"}
+  services.getPrivatelinkAzure:
+    args: {"project":"sample","service_name":"sample"}
+  services.updatePrivatelinkAzure:
+    args: {"project":"sample","service_name":"sample","body":{"user_subscription_ids":["adcf7194-d877-4505-a47a-91fefd96e3b8"]}}
+  services.refreshPrivatelinkAzure:
+    args: {"project":"sample","service_name":"sample"}
+  services.createPrivatelinkGoogleConnection:
+    args: {"project":"sample","service_name":"sample","privatelink_connection_id":"123","body":{"user_ip_address":"10.20.30.40"}}
+  services.listPrivatelinkGoogleConnection:
+    args: {"project":"sample","service_name":"sample"}
+  services.createPrivatelinkGoogle:
+    args: {"project":"sample","service_name":"sample"}
+  services.deletePrivatelinkGoogle:
+    args: {"project":"sample","service_name":"sample"}
+  services.getPrivatelinkGoogle:
+    args: {"project":"sample","service_name":"sample"}
+  services.refreshPrivatelinkGoogle:
+    args: {"project":"sample","service_name":"sample"}
+  services.createTask:
+    args: {"project":"sample","service_name":"sample","body":{"create_user_backup":{"backup_name":"influxdb-backup"},"dataset_import":{"dataset_name":"pagila"},"migration_check":{"ignore_dbs":"db1,db2","ignore_roles":"role1,role2","method":"dump","source_project_name":"myproject","source_service_name":"db123","source_service_uri":"mysql://user:pass@host:port/db"},"target_version":"18","task_type":"upgrade_check","upgrade_check":{"async":true,"target_version":"18"}}}
+  services.getTask:
+    args: {"project":"sample","service_name":"sample","task_id":"123"}
+  services.createUser:
+    args: {"project":"sample","service_name":"sample","body":{"access_control":{"pg_allow_replication":true,"redis_acl_categories":["+@all"],"redis_acl_channels":["some*chan"],"redis_acl_commands":["-acl"],"redis_acl_keys":["prefix_*"],"valkey_acl_categories":["+@all"],"valkey_acl_channels":["some*chan"],"valkey_acl_commands":["-acl"],"valkey_acl_databases":["0"],"valkey_acl_keys":["prefix_*"]},"authentication":"caching_sha2_password","mysql_grants":["SELECT","DELETE"],"username":"testuser"}}
+  services.deleteUser:
+    args: {"project":"sample","service_name":"sample","service_username":"sample"}
+  services.getUser:
+    args: {"project":"sample","service_name":"sample","service_username":"sample"}
+  authenticationMethods.linkDomain:
+    args: {"organization_id":"123","authentication_method_id":"123","body":{"domain_id":"domain-a9s7d6f98as7d6"}}
+  authenticationMethods.listOrganizationAuthDomain:
+    args: {"organization_id":"123","authentication_method_id":"123"}
+  authenticationMethods.deleteOrganizationAuthDomainUnlink:
+    args: {"organization_id":"123","authentication_method_id":"123","domain_id":"123"}
+  billingGroup.claimCredits:
+    args: {"billing_group_id":"123","body":{"code":"AVN2015"}}
+  billingGroup.listCredits:
+    args: {"billing_group_id":"123"}
+  billingGroup.getFeeBreakdownAggregate:
+    args: {"organization_id":"123","billing_group_id":"123"}
+  billing.createOrganizationAddress:
+    args: {"organization_id":"123","body":{"address_lines":["Street 1","Street 2"],"city":"Helsinki","country_code":"FI","name":"Aiven Oy","state":"","zip_code":"01234"}}
+  billing.listOrganizationAddress:
+    args: {"organization_id":"123"}
+  billing.deleteOrganizationAddress:
+    args: {"organization_id":"123","address_id":"123"}
+  billing.getOrganizationAddress:
+    args: {"organization_id":"123","address_id":"123"}
+  billing.updateOrganizationAddress:
+    args: {"organization_id":"123","address_id":"123","body":{"address_lines":["Street 1","Street 2"],"city":"Helsinki","country_code":"FI","name":"Aiven Oy","state":"","zip_code":"01234"}}
+  cloudPlatforms.getListProjectClouds:
+    args: {"project":"sample"}
+  customCloud.createEnvironment:
+    args: {"organization_id":"123","body":{"cloud_provider":"aws","cloud_region":"eu-west-1","contact_emails":[{"email":"jane@example.com","real_name":"Jane Smith","role":"admin"}],"deployment_model":"standard","display_name":"byoc-cloud-prod-eu-west-1","reserved_cidr":"192.168.6.0/24","tags":{}}}
+  customCloud.deleteEnvironment:
+    args: {"organization_id":"123","custom_cloud_environment_id":"123"}
+  customCloud.getEnvironment:
+    args: {"organization_id":"123","custom_cloud_environment_id":"123"}
+  customCloud.updateEnvironment:
+    args: {"organization_id":"123","custom_cloud_environment_id":"123","body":{"aws_iam_role_arn":"arn:aws:iam::012345678901:root","azure_subscription_id":"12345678-1234-1234-1234-123456789abc","azure_tenant_id":"12345678-1234-1234-1234-123456789abc","cloud_provider":"aws","cloud_region":"eu-west-1","contact_emails":[{"email":"jane@example.com","real_name":"Jane Smith","role":"admin"}],"deployment_model":"standard","display_name":"byoc-cloud-prod-eu-west-1","google_privilege_bearing_service_account_id":"projects/your-project/serviceAccounts/infrastructure@your-project.iam.gserviceaccount.com","oracle_compartment_id":"ocid1.tenancy.oc1..aaaaaaaaba3pv6wkcr4jqae5f44n2b2m2yt2j6rx32uzr4h25vqstifsfdsq","reserved_cidr":"192.168.6.0/24","tags":{}}}
+  customCloud.getEnvironmentPermissions:
+    args: {"organization_id":"123","custom_cloud_environment_id":"123"}
+  customCloud.setEnvironmentPermissions:
+    args: {"organization_id":"123","custom_cloud_environment_id":"123","body":{"accounts":["a22ba494e096","a441b467e067"],"projects":["project-prod","project-dev"]}}
+  customCloud.provisionEnvironment:
+    args: {"organization_id":"123","custom_cloud_environment_id":"123","body":{"aws_iam_role_arn":"arn:aws:iam::012345678901:root","azure_subscription_id":"12345678-1234-1234-1234-123456789abc","azure_tenant_id":"12345678-1234-1234-1234-123456789abc","google_privilege_bearing_service_account_id":"projects/your-project/serviceAccounts/infrastructure@your-project.iam.gserviceaccount.com","oracle_compartment_id":"ocid1.tenancy.oc1..aaaaaaaaba3pv6wkcr4jqae5f44n2b2m2yt2j6rx32uzr4h25vqstifsfdsq"}}
+  domains.addOrganizationDomain:
+    args: {"organization_id":"123","body":{"domain_name":"example.com","verification_type":"dns"}}
+  domains.listOrganizationDomains:
+    args: {"organization_id":"123"}
+  domains.updateOrganizationDomain:
+    args: {"organization_id":"123","domain_id":"123","body":{"verification_type":"dns"}}
+  domains.removeOrganizationDomains:
+    args: {"organization_id":"123","domain_id":"123"}
+  domains.verifyOrganizationDomain:
+    args: {"organization_id":"123","domain_id":"123"}
+  groups.createUserGroup:
+    args: {"organization_id":"123","body":{"description":"The group of admins for the organization","user_group_name":"Admin Users"}}
+  groups.listUserGroups:
+    args: {"organization_id":"123"}
+  groups.deleteUserGroup:
+    args: {"organization_id":"123","user_group_id":"123"}
+  groups.getUserGroup:
+    args: {"organization_id":"123","user_group_id":"123"}
+  groups.updateUserGroup:
+    args: {"organization_id":"123","user_group_id":"123","body":{"description":"The group of admins for the organization","user_group_name":"Admin Users"}}
+  groups.listUserGroupMember:
+    args: {"organization_id":"123","user_group_id":"123"}
+  groups.updateUserGroupMembers:
+    args: {"organization_id":"123","user_group_id":"123","body":{"member_ids":["uas3l323kj"],"operation":"add_members"}}
+  oAuth2.getUserInfo:
+    args: {}
+  organizationBillingGroup.create:
+    args: {"organization_id":"123","body":{"billing_address_id":"addr4b1ff1ceeaa","billing_contact_emails":[{"email":"jane@example.com"}],"billing_emails":[{"email":"jane@example.com"}],"billing_group_name":"Default billing group for the organization","custom_invoice_text":"Extra billing text","payment_method":{"payment_method_id":"pm4b1ff1ceeaa","payment_method_type":"credit_card"},"shipping_address_id":"addr4b1ff1ceeaa","vat_id":"FI12345678"}}
+  organizationBillingGroup.list:
+    args: {"organization_id":"123","limit":30}
+  organizationBillingGroup.delete:
+    args: {"organization_id":"123","billing_group_id":"123"}
+  organizationBillingGroup.get:
+    args: {"organization_id":"123","billing_group_id":"123"}
+  organizationBillingGroup.update:
+    args: {"organization_id":"123","billing_group_id":"123","body":{"billing_address_id":"addr4b1ff1ceeaa","billing_contact_emails":[{"email":"jane@example.com"}],"billing_emails":[{"email":"jane@example.com"}],"billing_group_name":"Default billing group for the organization","custom_invoice_text":"Extra billing text","payment_method":{"payment_method_id":"pm4b1ff1ceeaa","payment_method_type":"credit_card"},"shipping_address_id":"addr4b1ff1ceeaa","vat_id":"FI12345678"}}
+  organizationBillingGroup.getOrganizationBillingInvoice:
+    args: {"organization_id":"123","invoice_number":"sample"}
+  organizationBillingGroup.listOrganizationBillingInvoiceLines:
+    args: {"organization_id":"123","invoice_number":"sample"}
+  organizationBillingGroup.listOrganizationBillingInvoice:
+    args: {"organization_id":"123","billing_group_ids":["sample"],"state":["sample"]}
+  organizationEmissions.gets:
+    args: {"organization_id":"123","project_id":["123"],"billing_group_id":["123"]}
+  organizationVpc.listClouds:
+    args: {"organization_id":"123"}
+  organizationVpc.create:
+    args: {"organization_id":"123","body":{"clouds":[{"cloud_name":"aws-eu-central-1","network_cidr":"192.168.6.0/24"}],"display_name":"My organization VPC","peering_connections":[{"peer_azure_app_id":"adcf7194-d877-4505-a47a-91fefd96e3b8","peer_azure_tenant_id":"adcf7194-d877-4505-a47a-91fefd96e3b8","peer_cloud_account":"123456789012","peer_region":"us-east-1","peer_resource_group":"my-peered-rg","peer_vpc":"vpc-2f09a348","user_peer_network_cidrs":["192.168.6.0/24"]}]}}
+  organizationVpc.list:
+    args: {"organization_id":"123"}
+  organizationVpc.delete:
+    args: {"organization_id":"123","organization_vpc_id":"123"}
+  organizationVpc.get:
+    args: {"organization_id":"123","organization_vpc_id":"123"}
+  organizationVpc.update:
+    args: {"organization_id":"123","organization_vpc_id":"123","body":{"display_name":"My organization VPC"}}
+  organizationVpc.createPeeringConnection:
+    args: {"organization_id":"123","organization_vpc_id":"123","body":{"peer_azure_app_id":"adcf7194-d877-4505-a47a-91fefd96e3b8","peer_azure_tenant_id":"adcf7194-d877-4505-a47a-91fefd96e3b8","peer_cloud_account":"123456789012","peer_region":"us-east-1","peer_resource_group":"my-peered-rg","peer_vpc":"vpc-2f09a348","user_peer_network_cidrs":["192.168.6.0/24"]}}
+  organizationVpc.deletePeeringConnectionDeleteById:
+    args: {"organization_id":"123","organization_vpc_id":"123","peering_connection_id":"123"}
+  organizationVpc.updatePeerNetworkCidrs:
+    args: {"organization_id":"123","organization_vpc_id":"123","body":{"add":[{"cidr":"192.168.6.0/24","peer_cloud_account":"123456789012","peer_resource_group":"my-peered-rg","peer_vpc":"vpc-2f09a348"}],"delete":["192.168.6.0/24"]}}
+  organizationVpc.listPeeringConnectionTypes:
+    args: {"organization_id":"123"}
+  organizationVpc.refreshPeeringConnections:
+    args: {"organization_id":"123","organization_vpc_id":"123"}
+  permissions.gets:
+    args: {"organization_id":"123","resource_type":"project","resource_id":"123"}
+  permissions.sets:
+    args: {"organization_id":"123","resource_type":"project","resource_id":"123","body":{"permissions":[{"permissions":["read_only"],"principal_id":"u12345","principal_type":"user"}]}}
+  permissions.updates:
+    args: {"organization_id":"123","resource_type":"project","resource_id":"123","body":{"operation":"set","permissions":[{"permissions":["read_only"],"principal_id":"u12345","principal_type":"user"}]}}
+  projectKeyManagement.getProjectKmsGetCa:
+    args: {"project":"sample"}
+  application.redeploy:
+    args: {"project":"sample","service_name":"sample"}
+  clickHouse.createDatabase:
+    args: {"project":"sample","service_name":"sample","body":{"database":"testdb"}}
+  clickHouse.listDatabase:
+    args: {"project":"sample","service_name":"sample"}
+  clickHouse.deleteDatabase:
+    args: {"project":"sample","service_name":"sample","database":"sample"}
+  clickHouse.deleteRole:
+    args: {"project":"sample","service_name":"sample","role_uuid":"123"}
+  clickHouse.listRole:
+    args: {"project":"sample","service_name":"sample"}
+  clickHouse.getTieredStorageSummary:
+    args: {"project":"sample","service_name":"sample"}
+  clickHouse.createUser:
+    args: {"project":"sample","service_name":"sample","body":{"name":"alice","password":"!@$password12345","roles":[{"uuid":"12345678-1234-1234-1234-12345678abcd"}]}}
+  clickHouse.listUser:
+    args: {"project":"sample","service_name":"sample"}
+  clickHouse.deleteUser:
+    args: {"project":"sample","service_name":"sample","user_uuid":"123"}
+  kafkaMirrorMaker.createReplicationFlow:
+    args: {"project":"sample","service_name":"sample","body":{"config_properties_exclude":"min\\.insync\\.replicas, follower\\.replication\\.throttled\\.replicas, leader\\.replication\\.throttled\\.replicas, message\\.timestamp\\.difference\\.max\\.ms, message\\.timestamp\\.type, unclean\\.leader\\.election\\.enable, min\\.insync\\.replicas","diskless_az_enabled":"false","emit_backward_heartbeats_enabled":"true","emit_heartbeats_enabled":"true","enabled":"true","exactly_once_delivery_enabled":"false","follower_fetching_enabled":"true","offset_lag_max":100,"offset_syncs_topic_location":"source","replication_factor":3,"replication_policy_class":"org.apache.kafka.connect.mirror.DefaultReplicationPolicy","source_cluster":"kafka-abc","sync_group_offsets_enabled":"true","sync_group_offsets_interval_seconds":60,"target_cluster":"kafka-abc","topics":[".*"],"topics.blacklist":[".*[\\-\\.]internal",".*\\.replica","__.*"],"topics.exclude":[".*[\\-\\.]internal",".*\\.replica","__.*"],"topics_exclude":[".*[\\-\\.]internal",".*\\.replica","__.*"]}}
+  kafkaMirrorMaker.getGetReplicationFlows:
+    args: {"project":"sample","service_name":"sample"}
+  kafkaMirrorMaker.deleteDeleteReplicationFlow:
+    args: {"project":"sample","service_name":"sample","source_cluster":"sample","target_cluster":"sample"}
+  kafkaMirrorMaker.getGetReplicationFlow:
+    args: {"project":"sample","service_name":"sample","source_cluster":"sample","target_cluster":"sample"}
+  kafkaMirrorMaker.patchReplicationFlow:
+    args: {"project":"sample","service_name":"sample","source_cluster":"sample","target_cluster":"sample","body":{"config_properties_exclude":"min\\.insync\\.replicas, follower\\.replication\\.throttled\\.replicas, leader\\.replication\\.throttled\\.replicas, message\\.timestamp\\.difference\\.max\\.ms, message\\.timestamp\\.type, unclean\\.leader\\.election\\.enable, min\\.insync\\.replicas","diskless_az_enabled":"false","emit_backward_heartbeats_enabled":"true","emit_heartbeats_enabled":"true","enabled":"true","exactly_once_delivery_enabled":"false","follower_fetching_enabled":"true","offset_lag_max":100,"offset_syncs_topic_location":"source","replication_factor":3,"replication_policy_class":"org.apache.kafka.connect.mirror.DefaultReplicationPolicy","sync_group_offsets_enabled":"true","sync_group_offsets_interval_seconds":60,"topics":[".*"],"topics.blacklist":[".*[\\-\\.]internal",".*\\.replica","__.*"],"topics.exclude":[".*[\\-\\.]internal",".*\\.replica","__.*"],"topics_exclude":[".*[\\-\\.]internal",".*\\.replica","__.*"]}}
+  openSearch.getAcl:
+    args: {"project":"sample","service_name":"sample"}
+  openSearch.setAcl:
+    args: {"project":"sample","service_name":"sample","body":{"opensearch_acl_config":{"acls":[{"rules":[{"index":"ind*","permission":"deny"}],"username":"admin*"}],"enabled":false}}}
+  openSearch.updateAcl:
+    args: {"project":"sample","service_name":"sample","body":{"opensearch_acl_config":{"acls":[{"rules":[{"index":"ind*","permission":"deny"}],"username":"admin*"}],"enabled":false}}}
+  openSearch.closeIndex:
+    args: {"project":"sample","service_name":"sample","index_pattern":"sample"}
+  openSearch.closeIndices:
+    args: {"project":"sample","service_name":"sample","body":{"indices":["index1"]}}
+  openSearch.deleteIndex:
+    args: {"project":"sample","service_name":"sample","index_pattern":"sample"}
+  openSearch.listIndex:
+    args: {"project":"sample","service_name":"sample"}
+  openSearch.openIndex:
+    args: {"project":"sample","service_name":"sample","index_pattern":"sample"}
+  openSearch.openIndices:
+    args: {"project":"sample","service_name":"sample","body":{"indices":["index1"]}}
+  openSearch.getListRestorationsInProgress:
+    args: {"project":"sample","service_name":"sample"}
+  openSearch.getTieredStorageSummary:
+    args: {"project":"sample","service_name":"sample"}
+  postgreSql.getPgServiceAvailableExtensions:
+    args: {"project":"sample","service_name":"sample"}
+  postgreSql.createPgBouncer:
+    args: {"project":"sample","service_name":"sample","body":{"database":"testdb","pool_mode":"session","pool_name":"mypool-x-y-z","pool_size":50,"username":"testuser"}}
+  postgreSql.deletePgBouncer:
+    args: {"project":"sample","service_name":"sample","pool_name":"sample"}
+  postgreSql.updatePgBouncer:
+    args: {"project":"sample","service_name":"sample","pool_name":"sample","body":{"database":"testdb","pool_mode":"session","pool_size":50,"username":"testuser"}}
+  thanos.getSStorageSummary:
+    args: {"project":"sample","service_name":"sample"}
+  integrations.create:
+    args: {"project":"sample","body":{"dest_endpoint_id":"5bdeef77-a901-4487-a0db-54eba23539f8","dest_project":"myproject1","dest_service":"service2","integration_type":"alert_triage_kafka","source_endpoint_id":"543e420d-aa63-43e8-b8e8-294a78c600e7","source_project":"myproject1","source_service":"service1","user_config":{}}}
+  integrations.delete:
+    args: {"project":"sample","integration_id":"123"}
+  integrations.get:
+    args: {"project":"sample","integration_id":"123"}
+  integrations.update:
+    args: {"project":"sample","integration_id":"123","body":{"user_config":{}}}
+  integrations.createEndpoint:
+    args: {"project":"sample","body":{"endpoint_name":"Testing Datadog account","endpoint_type":"autoscaler","user_config":{}}}
+  integrations.listEndpoint:
+    args: {"project":"sample"}
+  integrations.deleteEndpoint:
+    args: {"project":"sample","integration_endpoint_id":"123"}
+  integrations.getEndpoint:
+    args: {"project":"sample","integration_endpoint_id":"123"}
+  integrations.updateEndpoint:
+    args: {"project":"sample","integration_endpoint_id":"123","body":{"user_config":{}}}
+  integrations.getEndpointTypes:
+    args: {"project":"sample"}
+  integrations.list:
+    args: {"project":"sample","service_name":"sample"}
+  integrations.getTypes:
+    args: {"project":"sample"}
+  staticIp.associate:
+    args: {"project":"sample","static_ip_address_id":"123","body":{"service_name":"db123"}}
+  staticIp.deleteProjectStaticIpDissociate:
+    args: {"project":"sample","static_ip_address_id":"123"}
+  staticIp.listProjectStaticIpAvailability:
+    args: {"project":"sample"}
+  staticIp.patchProjectStaticIp:
+    args: {"project":"sample","static_ip_address_id":"123","body":{"termination_protection":true}}
+  staticIp.delete:
+    args: {"project":"sample","static_ip_address_id":"123"}
+  staticIp.create:
+    args: {"project":"sample","body":{"cloud_name":"aws-eu-central-1","termination_protection":true}}
+  staticIp.list:
+    args: {"project":"sample"}
+  projects.setTags:
+    args: {"project":"sample","body":{"tags":{"owner":"finance"}}}
+  services.setProjectServiceTags:
+    args: {"project":"sample","service_name":"sample","body":{"tags":{"owner":"finance"}}}
+  accounts.rename:
+    args: {"account_id":"123","body":{"account_name":"Development"}}
+  organizations.rename:
+    args: {"organization_id":"123","body":{"name":"Development"}}

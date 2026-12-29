@@ -1,10 +1,21 @@
-import { pageCreated, pageUpdated } from './database-pages';
+import {
+	pageContentUpdated,
+	pageCreated,
+	pageDeleted,
+	pageMoved,
+	pagePropertiesUpdated,
+	pageUndeleted,
+} from './pages';
 import { verification } from './verification';
 
 export const NotionWebhooks = {
 	verification,
 	pageCreated,
-	pageUpdated,
+	pageContentUpdated,
+	pagePropertiesUpdated,
+	pageDeleted,
+	pageMoved,
+	pageUndeleted,
 };
 
 export * from './types';

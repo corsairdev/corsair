@@ -689,13 +689,34 @@ const GetAccountInsightsInputSchema = z
 		'Retrieve account-level insights and analytics for an Instagram account.',
 	);
 
+const PageIdSchema = z
+	.string()
+	.min(1)
+	.optional()
+	.describe(
+		'The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out when ig_id is given.',
+	);
+
+const MessagingAccountIdSchema = z
+	.string()
+	.regex(/^\d+$/)
+	.optional()
+	.describe(
+		'The Instagram account ID, for an account connected with no Facebook Page (profile.listAccounts returns no page_id for it).',
+	);
+
+const ReadPageIdSchema = z
+	.string()
+	.min(1)
+	.optional()
+	.describe(
+		'The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out for an account with no page_id in profile.listAccounts.',
+	);
+
 const GetInstagramConversationsInputSchema = z
 	.object({
-		page_id: z
-			.string()
-			.describe(
-				'The Facebook Page ID connected to the Instagram professional account whose conversations should be retrieved.',
-			),
+		page_id: PageIdSchema,
+		ig_id: MessagingAccountIdSchema,
 
 		q: z
 			.string()
@@ -713,7 +734,7 @@ const GetInstagramConversationsInputSchema = z
 			.describe('Cursor for the previous page of results.'),
 	})
 	.describe(
-		'Retrieve Instagram Direct Message conversations associated with a Facebook Page and its connected Instagram professional account.',
+		'Retrieve the Instagram Direct Message conversations of a professional account.',
 	);
 
 const GetConversationMessagesInputSchema = z
@@ -724,11 +745,7 @@ const GetConversationMessagesInputSchema = z
 				'The Instagram conversation or message thread ID whose messages should be retrieved.',
 			),
 
-		page_id: z
-			.string()
-			.describe(
-				'The Facebook Page ID connected to the Instagram professional account that owns the conversation.',
-			),
+		page_id: ReadPageIdSchema,
 
 		q: z
 			.string()
@@ -751,11 +768,7 @@ const GetConversationMessagesInputSchema = z
 
 const GetMessageInputSchema = z
 	.object({
-		page_id: z
-			.string()
-			.describe(
-				'The Facebook Page ID connected to the Instagram professional account that owns the message.',
-			),
+		page_id: ReadPageIdSchema,
 
 		message_id: z
 			.string()
@@ -792,11 +805,8 @@ const AttachmentSchema = z
 
 const SendMessageInputSchema = z
 	.object({
-		page_id: z
-			.string()
-			.describe(
-				'The Facebook Page ID connected to the Instagram professional account that will send the message.',
-			),
+		page_id: PageIdSchema,
+		ig_id: MessagingAccountIdSchema,
 
 		recipient: z
 			.string()
@@ -1033,7 +1043,8 @@ const CreatePostInputSchema = z.object({
 // Delete Messenger Profile
 // INSTAGRAM_DELETE_MESSENGER_PROFILE
 const DeleteMessengerProfileInputSchema = z.object({
-	page_id: z.string().describe('The Facebook Page ID.'),
+	page_id: PageIdSchema,
+	ig_id: MessagingAccountIdSchema,
 	fields: z
 		.array(z.enum(['persistent_menu', 'ice_breakers']))
 		.optional()
@@ -1043,7 +1054,7 @@ const DeleteMessengerProfileInputSchema = z.object({
 // Get Conversation
 // INSTAGRAM_GET_CONVERSATION
 const GetConversationInputSchema = z.object({
-	page_id: z.string().describe('The Facebook Page ID.'),
+	page_id: ReadPageIdSchema,
 	conversation_id: z.string().describe('The DM conversation ID.'),
 	fields: z.string().optional().describe('Optional fields to query.'),
 });
@@ -1152,7 +1163,8 @@ const GetIgUserTagsInputSchema = z.object({
 // Get Messenger Profile
 // INSTAGRAM_GET_MESSENGER_PROFILE
 const GetMessengerProfileInputSchema = z.object({
-	page_id: z.string().describe('The Facebook Page ID.'),
+	page_id: PageIdSchema,
+	ig_id: MessagingAccountIdSchema,
 	fields: z
 		.array(z.enum(['persistent_menu', 'ice_breakers']))
 		.optional()
@@ -1262,7 +1274,8 @@ const ListAllMessagesInputSchema = z.object({
 // Mark Seen
 // INSTAGRAM_MARK_SEEN
 const MarkSeenInputSchema = z.object({
-	page_id: z.string().describe('The Facebook Page ID.'),
+	page_id: PageIdSchema,
+	ig_id: MessagingAccountIdSchema,
 	recipient_id: z
 		.string()
 		.describe('The recipient user ID to mark messages as seen.'),
@@ -1356,7 +1369,8 @@ const ReplyToIgUserMentionsInputSchema = z.object({
 // Send Image
 // INSTAGRAM_SEND_IMAGE
 const SendImageInputSchema = z.object({
-	page_id: z.string().describe('The Facebook Page ID.'),
+	page_id: PageIdSchema,
+	ig_id: MessagingAccountIdSchema,
 	recipient_id: z.string().describe('The recipient ID.'),
 	image_url: z.string().url().describe('The URL of the image to send via DM.'),
 });
@@ -1403,7 +1417,8 @@ const IceBreakerSchema = z.object({
 // Update Messenger Profile
 // INSTAGRAM_UPDATE_MESSENGER_PROFILE
 const UpdateMessengerProfileInputSchema = z.object({
-	page_id: z.string().describe('The Facebook Page ID.'),
+	page_id: PageIdSchema,
+	ig_id: MessagingAccountIdSchema,
 	persistent_menu: z
 		.array(PersistentMenuSchema)
 		.optional()
@@ -1414,7 +1429,19 @@ const UpdateMessengerProfileInputSchema = z.object({
 		.describe('Ice breaker configuration.'),
 });
 
+const ListAccountsInputSchema = z.object({
+	limit: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.optional()
+		.describe('How many to return per page.'),
+	after: z.string().optional().describe('The next_cursor of the page before.'),
+});
+
 export const InstagramEndpointInputSchemas = {
+	ListAccounts: ListAccountsInputSchema,
 	// GetFacebookUser: GetFacebookUserInputSchema,
 	// GetFacebookPages: GetFacebookPagesInputSchema,
 	GetInstagramUser: GetInstagramUserInputSchema,
@@ -2313,7 +2340,30 @@ export type DeleteCommentOutputSchema = z.infer<
 >;
 export type media = keyof typeof MEDIA_TYPE_METRICS;
 
+const ListAccountsOutputSchema = z.object({
+	data: z.array(
+		z.object({
+			ig_id: z
+				.string()
+				.describe('The Instagram account ID every other operation takes.'),
+			username: z.string().optional(),
+			page_id: z
+				.string()
+				.optional()
+				.describe(
+					'The linked Facebook Page ID. Messaging operations need it when present, and ig_id when not.',
+				),
+			page_name: z.string().optional(),
+		}),
+	),
+	next_cursor: z
+		.string()
+		.optional()
+		.describe('Pass it as after for the next page. Absent on the last page.'),
+});
+
 export const InstagramEndpointOutputSchemas = {
+	ListAccounts: ListAccountsOutputSchema,
 	GetInstagramUser: GetInstagramUserOutputSchema,
 	GetInstagramMediaList: GetInstagramMediaListOutputSchema,
 	GetInstagramMedia: InstagramMedia,
@@ -2374,6 +2424,7 @@ export const InstagramEndpointOutputSchemas = {
 } as const;
 
 export type InstagramEndpointOutputs = {
+	ListAccounts: z.infer<typeof ListAccountsOutputSchema>;
 	GetInstagramUser: GetInstagramUserOutputSchema;
 	GetInstagramMediaList: GetInstagramMediaOutputSchema;
 	GetInstagramMedia: GetInstagramMediaOutputchema;

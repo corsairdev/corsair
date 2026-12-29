@@ -1,0 +1,260 @@
+---
+title: "GoCanvas API: Customers"
+sidebarTitle: "Customers"
+description: "GoCanvas API reference for Customers: 5 `gocanvas.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoCanvas API reference](/plugins/gocanvas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+Add a customer, a person or a business.
+
+**Risk:** `write`
+
+```ts
+await corsair.gocanvas.api.customers.create({
+	body: { customer_type: 'business', business_name: 'Acme Repairs', contact_email: 'sam@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_type: individual | business,
+  contact_role?: string,
+  contact_first_name?: string,
+  contact_last_name?: string,
+  contact_email?: string,
+  contact_phone?: string,
+  contact_preference?: string,
+  business_name?: string,
+  notes?: string,
+  code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `customer_type` | `string \| null` | No | — |
+| `business_name` | `JsonValue \| null` | No | — |
+| `contact_role` | `JsonValue \| null` | No | — |
+| `contact_first_name` | `string \| null` | No | — |
+| `contact_last_name` | `string \| null` | No | — |
+| `contact_email` | `string \| null` | No | — |
+| `contact_phone` | `string \| null` | No | — |
+| `contact_preference` | `JsonValue \| null` | No | — |
+| `notes` | `JsonValue \| null` | No | — |
+| `default_site_id` | `number \| string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Delete a customer. GoCanvas keeps the data and only hides it, unless hard_delete is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.customers.delete({ customer_id: 14, hard_delete: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number \| string` | Yes | — |
+| `hard_delete` | `boolean` | No | Delete it permanently. Without it GoCanvas hides the record and keeps its data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`customers.get`
+
+Read one customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.customers.get({ customer_id: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `customer_type` | `string \| null` | No | — |
+| `business_name` | `JsonValue \| null` | No | — |
+| `contact_role` | `JsonValue \| null` | No | — |
+| `contact_first_name` | `string \| null` | No | — |
+| `contact_last_name` | `string \| null` | No | — |
+| `contact_email` | `string \| null` | No | — |
+| `contact_phone` | `string \| null` | No | — |
+| `contact_preference` | `JsonValue \| null` | No | — |
+| `notes` | `JsonValue \| null` | No | — |
+| `default_site_id` | `number \| string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`customers.list`
+
+List the customers. Customers, projects and sites belong to the project management view of GoCanvas. Up to 100 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.customers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The next page while page is below pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  customer_type?: string | null,
+  business_name?: JsonValue | null,
+  contact_role?: JsonValue | null,
+  contact_first_name?: string | null,
+  contact_last_name?: string | null,
+  contact_email?: string | null,
+  contact_phone?: string | null,
+  contact_preference?: JsonValue | null,
+  notes?: JsonValue | null,
+  default_site_id?: number | string | null,
+  code?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customers.update`
+
+Change a customer, or link sites to it. Send the customer_type with every change.
+
+**Risk:** `write`
+
+```ts
+await corsair.gocanvas.api.customers.update({
+	customer_id: 14,
+	body: { customer_type: 'business', business_name: 'Acme Repairs', notes: 'Call before visiting' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_type: individual | business,
+  contact_role?: string,
+  contact_first_name?: string,
+  contact_last_name?: string,
+  contact_email?: string,
+  contact_phone?: string,
+  contact_preference?: string,
+  business_name?: string,
+  notes?: string,
+  code?: string,
+  default_site_id?: number | string,
+  site_ids?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

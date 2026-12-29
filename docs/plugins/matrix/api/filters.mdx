@@ -1,0 +1,288 @@
+---
+title: "Matrix API: Filters"
+sidebarTitle: "Filters"
+description: "Matrix API reference for Filters: 2 `matrix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`filters.create`
+
+Save a filter for sync.get.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.filters.create({
+	userId: '@alice:example.com',
+	event_fields: ['type', 'content', 'sender'],
+	event_format: 'client',
+	presence: {
+		types: ['m.presence'],
+		not_senders: ['@alice:example.com'],
+	},
+	room: {
+		state: {
+			types: ['m.room.*'],
+			not_rooms: ['!726s6s6q:example.com'],
+		},
+		timeline: {
+			limit: 10,
+			types: ['m.room.message'],
+			not_rooms: ['!726s6s6q:example.com'],
+			not_senders: ['@spam:example.com'],
+		},
+		ephemeral: {
+			types: ['m.receipt', 'm.typing'],
+			not_rooms: ['!726s6s6q:example.com'],
+			not_senders: ['@spam:example.com'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Your own user ID, from me.get |
+| `event_fields` | `string[]` | No | Only these fields of each event, such as content.body |
+| `event_format` | `client \| federation` | No | client is the normal form |
+| `presence` | `object` | No | Whether you are online |
+| `account_data` | `object` | No | Your account settings |
+| `room` | `object` | No | Events in rooms |
+
+<AccordionGroup>
+<Accordion title="presence full type">
+
+```text
+{
+  limit?: number,
+  not_senders?: string[],
+  not_types?: string[],
+  senders?: string[],
+  types?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="account_data full type">
+
+```text
+{
+  limit?: number,
+  not_senders?: string[],
+  not_types?: string[],
+  senders?: string[],
+  types?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="room full type">
+
+```text
+{
+  not_rooms?: string[],
+  rooms?: string[],
+  ephemeral?: {
+    limit?: number,
+    not_senders?: string[],
+    not_types?: string[],
+    senders?: string[],
+    types?: string[],
+    unread_thread_notifications?: boolean,
+    lazy_load_members?: boolean,
+    include_redundant_members?: boolean,
+    not_rooms?: string[],
+    rooms?: string[],
+    contains_url?: boolean
+  },
+  include_leave?: boolean,
+  state?: {
+    limit?: number,
+    not_senders?: string[],
+    not_types?: string[],
+    senders?: string[],
+    types?: string[],
+    unread_thread_notifications?: boolean,
+    lazy_load_members?: boolean,
+    include_redundant_members?: boolean,
+    not_rooms?: string[],
+    rooms?: string[],
+    contains_url?: boolean
+  },
+  timeline?: {
+    limit?: number,
+    not_senders?: string[],
+    not_types?: string[],
+    senders?: string[],
+    types?: string[],
+    unread_thread_notifications?: boolean,
+    lazy_load_members?: boolean,
+    include_redundant_members?: boolean,
+    not_rooms?: string[],
+    rooms?: string[],
+    contains_url?: boolean
+  },
+  account_data?: {
+    limit?: number,
+    not_senders?: string[],
+    not_types?: string[],
+    senders?: string[],
+    types?: string[],
+    unread_thread_notifications?: boolean,
+    lazy_load_members?: boolean,
+    include_redundant_members?: boolean,
+    not_rooms?: string[],
+    rooms?: string[],
+    contains_url?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_id` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`filters.get`
+
+Read a saved filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.filters.get({ userId: '@alice:example.com', filterId: '66696p746572' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Your own user ID, from me.get |
+| `filterId` | `string` | Yes | ID from filters.create |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_fields` | `string[] \| null` | No | — |
+| `event_format` | `string \| null` | No | — |
+| `presence` | `object \| null` | No | — |
+| `account_data` | `object \| null` | No | — |
+| `room` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="presence full type">
+
+```text
+{
+  limit?: number | null,
+  not_senders?: string[] | null,
+  not_types?: string[] | null,
+  senders?: string[] | null,
+  types?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account_data full type">
+
+```text
+{
+  limit?: number | null,
+  not_senders?: string[] | null,
+  not_types?: string[] | null,
+  senders?: string[] | null,
+  types?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="room full type">
+
+```text
+{
+  not_rooms?: string[] | null,
+  rooms?: string[] | null,
+  ephemeral?: {
+    limit?: number | null,
+    not_senders?: string[] | null,
+    not_types?: string[] | null,
+    senders?: string[] | null,
+    types?: string[] | null,
+    unread_thread_notifications?: boolean | null,
+    lazy_load_members?: boolean | null,
+    include_redundant_members?: boolean | null,
+    not_rooms?: string[] | null,
+    rooms?: string[] | null,
+    contains_url?: boolean | null
+  } | null,
+  include_leave?: boolean | null,
+  state?: {
+    limit?: number | null,
+    not_senders?: string[] | null,
+    not_types?: string[] | null,
+    senders?: string[] | null,
+    types?: string[] | null,
+    unread_thread_notifications?: boolean | null,
+    lazy_load_members?: boolean | null,
+    include_redundant_members?: boolean | null,
+    not_rooms?: string[] | null,
+    rooms?: string[] | null,
+    contains_url?: boolean | null
+  } | null,
+  timeline?: {
+    limit?: number | null,
+    not_senders?: string[] | null,
+    not_types?: string[] | null,
+    senders?: string[] | null,
+    types?: string[] | null,
+    unread_thread_notifications?: boolean | null,
+    lazy_load_members?: boolean | null,
+    include_redundant_members?: boolean | null,
+    not_rooms?: string[] | null,
+    rooms?: string[] | null,
+    contains_url?: boolean | null
+  } | null,
+  account_data?: {
+    limit?: number | null,
+    not_senders?: string[] | null,
+    not_types?: string[] | null,
+    senders?: string[] | null,
+    types?: string[] | null,
+    unread_thread_notifications?: boolean | null,
+    lazy_load_members?: boolean | null,
+    include_redundant_members?: boolean | null,
+    not_rooms?: string[] | null,
+    rooms?: string[] | null,
+    contains_url?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

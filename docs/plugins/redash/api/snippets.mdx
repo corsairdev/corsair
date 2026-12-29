@@ -1,0 +1,188 @@
+---
+title: "Redash API: Snippets"
+sidebarTitle: "Snippets"
+description: "Redash API reference for Snippets: 4 `redash.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Redash API reference](/plugins/redash/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`snippets.create`
+
+Adds a snippet for everybody.
+
+**Risk:** `write`
+
+```ts
+await corsair.redash.api.snippets.create({ trigger: 'paid', snippet: 'where status = \'paid\'', description: 'Only paid orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger` | `string` | Yes | Word people type in the editor to get the snippet |
+| `snippet` | `string` | Yes | The text it puts in |
+| `description` | `string` | No | What it is for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snippet` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="snippet full type">
+
+```text
+{
+  id: number,
+  trigger?: string | number | null,
+  description?: string | number | null,
+  snippet?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`snippets.delete`
+
+Deletes a snippet for everybody, for good. Queries it was used in stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.redash.api.snippets.delete({ snippetId: 900002 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snippetId` | `number` | Yes | Id of the snippet, from snippets.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## list
+
+`snippets.list`
+
+Lists the snippets: pieces of query text everybody can put in by typing a word.
+
+**Risk:** `read`
+
+```ts
+await corsair.redash.api.snippets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snippets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="snippets full type">
+
+```text
+{
+  id: number,
+  trigger?: string | number | null,
+  description?: string | number | null,
+  snippet?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`snippets.update`
+
+Changes a snippet. What is left out stays. Queries it was used in do not change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.snippets.update({ snippetId: 900002, snippet: 'where status in (\'paid\', \'refunded\')' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snippetId` | `number` | Yes | Id of the snippet, from snippets.list |
+| `trigger` | `string` | No | Word people type in the editor to get the snippet |
+| `snippet` | `string` | No | The text it puts in |
+| `description` | `string` | No | What it is for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snippet` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="snippet full type">
+
+```text
+{
+  id: number,
+  trigger?: string | number | null,
+  description?: string | number | null,
+  snippet?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

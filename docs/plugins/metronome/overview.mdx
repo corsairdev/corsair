@@ -1,0 +1,133 @@
+---
+title: "Metronome plugin"
+sidebarTitle: "Overview"
+description: "Manage Metronome customer contracts, rate cards, credit balances, usage events and invoices."
+---
+
+Use **Metronome** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a Metronome API token. Pass request JSON under body and pagination fields at the top level when they are query parameters. Use a unique Idempotency-Key for POST requests. Store webhook_signing_secret on each account and send the raw body to processWebhook at a tenant-specific URL. Verification uses HMAC-SHA256 over X-Metronome-Date, a newline and the unmodified body. The clock tolerance is five minutes.
+
+**What you get:**
+
+- 127 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/metronome better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/metronome better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/metronome better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/metronome better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { metronome } from '@corsair-dev/metronome';
+
+export const corsair = createCorsair({
+	plugins: [
+		metronome(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `metronome({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'metronome',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`alerts.getCustomerAlertV1`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.metronome.api.alerts.getCustomerAlertV1({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', alert_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+
+**`alerts.archiveAlertV1`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.metronome.api.alerts.archiveAlertV1({
+	'Idempotency-Key': 'sample',
+	body: { id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+
+See the full list on the [API](/plugins/metronome/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/metronome/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/metronome/api">
+    Every `metronome.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/metronome/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -12,6 +12,7 @@ pnpm add @corsair-dev/firecrawl
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
+| `account.creditUsage` | `firecrawl.api.account.creditUsage` | `read` | Get the team's remaining credits |
 | `agent.cancel` | `firecrawl.api.agent.cancel` | `write` | Cancel an in-flight agent job |
 | `agent.get` | `firecrawl.api.agent.get` | `read` | Get status for an agent job |
 | `agent.start` | `firecrawl.api.agent.start` | `write` | Start an agentic extraction job |

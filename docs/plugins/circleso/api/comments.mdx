@@ -1,0 +1,443 @@
+---
+title: "Circle API: Comments"
+sidebarTitle: "Comments"
+description: "Circle API reference for Comments: 4 `circleso.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Creates a comment on a post, or a reply when parent_comment_id is given. The comment is authored by the API token's user unless user_email or user_id names another member. Its author is added to the post's space if not already a member. Notifications for the new comment are skipped unless skip_notifications is false.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.comments.create({ body: 'example', post_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string` | Yes | Comment content as an HTML string |
+| `post_id` | `number` | Yes | ID of the post to comment on |
+| `parent_comment_id` | `number` | No | ID of a top-level comment on the same post to reply to. Omit to create a top-level comment. |
+| `created_at` | `string` | No | Creation timestamp to set on the comment, as an ISO 8601 datetime |
+| `updated_at` | `string` | No | Last-updated timestamp to set on the comment, as an ISO 8601 datetime |
+| `skip_notifications` | `boolean` | No | When true, no notifications are sent for the new comment. Defaults to true. |
+| `user_email` | `string` | No | Email of the community member to author the comment as. Used instead of user_id when both are sent. |
+| `user_id` | `number` | No | User ID of the community member to author the comment as. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  parent_comment_id?: number | null | null,
+  flagged_for_approval_at?: string | null | null,
+  created_at?: string | null,
+  body?: {
+    id?: number | null | null,
+    name?: string | null,
+    body?: string | null,
+    record_type?: string | null,
+    record_id?: number | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  } | null,
+  user?: {
+    id?: number | null,
+    name?: string | null,
+    avatar_url?: string | null | null,
+    email?: string | null
+  } | null,
+  post?: {
+    id?: number | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  space?: {
+    id?: number | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  replies_count?: number | null,
+  replies?: {
+    id?: number | null,
+    parent_comment_id?: number | null | null,
+    flagged_for_approval_at?: string | null | null,
+    created_at?: string | null,
+    body?: {
+      id?: number | null | null,
+      name?: string | null,
+      body?: string | null,
+      record_type?: string | null,
+      record_id?: number | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null
+    } | null,
+    user?: {
+      id?: number | null,
+      name?: string | null,
+      avatar_url?: string | null | null,
+      email?: string | null
+    } | null,
+    post?: {
+      id?: number | null,
+      name?: string | null,
+      slug?: string | null
+    } | null,
+    space?: {
+      id?: number | null,
+      name?: string | null,
+      slug?: string | null
+    } | null,
+    replies_count?: number | null,
+    replies?: (recursive)[] | null,
+    url?: string | null,
+    community_id?: number | null,
+    likes_count?: number | null,
+    user_posts_count?: number | null,
+    user_comments_count?: number | null,
+    user_likes_count?: number | null,
+    author_type?: string | null
+  }[] | null,
+  url?: string | null,
+  community_id?: number | null,
+  likes_count?: number | null,
+  user_posts_count?: number | null,
+  user_comments_count?: number | null,
+  user_likes_count?: number | null,
+  author_type?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Permanently deletes a comment by ID. Replies to the comment are deleted with it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.comments.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the comment to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`comments.get`
+
+Returns a single comment by ID, including its replies, author, post and space.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.comments.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `parent_comment_id` | `number \| null \| null` | No | — |
+| `flagged_for_approval_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `body` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `post` | `object \| null` | No | — |
+| `space` | `object \| null` | No | — |
+| `replies_count` | `number \| null` | No | — |
+| `replies` | `object[] \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `community_id` | `number \| null` | No | — |
+| `likes_count` | `number \| null` | No | — |
+| `user_posts_count` | `number \| null` | No | — |
+| `user_comments_count` | `number \| null` | No | — |
+| `user_likes_count` | `number \| null` | No | — |
+| `author_type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null,
+  body?: string | null,
+  record_type?: string | null,
+  record_id?: number | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  avatar_url?: string | null | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="post full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="space full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replies full type">
+
+```text
+{
+  id?: number | null,
+  parent_comment_id?: number | null | null,
+  flagged_for_approval_at?: string | null | null,
+  created_at?: string | null,
+  body?: {
+    id?: number | null | null,
+    name?: string | null,
+    body?: string | null,
+    record_type?: string | null,
+    record_id?: number | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  } | null,
+  user?: {
+    id?: number | null,
+    name?: string | null,
+    avatar_url?: string | null | null,
+    email?: string | null
+  } | null,
+  post?: {
+    id?: number | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  space?: {
+    id?: number | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  replies_count?: number | null,
+  replies?: (recursive)[] | null,
+  url?: string | null,
+  community_id?: number | null,
+  likes_count?: number | null,
+  user_posts_count?: number | null,
+  user_comments_count?: number | null,
+  user_likes_count?: number | null,
+  author_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`comments.list`
+
+Lists comments in the community, newest first, optionally filtered by post or space. Results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.comments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page. Defaults to 10, max 100 |
+| `space_id` | `number` | No | Space ID |
+| `post_id` | `number` | No | Post ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  parent_comment_id?: number | null | null,
+  flagged_for_approval_at?: string | null | null,
+  created_at?: string | null,
+  body?: {
+    id?: number | null | null,
+    name?: string | null,
+    body?: string | null,
+    record_type?: string | null,
+    record_id?: number | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  } | null,
+  user?: {
+    id?: number | null,
+    name?: string | null,
+    avatar_url?: string | null | null,
+    email?: string | null
+  } | null,
+  post?: {
+    id?: number | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  space?: {
+    id?: number | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  replies_count?: number | null,
+  replies?: {
+    id?: number | null,
+    parent_comment_id?: number | null | null,
+    flagged_for_approval_at?: string | null | null,
+    created_at?: string | null,
+    body?: {
+      id?: number | null | null,
+      name?: string | null,
+      body?: string | null,
+      record_type?: string | null,
+      record_id?: number | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null
+    } | null,
+    user?: {
+      id?: number | null,
+      name?: string | null,
+      avatar_url?: string | null | null,
+      email?: string | null
+    } | null,
+    post?: {
+      id?: number | null,
+      name?: string | null,
+      slug?: string | null
+    } | null,
+    space?: {
+      id?: number | null,
+      name?: string | null,
+      slug?: string | null
+    } | null,
+    replies_count?: number | null,
+    replies?: (recursive)[] | null,
+    url?: string | null,
+    community_id?: number | null,
+    likes_count?: number | null,
+    user_posts_count?: number | null,
+    user_comments_count?: number | null,
+    user_likes_count?: number | null,
+    author_type?: string | null
+  }[] | null,
+  url?: string | null,
+  community_id?: number | null,
+  likes_count?: number | null,
+  user_posts_count?: number | null,
+  user_comments_count?: number | null,
+  user_likes_count?: number | null,
+  author_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

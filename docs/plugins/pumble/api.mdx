@@ -1,0 +1,1492 @@
+---
+title: "Pumble API reference"
+sidebarTitle: "API"
+description: "API reference for the Pumble plugin in Corsair: every `pumble.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Channels
+
+### addUsers
+
+`channels.addUsers`
+
+Adds users to a channel. Pumble refuses to add its own Pumblebot (403). They are notified and see the channel and its history.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pumble.api.channels.addUsers({
+	channelId: '68c90291898b4634d41a852c',
+	userIds: ['6800b09c46b38741a2691eb4'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `string[]` | Yes | Array of unique identifiers for the users to add. |
+| `channelId` | `string` | Yes | The unique identifier for the channel where users will be added. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`channels.create`
+
+Creates a public or private channel. Workspace members can see a public channel, and the API has no route to delete or archive it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pumble.api.channels.create({ name: 'release-train', type: 'PUBLIC', description: 'Release announcements' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Channel name: letters, digits, spaces, _ and - (at most 80). |
+| `type` | `string` | No | PUBLIC or PRIVATE. |
+| `description` | `string` | No | An optional description for the new channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`channels.get`
+
+Returns one channel, by id or name, with its member ids and pinned messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.pumble.api.channels.get({ channelId: '68c90291898b4634d41a852c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `string` | No | The channel id (from channels.list). Send channelId or channel. |
+| `channel` | `string` | No | The channel name, when you do not have its id. Send channelId or channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `object \| null` | No | — |
+| `users` | `string[] \| null` | No | Ids of the channel members. |
+| `pinnedMessages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channel full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  channelType?: string | null,
+  name?: string | null,
+  description?: string | null,
+  creatorId?: string | null,
+  addedById?: string | null | null,
+  isMember?: boolean | null,
+  isMuted?: boolean | null,
+  isHidden?: boolean | null,
+  isArchived?: boolean | null,
+  isMain?: boolean | null,
+  isInitial?: boolean | null,
+  isPumbleBot?: boolean | null,
+  isAddonBot?: boolean | null,
+  timestamp?: string | null,
+  timestampMilli?: number | null,
+  lastMessageTimestamp?: string | null,
+  lastMessageTimestampMilli?: number | null,
+  lastMarkTimestamp?: string | null,
+  lastMarkTimestampMilli?: number | null,
+  sectionId?: string | null | null,
+  managerIds?: string[] | null,
+  postingPermissions?: {
+  } | null | null,
+  postingPermissionsV2?: {
+  } | null | null,
+  desktopNotificationPreferences?: string | null | null,
+  mobileNotificationPreferences?: string | null | null,
+  notifyAboutRepliesInThreads?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pinnedMessages full type">
+
+```text
+{
+  workspaceUserId?: string | null,
+  messageId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`channels.list`
+
+Lists the channels the key's user can see (public, private, direct and self), each with its member ids and pinned messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.pumble.api.channels.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    channelType?: string | null,
+    name?: string | null,
+    description?: string | null,
+    creatorId?: string | null,
+    addedById?: string | null | null,
+    isMember?: boolean | null,
+    isMuted?: boolean | null,
+    isHidden?: boolean | null,
+    isArchived?: boolean | null,
+    isMain?: boolean | null,
+    isInitial?: boolean | null,
+    isPumbleBot?: boolean | null,
+    isAddonBot?: boolean | null,
+    timestamp?: string | null,
+    timestampMilli?: number | null,
+    lastMessageTimestamp?: string | null,
+    lastMessageTimestampMilli?: number | null,
+    lastMarkTimestamp?: string | null,
+    lastMarkTimestampMilli?: number | null,
+    sectionId?: string | null | null,
+    managerIds?: string[] | null,
+    postingPermissions?: {
+    } | null | null,
+    postingPermissionsV2?: {
+    } | null | null,
+    desktopNotificationPreferences?: string | null | null,
+    mobileNotificationPreferences?: string | null | null,
+    notifyAboutRepliesInThreads?: boolean | null
+  } | null,
+  users?: string[] | null,
+  pinnedMessages?: {
+    workspaceUserId?: string | null,
+    messageId?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### removeUser
+
+`channels.removeUser`
+
+Removes a user from a channel. The user stops seeing the channel; channels.addUsers brings them back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pumble.api.channels.removeUser({ channelId: '68c90291898b4634d41a852c', userId: '6800b09c46b38741a2691eb4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The unique identifier for the user to remove. |
+| `channelId` | `string` | Yes | The unique identifier for the channel from which the user will be removed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Messages
+
+### delete
+
+`messages.delete`
+
+Deletes a message. The message and its text are gone for everyone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pumble.api.messages.delete({ messageId: '68b2345c7518f59c33b81db9', channelId: '68c90291898b4634d41a852c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The unique identifier of the message to be deleted. |
+| `channelId` | `string` | No | The channel id (from channels.list). Send channelId or channel. |
+| `channel` | `string` | No | The channel name, when you do not have its id. Send channelId or channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pumble accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`messages.get`
+
+Returns one message with its reactions, files, link previews and thread info.
+
+**Risk:** `read`
+
+```ts
+await corsair.pumble.api.messages.get({ messageId: '68b2345c7518f59c33b81db9', channelId: '68c90291898b4634d41a852c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The ID of the message to retrieve. |
+| `channelId` | `string` | No | The channel id (from channels.list). Send channelId or channel. |
+| `channel` | `string` | No | The channel name, when you do not have its id. Send channelId or channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `channelId` | `string \| null` | No | — |
+| `author` | `string \| null` | No | Id of the user who posted it. |
+| `authorAppId` | `string \| null \| null` | No | Id of the app that posted it, when an app did. |
+| `text` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `timestampMilli` | `number \| null` | No | — |
+| `subtype` | `string \| null` | No | Empty for a plain message; joined_channel, welcome_message and the like for system messages. |
+| `reactions` | `object[] \| null` | No | — |
+| `linkPreviews` | `object[] \| null` | No | — |
+| `isFollowing` | `boolean \| null` | No | — |
+| `threadRootInfo` | `object \| null` | No | — |
+| `threadReplyInfo` | `object \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `edited` | `boolean \| null` | No | — |
+| `localId` | `string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `sharedMessage` | `object \| null` | No | — |
+| `savedTimestampMilli` | `number \| null` | No | — |
+| `blocks` | `object[] \| null` | No | — |
+| `highlightedBlocks` | `object[] \| null` | No | Search results only: the blocks with the matches marked. |
+| `meta` | `object \| null` | No | — |
+| `quote` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reactions full type">
+
+```text
+{
+  user?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="linkPreviews full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="threadRootInfo full type">
+
+```text
+{
+  repliesCount?: number | null,
+  repliers?: string[] | null,
+  lastReplyTimestamp?: string | null,
+  lastReplyTimestampMilli?: number | null,
+  lastMarkTimestamp?: string | null,
+  lastMarkTimestampMilli?: number | null,
+  isFollowing?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="threadReplyInfo full type">
+
+```text
+{
+  rootId?: string | null,
+  replySentToChannel?: boolean | null,
+  rootText?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sharedMessage full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="blocks full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="highlightedBlocks full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="quote full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`messages.list`
+
+Lists messages in a channel, with hasMoreBefore and hasMoreAfter for paging. Paging: pass a message id as cursor with strategy BEFORE (older) or AFTER (newer).
+
+**Risk:** `read`
+
+```ts
+await corsair.pumble.api.messages.list({ channelId: '68c90291898b4634d41a852c', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `string` | No | The channel id (from channels.list). Send channelId or channel. |
+| `channel` | `string` | No | The channel name, when you do not have its id. Send channelId or channel. |
+| `cursor` | `string` | No | A message id to page from, read with strategy. |
+| `limit` | `number` | No | Optional number of messages to fetch (limit). |
+| `strategy` | `BEFORE \| AFTER \| AROUND` | No | Which side of cursor to read: BEFORE (default), AFTER or AROUND. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `hasMoreBefore` | `boolean \| null \| null` | No | — |
+| `hasMoreAfter` | `boolean \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  channelId?: string | null,
+  author?: string | null,
+  authorAppId?: string | null | null,
+  text?: string | null,
+  timestamp?: string | null,
+  timestampMilli?: number | null,
+  subtype?: string | null,
+  reactions?: {
+    user?: string | null,
+    code?: string | null
+  }[] | null,
+  linkPreviews?: {
+  }[] | null,
+  isFollowing?: boolean | null,
+  threadRootInfo?: {
+    repliesCount?: number | null,
+    repliers?: string[] | null,
+    lastReplyTimestamp?: string | null,
+    lastReplyTimestampMilli?: number | null,
+    lastMarkTimestamp?: string | null,
+    lastMarkTimestampMilli?: number | null,
+    isFollowing?: boolean | null
+  } | null | null,
+  threadReplyInfo?: {
+    rootId?: string | null,
+    replySentToChannel?: boolean | null,
+    rootText?: string | null
+  } | null | null,
+  files?: {
+  }[] | null,
+  deleted?: boolean | null,
+  edited?: boolean | null,
+  localId?: string | null,
+  attachments?: {
+  }[] | null,
+  sharedMessage?: {
+  } | null | null,
+  savedTimestampMilli?: number | null,
+  blocks?: {
+  }[] | null | null,
+  highlightedBlocks?: {
+  }[] | null | null,
+  meta?: {
+  } | null | null,
+  quote?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listReplies
+
+`messages.listReplies`
+
+Lists the replies in a message's thread.
+
+**Risk:** `read`
+
+```ts
+await corsair.pumble.api.messages.listReplies({ rootMessageId: '68b2345c7518f59c33b81db9', channelId: '68c90291898b4634d41a852c', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rootMessageId` | `string` | Yes | The unique identifier of the root message for which to fetch replies. |
+| `channelId` | `string` | No | The channel id (from channels.list). Send channelId or channel. |
+| `channel` | `string` | No | The channel name, when you do not have its id. Send channelId or channel. |
+| `cursor` | `string` | No | A message id to page from, read with strategy. |
+| `limit` | `number` | No | Optional number of replies to fetch (limit). |
+| `strategy` | `BEFORE \| AFTER \| AROUND` | No | Which side of cursor to read: BEFORE (default), AFTER or AROUND. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  channelId?: string | null,
+  author?: string | null,
+  authorAppId?: string | null | null,
+  text?: string | null,
+  timestamp?: string | null,
+  timestampMilli?: number | null,
+  subtype?: string | null,
+  reactions?: {
+    user?: string | null,
+    code?: string | null
+  }[] | null,
+  linkPreviews?: {
+  }[] | null,
+  isFollowing?: boolean | null,
+  threadRootInfo?: {
+    repliesCount?: number | null,
+    repliers?: string[] | null,
+    lastReplyTimestamp?: string | null,
+    lastReplyTimestampMilli?: number | null,
+    lastMarkTimestamp?: string | null,
+    lastMarkTimestampMilli?: number | null,
+    isFollowing?: boolean | null
+  } | null | null,
+  threadReplyInfo?: {
+    rootId?: string | null,
+    replySentToChannel?: boolean | null,
+    rootText?: string | null
+  } | null | null,
+  files?: {
+  }[] | null,
+  deleted?: boolean | null,
+  edited?: boolean | null,
+  localId?: string | null,
+  attachments?: {
+  }[] | null,
+  sharedMessage?: {
+  } | null | null,
+  savedTimestampMilli?: number | null,
+  blocks?: {
+  }[] | null | null,
+  highlightedBlocks?: {
+  }[] | null | null,
+  meta?: {
+  } | null | null,
+  quote?: {
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### reply
+
+`messages.reply`
+
+Replies in the thread of a message. Everyone following the thread sees it and may be notified.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pumble.api.messages.reply({ channelId: '68c90291898b4634d41a852c', messageId: '68b2345c7518f59c33b81db9', text: 'Deployed to production.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | No | The channel name, when you do not have its id. Send channelId or channel. |
+| `channelId` | `string` | No | The channel id (from channels.list). Send channelId or channel. |
+| `messageId` | `string` | Yes | The ID of the message to reply to. |
+| `text` | `string` | Yes | The content of the reply message. |
+| `asBot` | `boolean` | No | Whether the reply should be posted as a bot. Default is `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Id of the new message. |
+| `channelId` | `string \| null` | No | Id of the channel it was posted to. |
+
+
+
+---
+
+### search
+
+`messages.search`
+
+Searches messages by text, author ids and channel ids; send at least one of text, from or in. Pumble does not answer a search with none of them, so the plugin refuses it before sending.
+
+**Risk:** `read`
+
+```ts
+await corsair.pumble.api.messages.search({
+	text: 'billing export',
+	in: ['68c90291898b4634d41a852c'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | The text to search for within messages. At least one of `text`, `from`, or `in` is required. |
+| `from` | `string[]` | No | Array of user IDs whose messages should be searched (optional). |
+| `in` | `string[]` | No | Ids of the channels to search in (optional). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[] \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  channelId?: string | null,
+  author?: string | null,
+  authorAppId?: string | null | null,
+  text?: string | null,
+  timestamp?: string | null,
+  timestampMilli?: number | null,
+  subtype?: string | null,
+  reactions?: {
+    user?: string | null,
+    code?: string | null
+  }[] | null,
+  linkPreviews?: {
+  }[] | null,
+  isFollowing?: boolean | null,
+  threadRootInfo?: {
+    repliesCount?: number | null,
+    repliers?: string[] | null,
+    lastReplyTimestamp?: string | null,
+    lastReplyTimestampMilli?: number | null,
+    lastMarkTimestamp?: string | null,
+    lastMarkTimestampMilli?: number | null,
+    isFollowing?: boolean | null
+  } | null | null,
+  threadReplyInfo?: {
+    rootId?: string | null,
+    replySentToChannel?: boolean | null,
+    rootText?: string | null
+  } | null | null,
+  files?: {
+  }[] | null,
+  deleted?: boolean | null,
+  edited?: boolean | null,
+  localId?: string | null,
+  attachments?: {
+  }[] | null,
+  sharedMessage?: {
+  } | null | null,
+  savedTimestampMilli?: number | null,
+  blocks?: {
+  }[] | null | null,
+  highlightedBlocks?: {
+  }[] | null | null,
+  meta?: {
+  } | null | null,
+  quote?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### send
+
+`messages.send`
+
+Posts a message in a channel, by channel id or name, as the key's user or as the addon bot (asBot). Everyone in the channel sees it and may be notified; deleting it later does not take back a notification.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pumble.api.messages.send({ channelId: '68c90291898b4634d41a852c', text: 'Release 2.4.0 is out: billing export and the new audit log.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | No | The channel name, when you do not have its id. Send channelId or channel. |
+| `channelId` | `string` | No | The channel id (from channels.list). Send channelId or channel. |
+| `text` | `string` | Yes | The content of the message to be sent. |
+| `asBot` | `boolean` | No | Whether the message should be posted as a bot. Default is `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Id of the new message. |
+| `channelId` | `string \| null` | No | Id of the channel it was posted to. |
+
+
+
+---
+
+### sendDirect
+
+`messages.sendDirect`
+
+Sends a direct message to one user, by user id or email. The user sees it and is notified.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pumble.api.messages.sendDirect({ userId: '6800b09c46b38741a2691ea1', text: 'Can you review the billing export PR today?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | The ID of the user to send a message to. Provide this only if you already know the ID. |
+| `email` | `string` | No | The e‑mail address of the user to send a message to. Provide this only if you do not have the ID. |
+| `text` | `string` | Yes | The message content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Id of the new message. |
+| `channelId` | `string \| null` | No | Id of the channel it was posted to. |
+
+
+
+---
+
+### sendGroupDirect
+
+`messages.sendGroupDirect`
+
+Sends a group direct message to several users, by user ids or emails. Every participant sees it and is notified.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pumble.api.messages.sendGroupDirect({
+	userIds: ['6800b09c46b38741a2691ea1', '6800b09c46b38741a2691eb4'],
+	text: 'Retro moves to Thursday 15:00.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `string[]` | No | The list of user IDs that should receive the DM. Provide this only if you already know the IDs. |
+| `emails` | `string[]` | No | The list of e‑mail addresses for the participants. Provide this only if you do not have the IDs. |
+| `text` | `string` | Yes | The message content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Id of the new message. |
+| `channelId` | `string \| null` | No | Id of the channel it was posted to. |
+
+
+
+---
+
+### update
+
+`messages.update`
+
+Replaces the text of a message the key's user posted. Everyone in the channel sees the new text; the old text is not kept.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pumble.api.messages.update({ messageId: '68b2345c7518f59c33b81db9', channelId: '68c90291898b4634d41a852c', text: 'Release 2.4.0 is out: billing export, audit log and faster search.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The unique identifier of the message to be edited. |
+| `channelId` | `string` | Yes | The ID of the channel where the message is located. |
+| `text` | `string` | Yes | The new text for the message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pumble accepted the call; it answered with no body. |
+
+
+
+---
+
+## Reactions
+
+### add
+
+`reactions.add`
+
+Adds an emoji reaction to a message as the key's user.
+
+**Risk:** `write`
+
+```ts
+await corsair.pumble.api.reactions.add({ messageId: '68b2345c7518f59c33b81db9', reaction: ':thumbsup:' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The unique identifier of the message to which the reaction will be added. |
+| `reaction` | `string` | Yes | Emoji code between colons, like :thumbsup:. |
+| `skinTone` | `number` | No | Optional number that represents the skin tone of an emoji. Must be between 1 and 6. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | "ok" when Pumble applied the change. |
+
+
+
+---
+
+### remove
+
+`reactions.remove`
+
+Removes the key user's emoji reaction from a message. reactions.add puts it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pumble.api.reactions.remove({ messageId: '68b2345c7518f59c33b81db9', reaction: ':thumbsup:' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The unique identifier of the message from which to remove the reaction. |
+| `reaction` | `string` | Yes | The reaction code (emoji) to be removed. |
+| `skinTone` | `number` | No | Optional number that represents the skin tone of an emoji. Must be between 1 and 6. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | "ok" when Pumble applied the change. |
+
+
+
+---
+
+## Scheduled Messages
+
+### create
+
+`scheduledMessages.create`
+
+Schedules a message in a channel for a time in epoch milliseconds. Pumble posts it in the channel at sendAt, where everyone sees it, unless it is deleted first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pumble.api.scheduledMessages.create({ channelId: '68c90291898b4634d41a852c', text: 'Standup in 10 minutes.', sendAt: 1797436800000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `string` | Yes | The channel id (from channels.list). |
+| `text` | `string` | Yes | The message text. |
+| `sendAt` | `number` | Yes | When Pumble posts it. Epoch milliseconds (an ISO date is refused). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Id of the new message. |
+| `channelId` | `string \| null` | No | Id of the channel it was posted to. |
+
+
+
+---
+
+### delete
+
+`scheduledMessages.delete`
+
+Deletes a scheduled message before Pumble posts it. Pumble will not post it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pumble.api.scheduledMessages.delete({ scheduledMessageId: '69270c857584c01d36caaa83' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduledMessageId` | `string` | Yes | The unique identifier of the scheduled message to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pumble accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`scheduledMessages.get`
+
+Returns one scheduled message: its channel, text and sendAt.
+
+**Risk:** `read`
+
+```ts
+await corsair.pumble.api.scheduledMessages.get({ scheduledMessageId: '69270c857584c01d36caaa83' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduledMessageId` | `string` | Yes | The unique identifier of the scheduled message to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `channelId` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `sendAt` | `number \| null` | No | When Pumble posts it, in epoch milliseconds. |
+| `files` | `object[] \| null` | No | — |
+| `blocks` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `alsoSendToChannel` | `boolean \| null` | No | — |
+| `threadRootId` | `string \| null \| null` | No | — |
+| `rootText` | `string \| null \| null` | No | — |
+| `quotedMessage` | `object \| null` | No | — |
+| `linksToSkipUnfurl` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="blocks full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="quotedMessage full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`scheduledMessages.list`
+
+Lists the caller's pending scheduled messages, in one channel or all of them. Leave out limit to get every pending scheduled message in one answer. Pumble also takes limit with cursor (the id of a scheduled message), but those pages were unreliable when tested: hasMore came back false while messages remained.
+
+**Risk:** `read`
+
+```ts
+await corsair.pumble.api.scheduledMessages.list({ channelId: '68c90291898b4634d41a852c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `string` | No | Optional. The ID of the channel to fetch scheduled messages from. |
+| `cursor` | `string` | No | The id of a scheduled message to page from. Paging was unreliable when tested; leave out limit to get the whole list. |
+| `limit` | `number` | No | Optional number of scheduled messages to fetch (limit). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduledMessages` | `object[] \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scheduledMessages full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  author?: string | null,
+  channelId?: string | null,
+  text?: string | null,
+  sendAt?: number | null,
+  files?: {
+  }[] | null,
+  blocks?: {
+  }[] | null | null,
+  attachments?: {
+  }[] | null,
+  recurrence?: {
+  } | null | null,
+  alsoSendToChannel?: boolean | null,
+  threadRootId?: string | null | null,
+  rootText?: string | null | null,
+  quotedMessage?: {
+  } | null | null,
+  linksToSkipUnfurl?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`scheduledMessages.update`
+
+Changes a scheduled message's text, channel or time; send all three again. Changes what Pumble posts at sendAt; the old text is not kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pumble.api.scheduledMessages.update({
+	scheduledMessageId: '69270c857584c01d36caaa83',
+	channelId: '68c90291898b4634d41a852c',
+	text: 'Standup in 5 minutes.',
+	sendAt: 1797436800000,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduledMessageId` | `string` | Yes | The scheduled message id. |
+| `channelId` | `string` | Yes | The channel id; send the current one to keep it. |
+| `text` | `string` | Yes | The new text (it replaces the old text). |
+| `sendAt` | `number` | Yes | When Pumble posts it. Epoch milliseconds (an ISO date is refused). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `channelId` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `sendAt` | `number \| null` | No | When Pumble posts it, in epoch milliseconds. |
+| `files` | `object[] \| null` | No | — |
+| `blocks` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `alsoSendToChannel` | `boolean \| null` | No | — |
+| `threadRootId` | `string \| null \| null` | No | — |
+| `rootText` | `string \| null \| null` | No | — |
+| `quotedMessage` | `object \| null` | No | — |
+| `linksToSkipUnfurl` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="blocks full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="quotedMessage full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## User Groups
+
+### list
+
+`userGroups.list`
+
+Lists the user groups of the workspace (their handle, members and description), in one answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.pumble.api.userGroups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  createdBy?: string | null,
+  disabled?: boolean | null,
+  name?: string | null,
+  handle?: string | null,
+  description?: string | null,
+  workspaceUserIds?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### list
+
+`users.list`
+
+Lists every user of the workspace (bots included), in one answer with no paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.pumble.api.users.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  name?: string | null,
+  workspaceId?: string | null,
+  role?: string | null,
+  status?: string | null,
+  avatar?: {
+    fullPath?: string | null,
+    scaledPath?: string | null
+  } | null | null,
+  timeZoneId?: string | null,
+  automaticallyTimeZone?: boolean | null,
+  title?: string | null,
+  phone?: string | null,
+  customStatus?: {
+    code?: string | null,
+    status?: string | null,
+    expiration?: string | null,
+    expiresAt?: number | null,
+    showUntil?: boolean | null
+  } | null | null,
+  invitedBy?: string | null | null,
+  activeUntil?: number | null,
+  isInvitationAccepted?: boolean | null,
+  isPumbleBot?: boolean | null,
+  isAddonBot?: boolean | null,
+  broadcastWarningShownTs?: string | null | null,
+  timeFormat?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### me
+
+`users.me`
+
+Returns the user the API key acts as: id, name, email, role, time zone and custom status.
+
+**Risk:** `read`
+
+```ts
+await corsair.pumble.api.users.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `workspaceId` | `string \| null` | No | — |
+| `role` | `string \| null` | No | Workspace role, such as OWNER, ADMIN or USER. |
+| `status` | `string \| null` | No | Account status, such as ACTIVATED. |
+| `avatar` | `object \| null` | No | — |
+| `timeZoneId` | `string \| null` | No | — |
+| `automaticallyTimeZone` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `customStatus` | `object \| null` | No | — |
+| `invitedBy` | `string \| null \| null` | No | — |
+| `activeUntil` | `number \| null` | No | Epoch milliseconds; 0 when not set. |
+| `isInvitationAccepted` | `boolean \| null` | No | — |
+| `isPumbleBot` | `boolean \| null` | No | — |
+| `isAddonBot` | `boolean \| null` | No | — |
+| `broadcastWarningShownTs` | `string \| null \| null` | No | — |
+| `timeFormat` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+{
+  fullPath?: string | null,
+  scaledPath?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customStatus full type">
+
+```text
+{
+  code?: string | null,
+  status?: string | null,
+  expiration?: string | null,
+  expiresAt?: number | null,
+  showUntil?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setCustomStatus
+
+`users.setCustomStatus`
+
+Sets the custom status (emoji and text) of the user the key acts as, with when it clears. Pumble requires expiresAt whatever expiration says. There is no route to clear a status apart from setting one that expires; users.me reads it.
+
+**Risk:** `write`
+
+```ts
+await corsair.pumble.api.users.setCustomStatus({
+	code: ':palm_tree:',
+	status: 'Out until Monday',
+	expiration: 'custom',
+	expiresAt: 1797436800000,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | Emoji code between colons, like :palm_tree:. |
+| `status` | `string` | No | Status text shown next to the emoji. |
+| `expiration` | `never \| min30 \| hour1 \| hour4 \| today \| thisWeek \| custom` | No | When the status clears; custom uses expiresAt. |
+| `expiresAt` | `number` | Yes | When the status clears, in epoch milliseconds. Pumble requires it whatever expiration says. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pumble accepted the call; it answered with no body. |
+
+
+
+---

@@ -1,0 +1,183 @@
+---
+title: "Lark API: Search"
+sidebarTitle: "Search"
+description: "Lark API reference for Search: 2 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## docs
+
+`search.docs`
+
+search docs. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `search:docs:read`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.search.docs({
+	query: 'Lark文档使用指南',
+	doc_filter: {
+		creator_ids: ['ou_789012'],
+		doc_types: ['SHORTCUT'],
+		folder_tokens: ['fld_123456'],
+		only_title: false,
+		open_time: { start: 1742348544, end: 1742348544 },
+		sort_type: 'CREATE_TIME',
+	},
+	wiki_filter: {
+		creator_ids: ['ou_7890123456abcdef'],
+		doc_types: ['SHORTCUT'],
+		space_ids: ['space_1234567890fedcba'],
+		only_title: false,
+		open_time: { start: 1742348544, end: 1742348544 },
+		sort_type: 'CREATE_TIME',
+	},
+	page_token: 'token_1234567890fedcba',
+	page_size: 15,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | search keywords(The query must be accompanied by at least one filter: doc/wiki) |
+| `doc_filter` | `object` | No | Document filter parameters(At least one doc_filter or wiki_filter parameter must be passed.) |
+| `wiki_filter` | `object` | No | Wiki filter parameters(At least one doc_filter or wiki_filter parameter must be passed.) |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | paging size |
+
+<AccordionGroup>
+<Accordion title="doc_filter full type">
+
+```text
+{
+  creator_ids?: string[],
+  doc_types?: (DOC | SHEET | BITABLE | MINDNOTE | FILE | WIKI | DOCX | FOLDER | CATALOG | SLIDES | SHORTCUT)[],
+  folder_tokens?: string[],
+  only_title?: boolean,
+  open_time?: {
+    start?: number,
+    end?: number
+  },
+  sort_type?: DEFAULT_TYPE | OPEN_TIME | EDIT_TIME | EDIT_TIME_ASC | ENTITY_CREATE_TIME_ASC | ENTITY_CREATE_TIME_DESC | CREATE_TIME | CREATE_TIME_ASC
+}
+```
+</Accordion>
+
+<Accordion title="wiki_filter full type">
+
+```text
+{
+  creator_ids?: string[],
+  doc_types?: (DOC | SHEET | BITABLE | MINDNOTE | FILE | WIKI | DOCX | FOLDER | CATALOG | SLIDES | SHORTCUT)[],
+  space_ids?: string[],
+  only_title?: boolean,
+  open_time?: {
+    start?: number,
+    end?: number
+  },
+  sort_type?: DEFAULT_TYPE | OPEN_TIME | EDIT_TIME | EDIT_TIME_ASC | ENTITY_CREATE_TIME_ASC | ENTITY_CREATE_TIME_DESC | CREATE_TIME | CREATE_TIME_ASC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | Total number of matching results (secondary paging reference) |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `res_units` | `object[] \| null` | No | Search result list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+
+<AccordionGroup>
+<Accordion title="res_units full type">
+
+```text
+{
+  title_highlighted?: string | null,
+  summary_highlighted?: string | null,
+  entity_type?: string | null,
+  result_meta?: {
+    doc_types?: string | null,
+    update_time?: number | null,
+    url?: string | null,
+    owner_name?: string | null,
+    owner_id?: string | null,
+    is_cross_tenant?: boolean | null,
+    create_time?: number | null,
+    last_open_time?: number | null,
+    edit_user_id?: string | null,
+    edit_user_name?: string | null,
+    token?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages
+
+`search.messages`
+
+search message. Users can search for visible messages by keyword, and the visibility is consistent with the search in the suite. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `search:message`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.search.messages({
+	query: '测试消息',
+	from_ids: ['ou_1970b39a6730a4a8e97b530d8cb14ccb'],
+	chat_ids: ['oc_c063434856a818a615fd36697a9ffe09'],
+	message_type: 'image',
+	at_chatter_ids: ['ou_1970b39a6730a4a8e97b530d8cb14ccb'],
+	from_type: 'user',
+	chat_type: 'group_chat',
+	start_time: '1609296809',
+	end_time: '1609296809',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `page_size` | `number` | No | Page size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `query` | `string` | Yes | Search Keyword |
+| `from_ids` | `string[]` | No | Messages From User IDs |
+| `chat_ids` | `string[]` | No | Messages In Chat IDs |
+| `message_type` | `file \| image \| media` | No | Message type(file/image/media) Values: `file`: file; `image`: image; `media`: media |
+| `at_chatter_ids` | `string[]` | No | At User IDs |
+| `from_type` | `bot \| user` | No | Messages From Type(bot/user) Values: `bot`: bot; `user`: user |
+| `chat_type` | `group_chat \| p2p_chat` | No | Message In Chat type(group_chat/p2p_chat) Values: `group_chat`: group_chat; `p2p_chat`: p2p_chat |
+| `start_time` | `string` | No | Message Start Time |
+| `end_time` | `string` | No | Message End Time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `string[] \| null` | No | Message IDs |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+
+
+---
+

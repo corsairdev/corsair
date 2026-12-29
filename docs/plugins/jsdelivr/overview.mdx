@@ -1,0 +1,44 @@
+---
+title: "jsDelivr plugin"
+sidebarTitle: "Overview"
+description: "Resolve npm and GitHub versions, inspect CDN files and entry points, and compare package, network, browser and platform traffic."
+---
+
+Use **jsDelivr** through Corsair: one client, typed API calls.
+
+Use `jsdelivr()` without credentials. This plugin reads the [public data API](https://www.jsdelivr.com/docs/data.jsdelivr.com). It only fetches metadata. Treat CDN paths and links as untrusted. No file is loaded into a browser, installed or executed.
+
+Use `npm.resolve` or `github.resolve` before requesting a file listing. A null version means there was no match. Pass an exact version for metadata and choose `flat` for full file paths or `tree` for nested directories. Scoped npm names include both the scope and the package. jsDelivr limits file listings for large repositories and packages. The plugin caps decoded metadata at 16 MiB.
+
+Choose an available period from `stats.periods`. Statistics can lag by 48 hours. Package and network requests accept floating periods such as `week`. Browser and platform reports need calendar periods such as `s-month` or `2025-Q3`. Use one country or continent filter at a time. For paginated reports, increase `page` while a full page of results is returned. Both `page` and `limit` range from 1 to 100.
+
+The data API has no webhook subscriptions. Contact jsDelivr before sustained use above 100 requests per minute. The API's SVG badges are outside the JSON metadata interface.
+
+**What you get:**
+
+- 35 typed API operations
+
+## Setup
+
+```bash
+pnpm add corsair @corsair-dev/jsdelivr
+```
+
+```ts
+import { createCorsair } from 'corsair/core';
+import { jsdelivr } from '@corsair-dev/jsdelivr';
+
+const corsair = createCorsair({ plugins: [jsdelivr()] });
+const result = await corsair.jsdelivr.api.npm.get({"package": "jquery"});
+```
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/jsdelivr/api">
+    Every `jsdelivr.api.*` operation with input and output types.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

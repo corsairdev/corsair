@@ -12,8 +12,18 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
-import { Boards, Cards, Checklists, Labels, Lists, Members } from './endpoints';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
+import { trelloKey } from './client';
+import {
+	Boards,
+	Cards,
+	Checklists,
+	Labels,
+	Lists,
+	Members,
+	Webhooks,
+} from './endpoints';
 import type {
 	TrelloEndpointInputs,
 	TrelloEndpointOutputs,
@@ -49,8 +59,10 @@ import {
 	TrelloMemberAddedToCardPayloadSchema,
 } from './webhooks/types';
 
+export { TrelloWebhookRegistrationError } from './endpoints/webhooks';
+
 export type TrelloPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	trelloApiKey?: string;
 	webhookSecret?: string;
@@ -63,10 +75,15 @@ export type TrelloPluginOptions = {
 
 export type TrelloContext = CorsairPluginContext<
 	typeof TrelloSchema,
-	TrelloPluginOptions
+	TrelloPluginOptions,
+	undefined,
+	typeof trelloAuthConfig
 >;
 
-export type TrelloKeyBuilderContext = KeyBuilderContext<TrelloPluginOptions>;
+export type TrelloKeyBuilderContext = KeyBuilderContext<
+	TrelloPluginOptions,
+	typeof trelloAuthConfig
+>;
 
 export type TrelloBoundEndpoints = BindEndpoints<typeof trelloEndpointsNested>;
 
@@ -89,6 +106,7 @@ export type TrelloEndpoints = {
 	listsArchive: TrelloEndpoint<'listsArchive'>;
 	cardsGet: TrelloEndpoint<'cardsGet'>;
 	cardsList: TrelloEndpoint<'cardsList'>;
+	cardsListOnBoard: TrelloEndpoint<'cardsListOnBoard'>;
 	cardsCreate: TrelloEndpoint<'cardsCreate'>;
 	cardsUpdate: TrelloEndpoint<'cardsUpdate'>;
 	cardsDelete: TrelloEndpoint<'cardsDelete'>;
@@ -102,6 +120,7 @@ export type TrelloEndpoints = {
 	checklistsGet: TrelloEndpoint<'checklistsGet'>;
 	checklistsCreate: TrelloEndpoint<'checklistsCreate'>;
 	checklistsDelete: TrelloEndpoint<'checklistsDelete'>;
+	webhooksCreate: TrelloEndpoint<'webhooksCreate'>;
 };
 
 type TrelloWebhook<
@@ -124,6 +143,7 @@ export type TrelloWebhooks = {
 export type TrelloBoundWebhooks = BindWebhooks<TrelloWebhooks>;
 
 const trelloEndpointsNested = {
+	webhooks: { create: Webhooks.create },
 	boards: {
 		get: Boards.get,
 		list: Boards.list,
@@ -141,6 +161,7 @@ const trelloEndpointsNested = {
 	cards: {
 		get: Cards.get,
 		list: Cards.list,
+		listOnBoard: Cards.listOnBoard,
 		create: Cards.create,
 		update: Cards.update,
 		delete: Cards.del,
@@ -229,6 +250,10 @@ export const trelloEndpointSchemas = {
 		input: TrelloEndpointInputSchemas.cardsList,
 		output: TrelloEndpointOutputSchemas.cardsList,
 	},
+	'cards.listOnBoard': {
+		input: TrelloEndpointInputSchemas.cardsListOnBoard,
+		output: TrelloEndpointOutputSchemas.cardsListOnBoard,
+	},
 	'cards.create': {
 		input: TrelloEndpointInputSchemas.cardsCreate,
 		output: TrelloEndpointOutputSchemas.cardsCreate,
@@ -268,6 +293,10 @@ export const trelloEndpointSchemas = {
 	'labels.delete': {
 		input: TrelloEndpointInputSchemas.labelsDelete,
 		output: TrelloEndpointOutputSchemas.labelsDelete,
+	},
+	'webhooks.create': {
+		input: TrelloEndpointInputSchemas.webhooksCreate,
+		output: TrelloEndpointOutputSchemas.webhooksCreate,
 	},
 	'checklists.get': {
 		input: TrelloEndpointInputSchemas.checklistsGet,
@@ -326,7 +355,11 @@ const trelloEndpointMeta = {
 		description: 'Delete a board',
 	},
 	'lists.get': { riskLevel: 'read', description: 'Get a list by ID' },
-	'lists.list': { riskLevel: 'read', description: 'List all lists on a board' },
+	'lists.list': {
+		riskLevel: 'read',
+		description:
+			"List a board's lists (its columns) by board id. Use it to find a list id before creating or moving a card. For the cards themselves, use cards.listOnBoard or cards.list.",
+	},
 	'lists.create': {
 		riskLevel: 'write',
 		description: 'Create a new list on a board',
@@ -337,7 +370,16 @@ const trelloEndpointMeta = {
 		description: 'Archive (close) a list',
 	},
 	'cards.get': { riskLevel: 'read', description: 'Get a card by ID' },
-	'cards.list': { riskLevel: 'read', description: 'List cards in a list' },
+	'cards.list': {
+		riskLevel: 'read',
+		description:
+			'List the cards in one list by list id. For every card on a board, use cards.listOnBoard.',
+	},
+	'cards.listOnBoard': {
+		riskLevel: 'read',
+		description:
+			"List the cards on a whole board by board id, across all its lists (each card's idList says which list). Defaults to visible cards; up to 1000 per call, page with before/since.",
+	},
 	'cards.create': { riskLevel: 'write', description: 'Create a new card' },
 	'cards.update': { riskLevel: 'write', description: 'Update a card' },
 	'cards.delete': {
@@ -363,6 +405,10 @@ const trelloEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Delete a label',
 	},
+	'webhooks.create': {
+		riskLevel: 'destructive',
+		description: 'Send future Trello events for a model to a callback URL',
+	},
 	'checklists.get': { riskLevel: 'read', description: 'Get a checklist by ID' },
 	'checklists.create': {
 		riskLevel: 'write',
@@ -374,12 +420,13 @@ const trelloEndpointMeta = {
 	},
 } satisfies RequiredPluginEndpointMeta<typeof trelloEndpointsNested>;
 
+const tokenUrl = 'https://auth.atlassian.com/oauth/token';
 const defaultAuthType = 'api_key' as const;
 
 export const trelloAuthConfig = {
-	api_key: {
-		account: ['idModel'] as const,
-	},
+	api_key: { account: ['trello_token', 'idModel'] },
+	oauth_2: { account: ['idModel'] },
+	managed: { account: ['idModel'] },
 } as const satisfies PluginAuthConfig;
 
 export type BaseTrelloPlugin<T extends TrelloPluginOptions> = CorsairPlugin<
@@ -388,7 +435,8 @@ export type BaseTrelloPlugin<T extends TrelloPluginOptions> = CorsairPlugin<
 	typeof trelloEndpointsNested,
 	typeof trelloWebhooksNested,
 	T,
-	typeof defaultAuthType
+	typeof defaultAuthType,
+	typeof trelloAuthConfig
 >;
 
 export type InternalTrelloPlugin = BaseTrelloPlugin<TrelloPluginOptions>;
@@ -407,6 +455,21 @@ export function trello<const T extends TrelloPluginOptions>(
 	};
 	return {
 		id: 'trello',
+		oauthConfig: {
+			providerName: 'Trello',
+			authUrl: 'https://auth.atlassian.com/authorize',
+			tokenUrl,
+			scopes: [
+				'read:board:trello',
+				'write:board:trello',
+				'read:organization:trello',
+				'read:member:trello',
+				'offline_access',
+			],
+			pkce: true,
+			requiresRegisteredRedirect: true,
+			authParams: { prompt: 'consent' },
+		},
 		authConfig: trelloAuthConfig,
 		schema: TrelloSchema,
 		options: options,
@@ -427,35 +490,54 @@ export function trello<const T extends TrelloPluginOptions>(
 			...options.errorHandlers,
 		},
 		keyBuilder: async (ctx: TrelloKeyBuilderContext, source) => {
-			const authType = ctx.authType;
-
-			if (source === 'webhook' && options.webhookSecret) {
-				return options.webhookSecret;
-			}
-
 			if (source === 'webhook') {
-				const res = await ctx.keys.get_webhook_signature();
-				if (!res) {
-					throw new Error(
-						'[auth-missing:trello:webhook_signature]: Trello webhook signature is missing',
+				if (ctx.authType === 'oauth_2') {
+					const { client_secret } =
+						await ctx.keys.get_integration_credentials();
+					if (client_secret) return client_secret;
+				}
+				const secret =
+					options.webhookSecret ?? (await ctx.keys?.get_webhook_signature());
+				if (!secret)
+					throw new AuthMissingError(
+						'trello',
+						options.authType,
+						'Trello webhook signing secret is missing',
 					);
-				}
-				return res;
+				return secret;
 			}
 
-			if (source === 'endpoint' && options.key) {
-				return options.key;
+			// Core omits authType without a key manager. Legacy direct credentials
+			// apply across tenants, but never to a selected account or OAuth grant.
+			if (
+				options.authType === 'api_key' &&
+				(ctx.authType === undefined || ctx.authType === 'api_key') &&
+				!ctx.hasExplicitAccount &&
+				options.key &&
+				options.trelloApiKey
+			) {
+				return trelloKey(options.trelloApiKey, options.key);
+			}
+			if (!ctx.keys) throw new AuthMissingError('trello', options.authType);
+			if (ctx.authType === 'managed')
+				return resolveManagedAccessToken(ctx, 'trello');
+			if (ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'trello',
+					tokenUrl,
+					bodyFormat: 'json',
+				});
 			}
 
-			if (source === 'endpoint' && ctx.authType === 'api_key') {
-				const res = await ctx.keys.get_api_key();
-				if (!res) {
-					throw new AuthMissingError('trello', 'api_key');
-				}
-				return res;
-			}
-
-			throw new AuthMissingError('trello', 'api_key');
+			const [key, token] = await Promise.all([
+				ctx.keys.get_api_key(),
+				ctx.keys.get_trello_token(),
+			]);
+			// Older self-hosted accounts kept the member token in api_key
+			// and supplied the application key in plugin options.
+			if (!token && options.trelloApiKey)
+				return trelloKey(options.trelloApiKey, key);
+			return trelloKey(key, token);
 		},
 	} satisfies InternalTrelloPlugin;
 }
@@ -505,6 +587,8 @@ export type {
 	CardsGetInput,
 	CardsGetResponse,
 	CardsListInput,
+	CardsListOnBoardInput,
+	CardsListOnBoardResponse,
 	CardsListResponse,
 	CardsMoveInput,
 	CardsMoveResponse,

@@ -1,0 +1,2467 @@
+---
+title: "Demodesk API reference"
+sidebarTitle: "API"
+description: "API reference for the Demodesk plugin in Corsair: every `demodesk.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Clips
+
+### create
+
+`clips.create`
+
+Saves a passage of a recording as a clip, created by the owner of the API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.demodesk.api.clips.create({
+	token: 'd0584dc4e31be4a0',
+	body: { startSeconds: 12, endSeconds: 35, title: 'Opening questions' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startSeconds: number,
+  endSeconds: number,
+  title?: string,
+  note?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    recordingToken?: string | null,
+    title?: string | null | null,
+    displayTitle?: string | null,
+    note?: string | null | null,
+    startSeconds?: number | null,
+    endSeconds?: number | null,
+    lines?: {
+      participantId?: any | null,
+      speakerName?: any | null,
+      startSeconds?: number | null,
+      text?: string | null
+    }[] | null,
+    url?: string | null,
+    externalAccess?: boolean | null,
+    shareUrl?: string | null | null,
+    renderStatus?: string | null,
+    downloadUrl?: string | null | null,
+    userId?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`clips.delete`
+
+Permanently deletes a clip and its video. The recording is not changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.demodesk.api.clips.delete({ clipId: '789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clipId` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### download
+
+`clips.download`
+
+Download media as a file. The file must be ready and fit within the 25 MiB download limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.clips.download({ clipId: '101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clipId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### get
+
+`clips.get`
+
+Returns one clip of a recording the owner of the API key can view.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.clips.get({ clipId: '789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clipId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  recordingToken?: string | null,
+  title?: string | null | null,
+  displayTitle?: string | null,
+  note?: string | null | null,
+  startSeconds?: number | null,
+  endSeconds?: number | null,
+  lines?: {
+    participantId?: any | null,
+    speakerName?: any | null,
+    startSeconds?: number | null,
+    text?: string | null
+  }[] | null,
+  url?: string | null,
+  externalAccess?: boolean | null,
+  shareUrl?: string | null | null,
+  renderStatus?: string | null,
+  downloadUrl?: string | null | null,
+  userId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getShareLink
+
+`clips.getShareLink`
+
+Get the public link for a clip with external access after its render is ready.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.demodesk.api.clips.getShareLink({ clipId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clipId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `renderStatus` | `string \| null` | No | — |
+| `shareUrl` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`clips.list`
+
+Returns the clips of a recording, sorted by start time. A recording has at most 100 clips, so the list
+is never paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.clips.list({ token: 'd0584dc4e31be4a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  recordingToken?: string | null,
+  title?: string | null | null,
+  displayTitle?: string | null,
+  note?: string | null | null,
+  startSeconds?: number | null,
+  endSeconds?: number | null,
+  lines?: {
+    participantId?: any | null,
+    speakerName?: any | null,
+    startSeconds?: any | null,
+    text?: any | null
+  }[] | null,
+  url?: string | null,
+  externalAccess?: boolean | null,
+  shareUrl?: string | null | null,
+  renderStatus?: string | null,
+  downloadUrl?: string | null | null,
+  userId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### render
+
+`clips.render`
+
+Request a video render. Poll clips.get for renderStatus. Call clips.download only when it is ready. A failed render has no file to download.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.demodesk.api.clips.render({ clipId: '789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clipId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    recordingToken?: string | null,
+    title?: string | null | null,
+    displayTitle?: string | null,
+    note?: string | null | null,
+    startSeconds?: number | null,
+    endSeconds?: number | null,
+    lines?: {
+      participantId?: any | null,
+      speakerName?: any | null,
+      startSeconds?: number | null,
+      text?: string | null
+    }[] | null,
+    url?: string | null,
+    externalAccess?: boolean | null,
+    shareUrl?: string | null | null,
+    renderStatus?: string | null,
+    downloadUrl?: string | null | null,
+    userId?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### share
+
+`clips.share`
+
+Shares the clip outside the company: `externalAccess` becomes `true`, and the clip's video is rendered
+like with `POST /recording_clips/{clipId}/render`. `shareUrl` is `null` until `renderStatus` is
+`ready`. Poll clips.get for the status and use clips.getShareLink once ready. The recording itself stays private.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.demodesk.api.clips.share({ clipId: '789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clipId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    recordingToken?: string | null,
+    title?: string | null | null,
+    displayTitle?: string | null,
+    note?: string | null | null,
+    startSeconds?: number | null,
+    endSeconds?: number | null,
+    lines?: {
+      participantId?: any | null,
+      speakerName?: any | null,
+      startSeconds?: number | null,
+      text?: string | null
+    }[] | null,
+    url?: string | null,
+    externalAccess?: boolean | null,
+    shareUrl?: string | null | null,
+    renderStatus?: string | null,
+    downloadUrl?: string | null | null,
+    userId?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### stopSharing
+
+`clips.stopSharing`
+
+Stops sharing the clip outside the company: `externalAccess` becomes `false` and `shareUrl` `null`, and
+the clip's public link stops working. The clip's video is kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.demodesk.api.clips.stopSharing({ clipId: '789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clipId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    recordingToken?: string | null,
+    title?: string | null | null,
+    displayTitle?: string | null,
+    note?: string | null | null,
+    startSeconds?: number | null,
+    endSeconds?: number | null,
+    lines?: {
+      participantId?: any | null,
+      speakerName?: any | null,
+      startSeconds?: number | null,
+      text?: string | null
+    }[] | null,
+    url?: string | null,
+    externalAccess?: boolean | null,
+    shareUrl?: string | null | null,
+    renderStatus?: string | null,
+    downloadUrl?: string | null | null,
+    userId?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`clips.update`
+
+Changes a clip. Only the fields in the body are changed, and an empty body changes nothing.
+A changed range snaps to whole transcript sentences and takes new lines from the transcript. It also
+removes the clip's video. Call clips.render, poll clips.get until renderStatus is ready, and then call clips.download.
+
+**Risk:** `write`
+
+```ts
+await corsair.demodesk.api.clips.update({
+	clipId: '789',
+	body: { title: 'Opening questions' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clipId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startSeconds?: number,
+  endSeconds?: number,
+  title?: string | null,
+  note?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    recordingToken?: string | null,
+    title?: string | null | null,
+    displayTitle?: string | null,
+    note?: string | null | null,
+    startSeconds?: number | null,
+    endSeconds?: number | null,
+    lines?: {
+      participantId?: any | null,
+      speakerName?: any | null,
+      startSeconds?: number | null,
+      text?: string | null
+    }[] | null,
+    url?: string | null,
+    externalAccess?: boolean | null,
+    shareUrl?: string | null | null,
+    renderStatus?: string | null,
+    downloadUrl?: string | null | null,
+    userId?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Company Settings
+
+### get
+
+`companySettings.get`
+
+Returns the settings of the company of the API key owner, as in *Settings &gt; Company* in the web app.
+Every member of the company can read them. Only company admins can change them.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.companySettings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customVocabulary?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`companySettings.update`
+
+Changes the settings of the company of the API key owner. Only company admins can change them; other
+users get `403`. Only the fields in the body are changed, and an empty body changes nothing. `null` is
+never a valid value: omit a field instead of sending `null`. All changes of one request are saved
+together or not at all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.demodesk.api.companySettings.update({
+	body: {
+		customVocabulary: ['Demodesk'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customVocabulary?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    customVocabulary?: string[] | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Feedback
+
+### create
+
+`feedback.create`
+
+Records feedback about Demodesk from the owner of the API key. Any user can send feedback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.demodesk.api.feedback.create({
+	body: { kind: 'problem', body: 'The recording is missing from the list.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  kind: problem | request | friction,
+  body: string,
+  pageUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    kind?: string | null,
+    source?: string | null,
+    body?: string | null,
+    pageUrl?: string | null | null,
+    sentToSupportAt?: string | null | null,
+    createdAt?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Groups
+
+### addMember
+
+`groups.addMember`
+
+Adds a user to a restricted group of the company. The request has no body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.demodesk.api.groups.addMember({ groupId: '456', userId: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    groupId?: string | null,
+    userId?: string | null,
+    createdAt?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`groups.create`
+
+Creates a group of the company. Requires a company admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.demodesk.api.groups.create({
+	body: { name: 'Sales DACH', visibility: 'restricted' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  visibility?: restricted | shared,
+  recordingAccess?: own_group | selected_groups | all_groups,
+  recordingAccessGroupIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    visibility?: string | null,
+    default?: boolean | null,
+    recordingAccess?: string | null | null,
+    recordingAccessGroupIds?: string[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`groups.delete`
+
+Permanently deletes a group of the company, the same as deleting it in Settings &gt; Groups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.demodesk.api.groups.delete({ groupId: '456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`groups.get`
+
+Returns one company group the owner of the API key can read, with its settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.groups.get({ groupId: '456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  visibility?: string | null,
+  default?: boolean | null,
+  recordingAccess?: string | null | null,
+  recordingAccessGroupIds?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`groups.list`
+
+Returns the company groups readable by the owner of the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.groups.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  visibility?: string | null,
+  default?: boolean | null,
+  recordingAccess?: string | null | null,
+  recordingAccessGroupIds?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  hasNext?: boolean | null,
+  limit?: number | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeMember
+
+`groups.removeMember`
+
+Removes a user from a restricted group of the company.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.demodesk.api.groups.removeMember({ groupId: '456', userId: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`groups.update`
+
+Changes the settings of a group. Only the fields in the body are changed, and an empty body changes
+nothing. `null` is never a valid value: omit a field instead of sending `null`. The rules are checked
+against the group as it will look after the change, so a shared group can become restricted with its
+recording access in a single request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.demodesk.api.groups.update({
+	groupId: '456',
+	body: { name: 'Sales DACH' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  visibility?: restricted | shared,
+  recordingAccess?: own_group | selected_groups | all_groups,
+  recordingAccessGroupIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    visibility?: string | null,
+    default?: boolean | null,
+    recordingAccess?: string | null | null,
+    recordingAccessGroupIds?: string[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateRecordingSettings
+
+`groups.updateRecordingSettings`
+
+Changes whether the notetaker records the internal and external calendar meetings of every active member
+of a group, the same as changing each member's `recordInternalMeetings` and `recordExternalMeetings` with
+`PATCH /users/{userId}/settings`. Groups have no recording setting of their own, so users who
+join the group later keep their own settings. Meetings hosted in Demodesk are recorded according to the
+setting of their meeting type, not this one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.demodesk.api.groups.updateRecordingSettings({
+	groupId: '456',
+	body: { recordExternalMeetings: true, dryRun: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  recordInternalMeetings?: boolean,
+  recordExternalMeetings?: boolean,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    dryRun?: boolean | null,
+    users?: {
+      user?: {
+        id?: any | null,
+        firstName?: any | null,
+        lastName?: any | null,
+        email?: any | null,
+        role?: any | null,
+        locale?: any | null,
+        timeZone?: any | null
+      } | null,
+      before?: {
+        recordInternalMeetings?: any | null,
+        recordExternalMeetings?: any | null
+      } | null,
+      after?: {
+        recordInternalMeetings?: any | null,
+        recordExternalMeetings?: any | null
+      } | null,
+      changed?: boolean | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Meetings
+
+### list
+
+`meetings.list`
+
+Returns meetings **visible to the owner of the API key**, whether or not they were recorded, ordered by start date (oldest first).
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.meetings.list({
+	filter: { start_date_gteq: '2026-10-01T00:00:00Z', start_date_lt: '2026-11-01T00:00:00Z' },
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  start_date_gt?: string,
+  start_date_gteq?: string,
+  start_date_lt?: string,
+  start_date_lteq?: string,
+  host_eq?: string,
+  host_in?: string | string[],
+  hide_deleted_hosts?: boolean,
+  status_eq?: scheduled | in_progress | ended | canceled,
+  status_in?: scheduled | in_progress | ended | canceled | (scheduled | in_progress | ended | canceled)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  demoId?: string | null,
+  name?: any | null,
+  status?: string | null,
+  host?: {
+    userId?: any | null,
+    displayName?: any | null,
+    email?: any | null
+  } | null | null,
+  startDate?: string | null,
+  endDate?: any | null,
+  access?: string | null,
+  recordingTokens?: string[] | null,
+  recordingIds?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  hasNext?: boolean | null,
+  limit?: number | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Recordings
+
+### delete
+
+`recordings.delete`
+
+Permanently deletes a recording and everything derived from it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.demodesk.api.recordings.delete({ token: 'd0584dc4e31be4a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### download
+
+`recordings.download`
+
+Download media as a file. The file must be ready and fit within the 25 MiB download limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.recordings.download({ token: 'd0584dc4e31be4a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### get
+
+`recordings.get`
+
+Returns a single recording with detailed metadata and derived stats. Use recordings.download for the temporary media.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.recordings.get({ token: 'd0584dc4e31be4a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  recordingToken?: string | null,
+  recordingId?: string | null,
+  demoId?: string | null,
+  userId?: number | null,
+  name?: any | null,
+  recordingWebUrl?: string | null,
+  temporaryDirectUrl?: any | null,
+  status?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  demoStartDate?: any | null,
+  durationMs?: any | null,
+  postprocessingStatus?: any | null,
+  access?: string | null,
+  crmLinks?: {
+    provider?: any | null,
+    objectType?: any | null,
+    externalId?: any | null
+  }[] | null,
+  groupIds?: string[] | null,
+  host?: {
+    userId?: any | null,
+    displayName?: any | null,
+    email?: any | null
+  } | null | null,
+  audioOnly?: boolean | null,
+  attendeeClassification?: any | null,
+  meetingLocation?: {
+    kind?: any | null,
+    value?: any | null
+  } | null,
+  participants?: {
+    participantId?: any | null,
+    displayName?: any | null,
+    email?: any | null,
+    permission?: any | null,
+    attended?: any | null,
+    crmLinks?: any | null
+  }[] | null,
+  groups?: {
+    groupId?: any | null,
+    groupName?: any | null
+  }[] | null,
+  statistics?: {
+    engagementScore?: any | null,
+    feedbackScore?: any | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`recordings.list`
+
+Returns recordings **visible to the owner of the API key**.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.recordings.list({
+	filter: { status_eq: 'ready', postprocessing_status_eq: 'done', created_at_gteq: '2026-03-04T00:00:00Z' },
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  created_at_eq?: string,
+  created_at_not_eq?: string,
+  created_at_lt?: string,
+  created_at_lteq?: string,
+  created_at_gt?: string,
+  created_at_gteq?: string,
+  created_at_in?: string | string[],
+  created_at_not_in?: string | string[],
+  created_at_cont?: string,
+  updated_at_eq?: string,
+  updated_at_not_eq?: string,
+  updated_at_lt?: string,
+  updated_at_lteq?: string,
+  updated_at_gt?: string,
+  updated_at_gteq?: string,
+  updated_at_in?: string | string[],
+  updated_at_not_in?: string | string[],
+  updated_at_cont?: string,
+  demo_start_date_eq?: string,
+  demo_start_date_not_eq?: string,
+  demo_start_date_lt?: string,
+  demo_start_date_lteq?: string,
+  demo_start_date_gt?: string,
+  demo_start_date_gteq?: string,
+  demo_start_date_in?: string | string[],
+  demo_start_date_not_in?: string | string[],
+  demo_start_date_cont?: string,
+  duration_eq?: string,
+  duration_not_eq?: string,
+  duration_lt?: string,
+  duration_lteq?: string,
+  duration_gt?: string,
+  duration_gteq?: string,
+  duration_in?: string | string[],
+  duration_not_in?: string | string[],
+  duration_cont?: string,
+  demo_id_eq?: string,
+  demo_id_not_eq?: string,
+  demo_id_lt?: string,
+  demo_id_lteq?: string,
+  demo_id_gt?: string,
+  demo_id_gteq?: string,
+  demo_id_in?: string | string[],
+  demo_id_not_in?: string | string[],
+  demo_id_cont?: string,
+  host_eq?: string,
+  host_in?: string | string[],
+  hide_deleted_hosts?: boolean,
+  attendee_eq?: string,
+  attendee_in?: string | string[],
+  attendee_domain_eq?: string,
+  attendee_domain_in?: string | string[],
+  status_eq?: pending | ready | failure | cancelled | expired,
+  status_not_eq?: pending | ready | failure | cancelled | expired,
+  status_in?: pending | ready | failure | cancelled | expired | (pending | ready | failure | cancelled | expired)[],
+  status_not_in?: pending | ready | failure | cancelled | expired | (pending | ready | failure | cancelled | expired)[],
+  postprocessing_status_eq?: pending | done | too_short | failed,
+  postprocessing_status_not_eq?: pending | done | too_short | failed,
+  postprocessing_status_in?: pending | done | too_short | failed | (pending | done | too_short | failed)[],
+  postprocessing_status_not_in?: pending | done | too_short | failed | (pending | done | too_short | failed)[],
+  group_id_eq?: string,
+  group_id_in?: string | string[],
+  access_eq?: company_wide | selected_groups | host_only,
+  access_not_eq?: company_wide | selected_groups | host_only,
+  access_in?: company_wide | selected_groups | host_only | (company_wide | selected_groups | host_only)[],
+  access_not_in?: company_wide | selected_groups | host_only | (company_wide | selected_groups | host_only)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  recordingToken?: string | null,
+  recordingId?: string | null,
+  demoId?: string | null,
+  userId?: number | null,
+  name?: any | null,
+  recordingWebUrl?: string | null,
+  temporaryDirectUrl?: any | null,
+  status?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  demoStartDate?: any | null,
+  durationMs?: any | null,
+  postprocessingStatus?: any | null,
+  access?: string | null,
+  crmLinks?: {
+    provider?: any | null,
+    objectType?: any | null,
+    externalId?: any | null
+  }[] | null,
+  groupIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  hasNext?: boolean | null,
+  limit?: number | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Scorecards
+
+### list
+
+`scorecards.list`
+
+Returns non-deleted scorecards associated with the recording.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.scorecards.list({ token: 'd0584dc4e31be4a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  scorecardId?: string | null,
+  templateId?: any | null,
+  templateName?: string | null,
+  score?: any | null,
+  comment?: any | null,
+  languageCode?: any | null,
+  giverUserId?: any | null,
+  receiverUserId?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  questions?: {
+    questionId?: any | null,
+    position?: any | null,
+    name?: any | null,
+    text?: any | null,
+    criteria?: any | null,
+    weight?: any | null,
+    score?: any | null,
+    comment?: any | null,
+    rawTimestamps?: any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Seats
+
+### getForUser
+
+`seats.getForUser`
+
+Returns the same as `GET /me/feature-access`, for a user of the company of the API key owner.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.seats.getForUser({ userId: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `feature` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userId?: string | null,
+  role?: string | null,
+  seats?: string[] | null,
+  features?: {
+    name?: string | null,
+    enabled?: boolean | null,
+    reason?: string | null,
+    decidingSeat?: string | null,
+    seatsIncludingIt?: any[] | null
+  }[] | null,
+  matchCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getMine
+
+`seats.getMine`
+
+Returns the seats and role of the user represented by the API key or OAuth token and, when `feature` is
+given, whether each product area whose name contains it is on for the user, and why. Only customer-facing
+product areas are matched, never internal switches. The decision is the
+same the web app makes: a setting for the user wins over a setting for the company, which wins over the
+user's seats (any seat that turns it on is enough), which win over Demodesk's default.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.seats.getMine({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userId?: string | null,
+  role?: string | null,
+  seats?: string[] | null,
+  features?: {
+    name?: string | null,
+    enabled?: boolean | null,
+    reason?: string | null,
+    decidingSeat?: string | null,
+    seatsIncludingIt?: any[] | null
+  }[] | null,
+  matchCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Summaries
+
+### list
+
+`summaries.list`
+
+Returns generated summaries associated with the recording.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.summaries.list({ token: 'd0584dc4e31be4a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  summaryId?: string | null,
+  promptId?: any | null,
+  promptName?: any | null,
+  languageCode?: string | null,
+  content?: string | null,
+  htmlContent?: any | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Transcripts
+
+### get
+
+`transcripts.get`
+
+Returns the full transcript grouped into paragraphs and sentences.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.transcripts.get({ token: 'd0584dc4e31be4a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+| `lang` | `string` | No | — |
+| `format` | `json \| plaintext` | No | — |
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    language?: string | null,
+    paragraphs?: {
+      startInSeconds?: number | null,
+      endInSeconds?: number | null,
+      speaker?: any | null,
+      sentences?: any[] | null
+    }[] | null
+  } | null
+} | string | {
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    requestId?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getMany
+
+`transcripts.getMany`
+
+Returns transcripts for `n` recordings (`n` &lt;= 100).
+Results are returned with a per-recording status.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.transcripts.getMany({
+	body: {
+		recordingTokens: ['d0584dc4e31be4a0'],
+		format: 'json',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  recordingTokens: string[],
+  lang?: string,
+  format?: json | plaintext
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    recordingToken?: string | null,
+    status?: string | null,
+    transcript?: {
+      language?: any | null,
+      paragraphs?: any | null
+    } | {
+      language?: any | null,
+      text?: any | null
+    } | null | null
+  }[] | null,
+  meta?: {
+    requestedCount?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### list
+
+`users.list`
+
+Returns active users visible to the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.users.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  role?: string | null,
+  locale?: string | null,
+  timeZone?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  hasNext?: boolean | null,
+  limit?: number | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### lookup
+
+`users.lookup`
+
+Returns the status of the user of the API key owner's company with the given email, including users who
+were deactivated (deleted from the company) or have not finished onboarding. Emails of other companies
+return `not_found`, the same as unknown ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.users.lookup({ email: 'max@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  user?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    role?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### me
+
+`users.me`
+
+Returns the user represented by the provided API key or OAuth token.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.users.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  role?: string | null,
+  locale?: string | null,
+  timeZone?: string | null,
+  groups?: {
+    groupId?: string | null,
+    groupName?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## User Settings
+
+### get
+
+`userSettings.get`
+
+Returns the personal settings of a user of the company of the API key owner, the same as
+`GET /me/settings` returns for the API key owner. This includes the user's keyword list and which of
+their meetings the notetaker records.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.userSettings.get({ userId: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customVocabulary?: string[] | null,
+  recordInternalMeetings?: boolean | null,
+  recordExternalMeetings?: boolean | null,
+  recordPrivateMeetings?: boolean | null,
+  recordMeetingsWithoutAttendees?: boolean | null,
+  onlyImportMeetingsWhereUserIsHost?: boolean | null,
+  skipCancelledMeetings?: boolean | null,
+  excludedMeetingKeywords?: string[] | null,
+  audioOnly?: boolean | null,
+  sendSummaryEmails?: boolean | null,
+  sendSummaryEmailsForDialers?: boolean | null,
+  sendScorecardEmails?: boolean | null,
+  sendScorecardEmailsForDialers?: boolean | null,
+  sendTeamRecordingsDailyDigest?: boolean | null,
+  sendReportResultEmails?: boolean | null,
+  sendAutoCrmSyncReadyForAcceptanceNotification?: boolean | null,
+  sendHandoverNotificationEmails?: boolean | null,
+  sendAutoSignupApprovalNotifications?: boolean | null,
+  allowAiEmails?: boolean | null,
+  locale?: string | null,
+  timeZone?: string | null,
+  availableForScheduling?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getMine
+
+`userSettings.getMine`
+
+Returns the personal settings of the user represented by the API key or OAuth token, the same as
+*Settings &gt; Personal* in the web app.
+
+**Risk:** `read`
+
+```ts
+await corsair.demodesk.api.userSettings.getMine({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customVocabulary?: string[] | null,
+  recordInternalMeetings?: boolean | null,
+  recordExternalMeetings?: boolean | null,
+  recordPrivateMeetings?: boolean | null,
+  recordMeetingsWithoutAttendees?: boolean | null,
+  onlyImportMeetingsWhereUserIsHost?: boolean | null,
+  skipCancelledMeetings?: boolean | null,
+  excludedMeetingKeywords?: string[] | null,
+  audioOnly?: boolean | null,
+  sendSummaryEmails?: boolean | null,
+  sendSummaryEmailsForDialers?: boolean | null,
+  sendScorecardEmails?: boolean | null,
+  sendScorecardEmailsForDialers?: boolean | null,
+  sendTeamRecordingsDailyDigest?: boolean | null,
+  sendReportResultEmails?: boolean | null,
+  sendAutoCrmSyncReadyForAcceptanceNotification?: boolean | null,
+  sendHandoverNotificationEmails?: boolean | null,
+  sendAutoSignupApprovalNotifications?: boolean | null,
+  allowAiEmails?: boolean | null,
+  locale?: string | null,
+  timeZone?: string | null,
+  availableForScheduling?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`userSettings.update`
+
+Changes the personal settings of a user of the company of the API key owner, with the same fields,
+validation and effects as `PATCH /me/settings`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.demodesk.api.userSettings.update({
+	userId: '12345',
+	body: { recordExternalMeetings: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customVocabulary?: string[],
+  recordInternalMeetings?: boolean,
+  recordExternalMeetings?: boolean,
+  recordPrivateMeetings?: boolean,
+  recordMeetingsWithoutAttendees?: boolean,
+  onlyImportMeetingsWhereUserIsHost?: boolean,
+  skipCancelledMeetings?: boolean,
+  excludedMeetingKeywords?: string[],
+  audioOnly?: boolean,
+  sendSummaryEmails?: boolean,
+  sendSummaryEmailsForDialers?: boolean,
+  sendScorecardEmails?: boolean,
+  sendScorecardEmailsForDialers?: boolean,
+  sendTeamRecordingsDailyDigest?: boolean,
+  sendReportResultEmails?: boolean,
+  sendAutoCrmSyncReadyForAcceptanceNotification?: boolean,
+  sendHandoverNotificationEmails?: boolean,
+  sendAutoSignupApprovalNotifications?: boolean,
+  allowAiEmails?: boolean,
+  locale?: da | de | el | en | es | fr | he | it | ja | nb | nl | pl | pt | sv,
+  timeZone?: string,
+  availableForScheduling?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    customVocabulary?: string[] | null,
+    recordInternalMeetings?: boolean | null,
+    recordExternalMeetings?: boolean | null,
+    recordPrivateMeetings?: boolean | null,
+    recordMeetingsWithoutAttendees?: boolean | null,
+    onlyImportMeetingsWhereUserIsHost?: boolean | null,
+    skipCancelledMeetings?: boolean | null,
+    excludedMeetingKeywords?: string[] | null,
+    audioOnly?: boolean | null,
+    sendSummaryEmails?: boolean | null,
+    sendSummaryEmailsForDialers?: boolean | null,
+    sendScorecardEmails?: boolean | null,
+    sendScorecardEmailsForDialers?: boolean | null,
+    sendTeamRecordingsDailyDigest?: boolean | null,
+    sendReportResultEmails?: boolean | null,
+    sendAutoCrmSyncReadyForAcceptanceNotification?: boolean | null,
+    sendHandoverNotificationEmails?: boolean | null,
+    sendAutoSignupApprovalNotifications?: boolean | null,
+    allowAiEmails?: boolean | null,
+    locale?: string | null,
+    timeZone?: string | null,
+    availableForScheduling?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateMine
+
+`userSettings.updateMine`
+
+Changes the personal settings of the user represented by the API key or OAuth token. Only the fields in
+the body are changed, and an empty body changes nothing. `null` is never a valid value: omit a field
+instead of sending `null`. All changes of one request are saved together or not at all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.demodesk.api.userSettings.updateMine({
+	body: { locale: 'en' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customVocabulary?: string[],
+  recordInternalMeetings?: boolean,
+  recordExternalMeetings?: boolean,
+  recordPrivateMeetings?: boolean,
+  recordMeetingsWithoutAttendees?: boolean,
+  onlyImportMeetingsWhereUserIsHost?: boolean,
+  skipCancelledMeetings?: boolean,
+  excludedMeetingKeywords?: string[],
+  audioOnly?: boolean,
+  sendSummaryEmails?: boolean,
+  sendSummaryEmailsForDialers?: boolean,
+  sendScorecardEmails?: boolean,
+  sendScorecardEmailsForDialers?: boolean,
+  sendTeamRecordingsDailyDigest?: boolean,
+  sendReportResultEmails?: boolean,
+  sendAutoCrmSyncReadyForAcceptanceNotification?: boolean,
+  sendHandoverNotificationEmails?: boolean,
+  sendAutoSignupApprovalNotifications?: boolean,
+  allowAiEmails?: boolean,
+  locale?: da | de | el | en | es | fr | he | it | ja | nb | nl | pl | pt | sv,
+  timeZone?: string,
+  availableForScheduling?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    customVocabulary?: string[] | null,
+    recordInternalMeetings?: boolean | null,
+    recordExternalMeetings?: boolean | null,
+    recordPrivateMeetings?: boolean | null,
+    recordMeetingsWithoutAttendees?: boolean | null,
+    onlyImportMeetingsWhereUserIsHost?: boolean | null,
+    skipCancelledMeetings?: boolean | null,
+    excludedMeetingKeywords?: string[] | null,
+    audioOnly?: boolean | null,
+    sendSummaryEmails?: boolean | null,
+    sendSummaryEmailsForDialers?: boolean | null,
+    sendScorecardEmails?: boolean | null,
+    sendScorecardEmailsForDialers?: boolean | null,
+    sendTeamRecordingsDailyDigest?: boolean | null,
+    sendReportResultEmails?: boolean | null,
+    sendAutoCrmSyncReadyForAcceptanceNotification?: boolean | null,
+    sendHandoverNotificationEmails?: boolean | null,
+    sendAutoSignupApprovalNotifications?: boolean | null,
+    allowAiEmails?: boolean | null,
+    locale?: string | null,
+    timeZone?: string | null,
+    availableForScheduling?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

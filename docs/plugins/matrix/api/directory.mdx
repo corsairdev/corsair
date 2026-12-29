@@ -1,0 +1,200 @@
+---
+title: "Matrix API: Directory"
+sidebarTitle: "Directory"
+description: "Matrix API reference for Directory: 4 `matrix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getVisibility
+
+`directory.getVisibility`
+
+Read whether a room is in the public room list.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.directory.getVisibility({ roomId: '!636q39766251:example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visibility` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`directory.list`
+
+List the public rooms of a homeserver.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.directory.list({ limit: 20, server: 'matrix.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many to return at most |
+| `since` | `string` | No | Where to go on: next_batch or prev_batch from the last reply |
+| `server` | `string` | No | Homeserver to ask, such as matrix.org. Yours if left out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chunk` | `object[]` | Yes | — |
+| `next_batch` | `string \| null` | No | — |
+| `prev_batch` | `string \| null` | No | — |
+| `total_room_count_estimate` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chunk full type">
+
+```text
+{
+  canonical_alias?: string | null,
+  name?: string | null,
+  num_joined_members?: number | null,
+  room_id?: string | null,
+  topic?: string | null,
+  world_readable?: boolean | null,
+  guest_can_join?: boolean | null,
+  avatar_url?: string | null,
+  join_rule?: string | null,
+  room_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`directory.search`
+
+Search the public rooms of a homeserver.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.directory.search({
+	limit: 10,
+	filter: {
+		generic_search_term: 'foo',
+		room_types: [null, 'm.space'],
+	},
+	include_all_networks: false,
+	third_party_instance_id: 'irc-freenode',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server` | `string` | No | Homeserver to ask, such as matrix.org. Yours if left out. |
+| `limit` | `number` | No | How many to return at most |
+| `since` | `string` | No | Where to go on: next_batch or prev_batch from the last reply |
+| `filter` | `object` | No | What to match |
+| `include_all_networks` | `boolean` | No | Also search bridged networks |
+| `third_party_instance_id` | `string` | No | Only this bridged network |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  generic_search_term?: string,
+  room_types?: (string | null)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chunk` | `object[]` | Yes | — |
+| `next_batch` | `string \| null` | No | — |
+| `prev_batch` | `string \| null` | No | — |
+| `total_room_count_estimate` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chunk full type">
+
+```text
+{
+  canonical_alias?: string | null,
+  name?: string | null,
+  num_joined_members?: number | null,
+  room_id?: string | null,
+  topic?: string | null,
+  world_readable?: boolean | null,
+  guest_can_join?: boolean | null,
+  avatar_url?: string | null,
+  join_rule?: string | null,
+  room_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setVisibility
+
+`directory.setVisibility`
+
+Add a room to the public room list, or take it out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.directory.setVisibility({ roomId: '!636q39766251:example.com', visibility: 'public' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `visibility` | `private \| public` | Yes | public to list the room, private to take it out |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

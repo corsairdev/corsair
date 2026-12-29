@@ -1,0 +1,675 @@
+---
+title: "Karbon webhooks"
+sidebarTitle: "Webhooks"
+description: "Karbon incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Karbon plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/karbon/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `clientGroup`
+  - `changed` (`clientGroup.changed`)
+- `contact`
+  - `changed` (`contact.changed`)
+- `customFieldValue`
+  - `changed` (`customFieldValue.changed`)
+- `estimate`
+  - `changed` (`estimate.changed`)
+- `invoice`
+  - `changed` (`invoice.changed`)
+- `note`
+  - `changed` (`note.changed`)
+- `noteComment`
+  - `changed` (`noteComment.changed`)
+- `organization`
+  - `changed` (`organization.changed`)
+- `user`
+  - `inviteAccepted` (`user.inviteAccepted`)
+- `workItem`
+  - `changed` (`workItem.changed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Client Group
+
+### Changed
+
+`clientGroup.changed`
+
+A client group was added, changed or deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `ClientGroup` | Yes | — |
+| `id` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `sentAt` | `string \| null` | No | — |
+| `clientKey` | `number \| string \| null` | No | — |
+| `clientType` | `number \| string \| null` | No | — |
+| `parentKey` | `number \| string \| null` | No | — |
+| `parentType` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact | Organization | ClientGroup | WorkItem | Note | NoteComment | User | Invoice | Estimate | CustomFieldValue,
+  id: string,
+  action?: string | null,
+  sentAt?: string | null,
+  clientKey?: number | string | null,
+  clientType?: number | string | null,
+  parentKey?: number | string | null,
+  parentType?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+karbon({
+    webhookHooks: {
+        clientGroup: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Contact
+
+### Changed
+
+`contact.changed`
+
+A contact (a Person in Karbon) was added, changed or deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `Contact` | Yes | — |
+| `id` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `sentAt` | `string \| null` | No | — |
+| `clientKey` | `number \| string \| null` | No | — |
+| `clientType` | `number \| string \| null` | No | — |
+| `parentKey` | `number \| string \| null` | No | — |
+| `parentType` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact | Organization | ClientGroup | WorkItem | Note | NoteComment | User | Invoice | Estimate | CustomFieldValue,
+  id: string,
+  action?: string | null,
+  sentAt?: string | null,
+  clientKey?: number | string | null,
+  clientType?: number | string | null,
+  parentKey?: number | string | null,
+  parentType?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+karbon({
+    webhookHooks: {
+        contact: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Custom Field Value
+
+### Changed
+
+`customFieldValue.changed`
+
+A custom field value of a client was set or changed. id is the custom field and clientKey the client.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `CustomFieldValue` | Yes | — |
+| `id` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `sentAt` | `string \| null` | No | — |
+| `clientKey` | `number \| string \| null` | No | — |
+| `clientType` | `number \| string \| null` | No | — |
+| `parentKey` | `number \| string \| null` | No | — |
+| `parentType` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact | Organization | ClientGroup | WorkItem | Note | NoteComment | User | Invoice | Estimate | CustomFieldValue,
+  id: string,
+  action?: string | null,
+  sentAt?: string | null,
+  clientKey?: number | string | null,
+  clientType?: number | string | null,
+  parentKey?: number | string | null,
+  parentType?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+karbon({
+    webhookHooks: {
+        customFieldValue: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Estimate
+
+### Changed
+
+`estimate.changed`
+
+The budget of a work item changed. id is the work item, for estimates.list.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `Estimate` | Yes | — |
+| `id` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `sentAt` | `string \| null` | No | — |
+| `clientKey` | `number \| string \| null` | No | — |
+| `clientType` | `number \| string \| null` | No | — |
+| `parentKey` | `number \| string \| null` | No | — |
+| `parentType` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact | Organization | ClientGroup | WorkItem | Note | NoteComment | User | Invoice | Estimate | CustomFieldValue,
+  id: string,
+  action?: string | null,
+  sentAt?: string | null,
+  clientKey?: number | string | null,
+  clientType?: number | string | null,
+  parentKey?: number | string | null,
+  parentType?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+karbon({
+    webhookHooks: {
+        estimate: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Invoice
+
+### Changed
+
+`invoice.changed`
+
+An invoice left draft, changed status, or had a payment recorded or removed. action is its status, such as AwaitingPayment or Paid.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `Invoice` | Yes | — |
+| `id` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `sentAt` | `string \| null` | No | — |
+| `clientKey` | `number \| string \| null` | No | — |
+| `clientType` | `number \| string \| null` | No | — |
+| `parentKey` | `number \| string \| null` | No | — |
+| `parentType` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact | Organization | ClientGroup | WorkItem | Note | NoteComment | User | Invoice | Estimate | CustomFieldValue,
+  id: string,
+  action?: string | null,
+  sentAt?: string | null,
+  clientKey?: number | string | null,
+  clientType?: number | string | null,
+  parentKey?: number | string | null,
+  parentType?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+karbon({
+    webhookHooks: {
+        invoice: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Note
+
+### Changed
+
+`note.changed`
+
+A note was added, changed or deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `Note` | Yes | — |
+| `id` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `sentAt` | `string \| null` | No | — |
+| `clientKey` | `number \| string \| null` | No | — |
+| `clientType` | `number \| string \| null` | No | — |
+| `parentKey` | `number \| string \| null` | No | — |
+| `parentType` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact | Organization | ClientGroup | WorkItem | Note | NoteComment | User | Invoice | Estimate | CustomFieldValue,
+  id: string,
+  action?: string | null,
+  sentAt?: string | null,
+  clientKey?: number | string | null,
+  clientType?: number | string | null,
+  parentKey?: number | string | null,
+  parentType?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+karbon({
+    webhookHooks: {
+        note: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Note Comment
+
+### Changed
+
+`noteComment.changed`
+
+A comment on a note was added, changed or deleted. parentKey is the note.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `NoteComment` | Yes | — |
+| `id` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `sentAt` | `string \| null` | No | — |
+| `clientKey` | `number \| string \| null` | No | — |
+| `clientType` | `number \| string \| null` | No | — |
+| `parentKey` | `number \| string \| null` | No | — |
+| `parentType` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact | Organization | ClientGroup | WorkItem | Note | NoteComment | User | Invoice | Estimate | CustomFieldValue,
+  id: string,
+  action?: string | null,
+  sentAt?: string | null,
+  clientKey?: number | string | null,
+  clientType?: number | string | null,
+  parentKey?: number | string | null,
+  parentType?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+karbon({
+    webhookHooks: {
+        noteComment: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Organization
+
+### Changed
+
+`organization.changed`
+
+An organization was added, changed or deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `Organization` | Yes | — |
+| `id` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `sentAt` | `string \| null` | No | — |
+| `clientKey` | `number \| string \| null` | No | — |
+| `clientType` | `number \| string \| null` | No | — |
+| `parentKey` | `number \| string \| null` | No | — |
+| `parentType` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact | Organization | ClientGroup | WorkItem | Note | NoteComment | User | Invoice | Estimate | CustomFieldValue,
+  id: string,
+  action?: string | null,
+  sentAt?: string | null,
+  clientKey?: number | string | null,
+  clientType?: number | string | null,
+  parentKey?: number | string | null,
+  parentType?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+karbon({
+    webhookHooks: {
+        organization: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## User
+
+### Invite Accepted
+
+`user.inviteAccepted`
+
+A person accepted their invitation to Karbon.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `User` | Yes | — |
+| `id` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `sentAt` | `string \| null` | No | — |
+| `clientKey` | `number \| string \| null` | No | — |
+| `clientType` | `number \| string \| null` | No | — |
+| `parentKey` | `number \| string \| null` | No | — |
+| `parentType` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact | Organization | ClientGroup | WorkItem | Note | NoteComment | User | Invoice | Estimate | CustomFieldValue,
+  id: string,
+  action?: string | null,
+  sentAt?: string | null,
+  clientKey?: number | string | null,
+  clientType?: number | string | null,
+  parentKey?: number | string | null,
+  parentType?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+karbon({
+    webhookHooks: {
+        user: {
+            inviteAccepted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Work Item
+
+### Changed
+
+`workItem.changed`
+
+A work item was added, changed or deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `WorkItem` | Yes | — |
+| `id` | `string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `sentAt` | `string \| null` | No | — |
+| `clientKey` | `number \| string \| null` | No | — |
+| `clientType` | `number \| string \| null` | No | — |
+| `parentKey` | `number \| string \| null` | No | — |
+| `parentType` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact | Organization | ClientGroup | WorkItem | Note | NoteComment | User | Invoice | Estimate | CustomFieldValue,
+  id: string,
+  action?: string | null,
+  sentAt?: string | null,
+  clientKey?: number | string | null,
+  clientType?: number | string | null,
+  parentKey?: number | string | null,
+  parentType?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+karbon({
+    webhookHooks: {
+        workItem: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

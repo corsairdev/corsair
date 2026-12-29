@@ -1,0 +1,139 @@
+---
+title: "Finmo plugin"
+sidebarTitle: "Overview"
+description: "Manage Finmo treasury wallets, payments, transfers, customers, and webhooks."
+---
+
+Use **Finmo** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Store the Finmo access key and api_secret on each account, or pass key and secret for the default tenant. Finmo uses one API host for sandbox and production. For self-hosted webhook delivery, set x-security-token in the Finmo dashboard and save it as webhook_token along with webhook_org_id. Hub delivery requires Finmo support in Hub.
+
+**What you get:**
+
+- 82 typed API operations
+- 24 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/finmo better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/finmo better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/finmo better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/finmo better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { finmo } from '@corsair-dev/finmo';
+
+export const corsair = createCorsair({
+	plugins: [
+		finmo(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Finmo API key before the first call: `pnpm corsair setup --plugin=finmo --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+finmo()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'finmo',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List Finmo wallets**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.finmo.api.wallets.list({ limit: 1, page: 1 });
+```
+
+
+**Simulate a sandbox payout**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.finmo.api.payouts.simulate({ payout_id: 'payout_72601c5cc3f7421cb381668970eab9c5', status: 'COMPLETED' });
+```
+
+
+See the full list on the [API](/plugins/finmo/api) page.
+
+## Webhooks
+
+This plugin registers **24** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/finmo/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/finmo/api">
+    Every `finmo.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/finmo/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,102 @@
+displayName: Big Cartel
+domain: bigcartel.com
+description: "Find orders, update products and discounts, and manage shipments and shop pages on Big Cartel."
+category: commerce
+readmeAuthLine: "Use your own Big Cartel OAuth application and register its redirect URL."
+recommendedAuth: oauth_2
+overviewNote: |
+  [Register a Big Cartel application](https://app.bigcartel.com/oauth_clients/new) and set its redirect URL. Use your client ID and secret for OAuth. The token response gives the numeric account_id stored as shop_id. Big Cartel grants access by app, with no selectable OAuth scopes or refresh token. Reauthorize if the seller revokes access. Configure the app's User-Agent with its name, version and contact URL or email.
+
+  Configure one webhook URL in the app settings. Big Cartel signs the raw body with your client secret. Account events are enabled by default. Request approval for cart, order, product and shipment events. On account.deauthorized disconnect the shop and discard its token. Check plan limits when a seller changes plans. Respect customer_opted_in_to_marketing before contacting any customer.
+
+  Start with account.get. Lists default to 20 where paginated. Follow links.next by passing its limit and offset. Carts cover seven days. Use order line item IDs from orders.get for shipments. Reordering replaces the entire list. Read your script configuration before replacing it because omitted variables are deleted. Never store secrets in public storefront variables.
+
+  [Big Cartel API v1 and webhook reference](https://developers.bigcartel.com/api/v1)
+examples:
+  read:
+    path: orders.list
+    title: Find unshipped orders
+    args: {filter: {shipping_status: unshipped}, limit: 10}
+apiExamples:
+  account.current:
+    args: {}
+  scripts.getConfig:
+    args: {"clientId":"abc123def456"}
+  scripts.replaceConfig:
+    args: {"clientId":"abc123def456","variables":{"appId":"123456","widgetCount":4},"replaceAll":true}
+  account.get:
+    args: {}
+  artists.list:
+    args: {}
+  artists.get:
+    args: {"artistId":"1"}
+  artists.create:
+    args: {"attributes":{"name":"New Example Artist"}}
+  artists.update:
+    args: {"artistId":"1","attributes":{"name":"Updated Example Artist 1"}}
+  artists.reorder:
+    args: {"ids":["1","3","2"],"replaceAll":true}
+  artists.delete:
+    args: {"artistId":"1"}
+  carts.listAbandoned:
+    args: {"filter":{"updated_at_from":"2026-12-21"}}
+  carts.getAbandoned:
+    args: {"cartId":"1"}
+  categories.list:
+    args: {}
+  categories.get:
+    args: {"categoryId":"1"}
+  categories.create:
+    args: {"attributes":{"name":"New Example Category"}}
+  categories.update:
+    args: {"categoryId":"1","attributes":{"name":"Updated Example Category 1"}}
+  categories.reorder:
+    args: {"ids":["1","3","2"],"replaceAll":true}
+  categories.delete:
+    args: {"categoryId":"1"}
+  countries.list:
+    args: {}
+  discounts.list:
+    args: {"filter":{"status":"active"}}
+  discounts.get:
+    args: {"discountId":"1"}
+  discounts.create:
+    args: {"attributes":{"name":"Free Shipping Discount","code":"FREESHIPPING","active_at":"2016-12-25T00:00:00.000Z","requirement_type":"any_order","reward_type":"free_shipping","application_type":"category","expiration_type":"never"},"categoryIds":["1"]}
+  discounts.update:
+    args: {"discountId":"1","attributes":{"name":"Flat Rate Discount","code":"FLATRATE","active_at":"2023-08-01T00:00:00.000Z","requirement_type":"minimum_cart_quantity","reward_type":"flat_rate_discount","application_type":"all","expiration_type":"never","flat_rate_discount":"10.0","minimum_cart_quantity":5}}
+  discounts.delete:
+    args: {"discountId":"1"}
+  orders.list:
+    args: {"filter":{"shipping_status":"unshipped"},"sort":"-created_at","limit":10,"offset":0}
+  orders.get:
+    args: {"orderId":"LMFN-543196"}
+  orders.update:
+    args: {"orderId":"LMFN-543196","attributes":{"shipping_status":"shipped"}}
+  pages.list:
+    args: {}
+  pages.get:
+    args: {"pageId":"1"}
+  pages.create:
+    args: {"attributes":{"name":"My Blog","content":"<strong>hello</strong> world"}}
+  pages.update:
+    args: {"pageId":"456","attributes":{"name":"News","content":"Shop updates"}}
+  products.list:
+    args: {"filter":{"category_id":["1","2"],"quantity_gte":2},"search":"print","search_type":"substring","limit":10,"offset":0}
+  products.get:
+    args: {"productId":"1"}
+  products.update:
+    args: {"productId":"123456789","attributes":{"name":"Astronaut Painting [Pre-Order]","on_sale":true}}
+  products.editText:
+    args: {"productId":"123456789","attributes":{"description":"Blue print"}}
+  products.reorder:
+    args: {"ids":["1","3","2"],"replaceAll":true}
+  shipments.list:
+    args: {"orderId":"LMFN-543196"}
+  shipments.get:
+    args: {"orderId":"LMFN-543196","shipmentId":"1"}
+  shipments.create:
+    args: {"orderId":"LMFN-543196","attributes":{"carrier":"USPS","tracking_number":"1234567","tracking_url":"https://trackingurl.com/1234567","notify_customer":true,"items":[{"quantity":1,"order_line_item_id":12345}]}}
+  shipments.update:
+    args: {"orderId":"LMFN-543196","shipmentId":1,"attributes":{"carrier":"USPS","tracking_number":"1234567","tracking_url":"https://trackingurl.com/1234567","items":[{"quantity":1,"order_line_item_id":12345}],"notify_customer":false}}
+  shipments.delete:
+    args: {"orderId":"LMFN-543196","shipmentId":"1"}

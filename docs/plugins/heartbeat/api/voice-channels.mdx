@@ -1,0 +1,140 @@
+---
+title: "Heartbeat API: Voice Channels"
+sidebarTitle: "Voice Channels"
+description: "Heartbeat API reference for Voice Channels: 3 `heartbeat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Heartbeat API reference](/plugins/heartbeat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`voiceChannels.create`
+
+Open a voice channel. A private one is shared with the members and groups you invite. The reply has no ID, so find it with channels.list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.voiceChannels.create({
+	body: { name: 'Kitchen', isPrivate: false, channelCategoryID: 'e6ccb009-ad46-4b09-a6e9-1412d9ff0601' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  isPrivate?: boolean,
+  channelCategoryID: string | number,
+  invitedUsers?: string[],
+  invitedGroups?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`voiceChannels.update`
+
+Change a voice channel, including who can join. restrictedTo replaces the list of members and groups, and null opens it to everyone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.voiceChannels.update({
+	voiceChannelID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+	body: { restrictedTo: null },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voiceChannelID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  restrictedTo?: {
+    invitedUsers?: string[],
+    invitedGroups?: string[]
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateDetails
+
+`voiceChannels.updateDetails`
+
+Rename a voice channel or edit its description.
+
+**Risk:** `write`
+
+```ts
+await corsair.heartbeat.api.voiceChannels.updateDetails({
+	voiceChannelID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+	body: { name: 'The kitchen' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voiceChannelID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

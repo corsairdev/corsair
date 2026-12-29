@@ -1,0 +1,1031 @@
+displayName: Karbon
+domain: karbonhq.com
+description: 'Run an accounting firm in Karbon: clients, work items, budgets, time, invoices, payments, notes and files.'
+category: finance
+readmeAuthLine: 'In Karbon, open Settings, then Connected Apps, then API Applications. Create an application and copy both
+  values: the Application ID (the token in the Authorization header, 36 characters) and the Access Key (starts with eyJ).
+  API access comes with the Business and Enterprise plans.'
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: Application ID
+      required: true
+      example: "550e8400-e29b-41d4-a716-446655440000"
+    access_key:
+      label: Access key
+      required: true
+      example: eyJ0eXAiOiJKV1Qi...
+  check:
+    op: tenantSettings.get
+overviewNote: 'In Karbon, open Settings, then Connected Apps, then API Applications. Create an application and copy both values:
+  the Application ID (the token in the Authorization header, 36 characters) and the Access Key (starts with eyJ). API access
+  comes with the Business and Enterprise plans.
+
+
+  Start with `tenantSettings.get`. It returns the work types, statuses, contact types and filing deadlines your account uses,
+  and Karbon refuses names that aren''t in it.
+
+
+  What Karbon calls a Person is a `contact` here. A budget is an estimate, in `estimates`, and logged hours are in `timeEntries`.
+
+
+  By default an API application sees only clients marked Public. Private and Hidden ones are missing from lists and answer
+  404 until Karbon turns on access for the application.
+
+
+  Lists return up to 100 records and an `@odata.nextLink`. Pass that link back as `nextLink` to read the next page. Karbon
+  recommends at most 120 requests a minute.
+
+
+  The `replace` operations send the whole record, so read it first and send back everything you want to keep. The `update`
+  operations change only what you send.
+
+
+  For events, Corsair can set up the webhook with your keys. Karbon allows one multi-type webhook per API application, so
+  if another tool already uses it, make single-type webhooks instead: call `webhookSubscriptions.create` with a `SigningKey`
+  of 16 characters or more, leave `BatchSize` out, and save the same key as `webhook_signature`. Karbon doesn''t sign the
+  time or send an event ID, so read the record again before you act on something important.
+
+
+  [API reference](https://karbonhq.github.io/karbon-api-reference/)'
+examples:
+  read:
+    path: tenantSettings.get
+    title: Check the connection
+    args: {}
+apiExamples:
+  tenantSettings.get:
+    args: {}
+  contacts.list:
+    args:
+      filter: contains(FullName, 'Sharma')
+      top: 50
+  contacts.get:
+    args:
+      ContactKey: "4jgPTtcXxwC2"
+      expand:
+      - BusinessCards
+  contacts.getByIdentifier:
+    args:
+      UserDefinedIdentifier: BILLJR
+      expand: BusinessCards
+  contacts.listFiles:
+    args:
+      ContactKey: "4jgPTtcXxwC2"
+      filter: IsArchived eq false
+      top: 100
+  organizations.list:
+    args:
+      filter: contains(FullName, 'Sharma')
+      top: 50
+  organizations.get:
+    args:
+      OrganizationKey: "2Nw8tnxwQCVf"
+      expand:
+      - BusinessCards
+  organizations.getByIdentifier:
+    args:
+      UserDefinedIdentifier: SAMPLECO
+      expand: BusinessCards
+  organizations.listFiles:
+    args:
+      OrganizationKey: "2Nw8tnxwQCVf"
+      filter: IsArchived eq false
+      top: 100
+  clientGroups.list:
+    args:
+      filter: contains(FullName, 'Sharma')
+      top: 50
+  clientGroups.get:
+    args:
+      ClientGroupKey: "4t8LbR1QcbGS"
+      expand:
+      - BusinessCard
+  clientGroups.getByIdentifier:
+    args:
+      UserDefinedIdentifier: SILVERS
+      expand: BusinessCard
+  clientGroups.listFiles:
+    args:
+      ClientGroupKey: "4t8LbR1QcbGS"
+      filter: IsArchived eq false
+      top: 100
+  contacts.create:
+    args:
+      body:
+        FirstName: Daniel
+        MiddleName: James
+        LastName: Whitford
+        PreferredName: Dan
+        Salutation: Mr
+        ClientOwner: rodney.muller@samplecompany.com
+        ClientManager: jessica.tse@samplecompany.com
+        ContactType: Client
+        UserDefinedIdentifier: WHITFORD-D
+        BusinessCards:
+        - IsPrimaryCard: true
+          OrganizationKey: "4f4gnvcDT2yQ"
+          RoleOrTitle: Director
+          WebSites:
+          - www.examplebusiness.com.au
+          EmailAddresses:
+          - daniel.whitford@example.com
+          LinkedInLink: linkedin.com/in/danielwhitford
+          Addresses:
+          - AddressLines: Level 4, 123 Pitt Street
+            City: Sydney
+            StateProvinceCounty: NSW
+            ZipCode: "2000"
+            CountryCode: AU
+            Label: Physical
+          PhoneNumbers:
+          - Number: "0491570156"
+            CountryCode: AU
+            Label: Mobile
+          - Number: "0255501234"
+            CountryCode: AU
+            Label: Work
+        EntityDescription:
+          Text: Director of Example Business Pty Ltd. Prefers email; signs off on BAS each quarter.
+        AccountingDetail:
+          BirthDate: "1978-06-23T00:00:00Z"
+          Salutation: Mr
+          Sex: M
+          FinancialYearEndDay: 30
+          FinancialYearEndMonth: 5
+          TaxCountryCode: AU
+          PaysTax: true
+          RegistrationNumbers:
+          - RegistrationNumber: "459 599 230"
+            Type: Tax File Number (TFN)
+          Notes:
+          - Body: Individual tax return lodged by the firm each October.
+            Type: Tax
+  contacts.createRestricted:
+    args:
+      body:
+        FirstName: Daniel
+        MiddleName: James
+        LastName: Whitford
+        PreferredName: Dan
+        Salutation: Mr
+        RestrictionLevel: Public
+        ClientOwner: rodney.muller@samplecompany.com
+        ClientManager: jessica.tse@samplecompany.com
+        ContactType: Client
+        UserDefinedIdentifier: WHITFORD-D
+        BusinessCards:
+        - IsPrimaryCard: true
+          OrganizationKey: "4f4gnvcDT2yQ"
+          RoleOrTitle: Director
+          WebSites:
+          - www.examplebusiness.com.au
+          EmailAddresses:
+          - daniel.whitford@example.com
+          LinkedInLink: linkedin.com/in/danielwhitford
+          Addresses:
+          - AddressLines: Level 4, 123 Pitt Street
+            City: Sydney
+            StateProvinceCounty: NSW
+            ZipCode: "2000"
+            CountryCode: AU
+            Label: Physical
+          PhoneNumbers:
+          - Number: "0491570156"
+            CountryCode: AU
+            Label: Mobile
+          - Number: "0255501234"
+            CountryCode: AU
+            Label: Work
+        EntityDescription:
+          Text: Director of Example Business Pty Ltd. Prefers email; signs off on BAS each quarter.
+        AccountingDetail:
+          BirthDate: "1978-06-23T00:00:00Z"
+          Salutation: Mr
+          Sex: M
+          FinancialYearEndDay: 30
+          FinancialYearEndMonth: 5
+          TaxCountryCode: AU
+          PaysTax: true
+          RegistrationNumbers:
+          - RegistrationNumber: "459 599 230"
+            Type: Tax File Number (TFN)
+          Notes:
+          - Body: Individual tax return lodged by the firm each October.
+            Type: Tax
+  contacts.update:
+    args:
+      ContactKey: "4t8LbR1QcbGS"
+      body:
+        FirstName: Daniel
+        MiddleName: James
+        LastName: Whitford
+        PreferredName: Danny
+        Salutation: Dr
+        Suffix: Jr.
+  contacts.setRestrictionLevel:
+    args:
+      ContactKey: "4t8LbR1QcbGS"
+      body:
+        RestrictionLevel: Private
+  contacts.replace:
+    args:
+      ContactKey: "4t8LbR1QcbGS"
+      body:
+        FirstName: Daniel
+        MiddleName: James
+        LastName: Whitford
+        PreferredName: Dan
+        Salutation: Mr
+        RestrictionLevel: Public
+        ClientOwner: rodney.muller@samplecompany.com
+        ClientManager: jessica.tse@samplecompany.com
+        ContactType: Client
+        UserDefinedIdentifier: WHITFORD-D
+        BusinessCards:
+        - BusinessCardKey: "8dLqW4sPzR7k"
+          EntityType: Contact
+          EntityKey: "4t8LbR1QcbGS"
+          IsPrimaryCard: true
+          OrganizationKey: "4f4gnvcDT2yQ"
+          RoleOrTitle: Director
+          WebSites:
+          - www.examplebusiness.com.au
+          EmailAddresses:
+          - daniel.whitford@example.com
+          LinkedInLink: linkedin.com/in/danielwhitford
+          Addresses:
+          - AddressLines: Level 4, 123 Pitt Street
+            City: Sydney
+            StateProvinceCounty: NSW
+            ZipCode: "2000"
+            CountryCode: AU
+            Label: Physical
+          PhoneNumbers:
+          - Number: "0491570156"
+            CountryCode: AU
+            Label: Mobile
+          - Number: "0255501234"
+            CountryCode: AU
+            Label: Work
+        EntityDescription:
+          Text: Director of Example Business Pty Ltd. Prefers email; signs off on BAS each quarter.
+        AccountingDetail:
+          BirthDate: "1978-06-23T00:00:00Z"
+          Salutation: Mr
+          Sex: M
+          FinancialYearEndDay: 30
+          FinancialYearEndMonth: 5
+          TaxCountryCode: AU
+          PaysTax: true
+          RegistrationNumbers:
+          - RegistrationNumber: "459 599 230"
+            Type: Tax File Number (TFN)
+  organizations.create:
+    args:
+      body:
+        FullName: Sample Company
+        ClientOwner: rodney.muller@samplecompany.com
+        ClientManager: jessica.tse@samplecompany.com
+        ContactType: Prospect
+        UserDefinedIdentifier: SAMPLECO
+        EntityDescription:
+          Text: John Doe is the Managing Director of this organization.
+        AccountingDetail:
+          ContactPermaKey: null
+          OrganizationPermaKey: "2Nw8tnxwQCVf"
+          BirthDate: null
+          DeathDate: null
+          Salutation: null
+          Sex: null
+          FinancialYearEndDay: 11
+          FinancialYearEndMonth: 2
+          IncorporationDate: "2021-05-16T00:00:00Z"
+          IncorporationState: New South Wales
+          LegalName: Sample Company Pty. Ltd.
+          LineOfBusiness: Fast Fashion
+          EntityType: Partnership
+          TaxCountryCode: AU
+          TradingName: null
+          AnnualRevenue: 6000000.5
+          BaseCurrency: null
+          GstBasis: Accruals
+          GstPeriod: Monthly
+          IncomeTaxInstallmentPeriod: Quarterly
+          IsVATRegistered: null
+          OrganizationValuation: null
+          PaysTax: null
+          PrepareGST: null
+          ProvisionalTaxBasis: null
+          ProvisionalTaxRatio: null
+          RevenueModel: Markup
+          SalesTaxBasis: null
+          SalesTaxPeriod: null
+          Sells: Products
+          RegistrationNumbers:
+          - RegistrationNumber: "444 333 222"
+            Type: Australian Company Number (ACN)
+          - RegistrationNumber: "444 353 222"
+            Type: Australian Business Number (ABN)
+          Notes:
+          - Body: This is a sample note text.
+            Type: Basic
+        BusinessCards:
+        - BusinessCardKey: "2tBHyXtJBxBy"
+          EntityType: Organization
+          EntityKey: "2Nw8tnxwQCVf"
+          IsPrimaryCard: true
+          WebSites:
+          - www.website.one
+          - www.website.two
+          EmailAddresses:
+          - sample@example.com
+          - sample.two@example.com
+          OrganizationKey: ZGNmtYyLm4z
+          RoleOrTitle: COO
+          FacebookLink: facebook.com/sampleName
+          LinkedInLink: linkedin.com/sampleName
+          TwitterLink: twitter.com/sampleName
+          SkypeLink: skype.com/sampleName
+          Addresses:
+          - AddressKey: e150a05a-2dea-4292-8bc8-03398c9384e4
+            AddressLines: "45 Sample Street"
+            City: Alexandria
+            StateProvinceCounty: NSW
+            ZipCode: "2015"
+            CountryCode: AU
+            Label: Physical
+          PhoneNumbers:
+          - PhoneNumberKey: "6e0b9ace-24b1-4328-a922-3b8be5ef5052"
+            Number: "1234567890"
+            CountryCode: AU
+            Label: Work
+        ClientTeam:
+        - MemberKey: "2q2wx44pTBNh"
+          MemberType: User
+          RoleType: ClientManager
+  organizations.createRestricted:
+    args:
+      body:
+        FullName: Sample Company
+        ClientOwner: rodney.muller@samplecompany.com
+        ClientManager: jessica.tse@samplecompany.com
+        ContactType: Prospect
+        UserDefinedIdentifier: SAMPLECO
+        EntityDescription:
+          Text: John Doe is the Managing Director of this organization.
+        AccountingDetail:
+          ContactPermaKey: null
+          OrganizationPermaKey: "2Nw8tnxwQCVf"
+          BirthDate: null
+          DeathDate: null
+          Salutation: null
+          Sex: null
+          FinancialYearEndDay: 11
+          FinancialYearEndMonth: 2
+          IncorporationDate: "2021-05-16T00:00:00Z"
+          IncorporationState: New South Wales
+          LegalName: Sample Company Pty. Ltd.
+          LineOfBusiness: Fast Fashion
+          EntityType: Partnership
+          TaxCountryCode: AU
+          TradingName: null
+          AnnualRevenue: 6000000.5
+          BaseCurrency: null
+          GstBasis: Accruals
+          GstPeriod: Monthly
+          IncomeTaxInstallmentPeriod: Quarterly
+          IsVATRegistered: null
+          OrganizationValuation: null
+          PaysTax: null
+          PrepareGST: null
+          ProvisionalTaxBasis: null
+          ProvisionalTaxRatio: null
+          RevenueModel: Markup
+          SalesTaxBasis: null
+          SalesTaxPeriod: null
+          Sells: Products
+          RegistrationNumbers:
+          - RegistrationNumber: "444 333 222"
+            Type: Australian Company Number (ACN)
+          - RegistrationNumber: "444 353 222"
+            Type: Australian Business Number (ABN)
+          Notes:
+          - Body: This is a sample note text.
+            Type: Basic
+        BusinessCards:
+        - BusinessCardKey: "2tBHyXtJBxBy"
+          EntityType: Organization
+          EntityKey: "2Nw8tnxwQCVf"
+          IsPrimaryCard: true
+          WebSites:
+          - www.website.one
+          - www.website.two
+          EmailAddresses:
+          - sample@example.com
+          - sample.two@example.com
+          OrganizationKey: ZGNmtYyLm4z
+          RoleOrTitle: COO
+          FacebookLink: facebook.com/sampleName
+          LinkedInLink: linkedin.com/sampleName
+          TwitterLink: twitter.com/sampleName
+          SkypeLink: skype.com/sampleName
+          Addresses:
+          - AddressKey: e150a05a-2dea-4292-8bc8-03398c9384e4
+            AddressLines: "45 Sample Street"
+            City: Alexandria
+            StateProvinceCounty: NSW
+            ZipCode: "2015"
+            CountryCode: AU
+            Label: Physical
+          PhoneNumbers:
+          - PhoneNumberKey: "6e0b9ace-24b1-4328-a922-3b8be5ef5052"
+            Number: "1234567890"
+            CountryCode: AU
+            Label: Work
+        ClientTeam:
+        - MemberKey: "2q2wx44pTBNh"
+          MemberType: User
+          RoleType: ClientManager
+  organizations.rename:
+    args:
+      OrganizationKey: "2Nw8tnxwQCVf"
+      body:
+        FullName: Example Business Pty Ltd
+  organizations.setRestrictionLevel:
+    args:
+      OrganizationKey: "2Nw8tnxwQCVf"
+      body:
+        RestrictionLevel: Private
+  organizations.replace:
+    args:
+      OrganizationKey: "2Nw8tnxwQCVf"
+      body:
+        FullName: Sample Company
+        ClientOwner: rodney.muller@samplecompany.com
+        ClientManager: jessica.tse@samplecompany.com
+        ContactType: Client
+        UserDefinedIdentifier: SAMPLECO
+        EntityDescription:
+          Text: John Doe is the Managing Director of this organization.
+        AccountingDetail:
+          ContactKey: null
+          OrganizationKey: SCwCq2M9pFm
+          BirthDate: null
+          DeathDate: null
+          Salutation: null
+          Sex: null
+          FinancialYearEndDay: 31
+          FinancialYearEndMonth: 3
+          IncorporationDate: null
+          IncorporationState: null
+          LegalName: The Sample Company
+          LineOfBusiness: Manufacturing
+          EntityType: Corporation
+          TaxCountryCode: US
+          TradingName: null
+          AnnualRevenue: 10000000
+          BaseCurrency: null
+          GstBasis: null
+          GstPeriod: null
+          IncomeTaxInstallmentPeriod: null
+          IsVATRegistered: null
+          OrganizationValuation: 0
+          PaysTax: null
+          PrepareGST: null
+          ProvisionalTaxBasis: null
+          ProvisionalTaxRatio: null
+          RevenueModel: null
+          SalesTaxBasis: null
+          SalesTaxPeriod: null
+          Sells: null
+          RegistrationNumbers:
+          - RegistrationNumber: "123456789"
+            Type: Tax ID
+          Notes:
+          - Body: Example text
+            Type: Basic
+        BusinessCards:
+        - BusinessCardKey: "2tBHyXtJBxBy"
+          EntityType: Organization
+          EntityKey: "2Nw8tnxwQCVf"
+          IsPrimaryCard: true
+          WebSites:
+          - www.website.one
+          - www.website.two
+          EmailAddresses:
+          - sample@example.com
+          - sample.two@example.com
+          OrganizationKey: null
+          RoleOrTitle: null
+          FacebookLink: facebook.com/sampleName
+          LinkedInLink: linkedin.com/sampleName
+          TwitterLink: twitter.com/sampleName
+          SkypeLink: skype.com/sampleName
+          Addresses:
+          - AddressKey: e150a05a-2dea-4292-8bc8-03398c9384e4
+            AddressLines: "45 Sample Street"
+            City: Alexandria
+            StateProvinceCounty: NSW
+            ZipCode: "2015"
+            CountryCode: AU
+            Label: Physical
+          PhoneNumbers:
+          - PhoneNumberKey: "6e0b9ace-24b1-4328-a922-3b8be5ef5052"
+            Number: "1234567890"
+            CountryCode: AU
+            Label: Work
+        ClientTeam:
+        - MemberKey: "2q2wx44pTBNh"
+          MemberType: User
+          RoleType: ClientManager
+  clientGroups.create:
+    args:
+      body:
+        FullName: Abigail Silvers
+        ClientOwner: rodney.muller@samplecompany.com
+        ClientManager: jessica.tse@samplecompany.com
+        ContactType: Client
+        UserDefinedIdentifier: SILVERS
+        PrimaryContact: Duncan Moore
+        EntityDescription:
+          Text: Bicycle rental service in the New jersey area.
+        Members:
+        - ContactKey: null
+          OrganizationKey: X6Hm1D2Jvxf
+        - ContactKey: CFbcmM5Lvzc
+          OrganizationKey: null
+        ClientTeam:
+        - MemberKey: "2q2wx44pTBNh"
+          MemberType: User
+          RoleType: ClientManager
+  clientGroups.rename:
+    args:
+      ClientGroupKey: "4t8LbR1QcbGS"
+      body:
+        FullName: Abigail Silvers
+  clientGroups.replace:
+    args:
+      ClientGroupKey: "4t8LbR1QcbGS"
+      body:
+        FullName: Abigail Silvers
+        ClientOwner: rodney.muller@samplecompany.com
+        ClientManager: jessica.tse@samplecompany.com
+        ContactType: Client
+        UserDefinedIdentifier: SILVERS
+        PrimaryContact: Duncan Moore
+        EntityDescription:
+          Text: Bicycle rental service in the New jersey area.
+        BusinessCard:
+          IsPrimaryCard: true
+          WebSites:
+          - www.website.one
+          - www.website.two
+          EmailAddresses:
+          - sample@example.com
+          - sample.two@example.com
+          RoleOrTitle: COO
+          FacebookLink: facebook.com/sampleName
+          LinkedInLink: linkedin.com/sampleName
+          TwitterLink: twitter.com/sampleName
+          SkypeLink: skype.com/sampleName
+          Addresses:
+          - AddressLines: "45 Sample Street"
+            City: Alexandria
+            StateProvinceCounty: NSW
+            ZipCode: "2015"
+            CountryCode: AU
+            Label: Physical
+          PhoneNumbers:
+          - Number: "1234567890"
+            CountryCode: AU
+            Label: Work
+  businessCards.get:
+    args:
+      BusinessCardKey: "2tBHyXtJBxBy"
+  businessCards.replace:
+    args:
+      BusinessCardKey: "2tBHyXtJBxBy"
+      body:
+        BusinessCardKey: "2tBHyXtJBxBy"
+        EntityType: Organization
+        EntityKey: "4f4gnvcDT2yQ"
+        IsPrimaryCard: true
+        OrganizationKey: null
+        WebSites:
+        - www.examplebusiness.com.au
+        EmailAddresses:
+        - accounts@example.com
+        - info@example.com
+        RoleOrTitle: null
+        FacebookLink: facebook.com/examplebusiness
+        LinkedInLink: linkedin.com/company/examplebusiness
+        TwitterLink: twitter.com/examplebusiness
+        SkypeLink: skype.com/examplebusiness
+        Addresses:
+        - AddressLines: Level 4, 123 Pitt Street
+          City: Sydney
+          StateProvinceCounty: NSW
+          ZipCode: "2000"
+          CountryCode: AU
+          Label: Physical
+          AddressKey: "3RkA1xWqP9m"
+        - AddressLines: PO Box 1042
+          City: Sydney
+          StateProvinceCounty: NSW
+          ZipCode: "2001"
+          CountryCode: AU
+          Label: Mailing
+          AddressKey: "3RkA2xWqP9m"
+        PhoneNumbers:
+        - Number: "0255501234"
+          CountryCode: AU
+          Label: Office
+          PhoneNumberKey: "3RkP1xWqP9m"
+  customFields.list:
+    args: {}
+  customFields.create:
+    args:
+      body:
+        Name: Industry Type
+        Type: ListSingleSelect
+        IsVisibleToContacts: false
+        IsVisibleToOrganizations: true
+        ListOptions:
+        - Agriculture
+        - Manufacturing
+        - Professional, Scientific and Technical Services
+  customFields.remove:
+    args:
+      CustomFieldDefinitionKey: ZGNmtYyLm4z
+  customFields.getValues:
+    args:
+      EntityKey: Lm4zGNmtYyZ
+  customFields.replaceValues:
+    args:
+      EntityKey: Lm4zGNmtYyZ
+      body:
+        EntityKey: Lm4zGNmtYyZ
+        CustomFieldValues:
+        - Key: ZGNmtYyLm4z
+          Name: Industry Type
+          Type: ListSingleSelect
+          Value:
+          - Professional, Scientific and Technical Services
+        - Key: "6wTqR3mJxN8p"
+          Name: Engagement Letter Signed
+          Type: Date
+          Value:
+          - "2025-07-15"
+  workItems.list:
+    args:
+      filter: ClientKey eq '7wPqXnT4mBjK' and PrimaryStatus eq 'In Progress'
+      orderBy: DeadlineDate
+  workItems.get:
+    args:
+      WorkItemKey: "2LPSrkzbYrn4"
+  workItems.create:
+    args:
+      body:
+        AssigneeEmailAddress: jessica.tse@samplecompany.com
+        Title: Monthly bookkeeping - March 2026
+        ClientKey: "4f4gnvcDT2yQ"
+        ClientType: Organization
+        RelatedClientGroupKey: "7pVnK2wRtB6m"
+        StartDate: "2026-04-01T00:00:00Z"
+        DueDate: "2026-04-10T00:00:00Z"
+        WorkType: Bookkeeping
+        PrimaryStatus: ReadyToStart
+        Description: Reconcile the March bank feeds and code all transactions ready for the quarterly BAS.
+  workItems.createFromTemplate:
+    args:
+      body:
+        AssigneeEmailAddress: jessica.tse@samplecompany.com
+        Title: Monthly bookkeeping - March 2026
+        ClientKey: "4f4gnvcDT2yQ"
+        ClientType: Organization
+        RelatedClientGroupKey: "7pVnK2wRtB6m"
+        StartDate: "2026-04-01T00:00:00Z"
+        DueDate: "2026-04-10T00:00:00Z"
+        WorkType: Bookkeeping
+        PrimaryStatus: ReadyToStart
+        WorkTemplateKey: "5tRwQ8mLkN3v"
+        Description: Reconcile the March bank feeds and code all transactions ready for the quarterly BAS.
+        ClientTaskRecipient:
+          RecipientKey: "34yxkY51knn7"
+          LinkType: Contact
+          EmailAddress: daniel.whitford@example.com
+        FeeSettings:
+          FeeType: FixedFee
+          FeeValue: 1000.0
+        UserRoleAssignments:
+        - RoleKey: qTLmJpG85Ng
+          UserProfileKey: YzTNXkxxq2W
+        - RoleKey: "8wRnT4kVcP2x"
+          UserProfileKey: "7mKdP2xWqR5n"
+  workItems.update:
+    args:
+      WorkItemKey: "2LPSrkzbYrn4"
+      body:
+        DueDate: "2026-04-14T00:00:00Z"
+        PrimaryStatus: InProgress
+        SecondaryStatus: Review
+  workItems.setFees:
+    args:
+      WorkItemKey: "2LPSrkzbYrn4"
+      body:
+        FeeSettings:
+          FeeType: FixedFee
+          FeeValue: 1100
+  workItems.setRoles:
+    args:
+      WorkItemKey: "2LPSrkzbYrn4"
+      body:
+        UserRoleAssignments:
+        - RoleKey: "2mYzTtly89Lq"
+          UserProfileKey: "2Qy48WVCRBcP"
+  workItems.replace:
+    args:
+      WorkItemKey: "2LPSrkzbYrn4"
+      body:
+        AssigneeEmailAddress: jessica.tse@samplecompany.com
+        Title: Monthly bookkeeping - March 2026
+        ClientKey: "4f4gnvcDT2yQ"
+        ClientType: Organization
+        RelatedClientGroupKey: "7pVnK2wRtB6m"
+        StartDate: "2026-04-01T00:00:00Z"
+        DueDate: "2026-04-14T00:00:00Z"
+        WorkType: Bookkeeping
+        PrimaryStatus: InProgress
+        SecondaryStatus: Review
+        WorkTemplateKey: "5tRwQ8mLkN3v"
+        Description: Bank feeds reconciled. Waiting on manager review before the quarterly BAS is prepared.
+        ClientTaskRecipient:
+          RecipientKey: "34yxkY51knn7"
+          LinkType: Contact
+          EmailAddress: daniel.whitford@example.com
+        FeeSettings:
+          FeeType: FixedFee
+          FeeValue: 1000.0
+        UserRoleAssignments:
+        - RoleKey: qTLmJpG85Ng
+          UserProfileKey: YzTNXkxxq2W
+        - RoleKey: "8wRnT4kVcP2x"
+          UserProfileKey: "7mKdP2xWqR5n"
+  workItems.listFiles:
+    args:
+      WorkItemKey: "3lHtWNMVcTVQ"
+      filter: FolderPath eq 'Final/Tax Returns'
+      top: 100
+  workItems.listFolders:
+    args:
+      WorkItemKey: "3lHtWNMVcTVQ"
+  estimates.list:
+    args:
+      WorkItemKey: "4jgPTtcXxwC2"
+  estimates.get:
+    args:
+      WorkItemKey: "4jgPTtcXxwC2"
+      EstimateSummaryKey: "160F79F6-E650-40C3-8BD9-F70C287B7476-0"
+  estimates.update:
+    args:
+      WorkItemKey: "4jgPTtcXxwC2"
+      EstimateSummaryKey: "160F79F6-E650-40C3-8BD9-F70C287B7476-0"
+      body:
+        EstimateMinutes: 90
+  estimates.setHourlyRate:
+    args:
+      WorkItemKey: "4jgPTtcXxwC2"
+      EstimateSummaryKey: "160F79F6-E650-40C3-8BD9-F70C287B7476-0"
+      body:
+        HourlyRate: 180
+  workTemplates.list:
+    args:
+      filter: startswith(Title,'Payroll')
+  workTemplates.get:
+    args:
+      WorkTemplateKey: "4ckcnqp5rQYW"
+  workSchedules.get:
+    args:
+      WorkScheduleKey: Bm6CGxrWp8W
+  workSchedules.create:
+    args:
+      body:
+        CreatedFromWorkItemKey: "3lHtWNMVcTVQ"
+        AssigneeUserKey: "7mKdP2xWqR5n"
+        RecurrenceFrequency: Month
+        CustomFrequencyUnits: null
+        CustomFrequencyMultiple: 1
+        ScheduleStartDate: "2026-04-01T00:00:00Z"
+        ScheduleEndDate: "2027-06-30T00:00:00Z"
+        ScheduleDueDateMethod: DayOfMonth
+        ScheduleDueDateDays: 10
+        ScheduleDeadlineDateMethod: DayOfMonth
+        ScheduleDeadlineDateDays: 15
+        PreventStartEndOnWeekend: true
+        InitializeBeforeStartDateUnits: Days
+        InitializeBeforeStartDateMultiple: 7
+        InitializeTasksBeforeStartDateUnits: Days
+        InitializeTasksBeforeStartDateMultiple: 3
+        WorkItemTitleDefinition: '[{"Text":"Monthly bookkeeping - ","Variable":null,"Format":null,"Offset":0},{"Text":null,"Variable":"RepeatPeriod","Format":"MMMM
+          YYYY","Offset":-1}]'
+  workSchedules.update:
+    args:
+      WorkScheduleKey: Bm6CGxrWp8W
+      body:
+        ScheduleEndDate: "2027-12-31"
+  workSchedules.replace:
+    args:
+      WorkScheduleKey: Bm6CGxrWp8W
+      body:
+        WorkScheduleKey: Bm6CGxrWp8W
+        CreatedFromWorkItemKey: "3lHtWNMVcTVQ"
+        AssigneeUserKey: "7mKdP2xWqR5n"
+        RecurrenceFrequency: Month
+        CustomFrequencyUnits: null
+        CustomFrequencyMultiple: 1
+        ScheduleStartDate: "2026-04-01T00:00:00Z"
+        ScheduleEndDate: "2027-06-30T00:00:00Z"
+        ScheduleDueDateMethod: DayOfMonth
+        ScheduleDueDateDays: 12
+        ScheduleDueDateMonthMultiple: null
+        ScheduleDeadlineDateMethod: DayOfMonth
+        ScheduleDeadlineDateDays: 20
+        ScheduleDeadlineDateMonthMultiple: null
+        PreventStartEndOnWeekend: true
+        InitializeBeforeStartDateUnits: Days
+        InitializeBeforeStartDateMultiple: 7
+        InitializeTasksBeforeStartDateUnits: Days
+        InitializeTasksBeforeStartDateMultiple: 3
+        WorkItemTitleDefinition: '[{"Text":"Monthly bookkeeping - ","Variable":null,"Format":null,"Offset":0},{"Text":null,"Variable":"RepeatPeriod","Format":"MMMM
+          YYYY","Offset":-1}]'
+  timeEntries.list:
+    args:
+      filter: WorkItemKey eq '3cC1vkWmhGb1'
+      top: 100
+      count: true
+  timeEntries.get:
+    args:
+      IndividualTimeEntryKey: a1b2c3d4e5f67890abcdef1234567890
+  invoices.list:
+    args:
+      filter: InvoiceStatus eq 'AwaitingPayment'
+      orderBy: InvoiceDate desc
+  invoices.get:
+    args:
+      InvoiceKey: M2dVbCt4RHk
+      expand:
+      - LineItems
+      - Payments
+  payments.list:
+    args:
+      orderBy: PaymentDate desc
+  payments.get:
+    args:
+      PaymentKey: "72dVb4dTRkH"
+  payments.createManual:
+    args:
+      body:
+        InvoiceKey: "6hRzW3nKpQ8s"
+        PaymentMethod: Bank Transfer
+        PaymentDate: "2026-05-30"
+        TotalAmount: 2200.0
+        Reference: EFT from Example Business Pty Ltd - KIN-1057
+  payments.reverseManual:
+    args:
+      body:
+        PaymentKey: "8rWkT5cNv2Hb"
+        ReversalDate: "2026-05-09T00:00:00Z"
+  payments.removeManual:
+    args:
+      ManualPaymentKey: "2Rz483jmtvzb"
+  expenses.create:
+    args:
+      body:
+        Timeline:
+          EntityType: WorkItem
+          EntityKey: "2m6pSFxRzcF2"
+        ExpenseDate: "2026-08-14T00:00:00Z"
+        Value: 240.5
+        BillableValue: 240.5
+        Description: Courier fees for year-end documents
+  notes.get:
+    args:
+      NoteID: Tz3lJgXMPdy
+  notes.create:
+    args:
+      body:
+        Subject: Regarding New Proposal
+        Body: Amy, could you please submit the new Proposal for Acme Corp by this weekend?
+        AuthorEmailAddress: jessica@samplecompany.com
+        AssigneeEmailAddress: amy@samplecompany.com
+        DueDate: "2022-07-16T02:16:06Z"
+        TodoDate: "2022-07-16T02:16:06Z"
+        Timelines:
+        - EntityType: WorkItem
+          EntityKey: "2m6pSFxRzcF2"
+  notes.getComment:
+    args:
+      CommentKey: Xn2r5u7xZe
+  users.list:
+    args:
+      filter: EmailAddress eq 'marcus.okonkwo@example.com'
+  users.get:
+    args:
+      UserId: "2bYxtn94ZSdY"
+  users.create:
+    args:
+      body:
+        Name: Rodney Muller
+        EmailAddress: rodney.muller@samplecompany.com
+  roles.list:
+    args: {}
+  teams.list:
+    args: {}
+  teams.get:
+    args:
+      TeamKey: abc123
+  teams.addMembers:
+    args:
+      TeamKey: "2Nw8tnxwQCVf"
+      body:
+        UserKeys:
+        - YzTNXkxxq2W
+  teams.removeMember:
+    args:
+      TeamKey: "2Nw8tnxwQCVf"
+      body:
+        UserKey: "7mKdP2xWqR5n"
+  segments.list:
+    args: {}
+  segments.get:
+    args:
+      SegmentKey: abc123
+  segments.listMembers:
+    args:
+      SegmentKey: abc123
+  files.list:
+    args:
+      EntityType: WorkItem
+      EntityKey: "3bXVhdMHgc9P"
+      filter: IsShared eq true
+      top: 50
+  files.get:
+    args:
+      FileContextKey: S8bsBjvCRJ3
+  files.download:
+    args:
+      FileContextKey: S8bsBjvCRJ3
+  files.downloadByUrl:
+    args:
+      DownloadUrl: /v3/Files?token=eyJ0eXAiOiJKV1Qi
+  files.upload:
+    args:
+      EntityType: WorkItem
+      EntityKey: RXq4mD62PXg
+      file:
+        base64: JVBERi0xLjc=
+        filename: proposal.pdf
+        contentType: application/pdf
+  files.update:
+    args:
+      FileContextKey: "2S3RNjkR66Ln"
+      body:
+        FolderPath: Received
+  connectedFolders.get:
+    args:
+      EntityType: WorkItem
+      entityKey: M2dVbCt4RHk1
+  connectedFolders.connect:
+    args:
+      EntityType: WorkItem
+      body:
+        '@odata.type': '#KarbonService.SharePointConnectedFolderDTO'
+        EntityKey: M2dVbCt4RHk1
+        HasDecoratedName: true
+        LibraryId: b!abc123
+        FolderId: "01ABC123"
+  connectedFolders.disconnect:
+    args:
+      EntityType: WorkItem
+      entityKey: M2dVbCt4RHk1
+  webhookSubscriptions.get:
+    args:
+      WebhookType: Contact
+  webhookSubscriptions.create:
+    args:
+      body:
+        TargetUrl: https://example.com/webhook
+        WebhookType: Contact
+        SigningKey: "96434E14-3C96-4F07-9FC2-CCC736827309"
+  webhookSubscriptions.setTypes:
+    args:
+      body:
+        WebhookTypes:
+        - Contact
+        - Work
+        - Note
+  webhookSubscriptions.remove:
+    args:
+      WebhookType: Contact

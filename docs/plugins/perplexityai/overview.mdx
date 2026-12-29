@@ -1,13 +1,39 @@
 ---
-title: Overview
-description: "AI search and answer API for grounded responses with web citations and research."
+title: "Perplexity plugin"
+sidebarTitle: "Overview"
+description: "Search the web, read pages, ask research questions with sources, watch topics and pages for changes, and make embeddings and decisions with Perplexity's API."
 ---
 
 Use **Perplexity** through Corsair: one client, typed API calls.
 
+Two ways to connect:
+
+- **`managed`**: people sign in with Perplexity through Corsair Hub. There is no app to register.
+- **`api_key`** (the default): a key from [Perplexity's API Console](https://console.perplexity.ai/project/keys), passed as `key`.
+
+Both spend the API credits of a Perplexity API organization. With a sign-in, the person has to be an admin of it and picks it on Perplexity's page. An access token lasts a day and is renewed for you.
+
+A sign-in covers search, reading pages, `agent`, embeddings, decisions and `chat.completions`. Perplexity runs `monitors`, `skills`, `files`, `batches`, `models` and `orchestrator` only with an API key.
+
+Which call to use:
+
+- **`search.web`** returns ranked results and page text, without a written answer. `context.fetch` reads pages you already have the address of.
+- **`agent.ask`** answers a question from the web in seconds, with sources. It can only search and read, so it runs without asking.
+- **`agent.research`** does deep research: many searches, reading the pages, then a report with sources. It takes one to several minutes, so it comes back at once with an `id`. It only searches and reads the web too, but it starts a paid job that Perplexity keeps, so it's marked as a write.
+- **`agent.getAnswer`** reads a report by that `id`: `status`, the text, the pages it cites and the cost. `agent.get` has the whole record, every search result included, which is often over 100,000 characters.
+- **`agent.create`** is the same API with every tool. It can use a browser, your Perplexity connectors, outside MCP servers and a sandbox with internet access, so it's marked destructive. It runs in the background as well, unless you pass `background: false` or `store: false`.
+- **`monitors`** run a search, a page check or an agent task on a schedule. Every run is billed until you pause or delete the monitor.
+- **`chat.completions`** is Perplexity's older Sonar API. Perplexity ended support for it on September 27, 2026 and still answers the calls. Use `agent.ask` for new work.
+
+Streaming, asynchronous Sonar calls, and the analytics and audit APIs (which need separate admin keys) aren't included.
+
+With `authType: 'managed_pricing'`, chat completions run on Corsair's Perplexity key and are billed in Corsair credits for what each call cost: Perplexity returns it in dollars as `usage.cost.total_cost`. Do not pass `key` with managed pricing. If an answer comes back without `usage.cost.total_cost`, the call is charged Corsair's minimum price for this operation instead. Managed pricing runs `sonar`, `sonar-pro` and `sonar-reasoning-pro`; other models (`sonar-deep-research` among them) are refused before Perplexity is called, so use your own key for those. `stream: true` is refused too. On your own key a streamed answer comes back as one buffered text body, not as a stream.
+
+With managed pricing and a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`. The arguments include the messages sent. If the serialized result exceeds 256 KiB, the record keeps the arguments and sets `truncated: true` in place of the result. If the write fails, Corsair logs a warning and returns the call's result.
+
 **What you get:**
 
-- 1 typed API operations
+- 50 typed API operations
 
 ## Setup
 
@@ -16,16 +42,20 @@ Use **Perplexity** through Corsair: one client, typed API calls.
 <Step title="Install">
 <CodeGroup>
 ```bash npm
-npm install corsair @corsair-dev/perplexityai
+npm install corsair @corsair-dev/perplexityai better-sqlite3
+npm install --save-dev @types/better-sqlite3
 ```
 ```bash yarn
-yarn add corsair @corsair-dev/perplexityai
+yarn add corsair @corsair-dev/perplexityai better-sqlite3
+yarn add --dev @types/better-sqlite3
 ```
 ```bash pnpm
-pnpm install corsair @corsair-dev/perplexityai
+pnpm install corsair @corsair-dev/perplexityai better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
 ```
 ```bash bun
-bun add corsair @corsair-dev/perplexityai
+bun add corsair @corsair-dev/perplexityai better-sqlite3
+bun add --dev @types/better-sqlite3
 ```
 </CodeGroup>
 
@@ -39,10 +69,13 @@ import { perplexityai } from '@corsair-dev/perplexityai';
 
 export const corsair = createCorsair({
 	plugins: [
-		perplexityai(),
+		perplexityai({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
 	hub: {
 		projectApiKey: process.env.CORSAIR_API_KEY!,
 		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
@@ -50,15 +83,28 @@ export const corsair = createCorsair({
 });
 ```
 
-Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
 
 </Step>
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="API Key (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
 
-No setup required yet. When you make your first request as a tenant, Corsair prompts for the API key.
+People sign in with Perplexity through Corsair Hub. There is no app to register, and Hub renews the token.
+
+```ts
+perplexityai({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
+
+Before the first authenticated call, store the Perplexity credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 perplexityai()
@@ -88,17 +134,20 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**`chat.completions`**
+**Search the web**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.perplexityai.api.chat.completions({});
+await tenant.perplexityai.api.search.web({ query: 'latest TypeScript release', max_results: 5 });
 ```
 
 
-**Write**
+**Start deep research**
 
-_No write-style endpoint inferred; pick any operation from the [API](/plugins/perplexityai/api) reference._
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.perplexityai.api.agent.research({ input: 'Compare the five most used vector databases: speed, price and limits.' });
+```
 
 
 See the full list on the [API](/plugins/perplexityai/api) page.

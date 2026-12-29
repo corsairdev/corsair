@@ -1,0 +1,640 @@
+---
+title: "Inoreader API reference"
+sidebarTitle: "API"
+description: "API reference for the Inoreader plugin in Corsair: every `inoreader.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read the signed-in Inoreader user.
+
+**Risk:** `read`
+
+```ts
+await corsair.inoreader.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | — |
+| `userName` | `string \| null` | No | — |
+| `userEmail` | `string \| null` | No | — |
+| `signupTimeSec` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## Articles
+
+### broadcast
+
+`articles.broadcast`
+
+Broadcast an article from your Inoreader account, so that others can see it. articles.updateTags can remove the broadcast tag again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inoreader.api.articles.broadcast({ article: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `article` | `number \| string` | Yes | The id of an article, long or short. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### list
+
+`articles.list`
+
+Read the articles of a feed, a folder, a tag or everything you follow, with their text as HTML. Pass continuation back for the next page, until it is missing. Counts against the daily limit of your Inoreader app, 100 reads by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.inoreader.api.articles.list({
+	stream: 'feed/http://feeds.arstechnica.com/arstechnica/science',
+	count: 20,
+	exclude: 'user/-/state/com.google/read',
+	annotations: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream` | `string` | No | A feed, a folder or tag such as user/-/label/Tech, or a system stream such as user/-/state/com.google/starred. Everything you follow by default. |
+| `order` | `o` | No | o puts the oldest first, up to about a month back. The newest come first by default. |
+| `since` | `number` | No | Only articles after this Unix time. |
+| `exclude` | `string` | No | user/-/state/com.google/read leaves out what is read. |
+| `include` | `string` | No | user/-/state/com.google/starred or user/-/state/com.google/like. |
+| `continuation` | `string` | No | From the page before, for the next one. |
+| `includeAllDirectStreamIds` | `boolean` | No | false leaves out the tags that come from folders. |
+| `count` | `number` | No | 20 by default. |
+| `annotations` | `1` | No | 1 adds your highlights and notes. |
+| `summaries` | `1` | No | 1 adds the summaries Inoreader made for you. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `continuation` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  author?: string | null,
+  published?: number | string | null,
+  updated?: number | string | null,
+  crawlTimeMsec?: number | string | null,
+  timestampUsec?: number | string | null,
+  categories?: string[] | null,
+  canonical?: {
+    href?: string | null,
+    type?: string | null
+  }[] | null,
+  alternate?: {
+    href?: string | null,
+    type?: string | null
+  }[] | null,
+  summary?: {
+    direction?: string | null,
+    content?: string | null
+  } | null,
+  annotations?: {
+    id?: number | string | null,
+    text?: string | null,
+    note?: string | null,
+    added_on?: number | string | null
+  }[] | null,
+  summaries?: {
+    id?: number | string | null,
+    prompt_name?: string | null,
+    summary?: string | null
+  }[] | null,
+  origin?: {
+    streamId?: string | null,
+    title?: string | null,
+    htmlUrl?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listIds
+
+`articles.listIds`
+
+List only the IDs of articles, up to 1,000 at a time. Use it to compare or count, since it is much lighter than articles.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.inoreader.api.articles.listIds({ stream: 'user/-/state/com.google/read', count: 100, includeAllDirectStreamIds: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream` | `string` | No | A feed, a folder or tag such as user/-/label/Tech, or a system stream such as user/-/state/com.google/starred. Everything you follow by default. |
+| `order` | `o` | No | o puts the oldest first, up to about a month back. The newest come first by default. |
+| `since` | `number` | No | Only articles after this Unix time. |
+| `exclude` | `string` | No | user/-/state/com.google/read leaves out what is read. |
+| `include` | `string` | No | user/-/state/com.google/starred or user/-/state/com.google/like. |
+| `continuation` | `string` | No | From the page before, for the next one. |
+| `includeAllDirectStreamIds` | `boolean` | No | false leaves out the tags that come from folders. |
+| `count` | `number` | No | 20 by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemRefs` | `object[]` | Yes | — |
+| `continuation` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="itemRefs full type">
+
+```text
+{
+  id: number | string,
+  directStreamIds?: string[] | null,
+  timestampUsec?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### markAllRead
+
+`articles.markAllRead`
+
+Mark every article of a feed, folder or tag as read, up to the time the list was last loaded. The API has no way back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inoreader.api.articles.markAllRead({ stream: 'user/-/label/Tech', before: 1618212570 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream` | `string` | Yes | A feed, or a folder or tag such as user/-/label/Tech. user/-/state/com.google/reading-list is everything. |
+| `before` | `number` | Yes | Unix time when you last loaded the list. Newer articles stay unread. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### updateTags
+
+`articles.updateTags`
+
+Add a tag to articles or take one off. The read, starred and like tags mark articles as read, star them or like them. Rules and automations that watch a tag, such as in IFTTT, can run, and a team tag is shared with the team.
+
+**Risk:** `write`
+
+```ts
+await corsair.inoreader.api.articles.updateTags({
+	articles: [12345678, 12345679],
+	add: 'user/-/label/test',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `articles` | `(number \| string)[]` | Yes | — |
+| `add` | `string` | No | A tag of your own, such as user/-/label/Tech, or user/-/state/com.google/ with read, starred or like. |
+| `remove` | `string` | No | A tag of your own, such as user/-/label/Tech, or user/-/state/com.google/ with read, starred or like. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## Feed Order
+
+### list
+
+`feedOrder.list`
+
+Read the order of feeds and folders. The value of subscription-ordering is a row of 8-character sort IDs, which feeds.list and tags.list explain. user/-/state/com.google/root is the top level.
+
+**Risk:** `read`
+
+```ts
+await corsair.inoreader.api.feedOrder.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `streamprefs` | `object \| JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="streamprefs full type">
+
+```text
+Record<string, {
+  id?: string | null,
+  value?: string | null
+}[]> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### set
+
+`feedOrder.set`
+
+Save the order of the feeds and folders in a folder, or at the top level. The list replaces the saved order, so read it first with feedOrder.list and send every sort ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.inoreader.api.feedOrder.set({ folder: 'user/-/label/MIT', order: '0000425D00005C9F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `string` | Yes | user/-/state/com.google/root for the top level, or a folder such as user/-/label/MIT. |
+| `order` | `string` | Yes | The sort IDs in the new order, joined without spaces. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## Feeds
+
+### follow
+
+`feeds.follow`
+
+Follow a feed by its address. numResults is 1 when you follow it, also when you already did, and 0 when Inoreader could not add it.
+
+**Risk:** `write`
+
+```ts
+await corsair.inoreader.api.feeds.follow({ feed: 'feed/http://feeds.arstechnica.com/arstechnica/science' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feed` | `string` | Yes | Such as feed/https://feeds.arstechnica.com/arstechnica/science. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string \| null` | No | — |
+| `numResults` | `number \| string` | Yes | — |
+| `streamId` | `string \| null` | No | — |
+| `streamName` | `string \| null` | No | — |
+
+
+
+---
+
+### followInFolder
+
+`feeds.followInFolder`
+
+Follow a feed and give it a title or a folder in the same step.
+
+**Risk:** `write`
+
+```ts
+await corsair.inoreader.api.feeds.followInFolder({ feed: 'feed/http://feeds.arstechnica.com/arstechnica/science', title: 'Ars Science', add_folder: 'user/-/label/Tech' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feed` | `string` | Yes | Such as feed/https://feeds.arstechnica.com/arstechnica/science. |
+| `title` | `string` | No | — |
+| `add_folder` | `string` | No | The full name, such as user/-/label/Tech. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### list
+
+`feeds.list`
+
+List the feeds you follow with their folders. team_assets also lists team channels.
+
+**Risk:** `read`
+
+```ts
+await corsair.inoreader.api.feeds.list({ team_assets: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_assets` | `1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  feedType?: string | null,
+  categories?: {
+    id?: string | null,
+    label?: string | null
+  }[] | null,
+  sortid?: string | null,
+  firstitemmsec?: number | string | null,
+  url?: string | null,
+  htmlUrl?: string | null,
+  iconUrl?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### unfollow
+
+`feeds.unfollow`
+
+Stop following a feed. It leaves your folders, and its articles leave your list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inoreader.api.feeds.unfollow({ feed: 'feed/http://feeds.arstechnica.com/arstechnica/science' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feed` | `string` | Yes | Such as feed/https://feeds.arstechnica.com/arstechnica/science. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### update
+
+`feeds.update`
+
+Rename a feed, put it in a folder or take it out of one. It stays in its other folders.
+
+**Risk:** `write`
+
+```ts
+await corsair.inoreader.api.feeds.update({ feed: 'feed/http://feeds.arstechnica.com/arstechnica/science', add_folder: 'user/-/label/Science', remove_folder: 'user/-/label/Tech' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feed` | `string` | Yes | Such as feed/https://feeds.arstechnica.com/arstechnica/science. |
+| `title` | `string` | No | — |
+| `add_folder` | `string` | No | The full name, such as user/-/label/Tech. |
+| `remove_folder` | `string` | No | The full name, such as user/-/label/Tech. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## Tags
+
+### delete
+
+`tags.delete`
+
+Delete a folder, a tag or an active search, shared ones of a team included. Inoreader does not say what happens to the feeds inside a folder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inoreader.api.tags.delete({ tag: 'user/-/label/Tech' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | Yes | The full name, such as user/-/label/Tech. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### list
+
+`tags.list`
+
+List the folders, tags and active searches. counts adds how many unread articles each has.
+
+**Risk:** `read`
+
+```ts
+await corsair.inoreader.api.tags.list({ counts: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `counts` | `1` | No | — |
+| `team_assets` | `1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  sortid?: string | null,
+  unread_count?: number | string | null,
+  unseen_count?: number | string | null,
+  organization_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rename
+
+`tags.rename`
+
+Rename a folder or tag. Choose a name you do not use yet: Inoreader does not say what happens to the other one.
+
+**Risk:** `write`
+
+```ts
+await corsair.inoreader.api.tags.rename({ tag: 'user/-/label/Tech', name: 'Technology' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | Yes | The full name, such as user/-/label/Tech. |
+| `name` | `string` | Yes | Only the new name, such as Technology. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## Unread Counts
+
+### list
+
+`unreadCounts.list`
+
+Count the unread articles of each feed, folder and tag. The reading-list stream is the total. A count equal to max means that many or more.
+
+**Risk:** `read`
+
+```ts
+await corsair.inoreader.api.unreadCounts.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| string \| null` | No | — |
+| `unreadcounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="unreadcounts full type">
+
+```text
+{
+  id: string,
+  count?: number | string | null,
+  newestItemTimestampUsec?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

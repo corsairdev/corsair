@@ -1,0 +1,462 @@
+---
+title: "Sendcloud API: Parcel Tracking"
+sidebarTitle: "Parcel Tracking"
+description: "Sendcloud API reference for Parcel Tracking: 2 `sendcloud.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sendcloud API reference](/plugins/sendcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getParcelByTrackingNumber
+
+`parcelTracking.getParcelByTrackingNumber`
+
+Retrieve tracking information for a parcel
+
+**Risk:** `read`
+
+```ts
+await corsair.sendcloud.api.parcelTracking.getParcelByTrackingNumber({ tracking_number: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tracking_number` | `string` | Yes | — |
+| `exclude_informative_events` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `announced_at` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `details` | `object \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `from_address` | `object \| null` | No | — |
+| `parcel_items` | `object[] \| null` | No | — |
+| `ship_with` | `JsonValue \| null` | No | — |
+| `source_id` | `string \| null` | No | — |
+| `to_address` | `object \| null` | No | — |
+| `tracking_numbers` | `object[] \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  brand_id?: number | null,
+  expected_delivery_date?: string | null,
+  integration_id?: number | null,
+  is_mail_box?: boolean | null,
+  is_return?: boolean | null,
+  is_to_service_point?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  event_at: string,
+  event_type?: string | null,
+  phase?: string | null,
+  exception?: string | null,
+  sub_status?: string | null,
+  description?: string | null,
+  status_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="from_address full type">
+
+```text
+{
+  address_line_1: string,
+  address_line_2?: string | null,
+  city?: string | null,
+  company_name?: string | null,
+  country_code?: string | null,
+  email?: string | null,
+  house_number?: string | null,
+  name?: string | null,
+  phone_number?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  state_province_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parcel_items full type">
+
+```text
+{
+  item_id: string,
+  description?: string | null,
+  quantity?: number | null,
+  weight?: JsonValue | null,
+  price?: {
+    value: JsonValue,
+    currency?: JsonValue | null
+  } | null,
+  hs_code?: string | null,
+  origin_country?: string | null,
+  sku?: string | null,
+  product_id?: string | null,
+  mid_code?: string | null,
+  material_content?: string | null,
+  intended_use?: string | null,
+  cpsc?: JsonValue | null,
+  dds_reference?: string | null,
+  taric_doc_code?: string | null,
+  manufacturer_product_id?: string | null,
+  manufacturer_product_id_std?: string | null,
+  source_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="to_address full type">
+
+```text
+{
+  address_line_1: string,
+  address_line_2?: string | null,
+  city?: string | null,
+  company_name?: string | null,
+  country_code?: string | null,
+  email?: string | null,
+  house_number?: string | null,
+  name?: string | null,
+  phone_number?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  state_province_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracking_numbers full type">
+
+```text
+{
+  carrier_code: string,
+  tracking_identifier?: string | null,
+  tracking_number?: string | null,
+  tracking_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registerParcelForTracking
+
+`parcelTracking.registerParcelForTracking`
+
+Create an external parcel for tracking
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendcloud.api.parcelTracking.registerParcelForTracking({
+	body: {
+		announced_at: '2027-04-01',
+		from_address: { country_code: 'sample', postal_code: 'sample' },
+		ship_with: {
+			type: 'sample',
+			properties: { shipping_option_code: 'sample', contract_id: 1 },
+		},
+		shipment: { source_id: '42' },
+		source_id: '42',
+		to_address: { country_code: 'sample', postal_code: 'sample' },
+		tracking_number: { carrier_code: 'sample', tracking_number: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  announced_at: string,
+  details?: {
+    brand_id?: number,
+    integration_id?: number,
+    is_return?: boolean
+  },
+  from_address: {
+    address_line_1?: string,
+    address_line_2?: string,
+    city?: string,
+    company_name?: string,
+    country_code: string,
+    email?: string,
+    house_number?: string,
+    name?: string,
+    phone_number?: string,
+    po_box?: string,
+    postal_code: string,
+    state_province_code?: string
+  },
+  insurance?: {
+    insured_value?: string,
+    policy_id?: string
+  },
+  parcel_items?: {
+    item_id?: string,
+    description?: string,
+    quantity?: number,
+    weight?: {
+      value: number,
+      unit: kg | g | lbs | oz
+    },
+    price?: {
+      value?: string,
+      currency?: string
+    },
+    hs_code?: string,
+    origin_country?: string,
+    sku?: string,
+    product_id?: string,
+    mid_code?: string,
+    material_content?: string,
+    intended_use?: string,
+    dangerous_goods?: {
+      chemical_record_identifier?: string,
+      regulation_set?: IATA | ADR,
+      packaging_type_quantity?: string,
+      packaging_type?: string,
+      packaging_instruction_code?: string,
+      id_number?: string,
+      class_division_number?: string,
+      quantity?: string,
+      unit_of_measurement?: kg | g | l | ml,
+      proper_shipping_name?: string,
+      commodity_regulated_level_code?: LQ | EQ,
+      transportation_mode?: Highway | Ground | PAX | CAO,
+      emergency_contact_name?: string,
+      emergency_contact_phone?: string,
+      adr_packing_group_letter?: I | II | III,
+      local_proper_shipping_name?: string,
+      transport_category?: string,
+      tunnel_restriction_code?: string,
+      weight_type?: net | gross
+    },
+    cpsc?: string,
+    dds_reference?: string,
+    taric_doc_code?: string,
+    manufacturer_product_id?: string,
+    manufacturer_product_id_std?: string,
+    properties?: Record<string, JsonValue>,
+    price_per_item?: {
+      value?: string,
+      currency?: string
+    }
+  }[],
+  measurements?: {
+    dimension?: {
+      length: number,
+      width: number,
+      height: number,
+      unit: cm | mm | m | yd | ft | in
+    },
+    weight?: {
+      value: number,
+      unit: kg | g | lbs | oz
+    },
+    volume?: {
+      value: number,
+      unit: m3 | cm3 | l | ml | gal
+    }
+  },
+  return_price?: string,
+  ship_with: {
+    type: string,
+    properties: {
+      shipping_option_code: string,
+      contract_id: number,
+      user_shipping_method_name?: string,
+      user_shipping_method_id?: string
+    }
+  } | {
+    type: string,
+    properties: {
+      contract_id: number,
+      user_shipping_method_name?: string,
+      user_shipping_method_id?: string
+    }
+  },
+  shipment: {
+    external_reference_id?: string,
+    order?: {
+      order_number?: string,
+      source_external_id?: string,
+      source_id: string,
+      total_order_price?: string
+    },
+    price?: string,
+    source_id: string
+  },
+  source_id: string,
+  to_address: {
+    address_line_1?: string,
+    address_line_2?: string,
+    city?: string,
+    company_name?: string,
+    country_code: string,
+    email?: string,
+    house_number?: string,
+    name?: string,
+    phone_number?: string,
+    po_box?: string,
+    postal_code: string,
+    state_province_code?: string
+  },
+  tracking_number: {
+    carrier_code: string,
+    tracking_identifier?: string,
+    tracking_number: string,
+    tracking_url?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `announced_at` | `string` | Yes | — |
+| `created` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `details` | `object \| null` | No | — |
+| `from_address` | `object \| null` | No | — |
+| `parcel_items` | `object[] \| null` | No | — |
+| `ship_with` | `JsonValue \| null` | No | — |
+| `source_id` | `string \| null` | No | — |
+| `to_address` | `object \| null` | No | — |
+| `tracking_numbers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  brand_id?: number | null,
+  expected_delivery_date?: string | null,
+  integration_id?: number | null,
+  is_mail_box?: boolean | null,
+  is_return?: boolean | null,
+  is_to_service_point?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="from_address full type">
+
+```text
+{
+  address_line_1: string,
+  address_line_2?: string | null,
+  city?: string | null,
+  company_name?: string | null,
+  country_code?: string | null,
+  email?: string | null,
+  house_number?: string | null,
+  name?: string | null,
+  phone_number?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  state_province_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parcel_items full type">
+
+```text
+{
+  item_id: string,
+  description?: string | null,
+  quantity?: number | null,
+  weight?: JsonValue | null,
+  price?: {
+    value: JsonValue,
+    currency?: JsonValue | null
+  } | null,
+  hs_code?: string | null,
+  origin_country?: string | null,
+  sku?: string | null,
+  product_id?: string | null,
+  mid_code?: string | null,
+  material_content?: string | null,
+  intended_use?: string | null,
+  cpsc?: JsonValue | null,
+  dds_reference?: string | null,
+  taric_doc_code?: string | null,
+  manufacturer_product_id?: string | null,
+  manufacturer_product_id_std?: string | null,
+  source_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="to_address full type">
+
+```text
+{
+  address_line_1: string,
+  address_line_2?: string | null,
+  city?: string | null,
+  company_name?: string | null,
+  country_code?: string | null,
+  email?: string | null,
+  house_number?: string | null,
+  name?: string | null,
+  phone_number?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  state_province_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracking_numbers full type">
+
+```text
+{
+  carrier_code: string,
+  tracking_identifier?: string | null,
+  tracking_number?: string | null,
+  tracking_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

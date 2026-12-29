@@ -1,0 +1,562 @@
+---
+title: "MotherDuck API reference"
+sidebarTitle: "API"
+description: "API reference for the MotherDuck plugin in Corsair: every `motherduck.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### listActive
+
+`accounts.listActive`
+
+List active accounts and their active or cooling-down Ducklings. Requires an organization Admin.
+
+**Risk:** `read`
+
+```ts
+await corsair.motherduck.api.accounts.listActive({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  accounts?: {
+    username?: string | null,
+    ducklings?: {
+      id?: string | null,
+      type?: string | null,
+      status?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Dives
+
+### createEmbedSession
+
+`dives.createEmbedSession`
+
+Create an embed session for a Dive readable by the specified service account. The response contains the opaque session credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.motherduck.api.dives.createEmbedSession({ dive_id: 'ab406466-e9cb-4d83-9e90-b16a4a8a1054', username: 'analytics_reader', session_name: 'sales_dashboard' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dive_id` | `string` | Yes | — |
+| `username` | `string` | Yes | service account username within the organization to mint the embed session for; the service account must be able to read the Dive |
+| `session_name` | `string` | No | optional name used to reuse the same read-scaling session across embed requests; ignored when `context` has a `name` |
+| `session_hint` | `string` | No | deprecated alias for session_name; ignored when session_name is supplied or `context` has a `name` |
+| `required_resources` | `object[]` | No | Override the Dive's declared required resources for this embed session. When supplied, the Dive renders against this list in place of its source-declared REQUIRED_DATABASES. |
+| `initial_state` | `Record<string, any>` | No | Seeds the embedded Dive's initial UI state. Each key is read by the corresponding `useDiveState` call inside the Dive. |
+| `version` | `number` | No | optional Dive version to use for the embed session |
+| `context` | `Record<string, string>` | No | Key/value context the embed session's token carries, read by secure-view policies through session_context(key). Keys may contain letters, digits, '_' and '.', and are lowercased. At most 64 keys, and 4096 bytes of keys and values in total. The key `name` sets the session name in place of session_name and session_hint, and the token's requests are routed by it; it must be 1 to 64 characters of A-Z, a-z, 0-9, '.', '_' and '-', starting with a letter or digit. |
+
+<AccordionGroup>
+<Accordion title="required_resources full type">
+
+```text
+{
+  url: string,
+  alias?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  session?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Ducklings
+
+### get
+
+`ducklings.get`
+
+Read the current compute configuration for the named user or service account.
+
+**Risk:** `read`
+
+```ts
+await corsair.motherduck.api.ducklings.get({ username: 'analytics_reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | user within the organization |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  read_write?: {
+    instance_size?: string | null,
+    cooldown_seconds?: number | null
+  } | null,
+  read_scaling?: {
+    instance_size?: string | null,
+    flock_size?: number | null,
+    cooldown_seconds?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`ducklings.update`
+
+Set read/write and read-scaling compute settings. Instance size, replica count and cooldown can change compute costs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.motherduck.api.ducklings.update({
+	username: 'analytics_reader',
+	config: {
+		read_write: { instance_size: 'pulse', cooldown_seconds: 60 },
+		read_scaling: { instance_size: 'pulse', flock_size: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | user within the organization |
+| `config` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  read_write: {
+    instance_size: pulse | standard | jumbo | mega | giga,
+    cooldown_seconds?: number
+  },
+  read_scaling: {
+    instance_size: pulse | standard | jumbo | mega | giga,
+    flock_size: number,
+    cooldown_seconds?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  read_write?: {
+    instance_size?: string | null,
+    cooldown_seconds?: number | null
+  } | null,
+  read_scaling?: {
+    instance_size?: string | null,
+    flock_size?: number | null,
+    cooldown_seconds?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tokens
+
+### create
+
+`tokens.create`
+
+Mint a bearer token for your own user or a service account. The response contains the newly issued credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.motherduck.api.tokens.create({
+	username: 'analytics_reader',
+	name: 'Development read access',
+	token_type: 'read_scaling',
+	ttl: 3600,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | user within the organization |
+| `ttl` | `number` | No | token expiration in seconds |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | free-form notes on the token's purpose |
+| `token_type` | `read_write \| read_scaling` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  token?: string | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  expire_at?: string | null,
+  created_ts?: string | null,
+  read_only?: boolean | null,
+  token_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### createShortLived
+
+`tokens.createShortLived`
+
+Mint a read-scaling credential valid for up to one day. Secure views can use the optional session context.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.motherduck.api.tokens.createShortLived({ token_type: 'read_scaling' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_type` | `read_scaling` | Yes | Type of the token. Required; only read_scaling is supported |
+| `context` | `Record<string, string>` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  token?: string | null,
+  expire_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`tokens.list`
+
+List access token metadata for a user or service account.
+
+**Risk:** `read`
+
+```ts
+await corsair.motherduck.api.tokens.list({ username: 'analytics_reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | user within the organization |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  tokens?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    expire_at?: string | null,
+    created_ts?: string | null,
+    read_only?: boolean | null,
+    token_type?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### revoke
+
+`tokens.revoke`
+
+Invalidate an existing access token using its ID. Applications using it lose access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.motherduck.api.tokens.revoke({ username: 'analytics_reader', token_id: '20ec933a-b1ec-46ce-9937-dc76dfe37208' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_id` | `string` | Yes | — |
+| `username` | `string` | Yes | user within the organization |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### createServiceAccount
+
+`users.createServiceAccount`
+
+Create a service account with the Member role. This uses one service-account allocation for the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.motherduck.api.users.createServiceAccount({ username: 'analytics_reader', description: 'Reads the analytics workspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | username must be unique in an organization |
+| `description` | `string` | No | free-form notes on the service account's purpose |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  username?: string | null,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`users.delete`
+
+Permanently delete an organization user and their data. The deletion cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.motherduck.api.users.delete({ username: 'analytics_reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | user within the organization to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  username?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`users.list`
+
+List organization users by username. Pass a returned next_page_token as page_token to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.motherduck.api.users.list({ limit: 25, is_service_account: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `is_service_account` | `boolean` | No | — |
+| `is_deprovisioned` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  users?: {
+    id?: string | null,
+    username?: string | null,
+    is_service_account?: boolean | null,
+    is_deprovisioned?: boolean | null,
+    roles?: string[] | null
+  }[] | null,
+  total_count?: number | null,
+  next_page_token?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

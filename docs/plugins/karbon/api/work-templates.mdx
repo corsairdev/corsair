@@ -1,0 +1,129 @@
+---
+title: "Karbon API: Work Templates"
+sidebarTitle: "Work Templates"
+description: "Karbon API reference for Work Templates: 2 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`workTemplates.get`
+
+Get one work template.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.workTemplates.get({ WorkTemplateKey: '4ckcnqp5rQYW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkTemplateKey` | `string \| number` | Yes | The Karbon-generated Work Template key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkTemplateKey` | `string` | Yes | — |
+| `Title` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `WorkTypeKey` | `string \| null` | No | — |
+| `HasScheduledClientTaskGroups` | `boolean \| null` | No | — |
+| `EstimatedBudget` | `number \| string \| null` | No | — |
+| `EstimatedTime` | `number \| string \| null` | No | — |
+| `DraftHasChanges` | `boolean \| null` | No | — |
+| `PublishedDate` | `string \| null` | No | — |
+| `NumberOfWorkItemsCreated` | `number \| string \| null` | No | — |
+| `DateLastWorkItemCreated` | `string \| null` | No | — |
+| `DateModified` | `string \| null` | No | — |
+| `ActorRoles` | `object[] \| null` | No | — |
+| `@odata.context` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ActorRoles full type">
+
+```text
+{
+  ActorKey?: string | null,
+  ActorName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workTemplates.list`
+
+List work templates with their tasks and how often they were used. Pass @odata.nextLink back as nextLink for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.workTemplates.list({ filter: 'startswith(Title,\'Payroll\')' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | An OData filter. Put text in single quotes and double any quote inside it. Fields: Title, WorkTypeKey (eq, startswith), HasScheduledClientTaskGroups, DraftHasChanges, PublishedDate, DateModified, DateLastWorkItemCreated, NumberOfWorkItemsCreated (eq). Join with and. Example: startswith(Title,'Payroll') |
+| `orderBy` | `WorkTypeKey \| WorkTypeKey desc \| PublishedDate \| PublishedDate desc \| NumberOfWorkItemsCreated \| NumberOfWorkItemsCreated desc \| DateLastWorkItemCreated \| DateLastWorkItemCreated desc \| DateModified \| DateModified desc` | No | Property to sort by. Add " desc" for newest or highest first. |
+| `skip` | `number` | No | Records to skip. To read the next page, pass nextLink instead. |
+| `top` | `number` | No | Records to return, up to 100. |
+| `nextLink` | `string` | No | The @odata.nextLink from the page before. Send it alone: it carries the filter, the order and the position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.count` | `number \| string \| null` | No | — |
+| `value` | `object[]` | Yes | — |
+| `@odata.nextLink` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  WorkTemplateKey?: string | null,
+  Title?: string | null,
+  Description?: string | null,
+  WorkTypeKey?: string | null,
+  HasScheduledClientTaskGroups?: boolean | null,
+  EstimatedBudget?: number | string | null,
+  EstimatedTime?: number | string | null,
+  DraftHasChanges?: boolean | null,
+  PublishedDate?: string | null,
+  NumberOfWorkItemsCreated?: number | string | null,
+  DateLastWorkItemCreated?: string | null,
+  DateModified?: string | null,
+  ActorRoles?: {
+    ActorKey?: string | null,
+    ActorName?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

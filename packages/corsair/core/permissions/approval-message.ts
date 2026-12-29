@@ -37,12 +37,31 @@ export function usesManualApprovalConfig(
 	);
 }
 
+/**
+ * Whether the approval link or message carries the token to whoever decides.
+ * It approves the call until it expires, so it is logged only when nothing else hands it over.
+ */
+export function approvalTokenIsDelivered(input: {
+	permissionsOptions?: CorsairPermissionsOptions;
+	manual?: CorsairManualConfig;
+	hub?: HubConfig;
+}): boolean {
+	// The same order as resolveAsyncApprovalMessage: a manual config wins over Hub, even without an address.
+	if (input.permissionsOptions?.formatAsyncMessage) return true;
+	if (usesManualApprovalConfig(input.manual))
+		return Boolean(input.manual?.approvalBaseUrl?.trim());
+	return Boolean(input.hub);
+}
+
 export function buildManualApprovalUrl(
 	approvalBaseUrl: string,
 	token: string,
 ): string {
-	const base = approvalBaseUrl.replace(/\/+$/, '');
-	return `${base}/${token}`;
+	// Trimmed by index: /\/+$/ backtracks quadratically over a long run of
+	// slashes that isn't at the end (CodeQL js/polynomial-redos).
+	let end = approvalBaseUrl.length;
+	while (end > 0 && approvalBaseUrl[end - 1] === '/') end--;
+	return `${approvalBaseUrl.slice(0, end)}/${token}`;
 }
 
 export function formatDefaultApprovalMessage(approvalUrl: string): string {
@@ -73,7 +92,13 @@ export async function resolveApprovalUrl(
 			expiresAt: record.expires_at,
 		});
 		return session.approvalUrl;
-	} catch {
+	} catch (err) {
+		// The caller can only report that there is no link, so the reason lands here.
+		console.warn(
+			`[corsair/${record.plugin}] could not create an approval link for '${record.endpoint}': ${
+				err instanceof Error ? err.message : String(err)
+			}`,
+		);
 		return null;
 	}
 }

@@ -1,0 +1,218 @@
+---
+title: "Bitrix24 API: Recent Chats"
+sidebarTitle: "Recent Chats"
+description: "Bitrix24 API reference for Recent Chats: 5 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## hide
+
+`recentChats.hide`
+
+Removes a dialog from the list of recent chats for the current user. You can retrieve the list of recent chats using recentChats.listRecent.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.recentChats.hide({ DIALOG_ID: 'chat1489' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DIALOG_ID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`recentChats.list`
+
+Retrieves a list of the user's recent conversations with pagination support.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.recentChats.list({
+	LAST_MESSAGE_DATE: '2026-02-25T18:30:00+01:00',
+	SKIP_OPENLINES: 'N',
+	SKIP_DIALOG: 'N',
+	SKIP_CHAT: 'N',
+	UNREAD_ONLY: 'Y',
+	PARSE_TEXT: 'Y',
+	GET_ORIGINAL_TEXT: 'N',
+	SKIP_UNDISTRIBUTED_OPENLINES: 'Y',
+	ONLY_COPILOT: 'N',
+	ONLY_CHANNEL: 'N',
+	CAN_MANAGE_MESSAGES: 'Y',
+	OFFSET: 0,
+	LIMIT: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SKIP_OPENLINES` | `string` | No | — |
+| `SKIP_DIALOG` | `string` | No | — |
+| `SKIP_CHAT` | `string` | No | — |
+| `LAST_MESSAGE_DATE` | `string` | No | — |
+| `UNREAD_ONLY` | `string` | No | — |
+| `MENTION_ONLY` | `string` | No | — |
+| `PARSE_TEXT` | `string` | No | — |
+| `GET_ORIGINAL_TEXT` | `string` | No | — |
+| `SKIP_UNDISTRIBUTED_OPENLINES` | `string` | No | — |
+| `ONLY_OPENLINES` | `string` | No | — |
+| `ONLY_COPILOT` | `string` | No | — |
+| `ONLY_CHANNEL` | `string` | No | — |
+| `CAN_MANAGE_MESSAGES` | `string` | No | — |
+| `OFFSET` | `string \| number` | No | — |
+| `LIMIT` | `string \| number` | No | — |
+| `start` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  items: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecent
+
+`recentChats.listRecent`
+
+Retrieves a list of the user's recent chats. The method returns chats updated in the last 30 days as a single array, without pagination. To refresh a list you have already loaded, pass LAST_SYNC_DATE: the method returns only the changes since that date, but no older than 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.recentChats.listRecent({ SKIP_OPENLINES: 'Y', LAST_UPDATE: '2026-02-25T18:30:00+01:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SKIP_OPENLINES` | `string` | No | — |
+| `SKIP_CHAT` | `string` | No | — |
+| `SKIP_DIALOG` | `string` | No | — |
+| `LAST_UPDATE` | `string` | No | — |
+| `ONLY_OPENLINES` | `string` | No | — |
+| `LAST_SYNC_DATE` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## pin
+
+`recentChats.pin`
+
+Pins or unpins a conversation at the top of the user's chat list.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.recentChats.pin({ DIALOG_ID: 'chat1489', PIN: 'Y' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DIALOG_ID` | `string \| number` | Yes | — |
+| `PIN` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## unread
+
+`recentChats.unread`
+
+Sets or removes the "unread" label on a chat — in the interface, this is "Mark to read later".
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.recentChats.unread({ DIALOG_ID: 'chat2941', ACTION: 'Y' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DIALOG_ID` | `string \| number` | Yes | — |
+| `ACTION` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+

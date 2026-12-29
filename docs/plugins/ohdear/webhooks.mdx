@@ -1,0 +1,1420 @@
+---
+title: "Oh Dear webhooks"
+sidebarTitle: "Webhooks"
+description: "Oh Dear incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Oh Dear plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/ohdear/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `ai`
+  - `failed` (`ai.failed`)
+  - `succeeded` (`ai.succeeded`)
+- `application`
+  - `clientError` (`application.clientError`)
+  - `fixed` (`application.fixed`)
+  - `problem` (`application.problem`)
+- `certificate`
+  - `expiring` (`certificate.expiring`)
+  - `fixed` (`certificate.fixed`)
+  - `unhealthy` (`certificate.unhealthy`)
+- `domain`
+  - `issue` (`domain.issue`)
+- `monitor`
+  - `added` (`monitor.added`)
+- `performance`
+  - `changed` (`performance.changed`)
+  - `exceeded` (`performance.exceeded`)
+  - `recovered` (`performance.recovered`)
+- `uptime`
+  - `failed` (`uptime.failed`)
+  - `recovered` (`uptime.recovered`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Ai
+
+### Failed
+
+`ai.failed`
+
+An AI check failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `date_time` | `string` | Yes | — |
+| `type` | `aiCheckFailedNotification` | Yes | — |
+| `monitor` | `object` | No | — |
+| `run` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: number,
+  team_id?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  check_id?: number | null,
+  result?: string | null,
+  check?: {
+    id: number,
+    monitor_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  uuid?: string,
+  date_time: string,
+  type: aiCheckFailedNotification,
+  monitor?: {
+    id: number,
+    team_id?: number | null
+  },
+  run?: {
+    id: number,
+    check_id?: number | null,
+    result?: string | null,
+    check?: {
+      id: number,
+      monitor_id?: number | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ohdear({
+    webhookHooks: {
+        ai: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Succeeded
+
+`ai.succeeded`
+
+An AI check succeeded.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `date_time` | `string` | Yes | — |
+| `type` | `aiCheckSucceededNotification` | Yes | — |
+| `monitor` | `object` | No | — |
+| `run` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: number,
+  team_id?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  check_id?: number | null,
+  result?: string | null,
+  check?: {
+    id: number,
+    monitor_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  uuid?: string,
+  date_time: string,
+  type: aiCheckSucceededNotification,
+  monitor?: {
+    id: number,
+    team_id?: number | null
+  },
+  run?: {
+    id: number,
+    check_id?: number | null,
+    result?: string | null,
+    check?: {
+      id: number,
+      monitor_id?: number | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ohdear({
+    webhookHooks: {
+        ai: {
+            succeeded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Application
+
+### Client Error
+
+`application.clientError`
+
+The application health endpoint returned a client error.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `date_time` | `string` | Yes | — |
+| `type` | `applicationHealthClientErrorNotification` | Yes | — |
+| `monitor` | `object` | No | — |
+| `run` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: number,
+  team_id?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  check_id?: number | null,
+  result?: string | null,
+  check?: {
+    id: number,
+    monitor_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  uuid?: string,
+  date_time: string,
+  type: applicationHealthClientErrorNotification,
+  monitor?: {
+    id: number,
+    team_id?: number | null
+  },
+  run?: {
+    id: number,
+    check_id?: number | null,
+    result?: string | null,
+    check?: {
+      id: number,
+      monitor_id?: number | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ohdear({
+    webhookHooks: {
+        application: {
+            clientError: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Fixed
+
+`application.fixed`
+
+An application health problem was resolved.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `date_time` | `string` | Yes | — |
+| `type` | `applicationHealthProblemFixedNotification` | Yes | — |
+| `monitor` | `object` | No | — |
+| `run` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: number,
+  team_id?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  check_id?: number | null,
+  result?: string | null,
+  check?: {
+    id: number,
+    monitor_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  uuid?: string,
+  date_time: string,
+  type: applicationHealthProblemFixedNotification,
+  monitor?: {
+    id: number,
+    team_id?: number | null
+  },
+  run?: {
+    id: number,
+    check_id?: number | null,
+    result?: string | null,
+    check?: {
+      id: number,
+      monitor_id?: number | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ohdear({
+    webhookHooks: {
+        application: {
+            fixed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Problem
+
+`application.problem`
+
+An application health problem was detected.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `date_time` | `string` | Yes | — |
+| `type` | `applicationHealthProblemDetectedNotification` | Yes | — |
+| `monitor` | `object` | No | — |
+| `run` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: number,
+  team_id?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  check_id?: number | null,
+  result?: string | null,
+  check?: {
+    id: number,
+    monitor_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  uuid?: string,
+  date_time: string,
+  type: applicationHealthProblemDetectedNotification,
+  monitor?: {
+    id: number,
+    team_id?: number | null
+  },
+  run?: {
+    id: number,
+    check_id?: number | null,
+    result?: string | null,
+    check?: {
+      id: number,
+      monitor_id?: number | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ohdear({
+    webhookHooks: {
+        application: {
+            problem: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Certificate
+
+### Expiring
+
+`certificate.expiring`
+
+A certificate is approaching expiry.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `date_time` | `string` | Yes | — |
+| `type` | `certificateExpiresSoonNotification` | Yes | — |
+| `monitor` | `object` | No | — |
+| `run` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: number,
+  team_id?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  check_id?: number | null,
+  result?: string | null,
+  check?: {
+    id: number,
+    monitor_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  uuid?: string,
+  date_time: string,
+  type: certificateExpiresSoonNotification,
+  monitor?: {
+    id: number,
+    team_id?: number | null
+  },
+  run?: {
+    id: number,
+    check_id?: number | null,
+    result?: string | null,
+    check?: {
+      id: number,
+      monitor_id?: number | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ohdear({
+    webhookHooks: {
+        certificate: {
+            expiring: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Fixed
+
+`certificate.fixed`
+
+A certificate problem was resolved.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `date_time` | `string` | Yes | — |
+| `type` | `certificateFixedNotification` | Yes | — |
+| `monitor` | `object` | No | — |
+| `run` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: number,
+  team_id?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  check_id?: number | null,
+  result?: string | null,
+  check?: {
+    id: number,
+    monitor_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  uuid?: string,
+  date_time: string,
+  type: certificateFixedNotification,
+  monitor?: {
+    id: number,
+    team_id?: number | null
+  },
+  run?: {
+    id: number,
+    check_id?: number | null,
+    result?: string | null,
+    check?: {
+      id: number,
+      monitor_id?: number | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ohdear({
+    webhookHooks: {
+        certificate: {
+            fixed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unhealthy
+
+`certificate.unhealthy`
+
+A certificate check failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `date_time` | `string` | Yes | — |
+| `type` | `certificateUnhealthyNotification` | Yes | — |
+| `monitor` | `object` | No | — |
+| `run` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: number,
+  team_id?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  check_id?: number | null,
+  result?: string | null,
+  check?: {
+    id: number,
+    monitor_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  uuid?: string,
+  date_time: string,
+  type: certificateUnhealthyNotification,
+  monitor?: {
+    id: number,
+    team_id?: number | null
+  },
+  run?: {
+    id: number,
+    check_id?: number | null,
+    result?: string | null,
+    check?: {
+      id: number,
+      monitor_id?: number | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ohdear({
+    webhookHooks: {
+        certificate: {
+            unhealthy: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Domain
+
+### Issue
+
+`domain.issue`
+
+A domain registration problem was detected.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `date_time` | `string` | Yes | — |
+| `type` | `domainIssuesFoundNotification` | Yes | — |
+| `monitor` | `object` | No | — |
+| `run` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: number,
+  team_id?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  check_id?: number | null,
+  result?: string | null,
+  check?: {
+    id: number,
+    monitor_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  uuid?: string,
+  date_time: string,
+  type: domainIssuesFoundNotification,
+  monitor?: {
+    id: number,
+    team_id?: number | null
+  },
+  run?: {
+    id: number,
+    check_id?: number | null,
+    result?: string | null,
+    check?: {
+      id: number,
+      monitor_id?: number | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ohdear({
+    webhookHooks: {
+        domain: {
+            issue: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Monitor
+
+### Added
+
+`monitor.added`
+
+A monitor was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `date_time` | `string` | Yes | — |
+| `type` | `monitorAddedNotification` | Yes | — |
+| `monitor` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: number,
+  team_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  uuid?: string,
+  date_time: string,
+  type: monitorAddedNotification,
+  monitor: {
+    id: number,
+    team_id?: number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ohdear({
+    webhookHooks: {
+        monitor: {
+            added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Performance
+
+### Changed
+
+`performance.changed`
+
+The performance change threshold was crossed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `date_time` | `string` | Yes | — |
+| `type` | `performanceDeltaExceededNotification` | Yes | — |
+| `monitor` | `object` | No | — |
+| `run` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: number,
+  team_id?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  check_id?: number | null,
+  result?: string | null,
+  check?: {
+    id: number,
+    monitor_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  uuid?: string,
+  date_time: string,
+  type: performanceDeltaExceededNotification,
+  monitor?: {
+    id: number,
+    team_id?: number | null
+  },
+  run?: {
+    id: number,
+    check_id?: number | null,
+    result?: string | null,
+    check?: {
+      id: number,
+      monitor_id?: number | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ohdear({
+    webhookHooks: {
+        performance: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Exceeded
+
+`performance.exceeded`
+
+Performance fell below the target.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `date_time` | `string` | Yes | — |
+| `type` | `performanceThresholdExceededNotification` | Yes | — |
+| `monitor` | `object` | No | — |
+| `run` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: number,
+  team_id?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  check_id?: number | null,
+  result?: string | null,
+  check?: {
+    id: number,
+    monitor_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  uuid?: string,
+  date_time: string,
+  type: performanceThresholdExceededNotification,
+  monitor?: {
+    id: number,
+    team_id?: number | null
+  },
+  run?: {
+    id: number,
+    check_id?: number | null,
+    result?: string | null,
+    check?: {
+      id: number,
+      monitor_id?: number | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ohdear({
+    webhookHooks: {
+        performance: {
+            exceeded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Recovered
+
+`performance.recovered`
+
+Performance returned to the target.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `date_time` | `string` | Yes | — |
+| `type` | `performanceThresholdRecoveredNotification` | Yes | — |
+| `monitor` | `object` | No | — |
+| `run` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: number,
+  team_id?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  check_id?: number | null,
+  result?: string | null,
+  check?: {
+    id: number,
+    monitor_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  uuid?: string,
+  date_time: string,
+  type: performanceThresholdRecoveredNotification,
+  monitor?: {
+    id: number,
+    team_id?: number | null
+  },
+  run?: {
+    id: number,
+    check_id?: number | null,
+    result?: string | null,
+    check?: {
+      id: number,
+      monitor_id?: number | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ohdear({
+    webhookHooks: {
+        performance: {
+            recovered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Uptime
+
+### Failed
+
+`uptime.failed`
+
+An HTTP, TCP or ping uptime check failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `date_time` | `string` | Yes | — |
+| `type` | `httpUptimeCheckFailedNotification \| pingUptimeCheckFailedNotification \| tcpUptimeCheckFailedNotification` | Yes | — |
+| `monitor` | `object` | No | — |
+| `run` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: number,
+  team_id?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  check_id?: number | null,
+  result?: string | null,
+  check?: {
+    id: number,
+    monitor_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  uuid?: string,
+  date_time: string,
+  type: httpUptimeCheckFailedNotification | pingUptimeCheckFailedNotification | tcpUptimeCheckFailedNotification,
+  monitor?: {
+    id: number,
+    team_id?: number | null
+  },
+  run?: {
+    id: number,
+    check_id?: number | null,
+    result?: string | null,
+    check?: {
+      id: number,
+      monitor_id?: number | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ohdear({
+    webhookHooks: {
+        uptime: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Recovered
+
+`uptime.recovered`
+
+An uptime check recovered or reported partial connectivity.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `date_time` | `string` | Yes | — |
+| `type` | `httpUptimeCheckRecoveredNotification \| pingUptimeCheckRecoveredNotification \| tcpUptimeCheckRecoveredNotification` | Yes | — |
+| `monitor` | `object` | No | — |
+| `run` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: number,
+  team_id?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: number,
+  check_id?: number | null,
+  result?: string | null,
+  check?: {
+    id: number,
+    monitor_id?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  uuid?: string,
+  date_time: string,
+  type: httpUptimeCheckRecoveredNotification | pingUptimeCheckRecoveredNotification | tcpUptimeCheckRecoveredNotification,
+  monitor?: {
+    id: number,
+    team_id?: number | null
+  },
+  run?: {
+    id: number,
+    check_id?: number | null,
+    result?: string | null,
+    check?: {
+      id: number,
+      monitor_id?: number | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+ohdear({
+    webhookHooks: {
+        uptime: {
+            recovered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

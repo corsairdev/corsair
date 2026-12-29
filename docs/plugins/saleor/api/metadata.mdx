@@ -1,0 +1,239 @@
+---
+title: "Saleor API: Metadata"
+sidebarTitle: "Metadata"
+description: "Saleor API reference for Metadata: 4 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`metadata.delete`
+
+Delete keys from the public metadata of a record. Apps that read them may need them.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.metadata.delete({
+	keys: ['erp_id'],
+	id: 'UHJvZHVjdDo3Mg==',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | The id of the record. |
+| `keys` | `string[]` | Yes | Metadata keys to delete. |
+| `type` | `ATTRIBUTE \| CATEGORY \| COLLECTION \| ORDER \| PRODUCT \| PRODUCT_VARIANT \| PROMOTION \| VOUCHER \| WAREHOUSE` | No | The kind of record externalReference is for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePrivate
+
+`metadata.deletePrivate`
+
+Delete keys from the private metadata of a record. Apps that read them may need them.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.metadata.deletePrivate({
+	keys: ['erp_id'],
+	id: 'UHJvZHVjdDo3Mg==',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID or token (for Order and Checkout) of an object to update. Required unless externalReference is provided. |
+| `keys` | `string[]` | Yes | Metadata keys to delete. |
+| `type` | `ATTRIBUTE \| CATEGORY \| COLLECTION \| ORDER \| PRODUCT \| PRODUCT_VARIANT \| PROMOTION \| VOUCHER \| WAREHOUSE` | No | The kind of record externalReference is for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  privateMetadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`metadata.update`
+
+Set public metadata on any record by its id. Keys left out stay. Anyone who can read the record in the store can read it, so keep secrets out.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.metadata.update({
+	input: [{ key: 'erp_id', value: '4711' }],
+	id: 'UHJvZHVjdDo3Mg==',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | The id of any record that has metadata, such as a product, order or customer. |
+| `input` | `object[]` | Yes | Fields required to update the object's metadata. |
+| `type` | `ATTRIBUTE \| CATEGORY \| COLLECTION \| ORDER \| PRODUCT \| PRODUCT_VARIANT \| PROMOTION \| VOUCHER \| WAREHOUSE` | No | The kind of record externalReference is for. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePrivate
+
+`metadata.updatePrivate`
+
+Set private metadata on any record by its id. Keys left out stay. Only staff and apps with the permission for the record can read it.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.metadata.updatePrivate({
+	input: [{ key: 'erp_id', value: '4711' }],
+	id: 'UHJvZHVjdDo3Mg==',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID or token (for Order and Checkout) of an object to update. Required unless externalReference is provided. |
+| `input` | `object[]` | Yes | Fields required to update the object's metadata. |
+| `type` | `ATTRIBUTE \| CATEGORY \| COLLECTION \| ORDER \| PRODUCT \| PRODUCT_VARIANT \| PROMOTION \| VOUCHER \| WAREHOUSE` | No | The kind of record externalReference is for. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  privateMetadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

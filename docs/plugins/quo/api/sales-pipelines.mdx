@@ -1,0 +1,168 @@
+---
+title: "Quo API: Sales Pipelines"
+sidebarTitle: "Sales Pipelines"
+description: "Quo API reference for Sales Pipelines: 3 `quo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Quo API reference](/plugins/quo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`salesPipelines.get`
+
+Get a sales pipeline by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.salesPipelines.get({
+	pipelineId: '123',
+	include: ['statuses'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineId` | `string` | Yes | — |
+| `include` | `statuses[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  icon?: string | null,
+  currency: string,
+  archivedAt?: string | null,
+  createdAt: string,
+  statuses?: {
+    id: string,
+    name: string,
+    description?: string | null,
+    color: string,
+    emoji?: string | null,
+    stage: requests | active | won | lost,
+    position: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`salesPipelines.list`
+
+List sales pipelines.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.salesPipelines.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean \| null` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  icon?: string | null,
+  currency: string,
+  archivedAt?: string | null,
+  createdAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatuses
+
+`salesPipelines.listStatuses`
+
+List sales pipeline statuses.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.salesPipelines.listStatuses({ pipelineId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  color: string,
+  emoji?: string | null,
+  stage: requests | active | won | lost,
+  position: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

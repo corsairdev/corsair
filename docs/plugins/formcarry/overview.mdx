@@ -1,0 +1,153 @@
+---
+title: "Formcarry plugin"
+sidebarTitle: "Overview"
+description: "Manage forms, submissions, email settings, and signed webhooks with Formcarry."
+---
+
+Use **Formcarry** through Corsair: one client, typed API calls, local DB sync, and incoming webhooks.
+
+Create an API key on your team's API page in the Formcarry dashboard. One key serves both families: v1 endpoints send it as a Bearer token and legacy.* operations send it in the api_key header (checked live on 12-02 with a team API key).
+
+For list operations with a next_cursor field, pass that value as cursor to fetch the next page. For webhook deliveries, pass the oldest delivery's timestamp as before. Legacy submissions use page and show the next page in pagination.next_page.
+
+Formcarry delivers signed submission.created webhooks. Store the signing secret returned by webhooks.create for the tenant whose webhook URL receives the deliveries, for example `await corsair.withTenant('acme').formcarry.keys.set_webhook_signature(secret)`, and forward the raw request body text. Each form's webhook has its own secret: to receive several forms on one tenant, store their secrets as one value with one secret per line. For a direct delivery the handler verifies X-Formcarry-Signature against those secrets, requires a timestamp within five minutes, and answers 401 when no secret is stored or none matches. Deliveries the Hub has already verified are not checked a second time. The local records table stores form and submission IDs and optional form names.
+
+**What you get:**
+
+- 32 typed API operations
+- 1 synced entity (`records`) for fast `.search()` / `.list()`
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/formcarry better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/formcarry better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/formcarry better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/formcarry better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { formcarry } from '@corsair-dev/formcarry';
+
+export const corsair = createCorsair({
+	plugins: [
+		formcarry(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Formcarry API key before the first call: `pnpm corsair setup --plugin=formcarry --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+formcarry()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'formcarry',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List forms**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.formcarry.api.forms.list({ limit: 10 });
+```
+
+
+**`forms.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.formcarry.api.forms.create({});
+```
+
+
+See the full list on the [API](/plugins/formcarry/api) page.
+
+## Query synced data
+
+Synced entities support `tenant.formcarry.db.<entity>.search()` and `.list()`: `records`.
+
+See [Database](/plugins/formcarry/database) for filters and operators.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/formcarry/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/formcarry/api">
+    Every `formcarry.api.*` operation with input and output types.
+  </Card>
+  <Card title="Database" href="/plugins/formcarry/database">
+    Synced entities, search filters, and operators.
+  </Card>
+  <Card title="Webhooks" href="/plugins/formcarry/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

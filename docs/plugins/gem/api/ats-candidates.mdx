@@ -1,0 +1,1055 @@
+---
+title: "Gem API: Ats Candidates"
+sidebarTitle: "Ats Candidates"
+description: "Gem API reference for Ats Candidates: 6 `gem.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gem API reference](/plugins/gem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addEmail
+
+`atsCandidates.addEmail`
+
+Add an email entry to the ATS candidate activity feed and attribute it to the Gem user in On-Behalf-Of.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.atsCandidates.addEmail({
+	candidate_id: '5f43a1f4b0b1853d687d15c2',
+	body: 'Review the backend engineering application.',
+	from: 'recruiting@example.com',
+	subject: 'Backend Engineering interview',
+	to: 'ada@example.com',
+	user_id: '5f43a1f4b0b1853d687d15c4',
+	on_behalf_of: 'dXNlcjp1c3JfMTIzNDU2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | — |
+| `on_behalf_of` | `string` | Yes | ID of the Gem user performing the action. Use `GET /ats/v0/users` to retrieve user IDs. Returns `422` if omitted, `404` if the ID does not match an active user. |
+| `user_id` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `from` | `string` | Yes | — |
+| `cc` | `string[]` | No | — |
+| `body` | `string` | Yes | — |
+| `subject` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `to` | `string \| null` | No | — |
+| `from` | `string \| null` | No | — |
+| `cc` | `string[] \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  employee_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addNote
+
+`atsCandidates.addNote`
+
+Add a note to the ATS candidate activity feed and attribute it to the Gem user in On-Behalf-Of.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.atsCandidates.addNote({
+	candidate_id: '5f43a1f4b0b1853d687d15c2',
+	body: 'Review the backend engineering application.',
+	user_id: '5f43a1f4b0b1853d687d15c4',
+	visibility: 'private',
+	on_behalf_of: 'dXNlcjp1c3JfMTIzNDU2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | — |
+| `on_behalf_of` | `string` | Yes | ID of the Gem user performing the action. Use `GET /ats/v0/users` to retrieve user IDs. Returns `422` if omitted, `404` if the ID does not match an active user. |
+| `user_id` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+| `visibility` | `private \| public` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  employee_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`atsCandidates.create`
+
+Create a candidate (and application) for a job. To create a prospect instead, use `POST /v0/candidates`. Will return a `409` error if the candidate already has an active application on the job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.atsCandidates.create({
+	email_addresses: [{ type: 'personal', value: 'ada@example.com' }],
+	first_name: 'Ada',
+	last_name: 'Lovelace',
+	on_behalf_of: 'dXNlcjp1c3JfMTIzNDU2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `on_behalf_of` | `string` | Yes | ID of the Gem user performing the action. Use `GET /ats/v0/users` to retrieve user IDs. Returns `422` if omitted, `404` if the ID does not match an active user. |
+| `first_name` | `string` | Yes | — |
+| `last_name` | `string` | Yes | — |
+| `email_addresses` | `object[]` | Yes | — |
+| `phone_numbers` | `object[]` | No | — |
+| `social_media_addresses` | `object[]` | No | — |
+| `title` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `applications` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="email_addresses full type">
+
+```text
+{
+  type?: personal,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  type?: mobile,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="social_media_addresses full type">
+
+```text
+{
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="applications full type">
+
+```text
+{
+  job_id: string,
+  initial_stage_id?: string,
+  source_id?: string,
+  recruiter?: {
+    user_id?: string,
+    email?: string
+  },
+  coordinator?: {
+    user_id?: string,
+    email?: string
+  },
+  sourcer?: {
+    user_id?: string,
+    email?: string
+  },
+  attachments?: {
+    filename: string,
+    type: resume,
+    content: string,
+    content_type: application/pdf | application/msword | application/vnd.openxmlformats-officedocument.wordprocessingml.document
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `phone_numbers` | `object[] \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `social_media_addresses` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `educations` | `object[] \| null` | No | — |
+| `employments` | `object[] \| null` | No | — |
+| `linked_user_ids` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `last_activity` | `string \| null` | No | — |
+| `is_private` | `boolean \| null` | No | — |
+| `applications` | `object[] \| null` | No | — |
+| `application_ids` | `string[] \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename?: string | null,
+  url?: string | null,
+  type?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="social_media_addresses full type">
+
+```text
+{
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="educations full type">
+
+```text
+{
+  id?: string | null,
+  school_name?: string | null | null,
+  degree?: string | null | null,
+  discipline?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="employments full type">
+
+```text
+{
+  id?: string | null,
+  company_name?: string | null | null,
+  title?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="applications full type">
+
+```text
+{
+  id?: string | null,
+  candidate_id?: string | null,
+  applied_at?: string | null,
+  rejected_at?: string | null,
+  last_activity_at?: string | null,
+  source?: {
+    id?: string | null,
+    public_name?: string | null
+  } | null,
+  credited_to?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  } | null | null,
+  rejection_reason?: {
+    id?: string | null,
+    name?: string | null,
+    type?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  rejection_notes?: string | null,
+  jobs?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  job_post_id?: string | null,
+  status?: string | null,
+  current_stage?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  deleted_at?: string | null,
+  recruiter?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null,
+    user_id?: string | null,
+    email?: string | null
+  } | null,
+  coordinator?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null,
+    user_id?: string | null,
+    email?: string | null
+  } | null,
+  sourcer?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null,
+    user_id?: string | null,
+    email?: string | null
+  } | null,
+  custom_fields?: {
+  } | null,
+  answers?: {
+    question?: string | null,
+    answer?: string | string[] | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`atsCandidates.get`
+
+Get a candidate by its `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.atsCandidates.get({ candidate_id: '5f43a1f4b0b1853d687d15c2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `phone_numbers` | `object[] \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `social_media_addresses` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `educations` | `object[] \| null` | No | — |
+| `employments` | `object[] \| null` | No | — |
+| `linked_user_ids` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `last_activity` | `string \| null` | No | — |
+| `is_private` | `boolean \| null` | No | — |
+| `applications` | `object[] \| null` | No | — |
+| `application_ids` | `string[] \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename?: string | null,
+  url?: string | null,
+  type?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="social_media_addresses full type">
+
+```text
+{
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="educations full type">
+
+```text
+{
+  id?: string | null,
+  school_name?: string | null | null,
+  degree?: string | null | null,
+  discipline?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="employments full type">
+
+```text
+{
+  id?: string | null,
+  company_name?: string | null | null,
+  title?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="applications full type">
+
+```text
+{
+  id?: string | null,
+  candidate_id?: string | null,
+  applied_at?: string | null,
+  rejected_at?: string | null,
+  last_activity_at?: string | null,
+  source?: {
+    id?: string | null,
+    public_name?: string | null
+  } | null,
+  credited_to?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  } | null | null,
+  rejection_reason?: {
+    id?: string | null,
+    name?: string | null,
+    type?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  rejection_notes?: string | null,
+  jobs?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  job_post_id?: string | null,
+  status?: string | null,
+  current_stage?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  deleted_at?: string | null,
+  recruiter?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null,
+    user_id?: string | null,
+    email?: string | null
+  } | null,
+  coordinator?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null,
+    user_id?: string | null,
+    email?: string | null
+  } | null,
+  sourcer?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null,
+    user_id?: string | null,
+    email?: string | null
+  } | null,
+  custom_fields?: {
+  } | null,
+  answers?: {
+    question?: string | null,
+    answer?: string | string[] | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`atsCandidates.list`
+
+Lists all of a team's candidates.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.atsCandidates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_before` | `string` | No | — |
+| `created_after` | `string` | No | — |
+| `updated_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `email` | `string` | No | — |
+| `candidate_ids` | `string[]` | No | If `candidate_ids` is provided, only the candidates with a provided ID will be returned. Please provide a comma-separated string. e.g.: `candidate_ids=123,456,789`. A maximum of 50 candidate_ids can be provided. |
+| `include_deleted` | `boolean` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  company?: string | null,
+  title?: string | null,
+  attachments?: {
+    filename?: string | null,
+    url?: string | null,
+    type?: string | null,
+    created_at?: string | null
+  }[] | null,
+  phone_numbers?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  email_addresses?: {
+    type?: string | null,
+    value?: string | null,
+    is_primary?: boolean | null
+  }[] | null,
+  social_media_addresses?: {
+    value?: string | null
+  }[] | null,
+  tags?: string[] | null,
+  educations?: {
+    id?: string | null,
+    school_name?: string | null | null,
+    degree?: string | null | null,
+    discipline?: string | null | null,
+    start_date?: string | null | null,
+    end_date?: string | null | null
+  }[] | null,
+  employments?: {
+    id?: string | null,
+    company_name?: string | null | null,
+    title?: string | null | null,
+    start_date?: string | null | null,
+    end_date?: string | null | null
+  }[] | null,
+  linked_user_ids?: string[] | null,
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_activity?: string | null,
+  is_private?: boolean | null,
+  applications?: {
+    id?: string | null,
+    candidate_id?: string | null,
+    applied_at?: string | null,
+    rejected_at?: string | null,
+    last_activity_at?: string | null,
+    source?: {
+      id?: string | null,
+      public_name?: string | null
+    } | null,
+    credited_to?: {
+      id?: string | null,
+      name?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      employee_id?: string | null
+    } | null | null,
+    rejection_reason?: {
+      id?: string | null,
+      name?: string | null,
+      type?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    rejection_notes?: string | null,
+    jobs?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    job_post_id?: string | null,
+    status?: string | null,
+    current_stage?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    deleted_at?: string | null,
+    recruiter?: {
+      id?: string | null,
+      name?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      employee_id?: string | null,
+      user_id?: string | null,
+      email?: string | null
+    } | null,
+    coordinator?: {
+      id?: string | null,
+      name?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      employee_id?: string | null,
+      user_id?: string | null,
+      email?: string | null
+    } | null,
+    sourcer?: {
+      id?: string | null,
+      name?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      employee_id?: string | null,
+      user_id?: string | null,
+      email?: string | null
+    } | null,
+    custom_fields?: {
+    } | null,
+    answers?: {
+      question?: string | null,
+      answer?: string | string[] | null | null
+    }[] | null | null
+  }[] | null,
+  application_ids?: string[] | null,
+  deleted_at?: string | null,
+  custom_fields?: {
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null | null,
+  total_pages?: number | null | null,
+  first_page?: number | null | null,
+  last_page?: number | null | null,
+  page?: number | null | null,
+  previous_page?: number | null | null,
+  next_page?: number | null | null,
+  per_page_served?: number | null | null,
+  max_per_page?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`atsCandidates.update`
+
+Update a candidate based on the provided JSON body parameters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.atsCandidates.update({ candidate_id: '5f43a1f4b0b1853d687d15c2', on_behalf_of: 'dXNlcjp1c3JfMTIzNDU2', first_name: 'Ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | — |
+| `on_behalf_of` | `string` | Yes | ID of the Gem user performing the action. Use `GET /ats/v0/users` to retrieve user IDs. Returns `422` if omitted, `404` if the ID does not match an active user. |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `company` | `string` | No | — |
+| `title` | `string` | No | — |
+| `phone_numbers` | `object[]` | No | — |
+| `email_addresses` | `object[]` | No | — |
+| `social_media_addresses` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  type?: mobile,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  type?: personal,
+  value?: string,
+  is_primary?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="social_media_addresses full type">
+
+```text
+{
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `phone_numbers` | `object[] \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `social_media_addresses` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `educations` | `object[] \| null` | No | — |
+| `employments` | `object[] \| null` | No | — |
+| `linked_user_ids` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `last_activity` | `string \| null` | No | — |
+| `is_private` | `boolean \| null` | No | — |
+| `applications` | `object[] \| null` | No | — |
+| `application_ids` | `string[] \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename?: string | null,
+  url?: string | null,
+  type?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="social_media_addresses full type">
+
+```text
+{
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="educations full type">
+
+```text
+{
+  id?: string | null,
+  school_name?: string | null | null,
+  degree?: string | null | null,
+  discipline?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="employments full type">
+
+```text
+{
+  id?: string | null,
+  company_name?: string | null | null,
+  title?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="applications full type">
+
+```text
+{
+  id?: string | null,
+  candidate_id?: string | null,
+  applied_at?: string | null,
+  rejected_at?: string | null,
+  last_activity_at?: string | null,
+  source?: {
+    id?: string | null,
+    public_name?: string | null
+  } | null,
+  credited_to?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null
+  } | null | null,
+  rejection_reason?: {
+    id?: string | null,
+    name?: string | null,
+    type?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  rejection_notes?: string | null,
+  jobs?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  job_post_id?: string | null,
+  status?: string | null,
+  current_stage?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  deleted_at?: string | null,
+  recruiter?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null,
+    user_id?: string | null,
+    email?: string | null
+  } | null,
+  coordinator?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null,
+    user_id?: string | null,
+    email?: string | null
+  } | null,
+  sourcer?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    employee_id?: string | null,
+    user_id?: string | null,
+    email?: string | null
+  } | null,
+  custom_fields?: {
+  } | null,
+  answers?: {
+    question?: string | null,
+    answer?: string | string[] | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

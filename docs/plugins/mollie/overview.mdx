@@ -1,0 +1,143 @@
+---
+title: "Mollie plugin"
+sidebarTitle: "Overview"
+description: "Create payments, refunds, payment links and subscriptions, manage customers and mandates, and read settlements, balances and payouts through the Mollie API (145 operations)."
+---
+
+Use **Mollie** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Connect with a Mollie **API key** (`live_...` or `test_...`, under **Developers** &gt; **API keys** in the Mollie dashboard) or an **organization access token** (`access_...`, created there by an organization Admin with the permissions the routes need). An API key covers one website profile and picks live or test mode by itself; an organization access token reaches organization-level data (balances, settlements, invoices, clients, webhooks) and takes `testmode: true` for test data and a `profileId` on profile routes. Each operation says which credential it takes; Mollie refuses a call made with the other kind. Accounts that turned on request signing can't use this plugin.
+
+Lists take `limit` (Mollie's default 50) and `from` (the id to start at; pass the id in `_links.next` of the previous page). Amounts are strings with two decimals (`{ "currency": "EUR", "value": "10.00" }`). IBANs, bank account numbers and VAT numbers in answers are masked to their last 4 characters. Writes send an `Idempotency-Key` (yours as `idempotencyKey`, or one Corsair makes) and return it, so a retry after a timeout, with the same key and within an hour, is not done twice. Mollie keeps a key for one hour, per credential; `disputes.createDefense` and `disputes.createResolution` keep theirs for 24 hours, per organization. After that, check whether the first call went through before retrying. Payments, payment links, checkout sessions, refunds, captures, payouts, transfers, mandates, subscriptions, issued sales invoices, dispute answers and webhook changes need approval.
+
+Webhooks: this plugin takes Mollie's **next-gen webhooks** (Webhooks API, signed with `X-Mollie-Signature: sha256=<hex HMAC-SHA256 of the body>`). `webhooks.create` stores the subscription's signing secret on the account (`webhook_signature`) and `webhooks.delete` removes it; for a webhook made in the dashboard, store its secret there yourself (the whole value is one secret). Mollie's events don't name the account, so each account gets its own webhook URL (`?tenantId=`). Classic payment webhooks (a payment's `webhookUrl`) carry only an id and no signature; read the payment with `payments.get` instead.
+
+**What you get:**
+
+- 145 typed API operations
+- 47 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/mollie better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/mollie better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/mollie better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/mollie better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { mollie } from '@corsair-dev/mollie';
+
+export const corsair = createCorsair({
+	plugins: [
+		mollie(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Mollie API key before the first call: `pnpm corsair setup --plugin=mollie --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+mollie()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'mollie',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List payments**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mollie.api.payments.list({ limit: 5 });
+```
+
+
+**Create a customer**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mollie.api.customers.create({ name: 'John Doe', email: 'customer@harborcoffee.co' });
+```
+
+
+See the full list on the [API](/plugins/mollie/api) page.
+
+## Webhooks
+
+This plugin registers **47** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/mollie/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/mollie/api">
+    Every `mollie.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/mollie/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

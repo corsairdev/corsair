@@ -1,0 +1,181 @@
+---
+title: "Ideogram API: Generations"
+sidebarTitle: "Generations"
+description: "Ideogram API reference for Generations: 1 `ideogram.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ideogram API reference](/plugins/ideogram/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`generations.get`
+
+Poll a generation
+
+**Risk:** `read`
+
+```ts
+await corsair.ideogram.api.generations.get({ generation_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `generation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `generation_id` | `string` | Yes | — |
+| `status` | `pending \| completed \| failed` | Yes | — |
+| `created` | `string` | Yes | — |
+| `response_type` | `url \| text \| null` | No | — |
+| `usage_cost_usd_micros` | `number \| null` | No | — |
+| `failure_reason` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    object_type: image.without-prompt-or-seed,
+    url?: string | null | null,
+    resolution: string,
+    is_image_safe: boolean
+  } | {
+    object_type: svg.generation,
+    asset_id: string,
+    url: string,
+    mime_type: image/svg+xml,
+    width: number,
+    height: number
+  } | {
+    object_type: image.generation,
+    url?: string | null | null,
+    prompt: string,
+    resolution: string,
+    is_image_safe: boolean,
+    seed: number
+  } | {
+    object_type: video.generation,
+    asset_id?: string | null,
+    url?: string | null | null,
+    prompt: string,
+    resolution: string,
+    aspect_ratio: string,
+    duration: number
+  } | {
+    object_type: layerized_image,
+    url?: string | null | null,
+    base_image_url?: string | null | null,
+    resolution: string,
+    is_image_safe: boolean,
+    seed: number,
+    text_blocks: {
+      x: number,
+      y: number,
+      width: number,
+      height: number,
+      text: string,
+      alignment: left | center | right,
+      angle?: string | null,
+      font_name?: string | null | null,
+      font_alternatives?: string[] | null | null,
+      font_size?: number | null | null,
+      line_height?: string | null | null,
+      color?: string | null | null,
+      formatting: (bold | italic | underline | strikethrough | all_caps | small_caps | superscript | subscript)[],
+      role?: heading | subheading | body | caption | null | null
+    }[]
+  } | {
+    object_type: layerized_design.generation,
+    is_image_safe: boolean,
+    seed: number,
+    url?: string | null | null,
+    base_image_url?: string | null | null,
+    resolution?: string | null,
+    text_blocks?: {
+      x: number,
+      y: number,
+      width: number,
+      height: number,
+      text: string,
+      alignment: left | center | right,
+      angle?: string | null,
+      font_name?: string | null | null,
+      font_alternatives?: JsonValue[] | null | null,
+      font_size?: number | null | null,
+      line_height?: string | null | null,
+      color?: string | null | null,
+      formatting: JsonValue[],
+      role?: JsonValue | null,
+      layer_id: string,
+      spans?: JsonValue[] | null | null
+    }[] | null,
+    image_layers?: {
+      url: string,
+      x: number,
+      y: number,
+      width: number,
+      height: number
+    }[] | null,
+    layered_asset_id?: string | null,
+    layerize_id?: string | null,
+    svg_url?: string | null,
+    document?: {
+      schema_version: 1,
+      canvas: {
+        width: number,
+        height: number
+      },
+      layers: JsonValue[]
+    } | null,
+    asset_identifier?: {
+      asset_type: RESPONSE | UPLOAD,
+      asset_id: string
+    } | null
+  } | {
+    object_type: image_judgment.result,
+    issues: {
+      category: bodies_hands | product_built | product_look | logo_text | scene_geometry | lighting_realism | image_quality | edit_leftovers | other,
+      severity: obvious | subtle | acceptable,
+      reason: string,
+      confidence: number,
+      box?: {
+        x0: JsonValue,
+        y0: JsonValue,
+        x1: JsonValue,
+        y1: JsonValue
+      } | null
+    }[],
+    judge_version: number,
+    note?: string | null
+  } | {
+    object_type: 3d.generation,
+    asset_id: string,
+    url: string,
+    format: glb,
+    prompt?: string | null | null
+  } | {
+    object_type: text.generation,
+    asset_id: string,
+    text: string,
+    prompt: string
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

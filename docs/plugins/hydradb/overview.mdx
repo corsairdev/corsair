@@ -1,0 +1,132 @@
+---
+title: "HydraDB plugin"
+sidebarTitle: "Overview"
+description: "HydraDB context layer for AI agents: manage databases, ingest context, run unified graph queries, and manage indexing webhook registrations."
+---
+
+Use **HydraDB** through Corsair: one client, typed API calls.
+
+HydraDB is a knowledge-graph context layer for AI agents: you ingest text and conversations, it extracts entities and relations into a graph, and `query.search` answers over that graph. Every request this plugin sends carries the `API-Version: 2` header, and the deprecated v1 tenant fields such as `tenant_id` and `sub_tenant_id` are not exposed. Most routes answer the `{success, data, error, meta}` envelope, which the plugin unwraps for you; the connectors routes and the database metadata-schema update answer bare bodies instead. Ingestion is asynchronous: `context.ingest` returns with the ids it accepted, and `context.status` reports each one until it completes. Indexing webhooks are one registration per organization, addressed at `/webhooks/indexing` with no id; this plugin manages that registration over REST and receives no inbound webhooks.
+
+**What you get:**
+
+- 51 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/hydradb better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/hydradb better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/hydradb better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/hydradb better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { hydradb } from '@corsair-dev/hydradb';
+
+export const corsair = createCorsair({
+	plugins: [
+		hydradb(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the HydraDB API key before the first call: `pnpm corsair setup --plugin=hydradb --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+hydradb()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'hydradb',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Search a database**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hydradb.api.query.search({ query: 'What changed in our refund policy this year?', database: 'support_kb', max_results: 10 });
+```
+
+
+**Ingest a context into a database**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hydradb.api.context.ingest({
+	database: 'support_kb',
+	context: [{ text: 'Customers can return any unused item within 30 days of delivery for a full refund.', title: 'Refund policy' }],
+});
+```
+
+
+See the full list on the [API](/plugins/hydradb/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/hydradb/api">
+    Every `hydradb.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

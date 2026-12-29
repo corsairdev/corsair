@@ -1,0 +1,259 @@
+---
+title: "Zulip API: Invites"
+sidebarTitle: "Invites"
+description: "Zulip API reference for Invites: 6 `zulip.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zulip API reference](/plugins/zulip/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createInviteLink
+
+`invites.createInviteLink`
+
+Create a reusable invitation link
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zulip.api.invites.createInviteLink({
+	body: { invite_expires_in_minutes: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  invite_expires_in_minutes?: number | null,
+  invite_as?: number,
+  stream_ids?: number[],
+  group_ids?: number[],
+  include_realm_default_subscriptions?: boolean,
+  welcome_message_custom_text?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+| `msg` | `JsonValue` | Yes | — |
+| `ignored_parameters_unsupported` | `JsonValue` | No | — |
+| `invite_link` | `string` | No | — |
+
+
+
+---
+
+## getInvites
+
+`invites.getInvites`
+
+Get all invitations
+
+**Risk:** `read`
+
+```ts
+await corsair.zulip.api.invites.getInvites({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+| `msg` | `JsonValue` | Yes | — |
+| `ignored_parameters_unsupported` | `JsonValue` | No | — |
+| `invites` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="invites full type">
+
+```text
+{
+  id?: number,
+  invited_by_user_id?: number,
+  invited?: number,
+  expiry_date?: number | null,
+  invited_as?: number,
+  email?: string,
+  notify_referrer_on_join?: boolean,
+  link_url?: string,
+  is_multiuse?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resendEmailInvite
+
+`invites.resendEmailInvite`
+
+Resend an email invitation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zulip.api.invites.resendEmailInvite({ invite_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+| `msg` | `JsonValue` | Yes | — |
+| `ignored_parameters_unsupported` | `JsonValue` | No | — |
+
+
+
+---
+
+## revokeEmailInvite
+
+`invites.revokeEmailInvite`
+
+Revoke an email invitation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zulip.api.invites.revokeEmailInvite({ invite_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+| `msg` | `JsonValue` | Yes | — |
+| `ignored_parameters_unsupported` | `JsonValue` | No | — |
+
+
+
+---
+
+## revokeInviteLink
+
+`invites.revokeInviteLink`
+
+Revoke a reusable invitation link
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zulip.api.invites.revokeInviteLink({ invite_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+| `msg` | `JsonValue` | Yes | — |
+| `ignored_parameters_unsupported` | `JsonValue` | No | — |
+
+
+
+---
+
+## sendInvites
+
+`invites.sendInvites`
+
+Send invitations
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zulip.api.invites.sendInvites({
+	body: {
+		invitee_emails: 'member@example.com',
+		stream_ids: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  invitee_emails: string,
+  invite_expires_in_minutes?: number | null,
+  invite_as?: number,
+  stream_ids: number[],
+  group_ids?: number[],
+  include_realm_default_subscriptions?: boolean,
+  notify_referrer_on_join?: boolean,
+  welcome_message_custom_text?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+| `msg` | `JsonValue` | Yes | — |
+| `ignored_parameters_unsupported` | `JsonValue` | No | — |
+
+
+
+---

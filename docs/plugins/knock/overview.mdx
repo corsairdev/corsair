@@ -1,0 +1,150 @@
+---
+title: "Knock plugin"
+sidebarTitle: "Overview"
+description: "Trigger Knock workflows, manage users, objects, preferences and schedules, and inspect message delivery."
+---
+
+Use **Knock** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Copy the secret API key for the intended environment from the Knock dashboard. Use a development environment when testing. Connect lists users. Use page_size with after or before for cursor pagination. A workflow can send to more than one recipient. Check the workflow run before retrying. On partial batch throttling, check individual recipients before retrying. A failed batch may have delivered other messages. Use retryKey on a workflow trigger to reuse its Idempotency-Key. Bulk responses keep the running job ID even when only some records are accepted. For EU accounts set region to eu. The default is us. In Developers, Outbound webhooks, create a destination and store its secret as webhook_signature for that account. The receiver checks the raw body HMAC and rejects timestamps outside five minutes. It emits the event type and opaque message, event and workflow run IDs without message content. Message and workflow-recipient-run events include their resource IDs. Changes include the resource key, branch and commit ID when supplied. See the [API reference](https://docs.knock.app/api-reference/overview).
+
+**What you get:**
+
+- 84 typed API operations
+- 56 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/knock better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/knock better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/knock better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/knock better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { knock } from '@corsair-dev/knock';
+
+export const corsair = createCorsair({
+	plugins: [
+		knock({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Knock credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+knock({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'knock',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List users.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.knock.api.users.list({ page_size: 1 });
+```
+
+
+**`audiences.addMembers`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.knock.api.audiences.addMembers({
+	key: 'sample',
+	body: {
+		members: [{
+			user: { id: '123456789' },
+		}],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/knock/api) page.
+
+## Webhooks
+
+This plugin registers **56** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/knock/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/knock/api">
+    Every `knock.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/knock/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

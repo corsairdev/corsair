@@ -1,0 +1,130 @@
+---
+title: "Qonto webhooks"
+sidebarTitle: "Webhooks"
+description: "Qonto incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Qonto plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/qonto/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `bankAccounts`
+  - [`created`](/plugins/qonto/webhooks/bank-accounts#created) (`bankAccounts.created`)
+  - [`updated`](/plugins/qonto/webhooks/bank-accounts#updated) (`bankAccounts.updated`)
+- `beneficiaries`
+  - [`created`](/plugins/qonto/webhooks/beneficiaries#created) (`beneficiaries.created`)
+  - [`deleted`](/plugins/qonto/webhooks/beneficiaries#deleted) (`beneficiaries.deleted`)
+  - [`updated`](/plugins/qonto/webhooks/beneficiaries#updated) (`beneficiaries.updated`)
+- `cards`
+  - [`activated`](/plugins/qonto/webhooks/cards#activated) (`cards.activated`)
+  - [`created`](/plugins/qonto/webhooks/cards#created) (`cards.created`)
+  - [`deactivated`](/plugins/qonto/webhooks/cards#deactivated) (`cards.deactivated`)
+  - [`discarded`](/plugins/qonto/webhooks/cards#discarded) (`cards.discarded`)
+  - [`expired`](/plugins/qonto/webhooks/cards#expired) (`cards.expired`)
+  - [`limitsUpdated`](/plugins/qonto/webhooks/cards#limits-updated) (`cards.limitsUpdated`)
+  - [`locked`](/plugins/qonto/webhooks/cards#locked) (`cards.locked`)
+  - [`nicknameUpdated`](/plugins/qonto/webhooks/cards#nickname-updated) (`cards.nicknameUpdated`)
+  - [`optionsUpdated`](/plugins/qonto/webhooks/cards#options-updated) (`cards.optionsUpdated`)
+  - [`restrictionsUpdated`](/plugins/qonto/webhooks/cards#restrictions-updated) (`cards.restrictionsUpdated`)
+  - [`unlocked`](/plugins/qonto/webhooks/cards#unlocked) (`cards.unlocked`)
+- `clientInvoices`
+  - [`changed`](/plugins/qonto/webhooks/client-invoices#changed) (`clientInvoices.changed`)
+- `clients`
+  - [`created`](/plugins/qonto/webhooks/clients#created) (`clients.created`)
+  - [`deleted`](/plugins/qonto/webhooks/clients#deleted) (`clients.deleted`)
+  - [`updated`](/plugins/qonto/webhooks/clients#updated) (`clients.updated`)
+- `consents`
+  - [`revoked`](/plugins/qonto/webhooks/consents#revoked) (`consents.revoked`)
+- `directDebitCollections`
+  - [`completed`](/plugins/qonto/webhooks/direct-debit-collections#completed) (`directDebitCollections.completed`)
+  - [`failed`](/plugins/qonto/webhooks/direct-debit-collections#failed) (`directDebitCollections.failed`)
+  - [`onHold`](/plugins/qonto/webhooks/direct-debit-collections#on-hold) (`directDebitCollections.onHold`)
+  - [`refunded`](/plugins/qonto/webhooks/direct-debit-collections#refunded) (`directDebitCollections.refunded`)
+  - [`returned`](/plugins/qonto/webhooks/direct-debit-collections#returned) (`directDebitCollections.returned`)
+- `directDebitMandates`
+  - [`accepted`](/plugins/qonto/webhooks/direct-debit-mandates#accepted) (`directDebitMandates.accepted`)
+- `memberships`
+  - [`created`](/plugins/qonto/webhooks/memberships#created) (`memberships.created`)
+  - [`updated`](/plugins/qonto/webhooks/memberships#updated) (`memberships.updated`)
+- `organization`
+  - [`deactivated`](/plugins/qonto/webhooks/organization#deactivated) (`organization.deactivated`)
+  - [`suspended`](/plugins/qonto/webhooks/organization#suspended) (`organization.suspended`)
+- `paymentLinks`
+  - [`connectionEnabled`](/plugins/qonto/webhooks/payment-links#connection-enabled) (`paymentLinks.connectionEnabled`)
+  - [`connectionRevoked`](/plugins/qonto/webhooks/payment-links#connection-revoked) (`paymentLinks.connectionRevoked`)
+  - [`created`](/plugins/qonto/webhooks/payment-links#created) (`paymentLinks.created`)
+  - [`updated`](/plugins/qonto/webhooks/payment-links#updated) (`paymentLinks.updated`)
+- `products`
+  - [`created`](/plugins/qonto/webhooks/products#created) (`products.created`)
+  - [`deleted`](/plugins/qonto/webhooks/products#deleted) (`products.deleted`)
+  - [`updated`](/plugins/qonto/webhooks/products#updated) (`products.updated`)
+- `recurringTransfers`
+  - [`canceled`](/plugins/qonto/webhooks/recurring-transfers#canceled) (`recurringTransfers.canceled`)
+  - [`created`](/plugins/qonto/webhooks/recurring-transfers#created) (`recurringTransfers.created`)
+- `sepaTransfers`
+  - [`canceled`](/plugins/qonto/webhooks/sepa-transfers#canceled) (`sepaTransfers.canceled`)
+  - [`created`](/plugins/qonto/webhooks/sepa-transfers#created) (`sepaTransfers.created`)
+  - [`declined`](/plugins/qonto/webhooks/sepa-transfers#declined) (`sepaTransfers.declined`)
+  - [`processing`](/plugins/qonto/webhooks/sepa-transfers#processing) (`sepaTransfers.processing`)
+  - [`settled`](/plugins/qonto/webhooks/sepa-transfers#settled) (`sepaTransfers.settled`)
+- `terminals`
+  - [`authorized`](/plugins/qonto/webhooks/terminals#authorized) (`terminals.authorized`)
+  - [`refused`](/plugins/qonto/webhooks/terminals#refused) (`terminals.refused`)
+- `transactions`
+  - [`created`](/plugins/qonto/webhooks/transactions#created) (`transactions.created`)
+  - [`updated`](/plugins/qonto/webhooks/transactions#updated) (`transactions.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Qonto has 49 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Bank Accounts | 2 | [Bank Accounts](/plugins/qonto/webhooks/bank-accounts) |
+| Beneficiaries | 3 | [Beneficiaries](/plugins/qonto/webhooks/beneficiaries) |
+| Cards | 11 | [Cards](/plugins/qonto/webhooks/cards) |
+| Client Invoices | 1 | [Client Invoices](/plugins/qonto/webhooks/client-invoices) |
+| Clients | 3 | [Clients](/plugins/qonto/webhooks/clients) |
+| Consents | 1 | [Consents](/plugins/qonto/webhooks/consents) |
+| Direct Debit Collections | 5 | [Direct Debit Collections](/plugins/qonto/webhooks/direct-debit-collections) |
+| Direct Debit Mandates | 1 | [Direct Debit Mandates](/plugins/qonto/webhooks/direct-debit-mandates) |
+| Memberships | 2 | [Memberships](/plugins/qonto/webhooks/memberships) |
+| Organization | 2 | [Organization](/plugins/qonto/webhooks/organization) |
+| Payment Links | 4 | [Payment Links](/plugins/qonto/webhooks/payment-links) |
+| Products | 3 | [Products](/plugins/qonto/webhooks/products) |
+| Recurring Transfers | 2 | [Recurring Transfers](/plugins/qonto/webhooks/recurring-transfers) |
+| Sepa Transfers | 5 | [Sepa Transfers](/plugins/qonto/webhooks/sepa-transfers) |
+| Terminals | 2 | [Terminals](/plugins/qonto/webhooks/terminals) |
+| Transactions | 2 | [Transactions](/plugins/qonto/webhooks/transactions) |

@@ -1,0 +1,213 @@
+---
+title: "Moodle API: Notes"
+sidebarTitle: "Notes"
+description: "Moodle API reference for Notes: 5 `moodle.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Moodle API reference](/plugins/moodle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createNotes
+
+`notes.createNotes`
+
+Create notes. Calls core_notes_create_notes.
+
+**Risk:** `write`
+
+```ts
+await corsair.moodle.api.notes.createNotes({
+	notes: [{
+		userid: 3,
+		publishstate: 'personal',
+		courseid: 2,
+		text: 'Discuss the reading list.',
+		format: 'html',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  userid: number | string,
+  publishstate: personal | course | site,
+  courseid: number | string,
+  text: string,
+  format?: number | text | html | markdown,
+  clientnoteid?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## getCourseNotes
+
+`notes.getCourseNotes`
+
+Returns all notes in specified course (or site), for the specified user. Calls core_notes_get_course_notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.notes.getCourseNotes({ courseid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseid` | `number` | Yes | — |
+| `userid` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sitenotes` | `JsonValue[] \| null` | No | — |
+| `coursenotes` | `JsonValue \| null` | No | — |
+| `personalnotes` | `JsonValue \| null` | No | — |
+| `canmanagesystemnotes` | `boolean \| null` | No | — |
+| `canmanagecoursenotes` | `boolean \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## getNotes
+
+`notes.getNotes`
+
+Get notes. Calls core_notes_get_notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.notes.getNotes({
+	notes: [2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `JsonValue[] \| null` | No | — |
+| `noteid` | `number \| string \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `publishstate` | `JsonValue \| null` | No | — |
+| `courseid` | `number \| string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `format` | `JsonValue \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`notes.update`
+
+Update note text and who can read it. Calls core_notes_update_notes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.notes.update({
+	notes: [{
+		id: 8,
+		publishstate: 'personal',
+		text: 'Review chapter 3.',
+		format: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  id: number,
+  publishstate: personal | course | site,
+  text: string,
+  format?: number | text | html | markdown
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, any>[]`
+
+
+---
+
+## viewNotes
+
+`notes.viewNotes`
+
+Simulates the web interface view of notes/index.php: trigger events. Calls core_notes_view_notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.notes.viewNotes({ courseid: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseid` | `number` | Yes | — |
+| `userid` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,1 @@
+export { screenshotsTake } from './operations';

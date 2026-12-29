@@ -1,0 +1,221 @@
+---
+title: "Leapsome API: Recruiting Candidates"
+sidebarTitle: "Recruiting Candidates"
+description: "Leapsome API reference for Recruiting Candidates: 3 `leapsome.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leapsome API reference](/plugins/leapsome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`recruitingCandidates.get`
+
+Get a candidate from the connected Leapsome workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapsome.api.recruitingCandidates.get({ candidateId: '5e3aa7a21b70585ef48d01c6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidateId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__v2` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | Anonymized candidates, and candidates whose erasure is running, have `isAnonymized` true and every personal field null. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  isAnonymized?: boolean | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  linkedInUrl?: string | null | null,
+  preferredName?: string | null | null,
+  currentTitle?: string | null | null,
+  currentCompany?: string | null | null,
+  location?: string | null | null,
+  earliestStartDate?: string | null | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  hasResume?: boolean | null,
+  applicationIds?: string[] | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recruitingCandidates.list`
+
+Send `email`, `updatedAfter` or both. The email is a case-insensitive exact match and returns the live record only. `updatedAfter` alone returns every changed candidate, newest first, also agency duplicates that applications point to. Only candidates with at least one application on a non-confidential job are returned. Requires view all candidates or manage all candidates.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapsome.api.recruitingCandidates.list({ updatedAfter: '2026-12-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Required unless `updatedAfter` is sent. Pass the original address without URL encoding. |
+| `updatedAfter` | `string` | No | Only records changed at or after this time. ISO 8601 date-time with `Z` or an offset, for example `2026-11-30T09:00:00Z`. To sync, send the time your previous sync started, minus a few minutes: a write that was still saving while the previous sync read can carry an earlier time. Records changed in the overlap are returned again, and repeats are harmless. A candidate counts as changed when its own fields change; a new or moved application changes only the application. Deleted records are not reported. |
+| `page` | `number` | No | Page number, starting at 1, at most 1000. With the default page size of 100, a list reaches up to 100,000 records; use a larger pageSize or narrower filters beyond that. |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__v2` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  isAnonymized?: boolean | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  linkedInUrl?: string | null | null,
+  preferredName?: string | null | null,
+  currentTitle?: string | null | null,
+  currentCompany?: string | null | null,
+  location?: string | null | null,
+  earliestStartDate?: string | null | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  hasResume?: boolean | null,
+  applicationIds?: string[] | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalCount?: number | null,
+  offset?: number | null,
+  limit?: number | null,
+  page?: number | null,
+  pageSize?: number | null,
+  hasMoreResults?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`recruitingCandidates.update`
+
+Omitted fields stay unchanged; send at least one field. An empty string clears any field except first and last name; for the earliest start date, null clears it too. Values equal to the stored ones are accepted and return the unchanged candidate. Other fields, such as email, are ignored. LinkedIn URLs must use http or https. An agency duplicate (a `candidateId` that applications can name) is updated through the candidate it was merged into, and the response is that candidate. Requires manage all candidates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leapsome.api.recruitingCandidates.update({ candidateId: '5e3aa7a21b70585ef48d01c6', preferredName: 'Sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidateId` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key. |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `linkedInUrl` | `string` | No | — |
+| `preferredName` | `string` | No | — |
+| `currentTitle` | `string` | No | — |
+| `currentCompany` | `string` | No | — |
+| `location` | `string` | No | — |
+| `earliestStartDate` | `string \| null` | No | YYYY-MM-DD or an ISO 8601 date-time. null clears it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__v2` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | Anonymized candidates, and candidates whose erasure is running, have `isAnonymized` true and every personal field null. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  isAnonymized?: boolean | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  linkedInUrl?: string | null | null,
+  preferredName?: string | null | null,
+  currentTitle?: string | null | null,
+  currentCompany?: string | null | null,
+  location?: string | null | null,
+  earliestStartDate?: string | null | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  hasResume?: boolean | null,
+  applicationIds?: string[] | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

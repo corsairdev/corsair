@@ -1,0 +1,371 @@
+---
+title: "Vonage webhooks"
+sidebarTitle: "Webhooks"
+description: "Vonage incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Vonage plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/vonage/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `delivery` (`events.delivery`)
+  - `inbound` (`events.inbound`)
+  - `message` (`events.message`)
+  - `verification` (`events.verification`)
+  - `voice` (`events.voice`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The JWT payload hash covers the original JSON bytes. SMS uses signed form fields.
+    const raw = await request.text();
+    let body: string | Record<string, string> = raw;
+    if (request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) {
+        const form = new URLSearchParams(raw);
+        if (new Set(form.keys()).size !== form.size) {
+            return new Response(null, { status: 400 });
+        }
+        body = Object.fromEntries(form);
+    }
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+### Delivery
+
+`events.delivery`
+
+Vonage delivery notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `sig` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: inbound | delivery | message | voice | verification,
+  messageId: string,
+  to: string,
+  from: string,
+  data: string,
+  concatRef: string,
+  concatPart: string,
+  concatTotal: string,
+  errorCode: string,
+  sender: string,
+  text: string,
+  message?: Record<string, any>,
+  status: string,
+  callId: string,
+  conversationId: string,
+  recordingId: string,
+  requestId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vonage({
+    webhookHooks: {
+        events: {
+            delivery: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Inbound
+
+`events.inbound`
+
+Vonage inbound notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `sig` | `string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: inbound | delivery | message | voice | verification,
+  messageId: string,
+  to: string,
+  from: string,
+  data: string,
+  concatRef: string,
+  concatPart: string,
+  concatTotal: string,
+  errorCode: string,
+  sender: string,
+  text: string,
+  message?: Record<string, any>,
+  status: string,
+  callId: string,
+  conversationId: string,
+  recordingId: string,
+  requestId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vonage({
+    webhookHooks: {
+        events: {
+            inbound: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Message
+
+`events.message`
+
+Vonage message notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_uuid` | `string` | Yes | — |
+| `from` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: inbound | delivery | message | voice | verification,
+  messageId: string,
+  to: string,
+  from: string,
+  data: string,
+  concatRef: string,
+  concatPart: string,
+  concatTotal: string,
+  errorCode: string,
+  sender: string,
+  text: string,
+  message?: Record<string, any>,
+  status: string,
+  callId: string,
+  conversationId: string,
+  recordingId: string,
+  requestId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vonage({
+    webhookHooks: {
+        events: {
+            message: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Verification
+
+`events.verification`
+
+Vonage verification notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: inbound | delivery | message | voice | verification,
+  messageId: string,
+  to: string,
+  from: string,
+  data: string,
+  concatRef: string,
+  concatPart: string,
+  concatTotal: string,
+  errorCode: string,
+  sender: string,
+  text: string,
+  message?: Record<string, any>,
+  status: string,
+  callId: string,
+  conversationId: string,
+  recordingId: string,
+  requestId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vonage({
+    webhookHooks: {
+        events: {
+            verification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Voice
+
+`events.voice`
+
+Vonage voice notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `conversation_uuid` | `string` | No | — |
+| `recording_uuid` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: inbound | delivery | message | voice | verification,
+  messageId: string,
+  to: string,
+  from: string,
+  data: string,
+  concatRef: string,
+  concatPart: string,
+  concatTotal: string,
+  errorCode: string,
+  sender: string,
+  text: string,
+  message?: Record<string, any>,
+  status: string,
+  callId: string,
+  conversationId: string,
+  recordingId: string,
+  requestId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vonage({
+    webhookHooks: {
+        events: {
+            voice: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

@@ -1,0 +1,2980 @@
+{
+  "id": "sumup",
+  "displayName": "SumUp",
+  "description": "Reconcile merchant sales and payouts, manage customers and readers, and collect or refund payments with SumUp.",
+  "npmPackageName": "@corsair-dev/sumup",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 49,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://developer.sumup.com/api/",
+  "category": "finance",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Secret API key"
+      }
+    },
+    "check": {
+      "op": "memberships.list",
+      "args": {
+        "limit": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "sumup.api.checkouts.create",
+      "shortPath": "checkouts.create",
+      "description": "Create an unpaid checkout. The amount is in major currency units, such as 5.00 for EUR 5.00. Use a unique reference. Setting return_url sends payment updates to that address. OAuth requires payments or checkouts.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ checkout_reference: string, amount: number, currency: BRL | CHF | CLP | COP | CZK | DKK | EUR | GBP | HRK | HUF | NOK | PLN | RON | SEK | USD, merchant_code: string, description?: string, return_url?: string, customer_id?: string | number, purpose?: CHECKOUT | SETUP_RECURRING_PAYMENT, valid_until?: string | null, redirect_url?: string, hosted_checkout?: { enabled: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkout_reference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "merchant_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "return_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "valid_until",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mandate",
+            "optional": true,
+            "type": "{ type?: string | null, status?: string | null, merchant_code?: string | null } | null"
+          },
+          {
+            "key": "hosted_checkout_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transactions",
+            "optional": true,
+            "type": "{ entry_mode?: string | null, merchant_code?: string | null, vat_amount?: number | null, tip_amount?: number | null, auth_code?: string | null, id?: string | number | null, transaction_code?: string | null, amount?: number | null, currency?: string | null, timestamp?: string | null, status?: string | null, payment_type?: string | null, installments_count?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.checkouts.deactivate",
+      "shortPath": "checkouts.deactivate",
+      "description": "Deactivate a pending checkout. It can no longer accept payment. OAuth requires payments or checkouts.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkout_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkout_reference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "merchant_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "return_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "valid_until",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mandate",
+            "optional": true,
+            "type": "{ type?: string | null, status?: string | null, merchant_code?: string | null } | null"
+          },
+          {
+            "key": "hosted_checkout_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transactions",
+            "optional": true,
+            "type": "{ entry_mode?: string | null, merchant_code?: string | null, vat_amount?: number | null, tip_amount?: number | null, auth_code?: string | null, id?: string | number | null, transaction_code?: string | null, amount?: number | null, currency?: string | null, timestamp?: string | null, status?: string | null, payment_type?: string | null, installments_count?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.checkouts.get",
+      "shortPath": "checkouts.get",
+      "description": "Retrieve a checkout. OAuth requires payments or checkouts.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkout_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transaction_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transaction_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "merchant_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "redirect_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_instrument",
+            "optional": true,
+            "type": "{ token?: string | null } | null"
+          },
+          {
+            "key": "checkout_reference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "merchant_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "return_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "valid_until",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mandate",
+            "optional": true,
+            "type": "{ type?: string | null, status?: string | null, merchant_code?: string | null } | null"
+          },
+          {
+            "key": "hosted_checkout_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transactions",
+            "optional": true,
+            "type": "{ entry_mode?: string | null, merchant_code?: string | null, vat_amount?: number | null, tip_amount?: number | null, auth_code?: string | null, id?: string | number | null, transaction_code?: string | null, amount?: number | null, currency?: string | null, timestamp?: string | null, status?: string | null, payment_type?: string | null, installments_count?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.checkouts.list",
+      "shortPath": "checkouts.list",
+      "description": "Find checkouts by checkout_reference. Use the reference supplied when you created the checkout. OAuth requires payments or checkouts.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkout_reference",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ transaction_code?: string | null, transaction_id?: string | number | null, merchant_name?: string | null, redirect_url?: string | null, payment_instrument?: { token?: string | null } | null, checkout_reference?: string | null, amount?: number | null, currency?: string | null, merchant_code?: string | null, description?: string | null, return_url?: string | null, id?: string | number | null, status?: string | null, date?: string | null, valid_until?: string | null, customer_id?: string | number | null, mandate?: { type?: string | null, status?: string | null, merchant_code?: string | null } | null, hosted_checkout_url?: string | null, transactions?: { entry_mode?: JsonValue | null, merchant_code?: JsonValue | null, vat_amount?: JsonValue | null, tip_amount?: JsonValue | null, auth_code?: JsonValue | null, id?: JsonValue | null, transaction_code?: JsonValue | null, amount?: JsonValue | null, currency?: JsonValue | null, timestamp?: JsonValue | null, status?: JsonValue | null, payment_type?: JsonValue | null, installments_count?: JsonValue | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "sumup.api.checkouts.prepare",
+      "shortPath": "checkouts.prepare",
+      "description": "Prepare an unpaid checkout without callback addresses. The amount is in major currency units, such as 5.00 for EUR 5.00. This does not take payment. Requires payments or checkouts.write.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ checkout_reference: string, amount: number, currency: BRL | CHF | CLP | COP | CZK | DKK | EUR | GBP | HRK | HUF | NOK | PLN | RON | SEK | USD, merchant_code: string, description?: string, customer_id?: string | number, purpose?: CHECKOUT | SETUP_RECURRING_PAYMENT, valid_until?: string | null, hosted_checkout?: { enabled: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkout_reference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "merchant_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "return_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "valid_until",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mandate",
+            "optional": true,
+            "type": "{ type?: string | null, status?: string | null, merchant_code?: string | null } | null"
+          },
+          {
+            "key": "hosted_checkout_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transactions",
+            "optional": true,
+            "type": "{ entry_mode?: string | null, merchant_code?: string | null, vat_amount?: number | null, tip_amount?: number | null, auth_code?: string | null, id?: string | number | null, transaction_code?: string | null, amount?: number | null, currency?: string | null, timestamp?: string | null, status?: string | null, payment_type?: string | null, installments_count?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.checkouts.process",
+      "shortPath": "checkouts.process",
+      "description": "Charge a checkout using a saved payment instrument and customer ID, wallet or supported local method. A next_step requires customer action. CHECKOUT_PROCESSED means an earlier attempt finished, so read checkouts.get for its result. Verify with checkouts.get before another attempt. OAuth requires payments or checkouts.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkout_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ payment_type: card | boleto | ideal | blik | bancontact | google_pay | apple_pay, installments?: number, mandate?: { type: recurrent, user_agent: string, user_ip?: string }, google_pay?: Record<string, JsonValue>, apple_pay?: Record<string, JsonValue>, token?: string, customer_id?: string | number, credentials_on_file?: { initiator: customer | merchant, usage?: recurring | unscheduled }, personal_details?: { first_name?: string, last_name?: string, email?: string, phone?: string, birth_date?: string, tax_id?: string | number, address?: { city?: string, country?: string, line_1?: string, line_2?: string, postal_code?: string, state?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_step",
+            "optional": true,
+            "type": "{ url?: string | null, method?: string | null, redirect_url?: string | null, mechanism?: string[] | null, payload?: Record<string, string> | null } | null"
+          },
+          {
+            "key": "transaction_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transaction_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "merchant_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "redirect_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_instrument",
+            "optional": true,
+            "type": "{ token?: string | null } | null"
+          },
+          {
+            "key": "checkout_reference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "merchant_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "return_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "valid_until",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mandate",
+            "optional": true,
+            "type": "{ type?: string | null, status?: string | null, merchant_code?: string | null } | null"
+          },
+          {
+            "key": "hosted_checkout_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transactions",
+            "optional": true,
+            "type": "{ entry_mode?: string | null, merchant_code?: string | null, vat_amount?: number | null, tip_amount?: number | null, auth_code?: string | null, id?: string | number | null, transaction_code?: string | null, amount?: number | null, currency?: string | null, timestamp?: string | null, status?: string | null, payment_type?: string | null, installments_count?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.checkouts.update",
+      "shortPath": "checkouts.update",
+      "description": "Edit a pending checkout. Price, currency, customer and expiration changes affect the payment request. OAuth requires payments or checkouts.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkout_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ amount?: number, currency?: BRL | CHF | CLP | COP | CZK | DKK | EUR | GBP | HRK | HUF | NOK | PLN | RON | SEK | USD, description?: string, checkout_reference?: string, valid_until?: string | null, customer_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkout_reference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "merchant_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "return_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "valid_until",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mandate",
+            "optional": true,
+            "type": "{ type?: string | null, status?: string | null, merchant_code?: string | null } | null"
+          },
+          {
+            "key": "hosted_checkout_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "transactions",
+            "optional": true,
+            "type": "{ entry_mode?: string | null, merchant_code?: string | null, vat_amount?: number | null, tip_amount?: number | null, auth_code?: string | null, id?: string | number | null, transaction_code?: string | null, amount?: number | null, currency?: string | null, timestamp?: string | null, status?: string | null, payment_type?: string | null, installments_count?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.customers.create",
+      "shortPath": "customers.create",
+      "description": "Create a customer with your own unique customer_id for future payments. OAuth requires payment_instruments or customers.write.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customer_id: string | number, personal_details?: { first_name?: string, last_name?: string, email?: string, phone?: string, birth_date?: string, tax_id?: string | number, address?: { city?: string, country?: string, line_1?: string, line_2?: string, postal_code?: string, state?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "personal_details",
+            "optional": true,
+            "type": "{ first_name?: string | null, last_name?: string | null, email?: string | null, phone?: string | null, birth_date?: string | null, tax_id?: string | number | null, address?: { city?: string | null, country?: string | null, line_1?: string | null, line_2?: string | null, postal_code?: string | null, state?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.customers.deactivateInstrument",
+      "shortPath": "customers.deactivateInstrument",
+      "description": "Deactivate a saved card using the token from customers.listInstruments. Future payments with it will fail. OAuth requires payment_instruments or customers.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sumup.api.customers.get",
+      "shortPath": "customers.get",
+      "description": "Retrieve a customer using the customer_id your integration assigned at creation. OAuth requires payment_instruments or customers.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "personal_details",
+            "optional": true,
+            "type": "{ first_name?: string | null, last_name?: string | null, email?: string | null, phone?: string | null, birth_date?: string | null, tax_id?: string | number | null, address?: { city?: string | null, country?: string | null, line_1?: string | null, line_2?: string | null, postal_code?: string | null, state?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.customers.listInstruments",
+      "shortPath": "customers.listInstruments",
+      "description": "List saved payment instruments for your customer_id. Keep payment tokens private and use them only for this customer. OAuth requires payment_instruments or customers.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ token?: string | null, active?: boolean | null, type?: string | null, card?: { last_4_digits?: string | null, type?: string | null } | null, mandate?: { type?: string | null, status?: string | null, merchant_code?: string | null } | null, created_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "sumup.api.customers.update",
+      "shortPath": "customers.update",
+      "description": "Replace customer personal details. Include the fields you want to keep. OAuth requires payment_instruments or customers.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ personal_details?: { first_name?: string, last_name?: string, email?: string, phone?: string, birth_date?: string, tax_id?: string | number, address?: { city?: string, country?: string, line_1?: string, line_2?: string, postal_code?: string, state?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "personal_details",
+            "optional": true,
+            "type": "{ first_name?: string | null, last_name?: string | null, email?: string | null, phone?: string | null, birth_date?: string | null, tax_id?: string | number | null, address?: { city?: string | null, country?: string | null, line_1?: string | null, line_2?: string | null, postal_code?: string | null, state?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.members.create",
+      "shortPath": "members.create",
+      "description": "Add a member and grant the requested roles. May send an invitation to the supplied email. OAuth requires user.subaccounts or members.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ is_managed_user?: boolean, email: string, password?: string, nickname?: string, roles: string[], metadata?: Record<string, JsonValue>, attributes?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null, email?: string | null, mfa_on_login_enabled?: boolean | null, virtual_user?: boolean | null, service_account_user?: boolean | null, disabled_at?: string | null, nickname?: string | null, picture?: string | null, classic?: { user_id?: string | number | null } | null } | null"
+          },
+          {
+            "key": "invite",
+            "optional": true,
+            "type": "{ email?: string | null, expires_at?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.members.get",
+      "shortPath": "members.get",
+      "description": "Retrieve a member. OAuth requires user.subaccounts or members.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null, email?: string | null, mfa_on_login_enabled?: boolean | null, virtual_user?: boolean | null, service_account_user?: boolean | null, disabled_at?: string | null, nickname?: string | null, picture?: string | null, classic?: { user_id?: string | number | null } | null } | null"
+          },
+          {
+            "key": "invite",
+            "optional": true,
+            "type": "{ email?: string | null, expires_at?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.members.list",
+      "shortPath": "members.list",
+      "description": "List members. OAuth requires user.subaccounts or members.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "scroll",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "user.id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "accepted | pending | expired | disabled | unknown"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, roles?: JsonValue[] | null, permissions?: JsonValue[] | null, created_at?: string | null, updated_at?: string | null, user?: { id?: JsonValue | null, type?: JsonValue | null, email?: JsonValue | null, mfa_on_login_enabled?: JsonValue | null, virtual_user?: JsonValue | null, service_account_user?: JsonValue | null, disabled_at?: JsonValue | null, nickname?: JsonValue | null, picture?: JsonValue | null, classic?: JsonValue | null } | null, invite?: { email?: JsonValue | null, expires_at?: JsonValue | null } | null, status?: string | null, metadata?: Record<string, JsonValue> | null, attributes?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.members.remove",
+      "shortPath": "members.remove",
+      "description": "Remove the member and revoke access to this merchant. OAuth requires user.subaccounts or members.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sumup.api.members.update",
+      "shortPath": "members.update",
+      "description": "Change member access or managed user details. Supply complete role and metadata sets to preserve existing values. OAuth requires user.subaccounts or members.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ roles?: string[], metadata?: Record<string, JsonValue>, attributes?: Record<string, JsonValue>, user?: { nickname?: string, password?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null, email?: string | null, mfa_on_login_enabled?: boolean | null, virtual_user?: boolean | null, service_account_user?: boolean | null, disabled_at?: string | null, nickname?: string | null, picture?: string | null, classic?: { user_id?: string | number | null } | null } | null"
+          },
+          {
+            "key": "invite",
+            "optional": true,
+            "type": "{ email?: string | null, expires_at?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.memberships.list",
+      "shortPath": "memberships.list",
+      "description": "List your merchant and organization memberships. Use a merchant resource_id as merchant_code. OAuth requires user.profile or user.profile_readonly or members.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "accepted | pending | expired | disabled | unknown"
+          },
+          {
+            "key": "resource.type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "resource.attributes.sandbox",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "resource.name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "resource.id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "resource.parent.id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "resource.parent.type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, resource_id?: string | number | null, type?: string | null, roles?: JsonValue[] | null, permissions?: JsonValue[] | null, created_at?: string | null, updated_at?: string | null, invite?: { email?: JsonValue | null, expires_at?: JsonValue | null } | null, status?: string | null, metadata?: Record<string, JsonValue> | null, attributes?: Record<string, JsonValue> | null, resource?: { id?: JsonValue | null, type?: JsonValue | null, name?: JsonValue | null, logo?: JsonValue | null, created_at?: JsonValue | null, updated_at?: JsonValue | null, attributes?: JsonValue | null } | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.merchants.get",
+      "shortPath": "merchants.get",
+      "description": "Get Merchant. OAuth requires user.profile or user.profile_readonly or merchants.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "merchant_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "business_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "{ name?: string | null, merchant_category_code?: string | null, legal_type?: string | null, address?: { street_address?: JsonValue[] | null, street_name?: string | null, building_number?: string | null, additional_address_lines?: JsonValue[] | null, post_code?: string | null, country?: string | null, city?: string | null, locality?: string | null, province?: string | null, region?: string | null, county?: string | null, autonomous_community?: string | null, post_town?: string | null, state?: string | null, neighborhood?: string | null, commune?: string | null, department?: string | null, municipality?: string | null, district?: string | null, zip_code?: string | null, eircode?: string | null } | null, trading_address?: { street_address?: JsonValue[] | null, street_name?: string | null, building_number?: string | null, additional_address_lines?: JsonValue[] | null, post_code?: string | null, country?: string | null, city?: string | null, locality?: string | null, province?: string | null, region?: string | null, county?: string | null, autonomous_community?: string | null, post_town?: string | null, state?: string | null, neighborhood?: string | null, commune?: string | null, department?: string | null, municipality?: string | null, district?: string | null, zip_code?: string | null, eircode?: string | null } | null, identifiers?: { ref?: JsonValue | null, value?: JsonValue | null }[] | null, phone_number?: string | null, website?: string | null, attributes?: Record<string, string> | null } | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "business_profile",
+            "optional": true,
+            "type": "{ name?: string | null, dynamic_descriptor?: string | null, website?: string | null, email?: string | null, phone_number?: string | null, address?: { street_address?: JsonValue[] | null, street_name?: string | null, building_number?: string | null, additional_address_lines?: JsonValue[] | null, post_code?: string | null, country?: string | null, city?: string | null, locality?: string | null, province?: string | null, region?: string | null, county?: string | null, autonomous_community?: string | null, post_town?: string | null, state?: string | null, neighborhood?: string | null, commune?: string | null, department?: string | null, municipality?: string | null, district?: string | null, zip_code?: string | null, eircode?: string | null } | null, branding?: { footer_text?: string | null, icon?: string | null, logo?: string | null, hero?: string | null, primary_color?: string | null, primary_color_fg?: string | null, secondary_color?: string | null, secondary_color_fg?: string | null, background_color?: string | null } | null } | null"
+          },
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "alias",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "default_currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "default_locale",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sandbox",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, string> | null"
+          },
+          {
+            "key": "classic",
+            "optional": true,
+            "type": "{ id?: string | number | null } | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "change_status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.merchants.paymentMethods",
+      "shortPath": "merchants.paymentMethods",
+      "description": "Get available payment methods.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "available_payment_methods",
+            "optional": true,
+            "type": "{ id?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.payouts.list",
+      "shortPath": "payouts.list",
+      "description": "List payouts and deductions for an inclusive date range. Narrow the date range when the limit is reached. Choose csv to download the report. OAuth requires user.profile or user.profile_readonly or payouts.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json | csv"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, type?: string | null, amount?: number | null, date?: string | null, currency?: string | null, fee?: number | null, status?: string | null, reference?: string | null, transaction_code?: string | null }[] | { contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+      }
+    },
+    {
+      "path": "sumup.api.persons.get",
+      "shortPath": "persons.get",
+      "description": "Get Person. OAuth requires user.profile or user.profile_readonly or merchants.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "person_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "birthdate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "given_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "family_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "relationships",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "ownership",
+            "optional": true,
+            "type": "{ share?: number | null } | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ street_address?: string[] | null, street_name?: string | null, building_number?: string | null, additional_address_lines?: string[] | null, post_code?: string | null, country?: string | null, city?: string | null, locality?: string | null, province?: string | null, region?: string | null, county?: string | null, autonomous_community?: string | null, post_town?: string | null, state?: string | null, neighborhood?: string | null, commune?: string | null, department?: string | null, municipality?: string | null, district?: string | null, zip_code?: string | null, eircode?: string | null } | null"
+          },
+          {
+            "key": "identifiers",
+            "optional": true,
+            "type": "{ ref?: string | null, value?: string | null }[] | null"
+          },
+          {
+            "key": "citizenship",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nationality",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country_of_residence",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, string> | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "change_status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.persons.list",
+      "shortPath": "persons.list",
+      "description": "List Persons. OAuth requires user.profile or user.profile_readonly or merchants.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, birthdate?: string | null, given_name?: string | null, family_name?: string | null, phone_number?: string | null, relationships?: JsonValue[] | null, ownership?: { share?: JsonValue | null } | null, address?: { street_address?: JsonValue | null, street_name?: JsonValue | null, building_number?: JsonValue | null, additional_address_lines?: JsonValue | null, post_code?: JsonValue | null, country?: JsonValue | null, city?: JsonValue | null, locality?: JsonValue | null, province?: JsonValue | null, region?: JsonValue | null, county?: JsonValue | null, autonomous_community?: JsonValue | null, post_town?: JsonValue | null, state?: JsonValue | null, neighborhood?: JsonValue | null, commune?: JsonValue | null, department?: JsonValue | null, municipality?: JsonValue | null, district?: JsonValue | null, zip_code?: JsonValue | null, eircode?: JsonValue | null } | null, identifiers?: JsonValue[] | null, citizenship?: string | null, nationality?: string | null, country_of_residence?: string | null, attributes?: Record<string, JsonValue> | null, version?: string | null, change_status?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.readers.get",
+      "shortPath": "readers.get",
+      "description": "Retrieve a Reader. OAuth requires readers.read or terminals.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "reader_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "{ identifier?: string | null, model?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "service_account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.readers.getCheckout",
+      "shortPath": "readers.getCheckout",
+      "description": "Check the outcome of a reader payment using the checkout_id returned by readers.startCheckout. SumUp returns this amount with two decimal places for every currency, so CLP 1000 reads as 100000. OAuth requires readers.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "reader_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "checkout_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ card_type?: string | null, checkout_id?: string | number | null, client_transaction_id?: string | number | null, created_at?: string | null, installments?: number | null, payment_failure_reason?: string | null, payment_status?: string | null, payment_type?: string | null, reader_firmware_version?: string | null, reader_serial_number?: string | null, status?: string | null, total_amount?: { currency?: string | null, value?: number | null } | null, updated_at?: string | null, valid_until?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.readers.getSettings",
+      "shortPath": "readers.getSettings",
+      "description": "Read current or last saved reader lock settings without exposing the passcode. OAuth requires readers.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "reader_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ menu_lock?: { enabled?: boolean | null, passcode?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.readers.list",
+      "shortPath": "readers.list",
+      "description": "List Readers. OAuth requires readers.read or terminals.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, status?: string | null, device?: { identifier?: JsonValue | null, model?: JsonValue | null } | null, metadata?: Record<string, JsonValue> | null, service_account_id?: string | number | null, created_at?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.readers.pair",
+      "shortPath": "readers.pair",
+      "description": "Pair a reader to this merchant with the code displayed by the device. Check readers.status for completion. OAuth requires readers.write or terminals.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ pairing_code: string, name: string, metadata?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "{ identifier?: string | null, model?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "service_account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.readers.rename",
+      "shortPath": "readers.rename",
+      "description": "Rename a reader without changing its pairing or replacing metadata. Requires readers.write or terminals.write.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "reader_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: nonoptional }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "{ identifier?: string | null, model?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "service_account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.readers.startCheckout",
+      "shortPath": "readers.startCheckout",
+      "description": "Start a payment on an online reader in minor units, such as 500 for EUR 5.00 or 1000 for CLP 1000. Acceptance is asynchronous. Check readers.getCheckout with the returned checkout_id. Send affiliate.foreign_transaction_id, so that if the reply is lost you can find the payment with transactions.get before charging again. Without it, look for the payment in SumUp first. An idle reader does not mean the payment failed. A return_url receives checkout notifications. OAuth requires readers.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "reader_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ aade?: { provider_id: string | number, signature: string, signature_data: string }, affiliate?: { app_id: string | number, foreign_transaction_id?: string | number, key: string, tags?: Record<string, JsonValue> } | null, card_type?: credit | debit, description?: string, installments?: number | null, return_url?: string, tip_rates?: number[], tip_timeout?: number, total_amount: { currency: string, value: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ checkout_id?: string | number | null, client_transaction_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.readers.startGoCheckout",
+      "shortPath": "readers.startGoCheckout",
+      "description": "Take a payment on a Go terminal in minor units, such as 500 for EUR 5.00. total_amount includes any tip_amount. Keep the same client_transaction_id if retrying so the terminal does not charge twice. OAuth requires payments or readers.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "reader_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ affiliate?: { app_id: string | number, key: string }, client_transaction_id: string | number, tip_amount?: number, total_amount: { currency: string, value: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ client_transaction_id?: string | number | null, transaction_code?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.readers.status",
+      "shortPath": "readers.status",
+      "description": "Get a Reader Status. OAuth requires readers.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "reader_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ battery_level?: number | null, battery_temperature?: number | null, connection_type?: string | null, firmware_version?: string | null, last_activity?: string | null, state?: string | null, status?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.readers.terminateCheckout",
+      "shortPath": "readers.terminateCheckout",
+      "description": "Request cancellation of whatever checkout is on the reader when this runs. SumUp takes no checkout ID, so after a delay it can be a later customer’s payment. Check readers.status first. Check readers.getCheckout for the final payment outcome. OAuth requires readers.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "reader_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sumup.api.readers.unpair",
+      "shortPath": "readers.unpair",
+      "description": "Disconnect a reader from the merchant. The device will need pairing again. OAuth requires readers.write or terminals.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "reader_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sumup.api.readers.update",
+      "shortPath": "readers.update",
+      "description": "Rename a reader or replace its entire metadata map. Include every metadata entry to keep. OAuth requires readers.write or terminals.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "reader_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, metadata?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "{ identifier?: string | null, model?: string | null } | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "service_account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.readers.updateSettings",
+      "shortPath": "readers.updateSettings",
+      "description": "Change the menu lock or passcode on a Solo reader. Disabling it removes the lock. OAuth requires readers.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "reader_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ menu_lock: { enabled?: boolean, passcode?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ menu_lock?: { enabled?: boolean | null, passcode?: string | null } | null, status?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.receipts.get",
+      "shortPath": "receipts.get",
+      "description": "Look up a receipt by transaction_id and merchant code mid. OAuth requires receipts.read or transactions.history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transaction_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "mid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "tx_event_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transaction_data",
+            "optional": true,
+            "type": "{ transaction_code?: string | null, transaction_id?: string | number | null, merchant_code?: string | null, amount?: string | null, vat_amount?: string | null, tip_amount?: string | null, currency?: string | null, timestamp?: string | null, status?: string | null, payment_type?: string | null, entry_mode?: string | null, verification_method?: string | null, card_reader?: { code?: string | null, type?: string | null } | null, card?: { last_4_digits?: string | null, type?: string | null } | null, installments_count?: number | null, process_as?: string | null, products?: { name?: JsonValue | null, description?: JsonValue | null, price?: JsonValue | null, vat_rate?: JsonValue | null, single_vat_amount?: JsonValue | null, price_with_vat?: JsonValue | null, vat_amount?: JsonValue | null, quantity?: JsonValue | null, total_price?: JsonValue | null, total_with_vat?: JsonValue | null }[] | null, vat_rates?: { gross?: JsonValue | null, net?: JsonValue | null, rate?: JsonValue | null, vat?: JsonValue | null }[] | null, events?: { id?: JsonValue | null, transaction_id?: JsonValue | null, type?: JsonValue | null, status?: JsonValue | null, amount?: JsonValue | null, timestamp?: JsonValue | null, receipt_no?: JsonValue | null }[] | null, receipt_no?: string | null } | null"
+          },
+          {
+            "key": "merchant_data",
+            "optional": true,
+            "type": "{ merchant_profile?: { merchant_code?: string | null, business_name?: string | null, company_registration_number?: string | null, vat_id?: string | number | null, website?: string | null, email?: string | null, language?: string | null, address?: { address_line1?: JsonValue | null, address_line2?: JsonValue | null, city?: JsonValue | null, country?: JsonValue | null, country_en_name?: JsonValue | null, country_native_name?: JsonValue | null, region_name?: JsonValue | null, post_code?: JsonValue | null, landline?: JsonValue | null } | null } | null, locale?: string | null } | null"
+          },
+          {
+            "key": "emv_data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "acquirer_data",
+            "optional": true,
+            "type": "{ tid?: string | number | null, authorization_code?: string | null, return_code?: string | null, local_time?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.roles.create",
+      "shortPath": "roles.create",
+      "description": "Create a custom role with the supplied access permissions. OAuth requires user.subaccounts or roles.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, permissions: string[], metadata?: Record<string, JsonValue>, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "is_predefined",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.roles.get",
+      "shortPath": "roles.get",
+      "description": "Retrieve a role. OAuth requires user.subaccounts or roles.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "role_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "is_predefined",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "List roles. OAuth requires user.subaccounts or roles.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, permissions?: JsonValue[] | null, is_predefined?: boolean | null, metadata?: Record<string, JsonValue> | null, created_at?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.roles.remove",
+      "shortPath": "roles.remove",
+      "description": "Delete a custom role. This can remove assigned permissions. OAuth requires user.subaccounts or roles.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "role_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sumup.api.roles.update",
+      "shortPath": "roles.update",
+      "description": "Change a custom role for its members. Supply all permissions to retain. OAuth requires user.subaccounts or roles.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "role_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, permissions?: string[], description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "is_predefined",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.sales.get",
+      "shortPath": "sales.get",
+      "description": "Get a sale. OAuth requires sales.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sale_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "{ code?: string | null, scale?: number | null } | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, name?: string | null, quantity?: number | null, unit_of_measure?: { group_id?: JsonValue | null, unit_id?: JsonValue | null, unit_ratio?: JsonValue | null } | null, service_type?: string | null, note?: string | null, price?: { unit_amount?: JsonValue | null, total_net_amount?: JsonValue | null, total_gross_amount?: JsonValue | null, taxes?: JsonValue | null, discounts?: JsonValue | null, total_net_amount_final?: JsonValue | null, total_gross_amount_final?: JsonValue | null, taxes_final?: JsonValue | null } | null, categories?: JsonValue[] | null, modifiers?: JsonValue[] | null, references?: { catalog_source?: JsonValue | null, catalog_reference?: JsonValue | null, external_id?: JsonValue | null, sku?: JsonValue | null } | null, features?: JsonValue[] | null }[]"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "{ net_amount?: number | null, gross_amount?: number | null, cart_discounts?: { id?: JsonValue | null, description?: JsonValue | null, level?: JsonValue | null, source?: JsonValue | null, value?: JsonValue | null, net_amount?: JsonValue | null, gross_amount?: JsonValue | null, tax_amount?: JsonValue | null }[] | null, taxes?: { id?: JsonValue | null, name?: JsonValue | null, percentage?: JsonValue | null, net_amount?: JsonValue | null, gross_amount?: JsonValue | null, tax_amount?: JsonValue | null }[] | null } | null"
+          },
+          {
+            "key": "tax_mode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{ channel?: string | null, sub_channel?: string | null, external_id?: string | number | null, external_sub_channel_id?: string | number | null } | null"
+          },
+          {
+            "key": "payments",
+            "optional": true,
+            "type": "{ method?: string | null, reference?: string | null, type?: string | null, amount?: number | null, status?: string | null, apm_type?: string | null, card?: { brand?: JsonValue | null, type?: JsonValue | null, last_4_digits?: JsonValue | null } | null, gift_card?: { id?: JsonValue | null } | null, processed_at?: string | null }[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "closed_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.sales.list",
+      "shortPath": "sales.list",
+      "description": "List point-of-sale sales. Continue with the pagination_token returned by this same list. OAuth requires sales.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "pagination_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pagination_limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, currency?: { code?: JsonValue | null, scale?: JsonValue | null } | null, name?: string | null, note?: string | null, items?: JsonValue[] | null, price?: { net_amount?: JsonValue | null, gross_amount?: JsonValue | null, cart_discounts?: JsonValue | null, taxes?: JsonValue | null } | null, tax_mode?: string | null, source?: { channel?: JsonValue | null, sub_channel?: JsonValue | null, external_id?: JsonValue | null, external_sub_channel_id?: JsonValue | null } | null, payments?: JsonValue[] | null, created_at?: string | null, closed_at?: string | null, state?: string | null }[]"
+          },
+          {
+            "key": "pagination_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.sales.search",
+      "shortPath": "sales.search",
+      "description": "Search point-of-sale sales by time, channel and status. Keep filters unchanged when passing pagination_token. OAuth requires sales.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ start_date?: string, end_date?: string, sale_statuses?: CLOSED[], payment_statuses?: (PAID | CHARGED_BACK)[], sales_channels?: (POS | ONLINE_PAYMENTS | KIOSK | ONLINE_STORE | SOLO | ORDER_AND_PAY | INVOICE | BOOKINGS | ORDER_AGGREGATOR | SUBSCRIPTIONS | UNKNOWN)[], pagination_token?: string, pagination_limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, state?: string | null, name?: string | null, tax_mode?: string | null, currency?: { code?: JsonValue | null, scale?: JsonValue | null } | null, total_amount?: number | null, created_at?: string | null, closed_at?: string | null }[]"
+          },
+          {
+            "key": "pagination_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.transactions.get",
+      "shortPath": "transactions.get",
+      "description": "Find a transaction by exactly one of id, transaction_code, foreign_transaction_id or client_transaction_id. OAuth requires transactions.history or transactions.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "transaction_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "foreign_transaction_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "client_transaction_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "foreign_transaction_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "client_transaction_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fee_amount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "horizontal_accuracy",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "merchant_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "device_info",
+            "optional": true,
+            "type": "{ name?: string | null, system_name?: string | null, model?: string | null, system_version?: string | null, uuid?: string | number | null } | null"
+          },
+          {
+            "key": "simple_payment_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "verification_method",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "card",
+            "optional": true,
+            "type": "{ last_4_digits?: string | null, type?: string | null, payment_account_reference?: string | null } | null"
+          },
+          {
+            "key": "elv_account",
+            "optional": true,
+            "type": "{ sort_code?: string | null, last_4_digits?: string | null, sequence_no?: number | null, iban?: string | null } | null"
+          },
+          {
+            "key": "local_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payout_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payout_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "process_as",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "products",
+            "optional": true,
+            "type": "{ name?: string | null, price_label?: string | null, price?: number | null, vat_rate?: number | null, single_vat_amount?: number | null, price_with_vat?: number | null, vat_amount?: number | null, quantity?: number | null, total_price?: number | null, total_with_vat?: number | null }[] | null"
+          },
+          {
+            "key": "vat_rates",
+            "optional": true,
+            "type": "{ rate?: number | null, net?: number | null, vat?: number | null, gross?: number | null }[] | null"
+          },
+          {
+            "key": "transaction_events",
+            "optional": true,
+            "type": "{ id?: string | number | null, event_type?: string | null, status?: string | null, amount?: number | null, due_date?: string | null, date?: string | null, installment_number?: number | null, timestamp?: string | null }[] | null"
+          },
+          {
+            "key": "simple_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ rel?: string | null, href?: string | null, type?: string | null, min_amount?: number | null, max_amount?: number | null }[] | null"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ id?: string | number | null, transaction_id?: string | number | null, type?: string | null, status?: string | null, amount?: number | null, timestamp?: string | null, fee_amount?: number | null, installment_number?: number | null, deducted_amount?: number | null, deducted_fee_amount?: number | null }[] | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ lat?: number | null, lon?: number | null, horizontal_accuracy?: number | null } | null"
+          },
+          {
+            "key": "tax_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "entry_mode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product_summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payouts_total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payouts_received",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payout_plan",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "merchant_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vat_amount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tip_amount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "auth_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "transaction_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "installments_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.transactions.history",
+      "shortPath": "transactions.history",
+      "description": "List transaction history. Reuse oldest_ref or newest_ref and the matching time from the links to continue. OAuth requires transactions.history or transactions.read.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "transaction_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "ascending | descending"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "users[]",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "statuses[]",
+            "optional": true,
+            "type": "(SUCCESSFUL | CANCELLED | FAILED | REFUNDED | CHARGE_BACK)[]"
+          },
+          {
+            "key": "payment_types[]",
+            "optional": true,
+            "type": "(CASH | POS | ECOM | RECURRING | BITCOIN | BALANCE | MOTO | BOLETO | DIRECT_DEBIT | APM | UNKNOWN)[]"
+          },
+          {
+            "key": "entry_modes[]",
+            "optional": true,
+            "type": "(none | magstripe | chip | manual entry | customer entry | magstripe fallback | contactless | moto | contactless magstripe | boleto | direct debit | sofort | ideal | bancontact | eps | mybank | satispay | blik | p24 | giropay | pix | qr code pix | apple pay | google pay | sumup gift card | paypal | twint | iris | sumup pay | na)[]"
+          },
+          {
+            "key": "types[]",
+            "optional": true,
+            "type": "(PAYMENT | REFUND | CHARGE_BACK)[]"
+          },
+          {
+            "key": "changes_since",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "newest_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "newest_ref",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "oldest_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "oldest_ref",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ transaction_id?: string | number | null, client_transaction_id?: string | number | null, user?: string | null, type?: string | null, card_type?: string | null, payout_date?: string | null, payout_type?: string | null, refunded_amount?: number | null, entry_mode?: string | null, product_summary?: string | null, payouts_total?: number | null, payouts_received?: number | null, payout_plan?: string | null, id?: string | number | null, transaction_code?: string | null, amount?: number | null, currency?: string | null, timestamp?: string | null, status?: string | null, payment_type?: string | null, installments_count?: number | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ rel?: string | null, href?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumup.api.transactions.refund",
+      "shortPath": "transactions.refund",
+      "description": "Refund part of a payment. amount_minor is a whole number of the smallest unit, such as 500 for EUR 5.00. CLP, COP and HUF have no decimals, so 500 is CLP 500. Money goes back to the payer. Verify the refunded amount with transactions.get before retrying. OAuth requires payments or refunds.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "transaction_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ amount_minor: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sumup.api.transactions.refundFull",
+      "shortPath": "transactions.refundFull",
+      "description": "Refund the entire eligible payment to its payer. Verify with transactions.get before retrying. Requires payments or refunds.write.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "merchant_code",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "transaction_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

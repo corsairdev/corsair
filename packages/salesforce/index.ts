@@ -15,6 +15,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { z } from 'zod';
 import { SALESFORCE_LOGIN_HOST } from './client';
 import {
@@ -61,7 +62,7 @@ import type {
 import { SalesforceWebhookPayloadSchema } from './webhooks/types';
 
 export type SalesforcePluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	instanceUrl?: string;
 	loginUrl?: string;
@@ -2501,7 +2502,8 @@ const salesforceEndpointMeta = {
 
 	'files.getFileContent': {
 		riskLevel: 'read',
-		description: 'Get binary file content',
+		description:
+			"Get a file's content, named by its title. On Corsair up to about 700 KB comes back inline as content and a larger file comes back as fileId, a Files id; without a host that keeps files the content comes back inline as base64 up to 100 MB, or contentOmitted beyond it.",
 	},
 	'files.getFileInformation': {
 		riskLevel: 'read',
@@ -2566,6 +2568,9 @@ export const salesforceAuthConfig = {
 		account: ['tenant_external_id'] as const,
 	},
 	oauth_2: {
+		account: ['tenant_external_id', 'instance_url'] as const,
+	},
+	managed: {
 		account: ['tenant_external_id', 'instance_url'] as const,
 	},
 } as const satisfies PluginAuthConfig;
@@ -2659,6 +2664,10 @@ export function salesforce<const T extends SalesforcePluginOptions>(
 				const res = await ctx.keys.get_access_token();
 				if (!res) throw new AuthMissingError('salesforce', 'oauth_2');
 				return res;
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'salesforce');
 			}
 
 			throw new AuthMissingError('salesforce', ctx.authType ?? 'oauth_2');

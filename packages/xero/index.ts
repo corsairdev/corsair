@@ -12,6 +12,8 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	Accounts,
 	Assets,
@@ -47,7 +49,7 @@ import { errorHandlers } from './error-handlers';
 import { XeroSchema } from './schema';
 
 export type XeroPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	tenantId?: string;
 	hooks?: InternalXeroPlugin['hooks'];
@@ -523,6 +525,9 @@ export const xeroAuthConfig = {
 	oauth_2: {
 		account: ['tenant_external_id'] as const,
 	},
+	managed: {
+		account: ['tenant_external_id'] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 export type BaseXeroPlugin<T extends XeroPluginOptions> = CorsairPlugin<
@@ -554,20 +559,27 @@ export function xero<const T extends XeroPluginOptions>(
 			providerName: 'Xero',
 			authUrl: 'https://login.xero.com/identity/connect/authorize',
 			tokenUrl: 'https://identity.xero.com/connect/token',
+			// Xero's granular scopes: apps created from 2 March 2026 can't ask
+			// for the broad accounting.transactions or accounting.reports.read.
+			// Only what the operations use; projects, assets and files are read here.
 			scopes: [
 				'openid',
 				'profile',
 				'email',
-				'accounting.transactions',
+				'offline_access',
+				'accounting.invoices',
+				'accounting.payments',
+				'accounting.banktransactions',
+				'accounting.manualjournals.read',
 				'accounting.settings',
 				'accounting.contacts',
 				'accounting.attachments',
-				'accounting.reports.read',
+				'accounting.reports.balancesheet.read',
+				'accounting.reports.profitandloss.read',
 				'accounting.budgets.read',
-				'assets',
-				'projects',
-				'files',
-				'offline_access',
+				'assets.read',
+				'projects.read',
+				'files.read',
 			],
 			tokenAuthMethod: 'basic',
 			requiresRegisteredRedirect: true,
@@ -585,7 +597,13 @@ export function xero<const T extends XeroPluginOptions>(
 			...options.errorHandlers,
 		},
 		keyBuilder: async (ctx: XeroKeyBuilderContext, source) => {
-			if (source === 'endpoint' && options.key) {
+			// A key in options is a token the caller supplied. A Hub-managed connection
+			// must use Hub's token, never a leftover key.
+			if (
+				source === 'endpoint' &&
+				options.key &&
+				(ctx.authType ?? options.authType) !== 'managed'
+			) {
 				return options.key;
 			}
 
@@ -597,6 +615,16 @@ export function xero<const T extends XeroPluginOptions>(
 			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
 				const res = await ctx.keys.get_access_token();
 				return res ?? '';
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'xero');
+			}
+
+			// An endpoint call that reached here has no credential (for example a
+			// managed connection without storage): fail loudly, not with an empty token.
+			if (source === 'endpoint') {
+				throw new AuthMissingError('xero', ctx.authType ?? options.authType);
 			}
 
 			return '';

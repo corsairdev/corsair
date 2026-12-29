@@ -1,0 +1,531 @@
+{
+  "id": "homeassistant",
+  "displayName": "Home Assistant",
+  "description": "Read device states and history, run actions and fire events on your Home Assistant instance.",
+  "npmPackageName": "@corsair-dev/homeassistant",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 16,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "home",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "base_url"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Long-lived access token from Profile → Security",
+        "required": true
+      },
+      "base_url": {
+        "label": "Home Assistant instance URL",
+        "example": "https://home.example.org:8123",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "system.status",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "homeassistant.api.events.fire",
+      "shortPath": "events.fire",
+      "description": "Fire an event as admin. It can trigger automations and is recorded in the database.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "homeassistant.api.events.list",
+      "shortPath": "events.list",
+      "description": "List event names with active listener counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ event: string, listener_count: number }[]"
+      }
+    },
+    {
+      "path": "homeassistant.api.history.list",
+      "shortPath": "history.list",
+      "description": "Read state changes grouped by entity. Supply IDs from states.list. Defaults to the last day.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter_entity_id",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "minimal_response",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "no_attributes",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "skip_initial_state",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "significant_changes_only",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entity_id?: string, state: string, attributes?: Record<string, any> | null, last_changed?: string | null, last_updated?: string | null, last_reported?: string | null, context?: { id?: string | null } | null }[][]"
+      }
+    },
+    {
+      "path": "homeassistant.api.history.logbook",
+      "shortPath": "history.logbook",
+      "description": "Read logbook entries for a time window or a context ID from a state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "entity",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "context_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ when: string | number, name?: string | null, entity_id?: string | null, message?: string | null }[]"
+      }
+    },
+    {
+      "path": "homeassistant.api.services.call",
+      "shortPath": "services.call",
+      "description": "Run a service from services.list. Actions may unlock doors, disarm alarms, operate devices or send messages. Request return_response only for actions that support it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "return_response",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ entity_id?: string | string[] | all, area_id?: string | string[], device_id?: string | string[], brightness?: number, transition?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entity_id: string, state: string, attributes?: Record<string, any> | null, last_changed?: string | null, last_updated?: string | null, last_reported?: string | null, context?: { id?: string | null } | null }[] | { changed_states: { entity_id: string, state: string, attributes?: Record<string, any> | null, last_changed?: string | null, last_updated?: string | null, last_reported?: string | null, context?: { id?: string | null } | null }[], service_response?: any }"
+      }
+    },
+    {
+      "path": "homeassistant.api.services.list",
+      "shortPath": "services.list",
+      "description": "List actions and their input fields by domain.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ domain: string, services: Record<string, any> }[]"
+      }
+    },
+    {
+      "path": "homeassistant.api.states.delete",
+      "shortPath": "states.delete",
+      "description": "Remove a state. This can trigger automations. The device may report it again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "homeassistant.api.states.get",
+      "shortPath": "states.get",
+      "description": "Read an entity by ID from states.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entity_id: string, state: string, attributes?: Record<string, any> | null, last_changed?: string | null, last_updated?: string | null, last_reported?: string | null, context?: { id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "homeassistant.api.states.list",
+      "shortPath": "states.list",
+      "description": "List visible entities and their current states.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entity_id: string, state: string, attributes?: Record<string, any> | null, last_changed?: string | null, last_updated?: string | null, last_reported?: string | null, context?: { id?: string | null } | null }[]"
+      }
+    },
+    {
+      "path": "homeassistant.api.states.set",
+      "shortPath": "states.set",
+      "description": "Create or replace a displayed state and all attributes. Omitted attributes disappear. This can trigger automations. Use services.call to control a device.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "force_update",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entity_id: string, state: string, attributes?: Record<string, any> | null, last_changed?: string | null, last_updated?: string | null, last_reported?: string | null, context?: { id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "homeassistant.api.system.checkConfig",
+      "shortPath": "system.checkConfig",
+      "description": "Validate configuration.yaml without reloading it. Requires admin access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "valid | invalid"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "homeassistant.api.system.components",
+      "shortPath": "system.components",
+      "description": "List the loaded integrations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "homeassistant.api.system.config",
+      "shortPath": "system.config",
+      "description": "Read core settings, including geographic coordinates and loaded integrations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "components",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "location_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "unit_system",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "homeassistant.api.system.errorLog",
+      "shortPath": "system.errorLog",
+      "description": "Download the current error log as a text file. Requires admin access and file logging.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "homeassistant.api.system.state",
+      "shortPath": "system.state",
+      "description": "Check startup and database migration status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recorder_state",
+            "optional": true,
+            "type": "{ migration_in_progress: boolean, migration_is_live: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "homeassistant.api.system.status",
+      "shortPath": "system.status",
+      "description": "Check that the authenticated REST API is running.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

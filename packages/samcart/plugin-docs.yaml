@@ -1,0 +1,279 @@
+displayName: SamCart
+domain: samcart.com
+category: commerce
+description: Look up SamCart orders, customers, subscriptions and sales reports. Issue refunds and manage products, prices, coupons, upsells and funnels.
+readmeAuthLine: Create an API key under **User Profile > API Keys** in SamCart. API access depends on your SamCart plan.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: SamCart API key
+  check:
+    op: products.list
+    args:
+      limit: 1
+overviewNote: |-
+  1. In SamCart, open **your profile icon > User Profile > API Keys** and create a key. Admins can also use **Settings > API Keys**.
+  2. Pick **Read only**, or **Full access** if the agent should make changes. A key can never do more than the person who made it.
+  3. Paste the key here. SamCart shows it once.
+
+  **Plan.** SamCart's [pricing page](https://www.samcart.com/pricing) lists API access from the Pro plan ($199 a month in December 2026). Its API reference also gives a request limit for Core, so on Core, try your key first. SamCart answers 403 when a plan has no API access.
+
+  Amounts are whole numbers in the smallest currency unit, so `4999` is 49.99. IDs are 26-character strings. If you only have an old numeric ID, list with `legacy_id` to find the record.
+
+  Lists return 25 records, 100 at most. Pass `meta.next_cursor` back as `cursor` until it is null, and keep the same filters and `sort`.
+
+  Refunds, cancellations, live prices and discounts, and charges to a buyer's saved payment method ask for approval first. `products.editDetails` and `variants.editDetails` change only wording, so they don't. After `orders.batchAddProducts`, call `orders.getBatch` for the totals and up to 1000 failed charges. It doesn't say which charges worked.
+
+  SamCart's webhooks (Notify URL rules) carry no signature, so this plugin doesn't receive them.
+
+  [API reference](https://developer.samcart.com/v2/index.html)
+examples:
+  read:
+    path: orders.list
+    title: Find refunded orders
+    args:
+      status:
+      - refunded
+      - partially_refunded
+      limit: 10
+  write:
+    path: products.editDetails
+    title: Rename a product
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+      name: Autumn planner
+apiExamples:
+  charges.list:
+    args:
+      type:
+      - one_time
+      - limited
+      created_at_min: '2026-11-01'
+  charges.get:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+  consents.update:
+    args:
+      phone_number: '+15555550123'
+      status: opted_in
+  coupons.create:
+    args:
+      code: AUTUMN20
+      type: percentage
+      amount: 20
+      product_ids:
+      - 01J4X6ZPR0DCT9GJ4X6Z0V8Q3W
+      end_date: '2027-01-31'
+  coupons.createDisabled:
+    args:
+      code: AUTUMN20
+      type: flat_rate
+      amount: 500
+  coupons.get:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+  coupons.update:
+    args:
+      id: 01J4X6ZC0VP0N9GJ4X6Z0V8Q3W
+      enabled: false
+  customers.list:
+    args:
+      email:
+      - alex@example.org
+      - sam@example.org
+      limit: 25
+  customers.get:
+    args:
+      id: 01J4X6ZCVSTQ3W9GJ4X6Z0V8Q3
+  funnels.create:
+    args:
+      steps:
+      - upsell_id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+      name: Tripwire funnel
+  funnels.get:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+  funnels.update:
+    args:
+      id: 01J4X6ZFVNNE09GJ4X6Z0V8Q3W
+      shown_after_product_ids:
+      - 01J4X6ZPR0DCT9GJ4X6Z0V8Q3W
+  orders.list:
+    args:
+      status:
+      - refunded
+      - partially_refunded
+      test_mode: false
+      limit: 10
+      sort: -id
+  orders.get:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+  orders.updateCustomFields:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+      custom_fields:
+        shirt_size: L
+        gift_note: null
+  orders.addProduct:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+      product_id: 01J4X6ZPR0DCT9GJ4X6Z0V8Q3W
+      price_id: 01J4X6ZPR1CE09GJ4X6Z0V8Q3W
+  orders.batchAddProducts:
+    args:
+      order_ids:
+      - 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+      product_ids:
+      - 01J4X6ZPR0DCT9GJ4X6Z0V8Q3W
+  orders.getBatch:
+    args:
+      batchId: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+  prices.create:
+    args:
+      product_id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+      name: Autumn sale
+      amount: 1
+  prices.get:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+  prices.update:
+    args:
+      id: 01J4X6ZPR1CE09GJ4X6Z0V8Q3W
+      amount: 5900
+  prices.archive:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+  prices.createSale:
+    args:
+      id: 01J4X6ZPR1CE09GJ4X6Z0V8Q3W
+      amount: 3900
+      starts_at: '2027-11-26T00:00:00Z'
+      ends_at: '2027-11-30T00:00:00Z'
+  prices.updateSale:
+    args:
+      id: 01J4X6ZPR1CE09GJ4X6Z0V8Q3W
+      sale_id: 01J4X6ZSA1E009GJ4X6Z0V8Q3W
+      buyer_cap: null
+  prices.archiveSale:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+      sale_id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+  products.list:
+    args:
+      limit: 1
+  products.create:
+    args:
+      name: Course Bundle
+      product_category: digital
+      price: 4999
+  products.get:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+  products.update:
+    args:
+      id: 01J4X6ZPR0DCT9GJ4X6Z0V8Q3W
+      archived: true
+  products.editDetails:
+    args:
+      id: 01J4X6ZPR0DCT9GJ4X6Z0V8Q3W
+      name: Autumn planner
+      seo_title: null
+  products.setOptions:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+      options:
+      - name: Autumn sale
+        values:
+        - value: example
+  prospects.get:
+    args:
+      id: 01J4X6ZPRSPQ3W9GJ4X6Z0V8Q3
+  refunds.create:
+    args:
+      charge_id: 01J4X6ZCHARGE9GJ4X6Z0V8Q3W
+      amount: 1500
+  reports.dailySales:
+    args:
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  reports.productSales:
+    args:
+      breakdown: variant
+      limit: 20
+  reports.lifetimeValue:
+    args:
+      start_month: '2026-01'
+      end_month: '2026-06'
+  subscriptions.list:
+    args:
+      in_dunning: true
+      status:
+      - active
+  subscriptions.get:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+  subscriptions.updateRebillDate:
+    args:
+      id: 01J4X6ZSVBSCR9GJ4X6Z0V8Q3W
+      next_rebilling_date: '2027-12-15T00:00:00Z'
+  subscriptions.listHistory:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+  subscriptions.cancel:
+    args:
+      id: 01J4X6ZSVBSCR9GJ4X6Z0V8Q3W
+      silent_cancel: true
+  subscriptions.scheduleCancel:
+    args:
+      id: 01J4X6ZSVBSCR9GJ4X6Z0V8Q3W
+      cancel_when: custom
+      cancel_date: '2027-01-31'
+  subscriptions.removeScheduledCancel:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+  subscriptions.restart:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+  subscriptions.applyCoupon:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+      coupon_id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3X
+  upsells.create:
+    args:
+      product_id: 01ARZ3NDEKTSV4RRFFQ69G5FAV
+      name: Coaching call offer
+  upsells.get:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+  upsells.setPlacement:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+      shown_after_product_ids:
+      - 01ARZ3NDEKTSV4RRFFQ69G5FAV
+  variants.create:
+    args:
+      product_id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+      name: Autumn sale
+  variants.createDraft:
+    args:
+      product_id: 01J4X6ZPR0DCT9GJ4X6Z0V8Q3W
+      name: Team of five
+      price: 19900
+  variants.updateMany:
+    args:
+      variants:
+      - id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+  variants.get:
+    args:
+      id: 01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W
+  variants.update:
+    args:
+      id: 01J4X6ZVAR1NT9GJ4X6Z0V8Q3W
+      stock: 40
+  variants.editDetails:
+    args:
+      id: 01J4X6ZVAR1NT9GJ4X6Z0V8Q3W
+      name: Team of five

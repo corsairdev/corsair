@@ -50,7 +50,7 @@ export const IssueSchema = z
 		customerTicketCount: z.number(),
 		stateId: z.string(),
 		teamId: z.string(),
-		creatorId: z.string(),
+		creatorId: z.string().nullable().optional(),
 	})
 	.catchall(z.any());
 export type Issue = z.infer<typeof IssueSchema>;
@@ -286,6 +286,9 @@ export function verifyLinearWebhookSignature(
 	request: WebhookRequest<unknown>,
 	webhookSecret?: string,
 ): { valid: boolean; error?: string } {
+	if (request.hubVerified === true) {
+		return { valid: true };
+	}
 	if (!webhookSecret) {
 		return { valid: false, error: 'Missing webhook secret' };
 	}

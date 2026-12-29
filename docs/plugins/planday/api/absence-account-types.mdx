@@ -1,0 +1,726 @@
+---
+title: "Planday API: Absence Account Types"
+sidebarTitle: "Absence Account Types"
+description: "Planday API reference for Absence Account Types: 5 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAccrued
+
+`absenceAccountTypes.createAccrued`
+
+Create an account type that grows over time. With createAutomatically or renewAutomatically, Planday can open accounts for employees by itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.absenceAccountTypes.createAccrued({
+	name: 'Vacation',
+	description: 'Paid vacation',
+	spendingUnit: { type: 'Days' },
+	startBalance: {
+		value: 0,
+		unit: { type: 'Days' },
+	},
+	accruingPeriod: {
+		start: { day: 1, month: 9 },
+		value: 'P1Y',
+	},
+	spendingPeriod: {
+		start: { day: 1, month: 9 },
+		value: 'P1Y',
+	},
+	accruingRate: {
+		value: 2.08,
+		unit: { type: 'DaysPerMonth' },
+	},
+	firstMonthAccruingRate: 'Calculated',
+	maxAccruing: {
+		value: 25,
+		unit: { type: 'DaysPerYear' },
+	},
+	workDayLength: {
+		fixedLength: {
+			value: 7.4,
+			unit: { type: 'Hours' },
+		},
+		calculationPeriod: 'P',
+	},
+	vacationEarnings: {
+		value: {
+			value: 0,
+			unit: { type: 'Money' },
+		},
+		calculationPeriod: 'P13W',
+	},
+	allowedVacationLengthInRow: {
+		value: 15,
+		unit: { type: 'Days' },
+	},
+	allowedNegativeBalance: {
+		value: 0,
+		unit: { type: 'Days' },
+	},
+	canEditDaysInRequest: true,
+	carryOver: {
+		max: {
+			value: 5,
+			unit: { type: 'Days' },
+		},
+		validTo: { day: 31, month: 12 },
+	},
+	renewAutomatically: false,
+	createAutomatically: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `spendingUnit` | `object` | Yes | — |
+| `startBalance` | `object` | Yes | — |
+| `accruingPeriod` | `object` | Yes | — |
+| `spendingPeriod` | `object` | Yes | — |
+| `accruingRate` | `object` | Yes | — |
+| `firstMonthAccruingRate` | `Fixed \| Calculated` | Yes | — |
+| `maxAccruing` | `object` | Yes | — |
+| `employeeTypes` | `number[] \| null` | No | Ids of the employee types it is for |
+| `workDayLength` | `object` | Yes | — |
+| `vacationEarnings` | `object` | Yes | — |
+| `allowedVacationLengthInRow` | `object` | Yes | — |
+| `allowedNegativeBalance` | `object` | Yes | — |
+| `canEditDaysInRequest` | `boolean` | Yes | — |
+| `carryOver` | `object` | Yes | — |
+| `accountPriority` | `None \| First \| Last \| null` | No | The order in which an employee's accounts are used when Planday fills in an absence request: accounts of a First type are used before accounts of a Last type. Accounts of a None type come last, unless the employee chose that account for the request. Defaults to None. |
+| `salaryCodeCompanyPaid` | `string \| null` | No | — |
+| `salaryCodeCompanyPaid2` | `string \| null` | No | — |
+| `renewAutomatically` | `boolean` | Yes | true lets Planday renew accounts by itself |
+| `createAutomatically` | `boolean` | Yes | true lets Planday open accounts by itself |
+| `areShiftsRequiredForAccrual` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spendingUnit full type">
+
+```text
+{
+  type?: Days | Hours | null
+}
+```
+</Accordion>
+
+<Accordion title="startBalance full type">
+
+```text
+{
+  value: number,
+  unit?: {
+    type: Days | Hours
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="accruingPeriod full type">
+
+```text
+{
+  start: {
+    day: number,
+    month: number
+  },
+  value: string
+}
+```
+</Accordion>
+
+<Accordion title="spendingPeriod full type">
+
+```text
+{
+  start: {
+    day: number,
+    month: number
+  },
+  value: string
+}
+```
+</Accordion>
+
+<Accordion title="accruingRate full type">
+
+```text
+{
+  value?: number | null,
+  unit: {
+    type: Percent | DaysPerMonth | DaysPerYear | HoursPerDay | HoursPerMonth | HoursPerYear
+  }
+}
+```
+</Accordion>
+
+<Accordion title="maxAccruing full type">
+
+```text
+{
+  value?: number | null,
+  unit: {
+    type: DaysPerYear | DaysPerMonth | HoursPerDay | HoursPerMonth | HoursPerYear
+  }
+}
+```
+</Accordion>
+
+<Accordion title="workDayLength full type">
+
+```text
+{
+  fixedLength: {
+    value: number,
+    unit?: {
+      type: Hours
+    } | null
+  },
+  calculationPeriod: Employee | P | P12W | P13W | P52W | P0D
+}
+```
+</Accordion>
+
+<Accordion title="vacationEarnings full type">
+
+```text
+{
+  value: {
+    value: number,
+    unit?: {
+      type: Money
+    } | null
+  },
+  calculationPeriod: Employee | P | P12W | P13W | P52W | P0D
+}
+```
+</Accordion>
+
+<Accordion title="allowedVacationLengthInRow full type">
+
+```text
+{
+  value: number,
+  unit?: {
+    type: Days | Hours
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="allowedNegativeBalance full type">
+
+```text
+{
+  value: number,
+  unit?: {
+    type: Days | Hours
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="carryOver full type">
+
+```text
+{
+  max: {
+    value: number,
+    unit?: {
+      type: Days | Hours
+    } | null
+  },
+  validTo: {
+    day: number,
+    month: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`absenceAccountTypes.delete`
+
+Delete a type of absence accounts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planday.api.absenceAccountTypes.delete({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Account type id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getAccrued
+
+`absenceAccountTypes.getAccrued`
+
+Get an account type that grows over time, with its rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.absenceAccountTypes.getAccrued({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Account type id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  absenceType?: string | number | null,
+  spendingUnit?: {
+    type?: string | number | null
+  } | null,
+  startBalance?: {
+    value?: number | string | null,
+    unit?: {
+      type?: string | number | null
+    } | null
+  } | null,
+  accruingPeriod?: {
+    start?: {
+      day?: number | string | null,
+      month?: number | string | null
+    } | null,
+    value?: string | number | null
+  } | null,
+  spendingPeriod?: {
+    start?: {
+      day?: number | string | null,
+      month?: number | string | null
+    } | null,
+    value?: string | number | null
+  } | null,
+  accruingRate?: {
+    value?: number | string | null,
+    unit?: {
+      type?: string | number | null
+    } | null
+  } | null,
+  firstMonthAccruingRate?: string | number | null,
+  maxAccruing?: {
+    value?: number | string | null,
+    unit?: {
+      type?: string | number | null
+    } | null
+  } | null,
+  employeeTypes?: (number | string)[] | null,
+  workDayLength?: {
+    fixedLength?: {
+      value?: number | string | null,
+      unit?: {
+        type?: string | number | null
+      } | null
+    } | null,
+    calculationPeriod?: string | number | null
+  } | null,
+  vacationEarnings?: {
+    value?: {
+      value?: number | string | null,
+      unit?: {
+        type?: string | number | null
+      } | null
+    } | null,
+    calculationPeriod?: string | number | null
+  } | null,
+  allowedVacationLengthInRow?: {
+    value?: number | string | null,
+    unit?: {
+      type?: string | number | null
+    } | null
+  } | null,
+  allowedNegativeBalance?: {
+    value?: number | string | null,
+    unit?: {
+      type?: string | number | null
+    } | null
+  } | null,
+  canEditDaysInRequest?: boolean | number | string | null,
+  carryOver?: {
+    max?: {
+      value?: number | string | null,
+      unit?: {
+        type?: string | number | null
+      } | null
+    } | null,
+    validTo?: {
+      day?: number | string | null,
+      month?: number | string | null
+    } | null
+  } | null,
+  accountPriority?: string | number | null,
+  salaryCodeCompanyPaid?: string | number | null,
+  salaryCodeCompanyPaid2?: string | number | null,
+  isDeleted?: boolean | number | string | null,
+  renewAutomatically?: boolean | number | string | null,
+  createAutomatically?: boolean | number | string | null,
+  areShiftsRequiredForAccrual?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`absenceAccountTypes.list`
+
+List the types of absence accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.absenceAccountTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | Account type id |
+| `absenceType` | `(Vacation \| Absence \| Flextime \| Accrued)[]` | No | Absence type Allowed values: Vacation, Absence, Flextime, Accrued. |
+| `isDeleted` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  absenceType?: string | number | null,
+  spendingUnit?: {
+    type?: string | number | null
+  } | null,
+  startBalance?: {
+    value?: number | string | null,
+    unit?: {
+      type?: string | number | null
+    } | null
+  } | null,
+  isDeleted?: boolean | number | string | null,
+  accruingRate?: {
+    value?: number | string | null,
+    unit?: {
+      type?: string | number | null
+    } | null
+  } | null,
+  employeeTypes?: (number | string)[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAccrued
+
+`absenceAccountTypes.updateAccrued`
+
+Replace the rules of an account type that grows over time. It can change what employees earn. Give all its rules, with absenceAccountTypes.getAccrued as the source.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.absenceAccountTypes.updateAccrued({
+	id: 1201,
+	name: 'Vacation',
+	description: 'Paid vacation',
+	spendingUnit: { type: 'Days' },
+	accountPriority: 'None',
+	accruingPeriod: {
+		start: { day: 1, month: 9 },
+		value: 'P1Y',
+	},
+	spendingPeriod: {
+		start: { day: 1, month: 9 },
+		value: 'P1Y',
+	},
+	accruingRate: {
+		value: 2.08,
+		unit: { type: 'DaysPerMonth' },
+	},
+	firstMonthAccruingRate: 'Calculated',
+	maxAccruing: {
+		value: 25,
+		unit: { type: 'DaysPerYear' },
+	},
+	workDayLength: {
+		fixedLength: {
+			value: 7.4,
+			unit: { type: 'Hours' },
+		},
+		calculationPeriod: 'P',
+	},
+	vacationEarnings: {
+		value: {
+			value: 0,
+			unit: { type: 'Money' },
+		},
+		calculationPeriod: 'P13W',
+	},
+	carryOver: {
+		max: {
+			value: 5,
+			unit: { type: 'Days' },
+		},
+		validTo: { day: 31, month: 12 },
+	},
+	allowedVacationLengthInRow: {
+		value: 15,
+		unit: { type: 'Days' },
+	},
+	allowedNegativeBalance: {
+		value: 0,
+		unit: { type: 'Days' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the account type definition (of type Accrued) that should be updated. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `spendingUnit` | `object` | Yes | — |
+| `accountPriority` | `None \| First \| Last` | Yes | The order in which an employee's accounts are used when Planday fills in an absence request: accounts of a First type are used before accounts of a Last type. Accounts of a None type come last, unless the employee chose that account for the request. Defaults to None. |
+| `employeeTypes` | `number[] \| null` | No | Ids of the employee types it is for |
+| `accruingPeriod` | `object` | Yes | — |
+| `spendingPeriod` | `object` | Yes | — |
+| `accruingRate` | `object` | Yes | — |
+| `firstMonthAccruingRate` | `Fixed \| Calculated` | Yes | — |
+| `maxAccruing` | `object` | Yes | — |
+| `workDayLength` | `object` | Yes | — |
+| `vacationEarnings` | `object` | Yes | — |
+| `carryOver` | `object` | Yes | — |
+| `canEditDaysInRequest` | `boolean \| null` | No | — |
+| `allowedVacationLengthInRow` | `object` | Yes | — |
+| `allowedNegativeBalance` | `object` | Yes | — |
+| `salaryCodeCompanyPaid` | `string \| null` | No | — |
+| `salaryCodeCompanyPaid2` | `string \| null` | No | — |
+| `renewAutomatically` | `boolean \| null` | No | true lets Planday renew accounts by itself |
+| `createAutomatically` | `boolean \| null` | No | true lets Planday open accounts by itself |
+| `areShiftsRequiredForAccrual` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spendingUnit full type">
+
+```text
+{
+  type?: Days | Hours | null
+}
+```
+</Accordion>
+
+<Accordion title="accruingPeriod full type">
+
+```text
+{
+  start: {
+    day: number,
+    month: number
+  },
+  value: string
+}
+```
+</Accordion>
+
+<Accordion title="spendingPeriod full type">
+
+```text
+{
+  start: {
+    day: number,
+    month: number
+  },
+  value: string
+}
+```
+</Accordion>
+
+<Accordion title="accruingRate full type">
+
+```text
+{
+  value?: number | null,
+  unit: {
+    type: Percent | DaysPerMonth | DaysPerYear | HoursPerDay | HoursPerMonth | HoursPerYear
+  }
+}
+```
+</Accordion>
+
+<Accordion title="maxAccruing full type">
+
+```text
+{
+  value?: number | null,
+  unit: {
+    type: DaysPerYear | DaysPerMonth | HoursPerDay | HoursPerMonth | HoursPerYear
+  }
+}
+```
+</Accordion>
+
+<Accordion title="workDayLength full type">
+
+```text
+{
+  fixedLength: {
+    value: number,
+    unit?: {
+      type: Hours
+    } | null
+  },
+  calculationPeriod: Employee | P | P12W | P13W | P52W | P0D
+}
+```
+</Accordion>
+
+<Accordion title="vacationEarnings full type">
+
+```text
+{
+  value: {
+    value: number,
+    unit?: {
+      type: Money
+    } | null
+  },
+  calculationPeriod: Employee | P | P12W | P13W | P52W | P0D
+}
+```
+</Accordion>
+
+<Accordion title="carryOver full type">
+
+```text
+{
+  max: {
+    value: number,
+    unit?: {
+      type: Days | Hours
+    } | null
+  },
+  validTo: {
+    day: number,
+    month: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="allowedVacationLengthInRow full type">
+
+```text
+{
+  value: number,
+  unit?: {
+    type: Days | Hours
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="allowedNegativeBalance full type">
+
+```text
+{
+  value: number,
+  unit?: {
+    type: Days | Hours
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

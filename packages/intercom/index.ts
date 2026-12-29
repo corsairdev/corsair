@@ -13,7 +13,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	Admins,
 	Articles,
@@ -67,7 +68,7 @@ import {
 } from './webhooks/types';
 
 export type IntercomPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	webhookSecret?: string;
 	hooks?: InternalIntercomPlugin['hooks'];
@@ -664,7 +665,18 @@ export const intercomAuthConfig = {
 	api_key: {
 		account: ['app_id'] as const,
 	},
+	oauth_2: {
+		account: ['app_id'] as const,
+	},
+	managed: {
+		account: ['app_id'] as const,
+	},
 } as const satisfies PluginAuthConfig;
+
+// US-hosted workspaces. EU and AU workspaces sign in at app.eu.intercom.com
+// and app.au.intercom.com; the same token endpoint serves every region.
+export const INTERCOM_AUTH_URL = 'https://app.intercom.com/oauth';
+export const INTERCOM_TOKEN_URL = 'https://api.intercom.io/auth/eagle/token';
 
 const intercomWebhookSchemas = {
 	'contacts.created': {
@@ -730,6 +742,15 @@ export function intercom<const T extends IntercomPluginOptions>(
 	return {
 		id: 'intercom',
 		authConfig: intercomAuthConfig,
+		// Intercom has no scope parameter: the app's permissions are ticked in
+		// the Developer Hub and reviewed when the app is published.
+		oauthConfig: {
+			providerName: 'Intercom',
+			authUrl: INTERCOM_AUTH_URL,
+			tokenUrl: INTERCOM_TOKEN_URL,
+			scopes: [],
+			tokenAuthMethod: 'body',
+		},
 		schema: IntercomSchema,
 		options: options,
 		hooks: options.hooks,
@@ -767,7 +788,13 @@ export function intercom<const T extends IntercomPluginOptions>(
 				return res;
 			}
 
-			if (source === 'endpoint' && options.key) {
+			// A key in options is a token the caller supplied. A Hub-managed connection
+			// must use Hub's token, never a leftover key.
+			if (
+				source === 'endpoint' &&
+				options.key &&
+				(ctx.authType ?? options.authType) !== 'managed'
+			) {
 				return options.key;
 			}
 
@@ -779,7 +806,20 @@ export function intercom<const T extends IntercomPluginOptions>(
 				return res;
 			}
 
-			throw new AuthMissingError('intercom', 'api_key');
+			// Intercom access tokens don't expire and come without a refresh
+			// token: the stored token is used until the workspace uninstalls.
+			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'intercom',
+					tokenUrl: INTERCOM_TOKEN_URL,
+				});
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'intercom');
+			}
+
+			throw new AuthMissingError('intercom', ctx.authType ?? options.authType);
 		},
 	} satisfies InternalIntercomPlugin;
 }

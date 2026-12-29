@@ -1,0 +1,162 @@
+---
+title: "LoyaltyLion plugin"
+sidebarTitle: "Overview"
+description: "Manage loyalty customers, points, rewards, orders and webhook subscriptions."
+---
+
+Use **LoyaltyLion** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a program API key with the scopes for the operations you need. The v2 API returns cursor information on supported list operations. Export responses omit signed download URLs, while keeping the associated expiry timestamp. Transaction lists use the JSON format so that customer data is filtered through the structured response schemas.
+
+Webhook subscriptions use a callback URL with a loyaltylion_route query parameter. Use 1–128 ASCII letters, digits, underscores or hyphens, such as west-eu. Set the same route on the tenant and store its LoyaltyLion site signing secret. For named tenants, set the account credential fields loyaltylion_route and loyaltylion_site_secret. Use a different route and secret per site. Requests must carry the original JSON body for HMAC verification. Use the 20 topics listed in the Webhooks reference for Corsair callbacks. The subscription API can also register additional vendor topics with external receivers.
+
+**What you get:**
+
+- 33 typed API operations
+- 20 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/loyaltylion better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/loyaltylion better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/loyaltylion better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/loyaltylion better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { loyaltylion } from '@corsair-dev/loyaltylion';
+
+export const corsair = createCorsair({
+	plugins: [
+		loyaltylion({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the LoyaltyLion API key before the first call: `pnpm corsair setup --plugin=loyaltylion --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+loyaltylion({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'loyaltylion',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List customers**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.loyaltylion.api.customers.list({ limit: 2 });
+```
+
+
+**Award customer points**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.loyaltylion.api.customers.addPoints({
+	merchant_id: 'customer_123',
+	body: { points: 50 },
+});
+```
+
+
+See the full list on the [API](/plugins/loyaltylion/api) page.
+
+## Webhooks
+
+This plugin registers **20** webhook event types. Example: `customers.updated`.
+
+```ts
+loyaltylion({
+    webhookHooks: {
+        customers: {
+            updated: {
+                after: async (ctx, result) => {
+                    // handle customers.updated
+                }
+            },
+        },
+    },
+})
+```
+
+Mount your framework handler once (see [Frameworks](/frameworks/next)), then point the provider at that URL. Full event list: [Webhooks](/plugins/loyaltylion/webhooks). Concepts: [Webhooks](/concepts/webhooks), [Hooks](/concepts/hooks).
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/loyaltylion/api">
+    Every `loyaltylion.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/loyaltylion/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,804 @@
+---
+title: "Dotdigital API: Lists"
+sidebarTitle: "Lists"
+description: "Dotdigital API reference for Lists: 19 `dotdigital.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lists.create`
+
+Create a private contact list. lists.setVisibility can make it public.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.lists.create({ name: 'Newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the list. (max 128 characters) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `visibility` | `string \| number \| boolean \| null` | No | — |
+| `contacts` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`lists.delete`
+
+Delete a contact list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.lists.delete({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the list / list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`lists.get`
+
+Get a contact list.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.lists.get({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the list / list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `visibility` | `string \| number \| boolean \| null` | No | — |
+| `contacts` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`lists.list`
+
+List contact lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.lists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  visibility?: string | number | boolean | null,
+  contacts?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCampaigns
+
+`lists.listCampaigns`
+
+List campaigns sent to a list or segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.lists.listCampaigns({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the list or segment |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  subject?: string | number | boolean | null,
+  fromName?: string | number | boolean | null,
+  fromAddress?: {
+    id?: string | number | null,
+    email?: string | number | boolean | null
+  } | null,
+  htmlContent?: any | null,
+  plainTextContent?: any | null,
+  replyAction?: string | number | boolean | null,
+  replyToAddress?: string | number | boolean | null,
+  isSplitTest?: boolean | number | string | null,
+  status?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContactsByPreference
+
+`lists.listContactsByPreference`
+
+List contacts in a list who opted in to a preference.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.lists.listContactsByPreference({ listId: 1024, preferenceId: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | The ID of the list to which contacts must belong. |
+| `preferenceId` | `string \| number` | Yes | The ID of the preference to which contacts must be opted in. |
+| `minContactID` | `string \| number` | No | The minimum contact ID to query on, starting from 0 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPreferenceChanges
+
+`lists.listPreferenceChanges`
+
+List contacts in a list whose choice for a preference changed since a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.lists.listPreferenceChanges({ listId: 1024, preferenceId: 1024, date: '2026-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | The ID of the list to which contacts must belong. |
+| `preferenceId` | `string \| number` | Yes | The ID of the preference to which contacts must be opted in. |
+| `date` | `string \| number` | Yes | From this date on, such as 2026-01-31 |
+| `minContactID` | `string \| number` | No | The minimum contact ID to query on, starting from 0 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contact?: {
+    id?: string | number | null,
+    email?: string | number | boolean | null,
+    optInType?: string | number | boolean | null,
+    emailType?: string | number | boolean | null,
+    dataFields?: any | null,
+    status?: string | number | boolean | null
+  } | null,
+  marketingPreferenceOptIns?: {
+    marketingPreferenceId?: string | number | null,
+    addressBookId?: string | number | null,
+    isOptedIn?: boolean | number | string | null,
+    dateModifed?: string | number | boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPrivate
+
+`lists.listPrivate`
+
+List private contact lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.lists.listPrivate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of records to select between 1 and 1000 |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  visibility?: string | number | boolean | null,
+  contacts?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPublic
+
+`lists.listPublic`
+
+List public contact lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.lists.listPublic({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  visibility?: string | number | boolean | null,
+  contacts?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listScores
+
+`lists.listScores`
+
+List lead scores of the contacts in a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.lists.listScores({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the list |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  scoreLabel?: string | number | boolean | null,
+  score?: number | string | null,
+  engagement?: number | string | null,
+  suitability?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUnsubscribed
+
+`lists.listUnsubscribed`
+
+List contacts who left a list since a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.lists.listUnsubscribed({ id: 1024, date: '2026-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the list / list |
+| `date` | `string \| number` | Yes | From this date on, such as 2026-01-31 |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  suppressedContact?: {
+    id?: string | number | null,
+    email?: string | number | boolean | null,
+    optInType?: string | number | boolean | null,
+    emailType?: string | number | boolean | null,
+    dataFields?: any | null,
+    status?: string | number | boolean | null
+  } | null,
+  dateRemoved?: string | number | boolean | null,
+  reason?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeAllContacts
+
+`lists.removeAllContacts`
+
+Remove every contact from a list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.lists.removeAllContacts({ listId: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | The id of the list / list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## removeContact
+
+`lists.removeContact`
+
+Remove a contact from a list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.lists.removeContact({ listId: 1024, contactId: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | The id of the list / list |
+| `contactId` | `string \| number` | Yes | The id of the contact |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeContacts
+
+`lists.removeContacts`
+
+Remove many contacts from a list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.lists.removeContacts({
+	listId: 1024,
+	contactIds: [35211876, 35211877],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string \| number` | Yes | The id of the list / list |
+| `contactIds` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## resubscribeContact
+
+`lists.resubscribeContact`
+
+Resubscribe a contact to a list. Dotdigital emails them to confirm. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.lists.resubscribeContact({
+	id: 1024,
+	unsubscribedContact: {
+		email: 'john.smith@emailsim.io',
+		dataFields: [{ key: 'FIRSTNAME', value: 'Nelson' }, { key: 'LASTNAME', value: 'Redeker' }],
+	},
+	preferredLocale: 'de-DE',
+	returnUrlToUseIfChallenged: 'https://www.mywebsite.com/news',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the list / list |
+| `unsubscribedContact` | `object` | Yes | The details of the contact to be resubscribed |
+| `preferredLocale` | `cs-CS \| da-DA \| de-DE \| el-EL \| en-EN \| es-ES \| es \| fi-FI \| fr-FR \| hu-HU \| it-IT \| nl-NL \| nb-NO \| pl-PL \| pt-PT \| ru-RU \| se-SE \| sk-SK \| tr-TR \| zh-CN` | No | The language code for the language you would like the resubscribe request email to be sent to the contact in |
+| `returnUrlToUseIfChallenged` | `string` | No | The URL you would like to redirect challenged contacts to after they have completed their resubscription |
+
+<AccordionGroup>
+<Accordion title="unsubscribedContact full type">
+
+```text
+{
+  email: string,
+  dataFields?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null,
+  optInType?: string | number | boolean | null,
+  emailType?: string | number | boolean | null,
+  dataFields?: any | null,
+  status?: string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resubscribeContactWithoutConfirmation
+
+`lists.resubscribeContactWithoutConfirmation`
+
+Resubscribe a contact to a list without asking them to confirm. Only use it with proof of consent. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.lists.resubscribeContactWithoutConfirmation({
+	id: 1024,
+	unsubscribedContact: { email: 'alex@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the list / list, which needs to be included within the URL |
+| `unsubscribedContact` | `object` | Yes | The email address of the unsubscribed contact, which needs to be included within the request body |
+
+<AccordionGroup>
+<Accordion title="unsubscribedContact full type">
+
+```text
+{
+  email: string,
+  dataFields?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null,
+  optInType?: string | number | boolean | null,
+  emailType?: string | number | boolean | null,
+  dataFields?: any | null,
+  status?: string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setVisibility
+
+`lists.setVisibility`
+
+Make a contact list public or private. Contacts can join or leave a public list themselves in a preference centre.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.lists.setVisibility({ id: 1024, visibility: 'Public' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the list |
+| `visibility` | `Private \| Public` | Yes | All lists are created as 'Private' by default but you can set it as 'Public' upon creation should you wish to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `visibility` | `string \| number \| boolean \| null` | No | — |
+| `contacts` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## unsubscribeContact
+
+`lists.unsubscribeContact`
+
+Unsubscribe a contact from a list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.lists.unsubscribeContact({ id: 1024, email: 'alex@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the list / list |
+| `email` | `string` | Yes | The email address of the contact to be unsubscribed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppressedContact` | `object \| null` | No | — |
+| `dateRemoved` | `string \| number \| boolean \| null` | No | — |
+| `reason` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suppressedContact full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null,
+  optInType?: string | number | boolean | null,
+  emailType?: string | number | boolean | null,
+  dataFields?: any | null,
+  status?: string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`lists.update`
+
+Rename a contact list. Its visibility is read first and sent back as it was.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.lists.update({ id: 1024, name: 'Newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the list |
+| `name` | `string` | Yes | The name of the list. (max 128 characters) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `visibility` | `string \| number \| boolean \| null` | No | — |
+| `contacts` | `number \| string \| null` | No | — |
+
+
+
+---
+

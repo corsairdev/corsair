@@ -1,0 +1,238 @@
+---
+title: "Pulumi API: Cmk"
+sidebarTitle: "Cmk"
+description: "Pulumi API reference for Cmk: 7 `pulumi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pulumi API reference](/plugins/pulumi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrganizationKey
+
+`cmk.createOrganizationKey`
+
+Creates a new customer managed key (CMK) for an organization, allowing the organization to use their own encryption keys for securing secrets stored in Pulumi Cloud.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.cmk.createOrganizationKey({
+	orgName: 'acme',
+	body: { keyType: 'aws_kms', name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  awsKms?: Record<string, JsonValue>,
+  keyType: aws_kms | service,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  awsKms?: Record<string, JsonValue> | null,
+  id?: string | number | null,
+  keyType?: string | null,
+  name?: string | null,
+  state?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## disableAllOrganizationKeys
+
+`cmk.disableAllOrganizationKeys`
+
+Disables all customer managed keys (CMK) for an organization, reverting to Pulumi-managed encryption for secrets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.cmk.disableAllOrganizationKeys({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## disableOrganizationKey
+
+`cmk.disableOrganizationKey`
+
+Disables a specific customer managed key (CMK) for an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.cmk.disableOrganizationKey({
+	orgName: 'acme',
+	keyID: 'sample',
+	body: { destID: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `keyID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  destID: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## listOrganizationKeyMigrations
+
+`cmk.listOrganizationKeyMigrations`
+
+Returns all key encryption key (KEK) migrations for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.cmk.listOrganizationKeyMigrations({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## listOrganizationKeys
+
+`cmk.listOrganizationKeys`
+
+Returns all customer managed keys (CMK) configured for an organization, including their key identifiers, cloud provider details, enabled status, and which key is set as the default for new stacks.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.cmk.listOrganizationKeys({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## retryOrganizationKeyMigrations
+
+`cmk.retryOrganizationKeyMigrations`
+
+Retries any failed key encryption key (KEK) migrations for an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.cmk.retryOrganizationKeyMigrations({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setDefaultOrganizationKey
+
+`cmk.setDefaultOrganizationKey`
+
+Sets a customer managed key as the default encryption key for the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.cmk.setDefaultOrganizationKey({ orgName: 'acme', keyID: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `keyID` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+

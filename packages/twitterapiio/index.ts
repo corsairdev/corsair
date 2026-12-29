@@ -666,6 +666,12 @@ export type ExternalTwitterApiIOPlugin<T extends TwitterApiIOPluginOptions> =
 
 // ── Plugin Factory ────────────────────────────────────────────────────────────
 
+/**
+ * @deprecated TwitterAPI.io shut down on 19 December 2026, so calls made with
+ * this plugin fail. Use `twittrapi()` from `@corsair-dev/twittrapi` to read X
+ * data and watch accounts, or `twitter()` from `@corsair-dev/twitter` to post,
+ * like, repost and follow.
+ */
 export function twitterapiio<const T extends TwitterApiIOPluginOptions>(
 	incomingOptions: TwitterApiIOPluginOptions &
 		T = {} as TwitterApiIOPluginOptions & T,

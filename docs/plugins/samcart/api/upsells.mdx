@@ -1,0 +1,214 @@
+---
+title: "SamCart API: Upsells"
+sidebarTitle: "Upsells"
+description: "SamCart API reference for Upsells: 4 `samcart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SamCart API reference](/plugins/samcart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`upsells.create`
+
+Create an upsell for an existing product. It is not shown to buyers until you choose its products with upsells.setPlacement.
+
+**Risk:** `write`
+
+```ts
+await corsair.samcart.api.upsells.create({ product_id: '01ARZ3NDEKTSV4RRFFQ69G5FAV', name: 'Coaching call offer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | The product this upsell offers. |
+| `name` | `string` | Yes | Internal upsell name, 4 to 255 characters. |
+| `description` | `string \| null` | No | Internal description of the upsell. |
+| `purchase_confirmation_text` | `string \| null` | No | Text shown to the buyer once they accept the upsell. |
+| `enable_payment_options` | `boolean` | No | Offer the buyer a choice of payment options on the upsell. |
+| `payment_options_header` | `string \| null` | No | Heading shown above the payment options. |
+| `use_upgrade_flow` | `boolean` | No | Treat the upsell as an upgrade to the product the buyer already purchased. |
+| `allow_quantity` | `boolean` | No | Let the buyer choose a quantity on the upsell. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `product_id` | `string \| number \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `shown_after_product_ids` | `(string \| number)[] \| null` | No | — |
+| `preview_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`upsells.get`
+
+Get a single upsell by id (ULID). Soft-deleted upsells are returned with deleted set to true instead of a 404, so ids referenced by other resources always resolve. An upsell whose offered product has been soft-deleted also resolves rather than 404ing; check the product itself via product_id for its deletion state.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.upsells.get({ id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `product_id` | `string \| number \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `shown_after_product_ids` | `(string \| number)[] \| null` | No | — |
+| `preview_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`upsells.list`
+
+List upsells. Archived upsells are included unless filtered with the archived parameter. Soft-deleted upsells are never returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.upsells.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legacy_id` | `string \| number` | No | The record's old numeric ID from API v1 |
+| `product_id` | `string \| number` | No | Filter by the offered product (ULID) |
+| `archived` | `boolean` | No | Filter by archived state |
+| `test_mode` | `boolean` | No | Filter by whether the offered product is in test mode |
+| `cursor` | `string` | No | meta.next_cursor or meta.prev_cursor from the previous page |
+| `limit` | `number` | No | Page size, between 1 and 100 |
+| `sort` | `id \| -id` | No | Sort order by upsell id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  product_id?: string | number | null,
+  price?: number | string | null,
+  currency?: string | null,
+  archived?: boolean | null,
+  mode?: string | null,
+  shown_after_product_ids?: (string | number)[] | null,
+  preview_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_cursor?: string | null,
+  prev_cursor?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPlacement
+
+`upsells.setPlacement`
+
+Set the complete list of products an upsell is shown after. Products left out stop showing it, and an empty list hides it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.upsells.setPlacement({
+	id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W',
+	shown_after_product_ids: ['01ARZ3NDEKTSV4RRFFQ69G5FAV'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `shown_after_product_ids` | `(string \| number)[]` | Yes | The complete list of products this upsell is shown after. Replaces the current list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `product_id` | `string \| number \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `shown_after_product_ids` | `(string \| number)[] \| null` | No | — |
+| `preview_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+

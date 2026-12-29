@@ -1,0 +1,93 @@
+displayName: PowerPoint
+description: Create, read and edit PowerPoint presentations in OneDrive, or a .pptx file you hand over, with their design kept.
+domain: graph.microsoft.com
+recommendedAuth: oauth_2
+category: docs
+overviewNote: |
+  Microsoft Graph has no API for what is inside a PowerPoint presentation, so this plugin downloads the .pptx from OneDrive, edits it, and saves it back. New slides use the deck's own layouts, text you change keeps its look, and everything the edit does not touch stays as it was.
+
+  Read a presentation first: presentations.read returns its slides with their text, tables, chart numbers, speaker notes and the place of each shape. Edits name a slide by the number PowerPoint shows (the first is 1) and a shape by its id on that slide. A read also returns an eTag; pass it to the edit, and the edit is refused if someone changed the presentation in between. Without it the edit runs on the presentation as it is now, where a slide number or a shape id may mean something else. Saving is conditional too, so an edit never overwrites a change made while it ran. OneDrive keeps every earlier version.
+
+  To make several changes, send them together with presentations.edit: they are saved once, all or none, and slide numbers keep meaning the deck you read even after an edit in the list adds, moves or deletes slides. The other editing operations each make one change.
+
+  presentations.create makes a 16:9 deck from a list of slides. Give each slide a title, Markdown text and speaker notes, and one of: a second column of text, a table, or a picture. The layout is picked to suit, long text is shrunk to fit, and the result names the slides that are too full even so (`crowdedSlides`). `style` sets the main colour, the font and a dark look. To use your company's design, start from a deck that has it: fill its {{placeholders}} with presentations.fillTemplate, or add slides to a copy.
+
+  Presentations up to 25 MB are edited; presentations.download and presentations.exportPdf take up to 50 MB. Pictures can be PNG, JPEG or GIF. Charts and SmartArt can be read, copied with their slide and have their words replaced, but not drawn. PowerPoint keeps some shapes twice, once for versions from before 2010, and edits change both copies. Where the older copy is a picture, next to an equation for instance, replaceText changes the text and leaves that picture as it was. Editing a digitally signed presentation removes its signature, as PowerPoint does. Files with macros (.pptm), templates (.potx) and shows (.ppsx) have to be saved as .pptx first.
+
+  The plugin asks for Files.ReadWrite, the signed-in user's own files, which work and personal accounts can both approve. Presentations in SharePoint libraries or shared with you are not reached yet. A work account needs a OneDrive licence for all of this. Without one, sign-in works but every OneDrive call is refused, and the error says so. The files.* actions below still work.
+
+  A file that is not in OneDrive needs no Microsoft sign-in. files.read takes a .pptx and returns its slides, comments and placeholders. files.create takes a list of slides and returns a new .pptx. files.edit takes a .pptx and a list of edits, applies all of them or none, and returns a new .pptx. The file is a public link, `{ base64, filename }` or, on Corsair's hosted connection, a fileId. They can't make a PDF: that is Microsoft's converter, so upload the file with presentations.upload and use presentations.exportPdf.
+examples:
+  read:
+    path: presentations.read
+    title: Read a presentation
+    args:
+      path: Decks/Q3 review.pptx
+  write:
+    path: presentations.create
+    title: Create a presentation
+    args:
+      path: Decks/Q3 review.pptx
+      slides:
+        - title: Q3 review
+          subtitle: Prepared for the board
+        - title: Revenue grew in every region
+          body: "- **EU** up 12%\n- US up 14%"
+          notes: Start with the EU number.
+apiExamples:
+  presentations.list:
+    call: "{ folder: 'Decks' }"
+  presentations.read:
+    call: "{ path: 'Decks/Q3 review.pptx' }"
+  presentations.create:
+    call: "{ path: 'Decks/Q3 review.pptx', style: { accent: '#0B7A75' }, slides: [{ title: 'Q3 review', subtitle: 'Prepared for the board' }, { title: 'Revenue grew in every region', body: '- **EU** up 12%\\n- US up 14%', notes: 'Start with the EU number.' }] }"
+  presentations.upload:
+    call: "{ file: 'file_abc123', path: 'Decks/Pitch.pptx' }"
+  presentations.download:
+    call: "{ itemId: 'item-id' }"
+  presentations.exportPdf:
+    call: "{ itemId: 'item-id' }"
+  presentations.edit:
+    call: "{ itemId: 'item-id', eTag: 'etag-from-read', edits: [{ action: 'setText', slide: 1, shape: 2, text: 'Q4 review' }, { action: 'duplicateSlide', slide: 3 }, { action: 'updateCell', slide: 4, table: 3, row: 1, column: 2, text: '$2.9M' }, { action: 'deleteSlide', slide: 6 }] }"
+  presentations.replaceText:
+    call: "{ itemId: 'item-id', find: 'Q3', replace: 'Q4' }"
+  presentations.fillTemplate:
+    call: "{ path: 'Templates/Pitch.pptx', values: { customer: 'Acme' }, saveAs: { path: 'Pitches/Acme.pptx' } }"
+  slides.add:
+    call: "{ itemId: 'item-id', after: 2, title: 'Next steps', body: '1. Sign the contract\\n2. Book the kickoff', notes: 'Ask for a date.' }"
+  slides.duplicate:
+    call: "{ itemId: 'item-id', slide: 3 }"
+  slides.move:
+    call: "{ itemId: 'item-id', slide: 5, after: 1 }"
+  slides.delete:
+    call: "{ itemId: 'item-id', eTag: 'etag-from-read', slide: 6 }"
+  slides.setNotes:
+    call: "{ itemId: 'item-id', slide: 2, notes: 'Pause for questions here.' }"
+  shapes.setText:
+    call: "{ itemId: 'item-id', slide: 2, shape: 3, text: '- EU up 12%\\n- US up **14%**' }"
+  shapes.addText:
+    call: "{ itemId: 'item-id', slide: 2, text: 'Source: finance team', x: 0.75, y: 6.8, width: 5, fontSize: 12 }"
+  shapes.addImage:
+    call: "{ itemId: 'item-id', slide: 2, file: 'https://example.com/chart.png', altText: 'Revenue by month', x: 7, y: 2, width: 5 }"
+  shapes.update:
+    call: "{ itemId: 'item-id', slide: 2, shape: 5, x: 8, y: 1.5, width: 4.5 }"
+  shapes.delete:
+    call: "{ itemId: 'item-id', eTag: 'etag-from-read', slide: 2, shape: 5 }"
+  tables.add:
+    call: "{ itemId: 'item-id', slide: 4, rows: [['Region', 'Q3'], ['EU', '$1.2M'], ['US', '$2.8M']], y: 2 }"
+  tables.updateCell:
+    call: "{ itemId: 'item-id', slide: 4, table: 3, row: 1, column: 1, text: '$1.3M' }"
+  tables.addRows:
+    call: "{ itemId: 'item-id', slide: 4, table: 3, rows: [['APAC', '$0.6M']] }"
+  tables.deleteRows:
+    call: "{ itemId: 'item-id', eTag: 'etag-from-read', slide: 4, table: 3, fromRow: 2 }"
+  comments.list:
+    call: "{ itemId: 'item-id' }"
+  comments.add:
+    call: "{ itemId: 'item-id', slide: 2, comment: 'Source for this figure?' }"
+  files.read:
+    call: "{ file: 'https://example.com/pitch.pptx' }"
+  files.create:
+    call: "{ filename: 'Team update', slides: [{ title: 'Team update', subtitle: 'May' }, { title: 'Shipped', body: '- New billing\\n- Faster search' }] }"
+  files.edit:
+    call: "{ file: 'https://example.com/pitch.pptx', edits: [{ action: 'fillTemplate', values: { customer: 'Acme' } }, { action: 'addSlide', after: 3, title: 'Pricing', table: [['Plan', 'Price'], ['Team', '$20']] }] }"

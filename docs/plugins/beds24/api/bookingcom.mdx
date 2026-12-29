@@ -1,0 +1,148 @@
+---
+title: "Beds24 API: Bookingcom"
+sidebarTitle: "Bookingcom"
+description: "Beds24 API reference for Bookingcom: 2 `beds24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Beds24 API reference](/plugins/beds24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listReviews
+
+`bookingcom.listReviews`
+
+List guest reviews of a property from Booking.com since a day, up to 100.
+
+**Risk:** `read`
+
+```ts
+await corsair.beds24.api.bookingcom.listReviews({ propertyId: 12345, from: '2027-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string \| number` | Yes | — |
+| `from` | `string` | Yes | Gets reviews made on or after this date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `pages` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  nextPageExists?: boolean | number | string | null,
+  nextPageLink?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | number | null,
+  created_timestamp?: string | number | null,
+  last_change_timestamp?: string | number | null,
+  content?: {
+    language_code?: string | number | null,
+    headline?: string | number | null,
+    positive?: string | number | null,
+    negative?: string | number | null
+  } | null,
+  reservation_id?: string | number | null,
+  scoring?: {
+    review_score?: number | string | null,
+    clean?: number | string | null,
+    facilities?: number | string | null,
+    location?: number | string | null,
+    services?: number | string | null,
+    staff?: number | string | null,
+    value?: number | string | null
+  } | null,
+  reviewer?: {
+    country_code?: string | number | null,
+    name?: string | number | null,
+    is_genius?: boolean | number | string | null
+  } | null,
+  reply?: {
+    text?: string | number | null,
+    last_change_timestamp?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## report
+
+`bookingcom.report`
+
+Report an invalid card, a no-show or a cancellation of a booking to Booking.com.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beds24.api.bookingcom.report({ bookingId: 7777777, action: 'reportInvalidCard' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string \| number` | Yes | Booking id |
+| `action` | `reportInvalidCard \| reportNoShow \| reportCancel` | Yes | reportInvalidCard before check-in, or reportNoShow and reportCancel |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,679 @@
+---
+title: "Lofty API: Saved Searches"
+sidebarTitle: "Saved Searches"
+description: "Lofty API reference for Saved Searches: 6 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`savedSearches.create`
+
+Sets up a property alert or market snapshot that emails the lead on a schedule. A property alert sends its first email right away unless sendFirstEmailNow is false.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.savedSearches.create({
+	leadId: 100001,
+	body: { category: 'PROPERTY_ALERT' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead to create the saved search for. Starts at 1. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  category?: PROPERTY_ALERT | MARKET_SNAPSHOT,
+  name?: string,
+  alertFrequency?: INSTANTLY | DAILY | WEEKLY | BIWEEKLY | MONTHLY | NEVER,
+  schedule?: {
+    SUN?: AM | PM,
+    MON?: AM | PM,
+    TUE?: AM | PM,
+    WED?: AM | PM,
+    THU?: AM | PM,
+    FRI?: AM | PM,
+    SAT?: AM | PM
+  },
+  criteria?: {
+    locations?: {
+      cities?: string[],
+      zipCodes?: string[],
+      excludedZipCodes?: string[],
+      counties?: string[],
+      neighborhoods?: string[],
+      subdivisions?: string[],
+      communities?: string[],
+      areas?: string[],
+      schoolDistricts?: string[],
+      schools?: string[],
+      streetNames?: string[],
+      states?: string[],
+      mapPath?: {
+        lat?: number,
+        lng?: number
+      }[],
+      mapCircles?: {
+        center?: {
+          lat?: number,
+          lng?: number
+        },
+        radius?: number,
+        unit?: miles | kilometers
+      }[],
+      elementarySchools?: string[],
+      middleSchools?: string[],
+      highSchools?: string[]
+    },
+    priceMin?: string | number | null,
+    priceMax?: string | number | null,
+    soldPriceMin?: string | number | null,
+    soldPriceMax?: string | number | null,
+    bedsMin?: number | null,
+    bedsMax?: number | null,
+    bathsMin?: number | null,
+    bathsMax?: number | null,
+    sqftMin?: number | null,
+    sqftMax?: number | null,
+    lotSizeMin?: number | null,
+    lotSizeMax?: number | null,
+    yearBuiltMin?: number | null,
+    yearBuiltMax?: number | null,
+    daysOnSite?: number | null,
+    daysSold?: number | null,
+    listingType?: string | null,
+    propertyTypes?: string[],
+    propertySubTypes?: string[],
+    listingStatuses?: string[],
+    purchaseTypes?: (FOR_SALE | FOR_RENT)[],
+    keywords?: string[],
+    includeOpenHouse?: boolean | null
+  },
+  recipientEmails?: string[],
+  emailSubject?: string,
+  sendCopyToAgent?: boolean,
+  sendFirstEmailNow?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `savedSearch` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="savedSearch full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  name?: string | null,
+  source?: string | null,
+  saleType?: string | null,
+  status?: string | null,
+  alertFrequency?: string | null,
+  schedule?: Record<string, any> | null,
+  lastSentAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  criteria?: {
+    locations?: {
+      cities?: string[] | null,
+      zipCodes?: string[] | null,
+      excludedZipCodes?: string[] | null,
+      counties?: string[] | null,
+      neighborhoods?: string[] | null,
+      subdivisions?: string[] | null,
+      communities?: string[] | null,
+      areas?: string[] | null,
+      schoolDistricts?: string[] | null,
+      schools?: string[] | null,
+      streetNames?: string[] | null,
+      states?: string[] | null,
+      mapPath?: {
+        lat?: number | string | null,
+        lng?: number | string | null
+      }[] | null,
+      mapCircles?: {
+        center?: {
+          lat?: number | string | null,
+          lng?: number | string | null
+        } | null,
+        radius?: number | string | null,
+        unit?: string | null
+      }[] | null,
+      elementarySchools?: string[] | null,
+      middleSchools?: string[] | null,
+      highSchools?: string[] | null
+    } | null,
+    priceMin?: number | string | null,
+    priceMax?: number | string | null,
+    soldPriceMin?: number | string | null,
+    soldPriceMax?: number | string | null,
+    bedsMin?: number | string | null,
+    bedsMax?: number | string | null,
+    bathsMin?: number | string | null,
+    bathsMax?: number | string | null,
+    sqftMin?: number | string | null,
+    sqftMax?: number | string | null,
+    lotSizeMin?: number | string | null,
+    lotSizeMax?: number | string | null,
+    yearBuiltMin?: number | string | null,
+    yearBuiltMax?: number | string | null,
+    daysOnSite?: number | string | null,
+    daysSold?: number | string | null,
+    listingType?: string | null,
+    propertyTypes?: string[] | null,
+    propertySubTypes?: string[] | null,
+    listingStatuses?: string[] | null,
+    purchaseTypes?: string[] | null,
+    keywords?: string[] | null,
+    includeOpenHouse?: boolean | null
+  } | null,
+  unmappedCriteria?: string[] | null,
+  hasUnmappedCriteria?: boolean | null,
+  category?: string | null,
+  frequencyBeforePause?: string | null,
+  recipientEmails?: string[] | null,
+  emailSubject?: string | null,
+  sendCopyToAgent?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`savedSearches.delete`
+
+Deletes the saved search and stops its emails for good. To stop the emails but keep the search, use the pause endpoint instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.savedSearches.delete({ leadId: 100001, savedSearchId: 88123456789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead the saved search belongs to. Starts at 1. |
+| `savedSearchId` | `string \| number` | Yes | ID of the saved search to delete. Starts at 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `savedSearchId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`savedSearches.list`
+
+Returns every saved search of the lead, including its conditions and alert delivery settings. Returns an empty collection when the lead has none.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.savedSearches.list({ leadId: 100001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead whose saved searches to list. Starts at 1. |
+| `source` | `string` | No | Comma separated origins to keep: AGENT_CREATED, LEAD_CREATED, SYSTEM_CREATED. |
+| `includeInactive` | `boolean` | No | Include searches whose alerts are switched off. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `savedSearches` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="savedSearches full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  name?: string | null,
+  source?: string | null,
+  saleType?: string | null,
+  status?: string | null,
+  alertFrequency?: string | null,
+  schedule?: Record<string, any> | null,
+  lastSentAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  criteria?: {
+    locations?: {
+      cities?: string[] | null,
+      zipCodes?: string[] | null,
+      excludedZipCodes?: string[] | null,
+      counties?: string[] | null,
+      neighborhoods?: string[] | null,
+      subdivisions?: string[] | null,
+      communities?: string[] | null,
+      areas?: string[] | null,
+      schoolDistricts?: string[] | null,
+      schools?: string[] | null,
+      streetNames?: string[] | null,
+      states?: string[] | null,
+      mapPath?: {
+        lat?: number | string | null,
+        lng?: number | string | null
+      }[] | null,
+      mapCircles?: {
+        center?: {
+          lat?: number | string | null,
+          lng?: number | string | null
+        } | null,
+        radius?: number | string | null,
+        unit?: string | null
+      }[] | null,
+      elementarySchools?: string[] | null,
+      middleSchools?: string[] | null,
+      highSchools?: string[] | null
+    } | null,
+    priceMin?: number | string | null,
+    priceMax?: number | string | null,
+    soldPriceMin?: number | string | null,
+    soldPriceMax?: number | string | null,
+    bedsMin?: number | string | null,
+    bedsMax?: number | string | null,
+    bathsMin?: number | string | null,
+    bathsMax?: number | string | null,
+    sqftMin?: number | string | null,
+    sqftMax?: number | string | null,
+    lotSizeMin?: number | string | null,
+    lotSizeMax?: number | string | null,
+    yearBuiltMin?: number | string | null,
+    yearBuiltMax?: number | string | null,
+    daysOnSite?: number | string | null,
+    daysSold?: number | string | null,
+    listingType?: string | null,
+    propertyTypes?: string[] | null,
+    propertySubTypes?: string[] | null,
+    listingStatuses?: string[] | null,
+    purchaseTypes?: string[] | null,
+    keywords?: string[] | null,
+    includeOpenHouse?: boolean | null
+  } | null,
+  unmappedCriteria?: string[] | null,
+  hasUnmappedCriteria?: boolean | null,
+  category?: string | null,
+  frequencyBeforePause?: string | null,
+  recipientEmails?: string[] | null,
+  emailSubject?: string | null,
+  sendCopyToAgent?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`savedSearches.pause`
+
+Stops the Property Alert and/or Market Snapshot emails of a lead without deleting the searches. Select either by category (every search of the given kinds) or by id, not both. Searches already switched off are reported as ALREADY_INACTIVE and left untouched, so repeating the call is safe.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.savedSearches.pause({
+	leadId: 100001,
+	body: {
+		categories: ['PROPERTY_ALERT', 'MARKET_SNAPSHOT'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead whose alerts to pause. Starts at 1. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  categories?: (PROPERTY_ALERT | MARKET_SNAPSHOT)[],
+  savedSearchIds?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  category?: string | null,
+  result?: string | null,
+  previousAlertFrequency?: string | null,
+  alertFrequency?: string | null,
+  status?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`savedSearches.resume`
+
+Starts the alert emails of saved searches again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.savedSearches.resume({
+	leadId: 100001,
+	body: {
+		savedSearchIds: [88123456789],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead whose alerts to resume. Starts at 1. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  savedSearchIds: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  category?: string | null,
+  result?: string | null,
+  previousAlertFrequency?: string | null,
+  alertFrequency?: string | null,
+  status?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`savedSearches.update`
+
+Changes a property alert or market snapshot. The lead gets its emails on the new schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.savedSearches.update({
+	leadId: 100001,
+	savedSearchId: 88123456789,
+	body: { category: 'PROPERTY_ALERT' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead the saved search belongs to. Starts at 1. |
+| `savedSearchId` | `string \| number` | Yes | ID of the saved search to update. Starts at 1. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  category?: PROPERTY_ALERT | MARKET_SNAPSHOT,
+  name?: string,
+  alertFrequency?: INSTANTLY | DAILY | WEEKLY | BIWEEKLY | MONTHLY | NEVER,
+  schedule?: {
+    SUN?: AM | PM,
+    MON?: AM | PM,
+    TUE?: AM | PM,
+    WED?: AM | PM,
+    THU?: AM | PM,
+    FRI?: AM | PM,
+    SAT?: AM | PM
+  },
+  criteria?: {
+    locations?: {
+      cities?: string[],
+      zipCodes?: string[],
+      excludedZipCodes?: string[],
+      counties?: string[],
+      neighborhoods?: string[],
+      subdivisions?: string[],
+      communities?: string[],
+      areas?: string[],
+      schoolDistricts?: string[],
+      schools?: string[],
+      streetNames?: string[],
+      states?: string[],
+      mapPath?: {
+        lat?: number,
+        lng?: number
+      }[],
+      mapCircles?: {
+        center?: {
+          lat?: number,
+          lng?: number
+        },
+        radius?: number,
+        unit?: miles | kilometers
+      }[],
+      elementarySchools?: string[],
+      middleSchools?: string[],
+      highSchools?: string[]
+    },
+    priceMin?: string | number | null,
+    priceMax?: string | number | null,
+    soldPriceMin?: string | number | null,
+    soldPriceMax?: string | number | null,
+    bedsMin?: number | null,
+    bedsMax?: number | null,
+    bathsMin?: number | null,
+    bathsMax?: number | null,
+    sqftMin?: number | null,
+    sqftMax?: number | null,
+    lotSizeMin?: number | null,
+    lotSizeMax?: number | null,
+    yearBuiltMin?: number | null,
+    yearBuiltMax?: number | null,
+    daysOnSite?: number | null,
+    daysSold?: number | null,
+    listingType?: string | null,
+    propertyTypes?: string[],
+    propertySubTypes?: string[],
+    listingStatuses?: string[],
+    purchaseTypes?: (FOR_SALE | FOR_RENT)[],
+    keywords?: string[],
+    includeOpenHouse?: boolean | null
+  },
+  recipientEmails?: string[],
+  emailSubject?: string,
+  sendCopyToAgent?: boolean,
+  sendFirstEmailNow?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `savedSearch` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="savedSearch full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  name?: string | null,
+  source?: string | null,
+  saleType?: string | null,
+  status?: string | null,
+  alertFrequency?: string | null,
+  schedule?: Record<string, any> | null,
+  lastSentAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  criteria?: {
+    locations?: {
+      cities?: string[] | null,
+      zipCodes?: string[] | null,
+      excludedZipCodes?: string[] | null,
+      counties?: string[] | null,
+      neighborhoods?: string[] | null,
+      subdivisions?: string[] | null,
+      communities?: string[] | null,
+      areas?: string[] | null,
+      schoolDistricts?: string[] | null,
+      schools?: string[] | null,
+      streetNames?: string[] | null,
+      states?: string[] | null,
+      mapPath?: {
+        lat?: number | string | null,
+        lng?: number | string | null
+      }[] | null,
+      mapCircles?: {
+        center?: {
+          lat?: number | string | null,
+          lng?: number | string | null
+        } | null,
+        radius?: number | string | null,
+        unit?: string | null
+      }[] | null,
+      elementarySchools?: string[] | null,
+      middleSchools?: string[] | null,
+      highSchools?: string[] | null
+    } | null,
+    priceMin?: number | string | null,
+    priceMax?: number | string | null,
+    soldPriceMin?: number | string | null,
+    soldPriceMax?: number | string | null,
+    bedsMin?: number | string | null,
+    bedsMax?: number | string | null,
+    bathsMin?: number | string | null,
+    bathsMax?: number | string | null,
+    sqftMin?: number | string | null,
+    sqftMax?: number | string | null,
+    lotSizeMin?: number | string | null,
+    lotSizeMax?: number | string | null,
+    yearBuiltMin?: number | string | null,
+    yearBuiltMax?: number | string | null,
+    daysOnSite?: number | string | null,
+    daysSold?: number | string | null,
+    listingType?: string | null,
+    propertyTypes?: string[] | null,
+    propertySubTypes?: string[] | null,
+    listingStatuses?: string[] | null,
+    purchaseTypes?: string[] | null,
+    keywords?: string[] | null,
+    includeOpenHouse?: boolean | null
+  } | null,
+  unmappedCriteria?: string[] | null,
+  hasUnmappedCriteria?: boolean | null,
+  category?: string | null,
+  frequencyBeforePause?: string | null,
+  recipientEmails?: string[] | null,
+  emailSubject?: string | null,
+  sendCopyToAgent?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

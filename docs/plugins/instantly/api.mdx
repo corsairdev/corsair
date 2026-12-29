@@ -1,0 +1,372 @@
+---
+title: "Instantly API reference"
+sidebarTitle: "API"
+description: "API reference for the Instantly plugin in Corsair: every `instantly.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Instantly has 165 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Accounts
+
+Reference: [Accounts](/plugins/instantly/api/accounts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`accounts.create`](/plugins/instantly/api/accounts#create) | `write` | Connect a sending account with its IMAP and SMTP login (Google and Microsoft OAuth connections are not covered by this plugin). |
+| [`accounts.delete`](/plugins/instantly/api/accounts#delete) | `destructive` · irreversible | Remove a sending account from the workspace; it stops sending and warming up |
+| [`accounts.disableWarmup`](/plugins/instantly/api/accounts#disablewarmup) | `write` | Turn warmup off for up to 100 sending accounts (runs as a background job; returns the job) |
+| [`accounts.enableWarmup`](/plugins/instantly/api/accounts#enablewarmup) | `write` | Turn warmup on for up to 100 sending accounts (runs as a background job; returns the job) |
+| [`accounts.get`](/plugins/instantly/api/accounts#get) | `read` | Get one sending account by email address |
+| [`accounts.getDailyAnalytics`](/plugins/instantly/api/accounts#getdailyanalytics) | `read` | Emails sent per day by each sending account. |
+| [`accounts.getTrackingDomainStatus`](/plugins/instantly/api/accounts#gettrackingdomainstatus) | `read` | Check a custom tracking domain's DNS setup |
+| [`accounts.getWarmupAnalytics`](/plugins/instantly/api/accounts#getwarmupanalytics) | `read` | Get warmup results for up to 100 sending accounts: daily sent, received and landed-in-inbox counts and a 0-100 health score |
+| [`accounts.list`](/plugins/instantly/api/accounts#list) | `read` | List sending accounts (mailboxes) with status, warmup status, daily limit and warmup score; filter by status, provider, tag or search |
+| [`accounts.listCampaigns`](/plugins/instantly/api/accounts#listcampaigns) | `read` | List the campaigns a sending account sends for |
+| [`accounts.markFixed`](/plugins/instantly/api/accounts#markfixed) | `write` | Set a sending account back to active and clear its error message, after fixing its connection |
+| [`accounts.moveToWorkspace`](/plugins/instantly/api/accounts#movetoworkspace) | `write` | Move sending accounts to another workspace in the same workspace group. |
+| [`accounts.pause`](/plugins/instantly/api/accounts#pause) | `write` | Pause a sending account: it stops sending campaign emails until resumed |
+| [`accounts.pauseMany`](/plugins/instantly/api/accounts#pausemany) | `write` | Pause up to 100 sending accounts at once; returns which were paused and which failed |
+| [`accounts.resume`](/plugins/instantly/api/accounts#resume) | `write` | Resume a paused sending account so it sends campaign emails again |
+| [`accounts.testVitals`](/plugins/instantly/api/accounts#testvitals) | `read` | Check the health ("vitals") of sending accounts' domains; changes nothing |
+| [`accounts.update`](/plugins/instantly/api/accounts#update) | `write` | Change a sending account's name, daily limit, sending gap, signature, reply-to, tracking domain or warmup settings |
+
+## Api Keys
+
+Reference: [Api Keys](/plugins/instantly/api/api-keys)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`apiKeys.create`](/plugins/instantly/api/api-keys#create) | `write` | Create an API key with the given scopes. |
+| [`apiKeys.delete`](/plugins/instantly/api/api-keys#delete) | `destructive` · irreversible | Revoke an API key; anything using it stops working |
+| [`apiKeys.list`](/plugins/instantly/api/api-keys#list) | `read` | List the workspace's API keys with their scopes (key values redacted) |
+
+## Audit Logs
+
+Reference: [Audit Logs](/plugins/instantly/api/audit-logs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`auditLogs.list`](/plugins/instantly/api/audit-logs#list) | `read` | List audit log records (who did what, when); filter by activity type, search or date |
+
+## Background Jobs
+
+Reference: [Background Jobs](/plugins/instantly/api/background-jobs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`backgroundJobs.get`](/plugins/instantly/api/background-jobs#get) | `read` | Get one background job, e.g. |
+| [`backgroundJobs.list`](/plugins/instantly/api/background-jobs#list) | `read` | List background jobs (lead moves, imports, warmup changes) with status and progress |
+
+## Billing
+
+Reference: [Billing](/plugins/instantly/api/billing)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`billing.getPlanDetails`](/plugins/instantly/api/billing#getplandetails) | `read` | Get the workspace's plans and their limits |
+| [`billing.getSubscriptionDetails`](/plugins/instantly/api/billing#getsubscriptiondetails) | `read` | Get the workspace's subscriptions and billing state |
+
+## Blocklist
+
+Reference: [Blocklist](/plugins/instantly/api/blocklist)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`blocklist.add`](/plugins/instantly/api/blocklist#add) | `write` | Block an email (jane@acme.com) or a whole domain (acme.com) from every campaign |
+| [`blocklist.addMany`](/plugins/instantly/api/blocklist#addmany) | `write` | Block many emails and domains at once |
+| [`blocklist.deleteAll`](/plugins/instantly/api/blocklist#deleteall) | `destructive` · irreversible | Delete EVERY blocklist entry (or every domain entry, or every entry matching search). |
+| [`blocklist.downloadCsv`](/plugins/instantly/api/blocklist#downloadcsv) | `read` | Download the blocklist as CSV text |
+| [`blocklist.get`](/plugins/instantly/api/blocklist#get) | `read` | Get one blocklist entry by ID |
+| [`blocklist.list`](/plugins/instantly/api/blocklist#list) | `read` | List blocked emails and domains |
+| [`blocklist.remove`](/plugins/instantly/api/blocklist#remove) | `destructive` | Remove a blocklist entry, so campaigns can email that address or domain again |
+| [`blocklist.removeMany`](/plugins/instantly/api/blocklist#removemany) | `destructive` | Remove blocklist entries by ID, so campaigns can email those addresses again |
+| [`blocklist.update`](/plugins/instantly/api/blocklist#update) | `write` | Change the email or domain a blocklist entry blocks |
+
+## Campaigns
+
+Reference: [Campaigns](/plugins/instantly/api/campaigns)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`campaigns.activate`](/plugins/instantly/api/campaigns#activate) | `write` | Start or resume a campaign. |
+| [`campaigns.addVariables`](/plugins/instantly/api/campaigns#addvariables) | `write` | Add custom variable names to a campaign, for use as `{{variable}}` in its copy |
+| [`campaigns.countLaunched`](/plugins/instantly/api/campaigns#countlaunched) | `read` | Count the campaigns ever launched in the workspace |
+| [`campaigns.create`](/plugins/instantly/api/campaigns#create) | `write` | Create a campaign as a draft: schedule, one sequence of email steps with A/B variants, sending accounts, daily limit and stop rules… |
+| [`campaigns.createFromShared`](/plugins/instantly/api/campaigns#createfromshared) | `write` | Create a campaign in this workspace from one shared with campaigns.share |
+| [`campaigns.delete`](/plugins/instantly/api/campaigns#delete) | `destructive` · irreversible | Delete a campaign permanently |
+| [`campaigns.duplicate`](/plugins/instantly/api/campaigns#duplicate) | `write` | Copy a campaign into a new one, optionally with a new name |
+| [`campaigns.export`](/plugins/instantly/api/campaigns#export) | `read` | Export a campaign's settings and sequence as JSON; changes nothing |
+| [`campaigns.get`](/plugins/instantly/api/campaigns#get) | `read` | Get one campaign with its schedule, sequence steps and settings |
+| [`campaigns.getAnalytics`](/plugins/instantly/api/campaigns#getanalytics) | `read` | Per-campaign totals: leads, contacted, sent, opens, replies, clicks, bounces, unsubscribes, completed and opportunities, for all campaigns… |
+| [`campaigns.getAnalyticsOverview`](/plugins/instantly/api/campaigns#getanalyticsoverview) | `read` | Combined totals across one, several or all campaigns: sent, opens, replies, clicks, bounces, interested, meetings booked and closed |
+| [`campaigns.getDailyAnalytics`](/plugins/instantly/api/campaigns#getdailyanalytics) | `read` | Per-day sent, opens, replies and clicks for one campaign or all, optionally in a date range |
+| [`campaigns.getSendingStatus`](/plugins/instantly/api/campaigns#getsendingstatus) | `read` | Explain why a campaign is not sending, or sending slower than expected |
+| [`campaigns.getStepAnalytics`](/plugins/instantly/api/campaigns#getstepanalytics) | `read` | Sent, opens, replies and clicks per sequence step and A/B variant, for one campaign or all |
+| [`campaigns.list`](/plugins/instantly/api/campaigns#list) | `read` | List campaigns with status, schedule, sending accounts and daily limit; filter by name, status or tag |
+| [`campaigns.pause`](/plugins/instantly/api/campaigns#pause) | `write` | Pause a campaign: it stops sending until activated again |
+| [`campaigns.searchByLead`](/plugins/instantly/api/campaigns#searchbylead) | `read` | Find the campaigns a lead is in, by their email address |
+| [`campaigns.share`](/plugins/instantly/api/campaigns#share) | `write` | Share a campaign for 7 days so other Instantly users can copy it with campaigns.createFromShared |
+| [`campaigns.update`](/plugins/instantly/api/campaigns#update) | `write` | Change a campaign's name, schedule, sequence steps, sending accounts, daily limit or stop rules; only the fields passed change |
+
+## Crm Actions
+
+Reference: [Crm Actions](/plugins/instantly/api/crm-actions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`crmActions.deletePhoneNumber`](/plugins/instantly/api/crm-actions#deletephonenumber) | `destructive` · irreversible | Release a phone number from the workspace and its provider |
+| [`crmActions.listPhoneNumbers`](/plugins/instantly/api/crm-actions#listphonenumbers) | `read` | List the workspace's phone numbers |
+
+## Custom Prompt Templates
+
+Reference: [Custom Prompt Templates](/plugins/instantly/api/custom-prompt-templates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`customPromptTemplates.create`](/plugins/instantly/api/custom-prompt-templates#create) | `write` | Create a custom AI prompt template; `{{property}}` placeholders take lead fields |
+| [`customPromptTemplates.delete`](/plugins/instantly/api/custom-prompt-templates#delete) | `destructive` · irreversible | Delete a custom AI prompt template |
+| [`customPromptTemplates.get`](/plugins/instantly/api/custom-prompt-templates#get) | `read` | Get one custom AI prompt template |
+| [`customPromptTemplates.list`](/plugins/instantly/api/custom-prompt-templates#list) | `read` | List custom AI prompt templates, including public ones |
+| [`customPromptTemplates.update`](/plugins/instantly/api/custom-prompt-templates#update) | `write` | Change a custom AI prompt template |
+
+## Custom Tag Mappings
+
+Reference: [Custom Tag Mappings](/plugins/instantly/api/custom-tag-mappings)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`customTagMappings.list`](/plugins/instantly/api/custom-tag-mappings#list) | `read` | List which tags are assigned to which accounts and campaigns |
+
+## Custom Tags
+
+Reference: [Custom Tags](/plugins/instantly/api/custom-tags)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`customTags.create`](/plugins/instantly/api/custom-tags#create) | `write` | Create a tag for organizing sending accounts and campaigns |
+| [`customTags.delete`](/plugins/instantly/api/custom-tags#delete) | `destructive` · irreversible | Delete a tag; the accounts and campaigns that had it lose it |
+| [`customTags.get`](/plugins/instantly/api/custom-tags#get) | `read` | Get one tag by ID |
+| [`customTags.list`](/plugins/instantly/api/custom-tags#list) | `read` | List the workspace's tags |
+| [`customTags.toggleResource`](/plugins/instantly/api/custom-tags#toggleresource) | `write` | Assign tags to, or remove them from, sending accounts or campaigns (by IDs or all matching a filter) |
+| [`customTags.update`](/plugins/instantly/api/custom-tags#update) | `write` | Rename a tag or change its description |
+
+## Domain Forwarding
+
+Reference: [Domain Forwarding](/plugins/instantly/api/domain-forwarding)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`domainForwarding.get`](/plugins/instantly/api/domain-forwarding#get) | `read` | Get the web forwarding set on a domain ordered through Instantly |
+| [`domainForwarding.remove`](/plugins/instantly/api/domain-forwarding#remove) | `destructive` | Remove a domain's web forwarding. |
+| [`domainForwarding.set`](/plugins/instantly/api/domain-forwarding#set) | `write` | Forward web visits to a domain ordered through Instantly to another domain |
+
+## Emails
+
+Reference: [Emails](/plugins/instantly/api/emails)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`emails.countUnread`](/plugins/instantly/api/emails#countunread) | `read` | Count unread emails in the Unibox |
+| [`emails.delete`](/plugins/instantly/api/emails#delete) | `destructive` · irreversible | Delete an email from the Unibox |
+| [`emails.forward`](/plugins/instantly/api/emails#forward) | `write` | Forward an email from the Unibox to other recipients. |
+| [`emails.get`](/plugins/instantly/api/emails#get) | `read` | Get one email with its full body and thread_id |
+| [`emails.list`](/plugins/instantly/api/emails#list) | `read` | List Unibox emails; email_type received lists replies from leads, the way to read replies on plans without webhooks. |
+| [`emails.markThreadRead`](/plugins/instantly/api/emails#markthreadread) | `write` | Mark every email in a thread as read |
+| [`emails.reply`](/plugins/instantly/api/emails#reply) | `write` · irreversible | Reply to an email in its thread. |
+| [`emails.sendTest`](/plugins/instantly/api/emails#sendtest) | `write` | Send a test email from a sending account. |
+| [`emails.update`](/plugins/instantly/api/emails#update) | `write` | Mark an email read or unread, or set a Unibox reminder on it |
+
+## Email Templates
+
+Reference: [Email Templates](/plugins/instantly/api/email-templates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`emailTemplates.create`](/plugins/instantly/api/email-templates#create) | `write` | Save an email template (name and body) |
+| [`emailTemplates.delete`](/plugins/instantly/api/email-templates#delete) | `destructive` · irreversible | Delete a saved email template |
+| [`emailTemplates.list`](/plugins/instantly/api/email-templates#list) | `read` | List saved email templates |
+
+## Email Verification
+
+Reference: [Email Verification](/plugins/instantly/api/email-verification)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`emailVerification.getStatus`](/plugins/instantly/api/email-verification#getstatus) | `read` | Get the result of an email verification started with emailVerification.verify |
+| [`emailVerification.verify`](/plugins/instantly/api/email-verification#verify) | `write` | Verify one email address. |
+
+## Engage Items
+
+Reference: [Engage Items](/plugins/instantly/api/engage-items)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`engageItems.deleteMany`](/plugins/instantly/api/engage-items#deletemany) | `destructive` · irreversible | Delete up to 100 AI agents or automations from Engage at once |
+| [`engageItems.list`](/plugins/instantly/api/engage-items#list) | `read` | List Engage items: campaigns, AI agents, automations, broadcasts and journeys in one list |
+
+## Inbox Placement Analytics
+
+Reference: [Inbox Placement Analytics](/plugins/instantly/api/inbox-placement-analytics)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`inboxPlacementAnalytics.get`](/plugins/instantly/api/inbox-placement-analytics#get) | `read` | Get one inbox placement result |
+| [`inboxPlacementAnalytics.getDeliverabilityInsights`](/plugins/instantly/api/inbox-placement-analytics#getdeliverabilityinsights) | `read` | Deliverability insights for one inbox placement test, optionally against an earlier period; changes nothing |
+| [`inboxPlacementAnalytics.getStatsByDate`](/plugins/instantly/api/inbox-placement-analytics#getstatsbydate) | `read` | Inbox, spam and category counts per day for a scheduled inbox placement test; changes nothing |
+| [`inboxPlacementAnalytics.getStatsByTest`](/plugins/instantly/api/inbox-placement-analytics#getstatsbytest) | `read` | Inbox, spam and category counts for inbox placement tests; changes nothing |
+| [`inboxPlacementAnalytics.list`](/plugins/instantly/api/inbox-placement-analytics#list) | `read` | Where each inbox placement test email landed, per recipient; filter by test, date, provider or sender |
+
+## Inbox Placement Reports
+
+Reference: [Inbox Placement Reports](/plugins/instantly/api/inbox-placement-reports)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`inboxPlacementReports.get`](/plugins/instantly/api/inbox-placement-reports#get) | `read` | Get one blacklist and SpamAssassin report |
+| [`inboxPlacementReports.list`](/plugins/instantly/api/inbox-placement-reports#list) | `read` | List blacklist and SpamAssassin reports for inbox placement tests |
+
+## Inbox Placement Tests
+
+Reference: [Inbox Placement Tests](/plugins/instantly/api/inbox-placement-tests)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`inboxPlacementTests.create`](/plugins/instantly/api/inbox-placement-tests#create) | `write` | Create an inbox placement test: a test email sent to seed inboxes to see where it lands (inbox, spam or a category tab). |
+| [`inboxPlacementTests.delete`](/plugins/instantly/api/inbox-placement-tests#delete) | `destructive` · irreversible | Delete an inbox placement test |
+| [`inboxPlacementTests.get`](/plugins/instantly/api/inbox-placement-tests#get) | `read` | Get one inbox placement test |
+| [`inboxPlacementTests.list`](/plugins/instantly/api/inbox-placement-tests#list) | `read` | List inbox placement tests |
+| [`inboxPlacementTests.listEspOptions`](/plugins/instantly/api/inbox-placement-tests#listespoptions) | `read` | List the email providers an inbox placement test can send to (for recipients_labels) |
+| [`inboxPlacementTests.update`](/plugins/instantly/api/inbox-placement-tests#update) | `write` | Rename an inbox placement test, change its schedule or automations, or pause or resume it |
+
+## Lead Labels
+
+Reference: [Lead Labels](/plugins/instantly/api/lead-labels)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`leadLabels.create`](/plugins/instantly/api/lead-labels#create) | `write` | Create a custom lead label (a status such as "Demo requested") marked positive, negative or neutral |
+| [`leadLabels.delete`](/plugins/instantly/api/lead-labels#delete) | `destructive` · irreversible | Delete a custom lead label; its leads move to reassigned_status |
+| [`leadLabels.get`](/plugins/instantly/api/lead-labels#get) | `read` | Get one custom lead label by ID |
+| [`leadLabels.list`](/plugins/instantly/api/lead-labels#list) | `read` | List the workspace's custom lead labels |
+| [`leadLabels.testAiReplyLabel`](/plugins/instantly/api/lead-labels#testaireplylabel) | `read` | Ask which label Instantly's AI would give a reply text, to test custom labels. |
+| [`leadLabels.update`](/plugins/instantly/api/lead-labels#update) | `write` | Rename a custom lead label or change its description, sentiment or AI use |
+
+## Lead Lists
+
+Reference: [Lead Lists](/plugins/instantly/api/lead-lists)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`leadLists.create`](/plugins/instantly/api/lead-lists#create) | `write` | Create a lead list to hold leads outside any campaign (add to it with leads.addBulk list_id) |
+| [`leadLists.delete`](/plugins/instantly/api/lead-lists#delete) | `destructive` · irreversible | Delete a lead list permanently |
+| [`leadLists.get`](/plugins/instantly/api/lead-lists#get) | `read` | Get one lead list by ID: name, owner and enrichment setting |
+| [`leadLists.getVerificationStats`](/plugins/instantly/api/lead-lists#getverificationstats) | `read` | Counts of a lead list's leads by email verification result |
+| [`leadLists.list`](/plugins/instantly/api/lead-lists#list) | `read` | List lead lists (leads stored outside any campaign) |
+| [`leadLists.update`](/plugins/instantly/api/lead-lists#update) | `write` | Rename a lead list, change its owner or turn enrichment of new leads on or off |
+
+## Leads
+
+Reference: [Leads](/plugins/instantly/api/leads)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`leads.addBulk`](/plugins/instantly/api/leads#addbulk) | `write` · irreversible | Add up to 1,000 leads to one campaign or list, with custom variables. |
+| [`leads.assign`](/plugins/instantly/api/leads#assign) | `write` | Assign leads (by IDs or filters) to workspace users. |
+| [`leads.create`](/plugins/instantly/api/leads#create) | `write` · irreversible | Add one lead to a campaign or list. |
+| [`leads.delete`](/plugins/instantly/api/leads#delete) | `destructive` · irreversible | Delete a lead from the workspace. |
+| [`leads.deleteMany`](/plugins/instantly/api/leads#deletemany) | `destructive` · irreversible | Delete leads from one campaign or list, optionally only some IDs or a status. |
+| [`leads.get`](/plugins/instantly/api/leads#get) | `read` | Get one lead with status, interest status, open/reply/click counts and custom variables |
+| [`leads.list`](/plugins/instantly/api/leads#list) | `read` | List leads in a campaign or list, or across the workspace; filter by email, status (replied, interested, bounced and more) or search |
+| [`leads.merge`](/plugins/instantly/api/leads#merge) | `destructive` · irreversible | Merge one lead into another (destination_lead_id); the first lead is removed |
+| [`leads.move`](/plugins/instantly/api/leads#move) | `write` | Move or copy leads (by IDs or filters) to another campaign or list, as a background job; returns the job. |
+| [`leads.moveToSubsequence`](/plugins/instantly/api/leads#movetosubsequence) | `write` | Put a lead into a subsequence. |
+| [`leads.removeFromSubsequence`](/plugins/instantly/api/leads#removefromsubsequence) | `destructive` | Take a lead out of the subsequence it is in; it stops getting that subsequence's emails |
+| [`leads.update`](/plugins/instantly/api/leads#update) | `write` | Update a lead's name, company, job title, phone, website, personalization or custom variables. |
+| [`leads.updateInterestStatus`](/plugins/instantly/api/leads#updateintereststatus) | `write` | Set a lead's interest status by email (Interested, Meeting booked, Not interested, Wrong person and so on, or null to reset). |
+
+## Subsequences
+
+Reference: [Subsequences](/plugins/instantly/api/subsequences)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`subsequences.create`](/plugins/instantly/api/subsequences#create) | `write` | Create a subsequence: follow-up emails for a campaign's leads who meet its conditions (a reply, a lead status, an email opened...). |
+| [`subsequences.delete`](/plugins/instantly/api/subsequences#delete) | `destructive` · irreversible | Delete a subsequence; its leads stop getting its emails |
+| [`subsequences.duplicate`](/plugins/instantly/api/subsequences#duplicate) | `write` | Copy a subsequence, with the same trigger conditions, into a campaign |
+| [`subsequences.get`](/plugins/instantly/api/subsequences#get) | `read` | Get one subsequence with its conditions, schedule and steps |
+| [`subsequences.getAnalytics`](/plugins/instantly/api/subsequences#getanalytics) | `read` | Emails sent, unique opens and unique replies for each of a campaign's subsequences |
+| [`subsequences.getSendingStatus`](/plugins/instantly/api/subsequences#getsendingstatus) | `read` | Explain why a subsequence is not sending, or sending slower than expected |
+| [`subsequences.getStepAnalytics`](/plugins/instantly/api/subsequences#getstepanalytics) | `read` | Sent, opens, replies and clicks per step and A/B variant of one subsequence |
+| [`subsequences.list`](/plugins/instantly/api/subsequences#list) | `read` | List subsequences, by parent campaign or name |
+| [`subsequences.pause`](/plugins/instantly/api/subsequences#pause) | `write` | Pause a subsequence: it stops sending until resumed |
+| [`subsequences.resume`](/plugins/instantly/api/subsequences#resume) | `write` | Resume a paused subsequence. |
+| [`subsequences.update`](/plugins/instantly/api/subsequences#update) | `write` | Change a subsequence's name, conditions, schedule, steps or daily limit |
+
+## Webhook Events
+
+Reference: [Webhook Events](/plugins/instantly/api/webhook-events)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhookEvents.get`](/plugins/instantly/api/webhook-events#get) | `read` | Get one webhook delivery with its payload and response |
+| [`webhookEvents.getSummary`](/plugins/instantly/api/webhook-events#getsummary) | `read` | Totals and success rate of webhook deliveries, optionally in a date range |
+| [`webhookEvents.getSummaryByDate`](/plugins/instantly/api/webhook-events#getsummarybydate) | `read` | Webhook delivery totals and success rate per day |
+| [`webhookEvents.list`](/plugins/instantly/api/webhook-events#list) | `read` | List webhook deliveries with their payload, status code and retries; filter by success, date or search |
+
+## Webhooks
+
+Reference: [Webhooks](/plugins/instantly/api/webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.create`](/plugins/instantly/api/webhooks#create) | `write` | Subscribe a URL to an event (reply_received, email_bounced, lead_interested...) or all_events, for one campaign or all. |
+| [`webhooks.delete`](/plugins/instantly/api/webhooks#delete) | `destructive` | Delete a webhook subscription; Instantly stops sending its events |
+| [`webhooks.get`](/plugins/instantly/api/webhooks#get) | `read` | Get one webhook subscription (header values redacted) |
+| [`webhooks.list`](/plugins/instantly/api/webhooks#list) | `read` | List webhook subscriptions with their URL, event type, campaign and status (header values redacted) |
+| [`webhooks.listEventTypes`](/plugins/instantly/api/webhooks#listeventtypes) | `read` | List the event types a webhook can subscribe to, including the workspace's custom labels |
+| [`webhooks.resume`](/plugins/instantly/api/webhooks#resume) | `write` | Turn a webhook back on after Instantly disabled it for failed deliveries |
+| [`webhooks.test`](/plugins/instantly/api/webhooks#test) | `write` | Send a test payload to the webhook's URL |
+| [`webhooks.update`](/plugins/instantly/api/webhooks#update) | `write` | Change a webhook's URL, event type, campaign or headers. |
+
+## Workspace
+
+Reference: [Workspace](/plugins/instantly/api/workspace)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`workspace.cancelRemoval`](/plugins/instantly/api/workspace#cancelremoval) | `write` | Cancel a scheduled workspace deletion |
+| [`workspace.changeOwner`](/plugins/instantly/api/workspace#changeowner) | `destructive` · irreversible | Make another user the owner of the workspace. |
+| [`workspace.deleteWhitelabelDomain`](/plugins/instantly/api/workspace#deletewhitelabeldomain) | `destructive` | Remove the agency (white-label) domain |
+| [`workspace.get`](/plugins/instantly/api/workspace#get) | `read` | Get the workspace this API key belongs to: ID, name and plan |
+| [`workspace.getWhitelabelDomain`](/plugins/instantly/api/workspace#getwhitelabeldomain) | `read` | Get the agency (white-label) domain and its verification state |
+| [`workspace.scheduleRemoval`](/plugins/instantly/api/workspace#scheduleremoval) | `destructive` | Schedule the WHOLE WORKSPACE for deletion in 24 hours. |
+| [`workspace.setWhitelabelDomain`](/plugins/instantly/api/workspace#setwhitelabeldomain) | `write` | Set the agency (white-label) domain clients see |
+| [`workspace.update`](/plugins/instantly/api/workspace#update) | `write` | Rename the workspace or change its logo |
+
+## Workspace Group Members
+
+Reference: [Workspace Group Members](/plugins/instantly/api/workspace-group-members)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`workspaceGroupMembers.create`](/plugins/instantly/api/workspace-group-members#create) | `write` | Invite another workspace into this admin workspace's group; it joins once its owner accepts |
+| [`workspaceGroupMembers.delete`](/plugins/instantly/api/workspace-group-members#delete) | `destructive` | Remove a workspace from this admin workspace's group |
+| [`workspaceGroupMembers.get`](/plugins/instantly/api/workspace-group-members#get) | `read` | Get one workspace group member |
+| [`workspaceGroupMembers.getAdmin`](/plugins/instantly/api/workspace-group-members#getadmin) | `read` | Get the admin workspace this workspace belongs to |
+| [`workspaceGroupMembers.list`](/plugins/instantly/api/workspace-group-members#list) | `read` | List the workspaces in this admin workspace's group |
+
+## Workspace Members
+
+Reference: [Workspace Members](/plugins/instantly/api/workspace-members)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`workspaceMembers.create`](/plugins/instantly/api/workspace-members#create) | `write` | Add a user to the workspace by email, with a role |
+| [`workspaceMembers.delete`](/plugins/instantly/api/workspace-members#delete) | `destructive` | Remove a member from the workspace |
+| [`workspaceMembers.get`](/plugins/instantly/api/workspace-members#get) | `read` | Get one workspace member by ID |
+| [`workspaceMembers.list`](/plugins/instantly/api/workspace-members#list) | `read` | List the workspace's members |
+| [`workspaceMembers.update`](/plugins/instantly/api/workspace-members#update) | `write` | Change a member's nickname or role |

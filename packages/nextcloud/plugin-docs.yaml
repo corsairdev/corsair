@@ -1,0 +1,211 @@
+displayName: Nextcloud
+domain: nextcloud.com
+category: files
+description: Manage files, calendars, contacts, notes and shares on your Nextcloud server.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: App password from Personal settings → Security
+    username:
+      required: true
+      label: Login name used to create the app password
+      example: alice
+    server:
+      required: true
+      label: Server URL including the installation folder
+      example: https://cloud.example.org/team
+  check:
+    op: account.get
+    args: &id001 {}
+overviewNote: 'Use an app password and its login name. Each server can also register its own OAuth client. File
+  uploads refuse overwrites unless you choose replace. Calendar writes can send invitations. Target Nextcloud 35
+  or newer, with Notes 6.1 for attachments. Copy your HTTPS server address, including the installation directory.
+  Create an app password under Personal settings → Security. Use the login name associated with that password. DAV calls look up the account ID automatically.
+
+
+  For OAuth, configure server on the plugin and register the exact callback under Administration → Security. Save server with the OAuth account. Nextcloud grants broad account access without scopes. Use a separate configuration
+  per server.
+
+
+  Use files.list for the root and files.listFolder for a relative path. Supply calendar and address book IDs from
+  the collection hrefs and resource names including .ics or .vcf. The name field is already decoded. Use calendar.query for a UTC range and contacts.query to find a contact by name. Send complete iCalendar
+  and vCard files. Read the ETag before replacing content. For notes, repeat chunkSize with each returned chunkCursor
+  until null. Share reads include existing public URLs. Treat them as sensitive. Check the individual DAV statuses for partial failures.
+
+
+  Set NEXTCLOUD_LIVE=1, NEXTCLOUD_SERVER, NEXTCLOUD_USERNAME and NEXTCLOUD_API_KEY to run the optional account check.'
+examples:
+  read:
+    path: files.list
+    title: List the root folder
+    args: &id002 {}
+  write:
+    path: notes.create
+    title: Save a note
+    args: &id007
+      title: New note
+      category: Category/Sub Category
+      content: "New note\n and something more"
+apiExamples:
+  account.get:
+    args: *id001
+  files.list:
+    args: *id002
+  files.listFolder:
+    args:
+      path: docs
+  files.stat:
+    args: &id003
+      path: docs/a.txt
+  files.createFolder:
+    args:
+      path: docs
+  files.move:
+    args:
+      path: docs/a.txt
+      destination: copy.txt
+  files.copy:
+    args:
+      path: docs/a.txt
+      destination: copy.txt
+  files.setFavorite:
+    args:
+      path: docs/a.txt
+      favorite: true
+  files.download:
+    args: *id003
+  files.upload:
+    args:
+      path: docs/a.txt
+      file: &id004
+        filename: memo.txt
+        contentType: text/plain
+        base64: SGk=
+  files.replace:
+    args:
+      path: docs/a.txt
+      file: *id004
+      etag: '"v1"'
+  files.delete:
+    args: *id003
+  calendar.list:
+    args: {}
+  calendar.listItems:
+    args:
+      collection: personal
+  calendar.download:
+    args: &id005
+      collection: personal
+      name: item.ics
+  calendar.create:
+    args:
+      collection: personal
+      name: item.ics
+      file: {"filename": "item.ics", "base64": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL0NvcnNhaXIvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkZW1vLTFAZXhhbXBsZS5vcmcNCkRUU1RBTVA6MjAyNjEyMjNUMTMwMDAwWg0KRFRTVEFSVDoyMDI3MDEwNlQxNzAwMDBaDQpEVEVORDoyMDI3MDEwNlQxNzMwMDBaDQpTVU1NQVJZOlBsYW5uaW5nDQpFTkQ6VkVWRU5UDQpFTkQ6VkNBTEVOREFSDQo="}
+  calendar.replace:
+    args:
+      collection: personal
+      name: item.ics
+      file: {"filename": "item.ics", "base64": "QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL0NvcnNhaXIvL0VODQpCRUdJTjpWRVZFTlQNClVJRDpkZW1vLTFAZXhhbXBsZS5vcmcNCkRUU1RBTVA6MjAyNjEyMjNUMTMwMDAwWg0KRFRTVEFSVDoyMDI3MDEwNlQxNzAwMDBaDQpEVEVORDoyMDI3MDEwNlQxNzMwMDBaDQpTVU1NQVJZOlBsYW5uaW5nDQpFTkQ6VkVWRU5UDQpFTkQ6VkNBTEVOREFSDQo="}
+      etag: '"v1"'
+  calendar.delete:
+    args: *id005
+  contacts.list:
+    args: {}
+  contacts.listItems:
+    args:
+      collection: contacts
+  contacts.download:
+    args: &id006
+      collection: contacts
+      name: item.vcf
+  contacts.create:
+    args:
+      collection: contacts
+      name: item.vcf
+      file: {"filename": "item.vcf", "base64": "QkVHSU46VkNBUkQNClZFUlNJT046My4wDQpOOkxlZTtTYW07OzsNCkZOOlNhbSBMZWUNCkVNQUlMOnNhbUBleGFtcGxlLm9yZw0KRU5EOlZDQVJEDQo="}
+  contacts.replace:
+    args:
+      collection: contacts
+      name: item.vcf
+      file: {"filename": "item.vcf", "base64": "QkVHSU46VkNBUkQNClZFUlNJT046My4wDQpOOkxlZTtTYW07OzsNCkZOOlNhbSBMZWUNCkVNQUlMOnNhbUBleGFtcGxlLm9yZw0KRU5EOlZDQVJEDQo="}
+      etag: '"v1"'
+  contacts.delete:
+    args: *id006
+  notes.list:
+    args:
+      chunkSize: 20
+  notes.get:
+    args:
+      id: 76
+  notes.create:
+    args: *id007
+  notes.update:
+    args:
+      title: New note
+      category: Category/Sub Category
+      content: "New note\n and something more"
+      id: 76
+  notes.updateSettings:
+    args:
+      fileSuffix: .md
+  notes.getSettings:
+    args: {}
+  notes.downloadAttachment:
+    args:
+      id: 76
+      path: .attachments.76/memo.txt
+  notes.uploadAttachment:
+    args:
+      id: 76
+      file: *id004
+  notes.deleteAttachment:
+    args:
+      id: 76
+      path: .attachments.76/memo.txt
+  notes.delete:
+    args:
+      id: 76
+  shares.list:
+    args: {}
+  shares.listRemote:
+    args: {}
+  shares.listPending:
+    args: {}
+  shares.get:
+    args:
+      id: 4
+  shares.getRemote:
+    args:
+      id: 4
+  shares.delete:
+    args:
+      id: 4
+  shares.deleteRemote:
+    args:
+      id: 4
+  shares.accept:
+    args:
+      id: 4
+  shares.decline:
+    args:
+      id: 4
+  shares.sendEmail:
+    args:
+      id: 4
+  shares.create:
+    args:
+      path: /docs/a.txt
+      shareType: 3
+  shares.update:
+    args:
+      id: 4
+      permissions: 1
+
+  calendar.query:
+    args: {"collection": "personal", "start": "20260101T000000Z", "end": "20260108T000000Z"}
+
+  contacts.query:
+    args: {"collection": "contacts", "query": "Ana"}

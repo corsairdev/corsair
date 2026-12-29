@@ -1,0 +1,2570 @@
+{
+  "id": "propertyradar",
+  "displayName": "PropertyRadar",
+  "description": "Search property records in PropertyRadar: owners, loans, transfers, foreclosures, liens and comparable sales in the United States, with lists, automations, phone numbers and emails.",
+  "npmPackageName": "@corsair-dev/propertyradar",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 45,
+    "webhooks": 4,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "abc123"
+      }
+    },
+    "check": {
+      "op": "account.listStatusLevels"
+    }
+  },
+  "api": [
+    {
+      "path": "propertyradar.api.account.listMembers",
+      "shortPath": "account.listMembers",
+      "description": "List the people of the account, with those who were invited.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ UserEmail?: string | number | null, UserName?: string | number | null, Role?: string | number | null, Status?: string | number | null, DateAdded?: string | number | null, MemberKey?: number | string | null, HasAtLeastOneMobileDevice?: boolean | number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.account.listStatusLevels",
+      "shortPath": "account.listStatusLevels",
+      "description": "List what the 9 status levels are called in this account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ Value?: string | number | null, Label?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.automations.get",
+      "shortPath": "automations.get",
+      "description": "Get the automation of a list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ListID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Identifies the list that triggers this automation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ Name?: string | number | null, isEnabled?: boolean | number | string | null, Triggers?: string | number | null, DailyEmailMemberIDs?: string | number | null, ImmediateEmailMemberIDs?: string | number | null, ExportToWebhookIDs?: string | number | null, EmailMarketingOrderID?: string | number | null, MobileNotificationMemberIDs?: string | number | null, SetInterestLevel?: number | string | null, SetStatusLevel?: number | string | null, AddToLists?: string | number | null, PurchasePhoneOptions?: { contacts_to_include?: string | number | null, has_mobile?: boolean | number | string | null } | null, PurchaseEmailOptions?: { contacts_to_include?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.automations.replace",
+      "shortPath": "automations.replace",
+      "description": "Replace the automation of a list. It can email people, buy phone numbers and emails for every match, and send mail, all charged without refund. Send everything you want to keep: automations.get shows it, except DirectMailOrderID and RemoveFromLists, which it leaves out.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ListID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Identifies the list that triggers this automation."
+          },
+          {
+            "key": "isEnabled",
+            "optional": false,
+            "type": "0 | 1 | boolean",
+            "description": "Indicates if the automation is enabled or not."
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the list, as automations.get gives it. It is not sent."
+          },
+          {
+            "key": "Triggers",
+            "optional": true,
+            "type": "New Matches | Status Changes | New Matches,Status Changes | null",
+            "description": "The event(s) that trigger this automation. New Matches Occurs when a property is added to your list. Either because it was added manually by you, or because of a change to the property that resulted in it now matching your criteria and being added automatically. Status Changes Occurs when a property that is already in your list has a change in status."
+          },
+          {
+            "key": "DailyEmailMemberIDs",
+            "optional": true,
+            "type": "string | null",
+            "description": "These are the MemberIDs (separate with comma) to receive a daily email."
+          },
+          {
+            "key": "ImmediateEmailMemberIDs",
+            "optional": true,
+            "type": "string | null",
+            "description": "These are the MemberIDs (separate with comma) to receive an immediate email."
+          },
+          {
+            "key": "ExportToWebhookIDs",
+            "optional": true,
+            "type": "string | null",
+            "description": "These are the WebhookIDs (separate with comma) to receive an webhook call. See GET /integrations/webhooks (View all webhooks) to obtain WebhookIDs."
+          },
+          {
+            "key": "DirectMailOrderID",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "Id of the direct mail order the properties go to."
+          },
+          {
+            "key": "EmailMarketingOrderID",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "Id of the email campaign the properties go to."
+          },
+          {
+            "key": "MobileNotificationMemberIDs",
+            "optional": true,
+            "type": "string | null",
+            "description": "These are the MemberIDs (separate with comma) to receive push notifications on the PropertyRadar mobile app."
+          },
+          {
+            "key": "SetInterestLevel",
+            "optional": true,
+            "type": "0 | 1 | 2 | 3 | 4 | 5 | null",
+            "description": "Set the InterestLevel to which properties will be set when they trigger this automation. Use a number between 1-5 or specify 0 to unset interest."
+          },
+          {
+            "key": "SetStatusLevel",
+            "optional": true,
+            "type": "number | null",
+            "description": "Set the StatusLevel to which properties will be set when they trigger this automation. Use a number between 1-9 or specify 0 to set status to None."
+          },
+          {
+            "key": "AddToLists",
+            "optional": true,
+            "type": "string | null",
+            "description": "ListIDs to which properties will be added when they trigger this automation. Must not be the same list as triggers the automation. Use GET /lists to see your ListIDs."
+          },
+          {
+            "key": "RemoveFromLists",
+            "optional": true,
+            "type": "string | null",
+            "description": "ListIDs from which properties will be removed when they trigger this alert. Must not be the same list as triggers the alert"
+          },
+          {
+            "key": "PurchasePhoneOptions",
+            "optional": true,
+            "type": "{ contacts_to_include?: all | primary, has_mobile?: boolean } | null",
+            "description": "Buy these for every property that sets off the automation. Charged each time, without refund."
+          },
+          {
+            "key": "PurchaseEmailOptions",
+            "optional": true,
+            "type": "{ contacts_to_include?: all | primary } | null",
+            "description": "Buy these for every property that sets off the automation. Charged each time, without refund."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updateCount",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.documents.get",
+      "shortPath": "documents.get",
+      "description": "Get one recorded document, such as a deed, loan or notice. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "DocumentID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for a document (or notice, or user-created document)"
+          },
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out. Default: All. The estimated value (AVM) and what is calculated from it come only when named."
+          },
+          {
+            "key": "RadarID",
+            "optional": true,
+            "type": "string | number",
+            "description": "Unique ID for locating properties within PropertyRadar."
+          },
+          {
+            "key": "Purchase",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "0 only tells the cost. 1 charges the account for every record returned, without refund."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ RadarID?: string | number | null, DocumentID?: string | number | null, Status?: string | number | null, DocType?: string | number | null, DocNumber?: string | number | null, RecDate?: string | number | null, CountyST?: string | number | null, Grantor?: string | number | null, GrantorType?: string | number | null, Grantee?: string | number | null, GranteeType?: string | number | null, Amount?: string | number | null, TitleCo?: string | number | null, DocImage?: string | number | null, AssociatedProperties?: string | number | null, TransferType?: string | number | null, DownPayment?: string | number | null, DownPaymentPercent?: string | number | null, isCashTransaction?: boolean | number | string | null, isFullValue?: boolean | number | string | null, isArmsLength?: boolean | number | string | null, wasListed?: boolean | number | string | null, LoanPurpose?: string | number | null, LoanType?: string | number | null, LoanPosition?: string | number | null, LoanPositionNum?: string | number | null, LoanStatus?: string | number | null, Concurrent?: boolean | number | string | null, CashOut?: string | number | null, LTV?: number | string | null, Term?: number | string | null, Lender?: string | number | null, Assigned?: boolean | number | string | null, AssignmentDate?: string | number | null, LenderCurrent?: string | number | null, Rate?: number | string | null, LoanBalance?: number | string | null, LoanPayment?: number | string | null, LoanMaturityDate?: string | number | null, RateType?: string | number | null, ARMIndex?: string | number | null, ARMMargin?: number | string | null, ARMFreq?: string | number | null, ARMInitial?: string | number | null, ARMNext?: string | number | null, ARMPrepay?: boolean | number | string | null, ARMPrepayDate?: string | number | null, ARMIntOnly?: boolean | number | string | null, ARMPayOption?: boolean | number | string | null, ARMNegAm?: boolean | number | string | null, LienFilingDate?: string | number | null, LienRate?: number | string | null, LienStatus?: string | number | null, PersonLienStatus?: string | number | null, LienPosition?: string | number | null, LienPositionNum?: string | number | null, LienContractDate?: string | number | null, LienType?: string | number | null, LienCourtCaseNumber?: string | number | null, LienNumber?: string | number | null, ParentDocumentID?: string | number | null, ForeclosureStage?: string | number | null, TrusteeSaleNum?: string | number | null, DefaultAmount?: string | number | null, DefaultAsOf?: string | number | null, SaleDate?: string | number | null, SaleTime?: string | number | null, SalePlace?: string | number | null, PostReason?: string | number | null, PreviousSaleDate?: string | number | null, OriginalSaleDate?: string | number | null, SaleAmount?: string | number | null, OpeningBid?: string | number | null, WinningBid?: string | number | null, ForeclosingLender?: string | number | null, LenderAddress?: string | number | null, LenderCityStZip?: string | number | null, LenderPhone?: string | number | null, Trustee?: string | number | null, TrusteeAddress?: string | number | null, TrusteeCityStZip?: string | number | null, TrusteePhone?: string | number | null, BookNumber?: string | number | null, PageNumber?: string | number | null, Attorney?: string | number | null, AttorneyPhone?: string | number | null, CaseNumber?: string | number | null, LisPendensType?: string | number | null, PublishedBidDiscountToAVMPercent?: string | number | null, OpeningBidDiscountToAVMPercent?: string | number | null, OpeningBidDiscountToPubBidPercent?: string | number | null, WinningBidDiscountToAVMPercent?: string | number | null, WinningBidDiscountToPubBidPercent?: string | number | null }[] | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.fields.listCriteria",
+      "shortPath": "fields.listCriteria",
+      "description": "List everything properties can be searched by.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out."
+          },
+          {
+            "key": "GroupID",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter by GroupID using comma-separated identifiers and a \"-\" prefix for exclusion (for example, -quick_lists)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ Id?: string | number | null, Group?: string | number | null, GroupID?: string | number | null, SubGroup?: string | number | null, Status?: string | number | null, UIControl?: string | number | null, ClientTitle?: string | number | null, ClientTooltip?: string | number | null, Enumeration?: string | number | null, Min?: string | number | null, Max?: string | number | null, ParentCriteriaId?: string | number | null, ChildrenCriteriaId?: string | number | null, FilteringEnabled?: string | number | null, FilterPrompt?: string | number | null, AllowDecimalValue?: string | number | null, SuggestedLimit?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.fields.listPersonFields",
+      "shortPath": "fields.listPersonFields",
+      "description": "List the fields the record of an owner can have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out."
+          },
+          {
+            "key": "GroupID",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter by GroupID using comma-separated identifiers and a \"-\" prefix for exclusion (for example, -quick_lists)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ Id?: string | number | null, Group?: string | number | null, GroupID?: string | number | null, Status?: string | number | null, ClientTitle?: string | number | null, ClientTooltip?: string | number | null, FieldOrder?: string | number | null, GroupOrder?: string | number | null, GridWidth?: string | number | null, ShortTitle?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.fields.listPropertyFields",
+      "shortPath": "fields.listPropertyFields",
+      "description": "List the fields a property record can have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out."
+          },
+          {
+            "key": "GroupID",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter by GroupID using comma-separated identifiers and a \"-\" prefix for exclusion (for example, -quick_lists)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ Id?: string | number | null, Group?: string | number | null, GroupID?: string | number | null, Status?: string | number | null, ClientTitle?: string | number | null, ClientTooltip?: string | number | null, FieldOrder?: string | number | null, GroupOrder?: string | number | null, GridWidth?: string | number | null, ShortTitle?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.lists.addProperties",
+      "shortPath": "lists.addProperties",
+      "description": "Add every property that fits the criteria to a static list. To add some, give the RadarID criterion. An automation of the list runs for each: it can email people, buy phone numbers and send mail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ListID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the list"
+          },
+          {
+            "key": "Criteria",
+            "optional": false,
+            "type": "{ name: string, value: JsonValue[] | Record<string, JsonValue> }[]",
+            "description": "What to search by: a list of name and value, such as {\"name\":\"ZipFive\",\"value\":[97202]}. All of them have to fit."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updateCount",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "Create a list. A dynamic list fills itself from Criteria, a static list gets properties with lists.addProperties, and an import list with lists.importItems. It is not monitored: lists.setMonitoring turns that on.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Criteria",
+            "optional": true,
+            "type": "{ name: string, value: JsonValue[] | Record<string, JsonValue> }[]",
+            "description": "What to search by: a list of name and value, such as {\"name\":\"ZipFive\",\"value\":[97202]}. All of them have to fit."
+          },
+          {
+            "key": "ListName",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the list, at most 50 characters."
+          },
+          {
+            "key": "ListType",
+            "optional": false,
+            "type": "dynamic | static | import",
+            "description": "Type of list between dynamic, static and import."
+          },
+          {
+            "key": "ImportSource",
+            "optional": true,
+            "type": "file | zapier | api",
+            "description": "For an import list: api when lists.importItems fills it."
+          },
+          {
+            "key": "ImportMatchThreshold",
+            "optional": true,
+            "type": "number",
+            "description": "For Import lists indicates the threshold to match against a property."
+          },
+          {
+            "key": "ImportType",
+            "optional": true,
+            "type": "property | person",
+            "description": "For Import lists indicates if the list is focused on matching by property or by person."
+          },
+          {
+            "key": "GroupName",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the list group."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ ListID?: string | number | null, TotalCount?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Delete a list.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ListID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleteCount",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.lists.get",
+      "shortPath": "lists.get",
+      "description": "Get one list with its type and counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ListID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ Criteria?: { name?: string | number | null, value?: JsonValue[] | string | number | { type?: JsonValue | null, coordinates?: JsonValue | null, radius?: JsonValue | null, radius_units?: JsonValue | null } | { type?: JsonValue | null, coordinates?: JsonValue | null } | null, menuLabels?: (string | number)[] | null, chipLabel?: string | number | null }[] | null, ListID?: string | number | null, ListName?: string | number | null, ListType?: string | number | null, TotalCount?: string | number | null, LastViewedRaw?: string | number | null, LastViewed?: string | number | null, isMonitored?: boolean | number | string | null, NewSinceLastViewedCount?: string | number | null, MonitoringStartedOn?: string | number | null, ImportSource?: string | number | null, ImportMatchThreshold?: number | string | null, ImportType?: string | number | null, ImportContactOptions?: { add_as_primary_contact?: boolean | number | string | null, set_as_primary_contact?: boolean | number | string | null } | null, TotalImportItems?: string | number | null, TotalProcessedImportItems?: string | number | null, MonitoringLockedUntil?: string | number | null, isMonitoringLocked?: boolean | number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.lists.importItems",
+      "shortPath": "lists.importItems",
+      "description": "Match people or addresses with properties and put them in an import list. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ListID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the list."
+          },
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out."
+          },
+          {
+            "key": "Purchase",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "0 only tells the cost. 1 charges the account for every record returned, without refund."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ FirstName?: string, LastName?: string, FullName?: string, Email?: string, EmailStatus?: string, Phone?: string, PhoneType?: string, PhoneStatus?: string, Address?: string, City?: string, State?: string, ZipFive?: string, County?: string, APN?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ ListImportItemID?: string | number | null }[] | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "List the lists of properties.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out."
+          },
+          {
+            "key": "ListType",
+            "optional": true,
+            "type": "dynamic | static | import",
+            "description": "Type of list between dynamic, static and import."
+          },
+          {
+            "key": "isMonitored",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "Whether monitoring, insights & automations are turned on or off."
+          },
+          {
+            "key": "ImportType",
+            "optional": true,
+            "type": "property | person",
+            "description": "For Import lists indicates if the list is focused on matching by property or by person."
+          },
+          {
+            "key": "GroupName",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the list group."
+          },
+          {
+            "key": "DisplayOrder",
+            "optional": true,
+            "type": "number",
+            "description": "Display order of the list within its group."
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return. Left out, PropertyRadar uses 1000, and what comes after that is left out without a word."
+          },
+          {
+            "key": "Sort",
+            "optional": true,
+            "type": "string",
+            "description": "Fields to sort by, with commas between them. Sortable fields are ListName, TotalCount, and DisplayOrder. Left out, PropertyRadar uses TotalCount."
+          },
+          {
+            "key": "Dir",
+            "optional": true,
+            "type": "string",
+            "description": "asc or desc, one for each field in Sort. Left out, PropertyRadar uses desc."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ ListID?: string | number | null, ListName?: string | number | null, ListType?: string | number | null, TotalCount?: string | number | null, LastViewed?: string | number | null, isMonitored?: boolean | number | string | null, NewSinceLastViewedCount?: string | number | null, GroupName?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.lists.listImportedItems",
+      "shortPath": "lists.listImportedItems",
+      "description": "List what was imported to a list and what it matched.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ListID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the list."
+          },
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out."
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return. Left out, PropertyRadar uses 100, and what comes after that is left out without a word. Go on with Start."
+          },
+          {
+            "key": "Sort",
+            "optional": true,
+            "type": "string",
+            "description": "Fields to sort by, with commas between them. Left out, PropertyRadar uses ListImportItemID."
+          },
+          {
+            "key": "Dir",
+            "optional": true,
+            "type": "string",
+            "description": "asc or desc, one for each field in Sort. Left out, PropertyRadar uses asc."
+          },
+          {
+            "key": "Start",
+            "optional": true,
+            "type": "number",
+            "description": "How many records to skip. Left out, PropertyRadar uses 0."
+          },
+          {
+            "key": "MatchScore",
+            "optional": true,
+            "type": "number",
+            "description": "Matching score between 0 and 100."
+          },
+          {
+            "key": "PropertyStatus",
+            "optional": true,
+            "type": "Selected | Matched | Pending | Not Found",
+            "description": "Property import status between Selected, Matched, Pending, Not Found."
+          },
+          {
+            "key": "PersonStatus",
+            "optional": true,
+            "type": "Matched Primary | Matched Set as Primary | Added as Primary | Matched | Selected as Primary | Selected | Not Found | No Longer at Property",
+            "description": "Person import status between Matched Primary, Matched Set as Primary, Added as Primary, Matched, Selected as Primary, Selected, Not Found, No Longer at Property."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ ListID?: string | number | null, ListImportItemID?: string | number | null, FullName?: string | number | null, Email?: string | number | null, EmailStatus?: string | number | null, Phone?: string | number | null, PhoneType?: string | number | null, PhoneStatus?: string | number | null, Address?: string | number | null, City?: string | number | null, State?: string | number | null, ZipFive?: string | number | null, County?: string | number | null, APN?: string | number | null, PropertyStatus?: string | number | null, PersonStatus?: string | number | null, MatchScore?: number | string | null, RadarID?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.lists.listProperties",
+      "shortPath": "lists.listProperties",
+      "description": "List the RadarIDs in a list, or those with notes, a status or a recent call.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ListID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the list"
+          },
+          {
+            "key": "Start",
+            "optional": true,
+            "type": "number",
+            "description": "How many records to skip. Left out, PropertyRadar uses 0."
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return. Left out, PropertyRadar uses 1000, and what comes after that is left out without a word. Go on with Start."
+          },
+          {
+            "key": "InterestLevel",
+            "optional": true,
+            "type": "(0 | 1 | 2 | 3 | 4 | 5)[]",
+            "description": "Zero can be used to filter to properties that are not starred, but have other saved data. The level of interest you selected for the property, from 1 to 5 stars."
+          },
+          {
+            "key": "StatusLevel",
+            "optional": true,
+            "type": "number",
+            "description": "The enumerated list below shows the default statuses, which you may have adjusted. Use the View status level labels endpoint to see the labels for your statuses. Status values begin with 1, not 0. The status you assigned to the property. You can define possible values for status by selecting Edit Status Settings."
+          },
+          {
+            "key": "hasPhotos",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "Whether or not you have added any photos of the property."
+          },
+          {
+            "key": "hasNotes",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "Whether or not you have added any notes to the property."
+          },
+          {
+            "key": "hasAnalysis",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "Whether or not you have edited the investment analysis of a property."
+          },
+          {
+            "key": "hasDocs",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "Whether or not you have added or edited any documents in the transaction history of a property."
+          },
+          {
+            "key": "PType",
+            "optional": true,
+            "type": "(SFR | CND | MFR | APT | RES | COM | IND | AGR | LND | GOV | REC | TRA | UTL | OTH | UNK)[]"
+          },
+          {
+            "key": "LastTransferRecDate",
+            "optional": true,
+            "type": "string[]",
+            "description": "The date the most recent change of ownership was recorded at the county recorder's office. If you select Before a specific date, this search will also return any properties for which we do not have a purchase date, as those properties would all have been purchased before we started getting data for that county. Give phrases such as Last 30 Days, or a range such as from: 1/1/2027 to: 1/31/2027."
+          },
+          {
+            "key": "AddedSince",
+            "optional": true,
+            "type": "string",
+            "description": "Filter properties based on whether they were added to the list after a specific date and/or time."
+          },
+          {
+            "key": "MostRecentCall",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter properties based on when the most recent call was made, or None for properties that have not been called. Give phrases such as Last 30 Days, or a range such as from: 1/1/2027 to: 1/31/2027."
+          },
+          {
+            "key": "MostRecentText",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter properties based on when the most recent text was sent, or None for properties that have not been texted. Give phrases such as Last 30 Days, or a range such as from: 1/1/2027 to: 1/31/2027."
+          },
+          {
+            "key": "MostRecentVoicemail",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter properties based on when the most recent voicemail was sent, or None for properties for which no voicemail has been sent. Give phrases such as Last 30 Days, or a range such as from: 1/1/2027 to: 1/31/2027."
+          },
+          {
+            "key": "MostRecentDirectMail",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter properties based on when the most recent direct mail was sent, or None for properties for which no direct mail has been sent. Give phrases such as Last 30 Days, or a range such as from: 1/1/2027 to: 1/31/2027."
+          },
+          {
+            "key": "MostRecentEmail",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter properties based on when the most recent email was sent, or None for properties for which the contacts no email has been sent. Give phrases such as Last 30 Days, or a range such as from: 1/1/2027 to: 1/31/2027."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ RadarID?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.lists.removeImportMatch",
+      "shortPath": "lists.removeImportMatch",
+      "description": "Remove an imported item and undo what it changed, such as the main contact it set.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ListID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the list."
+          },
+          {
+            "key": "ListImportItemID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the import list item."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleteCount",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.lists.removeProperty",
+      "shortPath": "lists.removeProperty",
+      "description": "Remove a property from a list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ListID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the list"
+          },
+          {
+            "key": "RadarID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique ID for locating properties within PropertyRadar."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleteCount",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.lists.setImportOptions",
+      "shortPath": "lists.setImportOptions",
+      "description": "Change how an import list matches people. add_as_primary_contact and set_as_primary_contact change who is the main contact of a property.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ListID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the list."
+          },
+          {
+            "key": "ImportMatchThreshold",
+            "optional": true,
+            "type": "number",
+            "description": "For Import lists indicates the threshold to match against a property."
+          },
+          {
+            "key": "ImportType",
+            "optional": true,
+            "type": "property | person",
+            "description": "For Import lists indicates if the list is focused on matching by property or by person."
+          },
+          {
+            "key": "ImportContactOptions",
+            "optional": true,
+            "type": "{ add_as_primary_contact?: boolean, set_as_primary_contact?: boolean }",
+            "description": "For Import lists indicates custom options which affect the match process when the import data includes person or company names."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updateCount",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.lists.setMonitoring",
+      "shortPath": "lists.setMonitoring",
+      "description": "Turn the monitoring of a list on or off. While it is on, the automations of the list run: those can email people, buy phone numbers and send mail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ListID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the list."
+          },
+          {
+            "key": "isMonitored",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "Whether monitoring, insights & automations are turned on or off."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updateCount",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.lists.update",
+      "shortPath": "lists.update",
+      "description": "Rename a list or change its place. Its criteria stay as they are.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ListID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the list."
+          },
+          {
+            "key": "ListName",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the list, at most 50 characters."
+          },
+          {
+            "key": "DisplayOrder",
+            "optional": true,
+            "type": "number",
+            "description": "Display order of the list within its group."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updateCount",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.lists.updateImportMatch",
+      "shortPath": "lists.updateImportMatch",
+      "description": "Choose the property or person that an imported item belongs to.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ListID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the list."
+          },
+          {
+            "key": "ListImportItemID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the import list item."
+          },
+          {
+            "key": "PersonKey",
+            "optional": true,
+            "type": "string | number",
+            "description": "A unique identifier for the person, either p-prefixed or not."
+          },
+          {
+            "key": "RadarID",
+            "optional": true,
+            "type": "string | number",
+            "description": "Unique ID for locating properties within PropertyRadar."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ ListID?: string | number | null, ListImportItemID?: string | number | null, FullName?: string | number | null, Email?: string | number | null, EmailStatus?: string | number | null, Phone?: string | number | null, PhoneType?: string | number | null, PhoneStatus?: string | number | null, Address?: string | number | null, City?: string | number | null, State?: string | number | null, ZipFive?: string | number | null, County?: string | number | null, APN?: string | number | null, PropertyStatus?: string | number | null, PersonStatus?: string | number | null, MatchScore?: number | string | null, RadarID?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.persons.buyEmails",
+      "shortPath": "persons.buyEmails",
+      "description": "Buy the email addresses of a person. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost. The list price is 8 cents for each contact.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "PersonKey",
+            "optional": false,
+            "type": "string | number",
+            "description": "A unique identifier for the person"
+          },
+          {
+            "key": "Purchase",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "0 only tells the cost. 1 charges the account for every record returned, without refund."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ Value?: string | number | null, Href?: string | number | null, Linktext?: string | number | null, Status?: string | number | null, Source?: string | number | null, DisplayStatus?: string | number | null }[] | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.persons.buyPhones",
+      "shortPath": "persons.buyPhones",
+      "description": "Buy the phone numbers of a person. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost. A number can be on a do-not-call list: check Status before anyone calls. The list price is 8 cents for each contact.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "PersonKey",
+            "optional": false,
+            "type": "string | number",
+            "description": "A unique identifier for the person"
+          },
+          {
+            "key": "Purchase",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "0 only tells the cost. 1 charges the account for every record returned, without refund."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ Value?: string | number | null, Href?: string | number | null, Linktext?: string | number | null, PhoneType?: string | number | null, Status?: string | number | null, Source?: string | number | null, DisplayStatus?: string | number | null }[] | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.persons.listBankruptcies",
+      "shortPath": "persons.listBankruptcies",
+      "description": "List the bankruptcies of a person. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "PersonKey",
+            "optional": false,
+            "type": "string | number",
+            "description": "A unique identifier for the person."
+          },
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out."
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return. Left out, PropertyRadar uses 100, and with Purchase 1 one call can buy that many."
+          },
+          {
+            "key": "Start",
+            "optional": true,
+            "type": "number",
+            "description": "How many records to skip. Left out, PropertyRadar uses 0."
+          },
+          {
+            "key": "Purchase",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "0 only tells the cost. 1 charges the account for every record returned, without refund."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ PersonKey?: string | number | null, BankruptcyID?: string | number | null, BankruptcyCaseNumber?: string | number | null, BankruptcyRecordingDate?: string | number | null, BankruptcyChapter?: string | number | null, BankruptcyStatus?: string | number | null, BankruptcyDistrict?: string | number | null, BankruptcyJudgeName?: string | number | null, BankruptcyProSe?: boolean | number | string | null, BankruptcyAsset?: boolean | number | string | null, BankruptcyDismissedDate?: string | number | null, BankruptcyDischargedDate?: string | number | null, BankruptcyClosedDate?: string | number | null, BankruptcyTransferredDate?: string | number | null, BankruptcyConversionDate?: string | number | null, BankruptcyReliefFromStayDate?: string | number | null, BankruptcyAttorneyName?: string | number | null, BankruptcyAttorneyFirm?: string | number | null, BankruptcyAttorneyPhone?: string | number | null, BankruptcyTrusteeName?: string | number | null, BankruptcyTrusteePhone?: string | number | null }[] | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.persons.listDivorces",
+      "shortPath": "persons.listDivorces",
+      "description": "List the divorces of a person. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "PersonKey",
+            "optional": false,
+            "type": "string | number",
+            "description": "A unique identifier for the person."
+          },
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out."
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return. Left out, PropertyRadar uses 100, and with Purchase 1 one call can buy that many."
+          },
+          {
+            "key": "Start",
+            "optional": true,
+            "type": "number",
+            "description": "How many records to skip. Left out, PropertyRadar uses 0."
+          },
+          {
+            "key": "Purchase",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "0 only tells the cost. 1 charges the account for every record returned, without refund."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ CourtCaseID?: string | number | null, DivorceCountyST?: string | number | null, DivorceFilingDate?: string | number | null, DivorceCaseNumber?: string | number | null, DivorceAttorney?: string | number | null, DivorcePlaintiff?: string | number | null, DivorceDefendant?: string | number | null }[] | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.persons.listLiens",
+      "shortPath": "persons.listLiens",
+      "description": "List the liens on a person. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "PersonKey",
+            "optional": false,
+            "type": "string | number",
+            "description": "A unique identifier for the person."
+          },
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out."
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return. Left out, PropertyRadar uses 500, and with Purchase 1 one call can buy that many."
+          },
+          {
+            "key": "Purchase",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "0 only tells the cost. 1 charges the account for every record returned, without refund."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ PersonKey?: string | number | null, PersonLienKey?: string | number | null, MyDocumentKey?: string | number | null, PersonLienDocType?: string | number | null, PersonLienDocTypeUI?: string | number | null, PersonLienRecDate?: string | number | null, PersonLienStatus?: string | number | null, PersonLienType?: string | number | null, PersonLienDocNumber?: string | number | null, ReferenceDocKey?: string | number | null, isParentType?: string | number | null, Status?: string | number | null, DocImageText?: string | number | null, DocImageProductID?: string | number | null, DocImageUrl?: string | number | null, CountyST?: string | number | null, hasDocumentImage?: string | number | null, PersonLienAmount?: string | number | null, PersonLienRate?: string | number | null, PersonLienGrantor?: string | number | null, PersonLienGrantorType?: string | number | null, PersonLienGrantee?: string | number | null, PersonLienGranteeType?: string | number | null, PersonLienContractDate?: string | number | null, PersonLienFilingDate?: string | number | null, PersonLienCourtCaseNumber?: string | number | null, PersonLienNumber?: string | number | null }[] | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.persons.listProbates",
+      "shortPath": "persons.listProbates",
+      "description": "List the probate cases of a person. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "PersonKey",
+            "optional": false,
+            "type": "string | number",
+            "description": "A unique identifier for the person."
+          },
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out."
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return. Left out, PropertyRadar uses 100, and with Purchase 1 one call can buy that many."
+          },
+          {
+            "key": "Start",
+            "optional": true,
+            "type": "number",
+            "description": "How many records to skip. Left out, PropertyRadar uses 0."
+          },
+          {
+            "key": "Purchase",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "0 only tells the cost. 1 charges the account for every record returned, without refund."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ ProbateCountyST?: string | number | null, ProbateCourt?: string | number | null, ProbateFilingDate?: string | number | null, ProbateCaseNumber?: string | number | null, ProbateDecedent?: string | number | null, ProbatePlaintiffAttorney?: string | number | null }[] | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.persons.listRelatives",
+      "shortPath": "persons.listRelatives",
+      "description": "List the relatives of a person, or buy them. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost. The list price is 20 cents for each relative, and there is no Limit, so one call buys all of them. PropertyRadar allows contacting them only to reach the owner of the property or a lawful successor.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "PersonKey",
+            "optional": false,
+            "type": "string | number",
+            "description": "A unique identifier for the person."
+          },
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out."
+          },
+          {
+            "key": "Purchase",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "0 only tells the cost. 1 charges the account for every record returned, without refund."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ MyPersonKey?: string | number | null, RelativeName?: string | number | null, RelativeFirstName?: string | number | null, RelativeMiddleName?: string | number | null, RelativeLastName?: string | number | null, RelativeSuffix?: string | number | null, RelativeAge?: number | string | null, RelativeRelationship?: string | number | null, RelativeFullAddress?: string | number | null, RelativeStreetAddress?: string | number | null, RelativeCity?: string | number | null, RelativeState?: string | number | null, RelativeZIPCode?: string | number | null, RelativePhones?: { value?: string | number | null, href?: string | number | null, linktext?: string | number | null, phoneType?: string | number | null } | null, RelativeEmails?: { value?: string | number | null, href?: string | number | null, linktext?: string | number | null } | null, RecordStatus?: string | number | null }[] | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalResultCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.properties.findIds",
+      "shortPath": "properties.findIds",
+      "description": "Search properties and get only their RadarIDs, free of charge.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return. Left out, PropertyRadar uses 500, and what comes after that is left out without a word."
+          },
+          {
+            "key": "Sort",
+            "optional": true,
+            "type": "string",
+            "description": "Fields to sort by, with commas between them."
+          },
+          {
+            "key": "PageToken",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque token used to retrieve the next page of results. Use nextPageToken from the previous response."
+          },
+          {
+            "key": "Criteria",
+            "optional": false,
+            "type": "{ name: string, value: JsonValue[] | Record<string, JsonValue> }[]",
+            "description": "What to search by: a list of name and value, such as {\"name\":\"ZipFive\",\"value\":[97202]}. All of them have to fit."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ PropertyKey?: number | string | null, Longitude?: number | string | null, Latitude?: number | string | null, State?: string | number | null, FIPS?: string | number | null, County?: string | number | null, City?: string | number | null, ZipFive?: string | number | null, CarrierRoute?: string | number | null, SiteCongressionalDistrict?: string | number | null, SchoolDistrict?: string | number | null, FullAddress?: string | number | null, Address?: string | number | null, isStreetNumberOdd?: string | number | null, SiteStreetName?: string | number | null, RadarID?: string | number | null, APN?: string | number | null, Subdivision?: string | number | null, Zoning?: string | number | null, TaxRateArea?: string | number | null, TaxSearchURL?: { linktext?: string | number | null, href?: string | number | null } | null, AssessorURL?: { linktext?: string | number | null, href?: string | number | null } | null, RecorderSearchURL?: { linktext?: string | number | null, href?: string | number | null } | null, Range?: string | number | null, Township?: string | number | null, Section?: string | number | null, LegalBookPage?: string | number | null, LegalBlock?: string | number | null, LegalLots?: string | number | null, LegalTractNumber?: string | number | null, FullLegal?: string | number | null, Taxpayer?: string | number | null, DirectionsURL?: { linktext?: string | number | null, href?: string | number | null } | null, CensusTract?: string | number | null, CensusBlock?: string | number | null, PType?: string | number | null, AdvancedPropertyType?: string | number | null, PropertyType?: { name?: string | number | null, value?: JsonValue[] | null }[] | null, Beds?: number | string | null, Baths?: string | number | null, SqFt?: number | string | null, LotSize?: number | string | null, LotSizeAcres?: number | string | null, YearBuilt?: string | number | null, Units?: number | string | null, Rooms?: number | string | null, Stories?: number | string | null, GarageSize?: string | number | null, HVAC?: boolean | number | string | null, AirCond?: boolean | number | string | null, Heating?: boolean | number | string | null, Pool?: boolean | number | string | null, Fireplace?: boolean | number | string | null, BasementType?: string | number | null, BasementFinishType?: string | number | null, BasementSqFt?: number | string | null, ImprovementCondition?: string | number | null, BuildingQuality?: string | number | null, ConstructionType?: string | number | null, FoundationType?: string | number | null, FrameType?: string | number | null, ExteriorWallType?: string | number | null, FloorType?: string | number | null, RoofType?: string | number | null, UtilitiesType?: string | number | null, ViewType?: string | number | null, LocationInfluence?: string | number | null, GarageSqFt?: number | string | null, LotFrontFootage?: number | string | null, LotDepthFootage?: number | string | null, isSameMailingOrExempt?: boolean | number | string | null, isNotSameMailingOrExempt?: boolean | number | string | null, isHighEquity?: boolean | number | string | null, isUnderwater?: boolean | number | string | null, isFreeAndClear?: boolean | number | string | null, isRecentFlip?: boolean | number | string | null, isRecentSale?: boolean | number | string | null, isCashBuyer?: boolean | number | string | null, isDeceasedProperty?: boolean | number | string | null, isSiteVacant?: boolean | number | string | null, OwnershipType?: string | number | null, Owner?: string | number | null, Owner2?: string | number | null, OwnerFirstName?: string | number | null, OwnerLastName?: string | number | null, OwnerSpouseFirstName?: string | number | null, OwnerAddress?: string | number | null, OwnerCity?: string | number | null, OwnerZipFive?: string | number | null, OwnerState?: string | number | null, OwnerCityStateZip?: string | number | null, isMailVacant?: boolean | number | string | null, MailCongressionalDistrict?: string | number | null, isSameMailing?: boolean | number | string | null, isSameCounty?: boolean | number | string | null, isSameState?: boolean | number | string | null, AVM?: string | number | null, ValuePerSF?: string | number | null, AssessedValue?: string | number | null, AssessedValueDividedByAVM?: number | string | null, EstimatedRent?: string | number | null, EstimatedTaxRate?: string | number | null, OwnerExemption?: boolean | number | string | null, LandValue?: string | number | null, ImpValue?: string | number | null, AssessedYear?: string | number | null, AnnualTaxes?: string | number | null, EquityPercent?: string | number | null, EquityBand?: string | number | null, CLTV?: string | number | null, TotalLoanBalance?: string | number | null, CapRate?: string | number | null, EstCashReturn?: string | number | null, AvailableEquity?: string | number | null, NumberLoans?: number | string | null, FirstPurpose?: string | number | null, FirstLoanType?: string | number | null, FirstDate?: JsonValue | null, FirstConcurrent?: boolean | number | string | null, FirstAmount?: string | number | null, FirstCashOut?: string | number | null, FirstAmountLTV?: string | number | null, FirstTermInYears?: string | number | null, FirstLenderOriginal?: string | number | null, FirstLenderCurrent?: string | number | null, FirstRateType?: string | number | null, FirstRate?: number | string | null, SecondPurpose?: string | number | null, SecondLoanType?: string | number | null, SecondDate?: JsonValue | null, SecondConcurrent?: boolean | number | string | null, SecondAmount?: string | number | null, SecondCashOut?: string | number | null, SecondAmountLTV?: string | number | null, SecondTermInYears?: string | number | null, SecondLenderOriginal?: string | number | null, SecondLenderCurrent?: string | number | null, SecondRateType?: string | number | null, SecondRate?: number | string | null, ForeclosureSelector?: string | number | null, NoticeKey?: number | string | null, inForeclosure?: boolean | number | string | null, inTaxDelinquency?: boolean | number | string | null, DelinquentAmount?: string | number | null, YearsDelinquent?: string | number | null, DelinquentYear?: string | number | null, NumberDelinquentInstallments?: number | string | null, TaxYear?: string | number | null, TaxYearBegin?: string | number | null, TaxYearEnd?: string | number | null, FirstPaymentInstallment?: string | number | null, FirstInstallmentAmount?: string | number | null, FirstInstallmentPaid?: string | number | null, SecondPaymentInstallment?: string | number | null, SecondInstallmentAmount?: string | number | null, SecondInstallmentPaid?: string | number | null, ThirdPaymentInstallment?: string | number | null, ThirdInstallmentAmount?: string | number | null, ThirdInstallmentPaid?: string | number | null, FourthPaymentInstallment?: string | number | null, FourthInstallmentAmount?: string | number | null, FourthInstallmentPaid?: string | number | null, LastTransferRecDate?: JsonValue | null, LastTransferType?: string | number | null, LastTransferValue?: string | number | null, LastTransferDownPayment?: string | number | null, LastTransferDownPaymentPercent?: string | number | null, LastTransferSeller?: string | number | null, PriorTransferChangeInPrice?: string | number | null, PriorTransferChangeInPricePercent?: string | number | null, PriorTransferMonthsSince?: number | string | null, ListingPrice?: string | number | null, ListingPricePerSqFt?: string | number | null, ListingDate?: JsonValue | null, DaysOnMarket?: number | string | null, InterestLevel?: number | string | null, StatusLevel?: number | string | null, isListedForSale?: boolean | number | string | null, isListedForSaleByOwner?: boolean | number | string | null, Persons?: JsonValue | null, PropertyHasOpenPersonLiens?: boolean | number | string | null, PropertyHasOpenLiens?: boolean | number | string | null, hasRecentEviction?: boolean | number | string | null, inProbateProperty?: boolean | number | string | null, inDivorce?: boolean | number | string | null, inBankruptcyProperty?: boolean | number | string | null, MyValue?: string | number | null, MyValuePerSqFt?: string | number | null, MyValueDate?: string | number | null, AVMPerSqFt?: string | number | null, AVMAsOf?: string | number | null, AVMReliability?: number | string | null, RentBreakEven?: string | number | null, RentBreakEvenPerSqFt?: string | number | null, RentBreakEvenDate?: string | number | null, MyRent?: string | number | null, MyRentPerSqFt?: string | number | null, MyRentDate?: string | number | null, HUDRent?: string | number | null, HUDRentPerSqFt?: string | number | null, HUDRentDate?: string | number | null, ValueBreakEven?: string | number | null, ValueBreakEvenPerSqFt?: string | number | null, ValueBreakEvenDate?: string | number | null, Comparables?: string | number | null, PhotoURL1?: string | number | null, PrimaryName?: string | number | null, PrimaryFirstName?: string | number | null, PrimaryLastName?: string | number | null, PrimaryPhone1Status?: string | number | null, PrimaryMobilePhone1Status?: string | number | null, SecondaryPhone1Status?: string | number | null, SecondaryMobilePhone1Status?: string | number | null, PrimaryPhone1Hashed?: string | number | null, PrimaryEmail1Hashed?: string | number | null, PrimaryEmail1Status?: string | number | null, SecondaryEmail1Status?: string | number | null, SecondaryName?: string | number | null, SecondaryFirstName?: string | number | null, SecondaryLastName?: string | number | null, SecondaryPhone1Hashed?: string | number | null, SecondaryEmail1Hashed?: string | number | null, PhoneAvailability?: string | number | null, EmailAvailability?: string | number | null, PropertyURL?: string | number | null, FloodZone?: string | number | null, FloodZoneRisk?: string | number | null, FloodMapDate?: string | number | null, FloodMapNumber?: { linktext?: string | number | null, href?: string | number | null } | null, DistressScore?: number | string | null, DistressBand?: string | number | null, LikelyListingScore?: number | string | null, LikelyPurchaseScore?: number | string | null, LikelyRefinanceScore?: number | string | null, LikelyHelocScore?: number | string | null, isExpiredListing?: boolean | number | string | null, ForeclosureStage?: string | number | null, SaleTime?: string | number | null, SalePlace?: string | number | null, SaleAmount?: string | number | null, OpeningBid?: string | number | null, WinningBid?: string | number | null, DOTPosition?: string | number | null, SaleDate?: JsonValue | null, PostReason?: string | number | null, TrusteeSaleNum?: string | number | null, PreviousSaleDate?: JsonValue | null, OriginalSaleDate?: JsonValue | null, Trustee?: string | number | null, TrusteePhone?: string | number | null, ForeclosingLender?: string | number | null, DOTAmount?: string | number | null, DOTRecDate?: JsonValue | null, DOTDocNum?: string | number | null, ForeclosureRecDate?: JsonValue | null, ForeclosureDocType?: string | number | null, ForeclosureDocNumber?: string | number | null, ForeclosureBookNumber?: string | number | null, ForeclosurePageNumber?: string | number | null, Attorney?: string | number | null, AttorneyPhone?: string | number | null, CaseNumber?: string | number | null, LisPendensType?: string | number | null, OpeningBidDividedByAVM?: number | string | null, DefaultAmount?: string | number | null, DefaultAsOf?: JsonValue | null, TrusteeAddress?: string | number | null, TrusteeCityStZip?: string | number | null, LenderAddress?: string | number | null, LenderCityStZip?: string | number | null, isPreforeclosure?: boolean | number | string | null, isAuction?: boolean | number | string | null, isBankOwned?: boolean | number | string | null, SaleDateRelative?: JsonValue | null, Transactions?: string | number | null, CountyRecorderLink?: string | number | null, DisclaimerDetails?: string | number | null, CompsSales?: string | number | null, CompsListingsForSale?: string | number | null, _links?: string | number | null, EvictionFilings?: string | number | null }[]"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalResultCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "maxDistanceMiles",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "facets",
+            "optional": true,
+            "type": "Record<string, number | string | { function?: string | number | null, linktext?: string | number | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.properties.get",
+      "shortPath": "properties.get",
+      "description": "Get the record of one property. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost. That answer has a few basic fields too. Listing data is left out of the answer, also of the free one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "RadarID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique ID for locating properties within PropertyRadar."
+          },
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return, a minus in front leaves one out. Left out, you get the fieldset Overview without listings, the estimated value (AVM) and what is calculated from it. Listing fields and the fieldsets ListingsTab, ValueTab, All are refused, and other fieldsets come without their listing fields."
+          },
+          {
+            "key": "Purchase",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "0 only tells the cost. 1 charges the account for every record returned, without refund."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ PropertyKey?: number | string | null, Longitude?: number | string | null, Latitude?: number | string | null, State?: string | number | null, FIPS?: string | number | null, County?: string | number | null, City?: string | number | null, ZipFive?: string | number | null, CarrierRoute?: string | number | null, SiteCongressionalDistrict?: string | number | null, SchoolDistrict?: string | number | null, FullAddress?: string | number | null, Address?: string | number | null, isStreetNumberOdd?: string | number | null, SiteStreetName?: string | number | null, RadarID?: string | number | null, APN?: string | number | null, Subdivision?: string | number | null, Zoning?: string | number | null, TaxRateArea?: string | number | null, TaxSearchURL?: { linktext?: string | number | null, href?: string | number | null } | null, AssessorURL?: { linktext?: string | number | null, href?: string | number | null } | null, RecorderSearchURL?: { linktext?: string | number | null, href?: string | number | null } | null, Range?: string | number | null, Township?: string | number | null, Section?: string | number | null, LegalBookPage?: string | number | null, LegalBlock?: string | number | null, LegalLots?: string | number | null, LegalTractNumber?: string | number | null, FullLegal?: string | number | null, Taxpayer?: string | number | null, DirectionsURL?: { linktext?: string | number | null, href?: string | number | null } | null, CensusTract?: string | number | null, CensusBlock?: string | number | null, PType?: string | number | null, AdvancedPropertyType?: string | number | null, PropertyType?: { name?: string | number | null, value?: JsonValue[] | null }[] | null, Beds?: number | string | null, Baths?: string | number | null, SqFt?: number | string | null, LotSize?: number | string | null, LotSizeAcres?: number | string | null, YearBuilt?: string | number | null, Units?: number | string | null, Rooms?: number | string | null, Stories?: number | string | null, GarageSize?: string | number | null, HVAC?: boolean | number | string | null, AirCond?: boolean | number | string | null, Heating?: boolean | number | string | null, Pool?: boolean | number | string | null, Fireplace?: boolean | number | string | null, BasementType?: string | number | null, BasementFinishType?: string | number | null, BasementSqFt?: number | string | null, ImprovementCondition?: string | number | null, BuildingQuality?: string | number | null, ConstructionType?: string | number | null, FoundationType?: string | number | null, FrameType?: string | number | null, ExteriorWallType?: string | number | null, FloorType?: string | number | null, RoofType?: string | number | null, UtilitiesType?: string | number | null, ViewType?: string | number | null, LocationInfluence?: string | number | null, GarageSqFt?: number | string | null, LotFrontFootage?: number | string | null, LotDepthFootage?: number | string | null, isSameMailingOrExempt?: boolean | number | string | null, isNotSameMailingOrExempt?: boolean | number | string | null, isHighEquity?: boolean | number | string | null, isUnderwater?: boolean | number | string | null, isFreeAndClear?: boolean | number | string | null, isRecentFlip?: boolean | number | string | null, isRecentSale?: boolean | number | string | null, isCashBuyer?: boolean | number | string | null, isDeceasedProperty?: boolean | number | string | null, isSiteVacant?: boolean | number | string | null, OwnershipType?: string | number | null, Owner?: string | number | null, Owner2?: string | number | null, OwnerFirstName?: string | number | null, OwnerLastName?: string | number | null, OwnerSpouseFirstName?: string | number | null, OwnerAddress?: string | number | null, OwnerCity?: string | number | null, OwnerZipFive?: string | number | null, OwnerState?: string | number | null, OwnerCityStateZip?: string | number | null, isMailVacant?: boolean | number | string | null, MailCongressionalDistrict?: string | number | null, isSameMailing?: boolean | number | string | null, isSameCounty?: boolean | number | string | null, isSameState?: boolean | number | string | null, AVM?: string | number | null, ValuePerSF?: string | number | null, AssessedValue?: string | number | null, AssessedValueDividedByAVM?: number | string | null, EstimatedRent?: string | number | null, EstimatedTaxRate?: string | number | null, OwnerExemption?: boolean | number | string | null, LandValue?: string | number | null, ImpValue?: string | number | null, AssessedYear?: string | number | null, AnnualTaxes?: string | number | null, EquityPercent?: string | number | null, EquityBand?: string | number | null, CLTV?: string | number | null, TotalLoanBalance?: string | number | null, CapRate?: string | number | null, EstCashReturn?: string | number | null, AvailableEquity?: string | number | null, NumberLoans?: number | string | null, FirstPurpose?: string | number | null, FirstLoanType?: string | number | null, FirstDate?: JsonValue | null, FirstConcurrent?: boolean | number | string | null, FirstAmount?: string | number | null, FirstCashOut?: string | number | null, FirstAmountLTV?: string | number | null, FirstTermInYears?: string | number | null, FirstLenderOriginal?: string | number | null, FirstLenderCurrent?: string | number | null, FirstRateType?: string | number | null, FirstRate?: number | string | null, SecondPurpose?: string | number | null, SecondLoanType?: string | number | null, SecondDate?: JsonValue | null, SecondConcurrent?: boolean | number | string | null, SecondAmount?: string | number | null, SecondCashOut?: string | number | null, SecondAmountLTV?: string | number | null, SecondTermInYears?: string | number | null, SecondLenderOriginal?: string | number | null, SecondLenderCurrent?: string | number | null, SecondRateType?: string | number | null, SecondRate?: number | string | null, ForeclosureSelector?: string | number | null, NoticeKey?: number | string | null, inForeclosure?: boolean | number | string | null, inTaxDelinquency?: boolean | number | string | null, DelinquentAmount?: string | number | null, YearsDelinquent?: string | number | null, DelinquentYear?: string | number | null, NumberDelinquentInstallments?: number | string | null, TaxYear?: string | number | null, TaxYearBegin?: string | number | null, TaxYearEnd?: string | number | null, FirstPaymentInstallment?: string | number | null, FirstInstallmentAmount?: string | number | null, FirstInstallmentPaid?: string | number | null, SecondPaymentInstallment?: string | number | null, SecondInstallmentAmount?: string | number | null, SecondInstallmentPaid?: string | number | null, ThirdPaymentInstallment?: string | number | null, ThirdInstallmentAmount?: string | number | null, ThirdInstallmentPaid?: string | number | null, FourthPaymentInstallment?: string | number | null, FourthInstallmentAmount?: string | number | null, FourthInstallmentPaid?: string | number | null, LastTransferRecDate?: JsonValue | null, LastTransferType?: string | number | null, LastTransferValue?: string | number | null, LastTransferDownPayment?: string | number | null, LastTransferDownPaymentPercent?: string | number | null, LastTransferSeller?: string | number | null, PriorTransferChangeInPrice?: string | number | null, PriorTransferChangeInPricePercent?: string | number | null, PriorTransferMonthsSince?: number | string | null, ListingPrice?: string | number | null, ListingPricePerSqFt?: string | number | null, ListingDate?: JsonValue | null, DaysOnMarket?: number | string | null, InterestLevel?: number | string | null, StatusLevel?: number | string | null, isListedForSale?: boolean | number | string | null, isListedForSaleByOwner?: boolean | number | string | null, Persons?: JsonValue | null, PropertyHasOpenPersonLiens?: boolean | number | string | null, PropertyHasOpenLiens?: boolean | number | string | null, hasRecentEviction?: boolean | number | string | null, inProbateProperty?: boolean | number | string | null, inDivorce?: boolean | number | string | null, inBankruptcyProperty?: boolean | number | string | null, MyValue?: string | number | null, MyValuePerSqFt?: string | number | null, MyValueDate?: string | number | null, AVMPerSqFt?: string | number | null, AVMAsOf?: string | number | null, AVMReliability?: number | string | null, RentBreakEven?: string | number | null, RentBreakEvenPerSqFt?: string | number | null, RentBreakEvenDate?: string | number | null, MyRent?: string | number | null, MyRentPerSqFt?: string | number | null, MyRentDate?: string | number | null, HUDRent?: string | number | null, HUDRentPerSqFt?: string | number | null, HUDRentDate?: string | number | null, ValueBreakEven?: string | number | null, ValueBreakEvenPerSqFt?: string | number | null, ValueBreakEvenDate?: string | number | null, Comparables?: string | number | null, PhotoURL1?: string | number | null, PrimaryName?: string | number | null, PrimaryFirstName?: string | number | null, PrimaryLastName?: string | number | null, PrimaryPhone1Status?: string | number | null, PrimaryMobilePhone1Status?: string | number | null, SecondaryPhone1Status?: string | number | null, SecondaryMobilePhone1Status?: string | number | null, PrimaryPhone1Hashed?: string | number | null, PrimaryEmail1Hashed?: string | number | null, PrimaryEmail1Status?: string | number | null, SecondaryEmail1Status?: string | number | null, SecondaryName?: string | number | null, SecondaryFirstName?: string | number | null, SecondaryLastName?: string | number | null, SecondaryPhone1Hashed?: string | number | null, SecondaryEmail1Hashed?: string | number | null, PhoneAvailability?: string | number | null, EmailAvailability?: string | number | null, PropertyURL?: string | number | null, FloodZone?: string | number | null, FloodZoneRisk?: string | number | null, FloodMapDate?: string | number | null, FloodMapNumber?: { linktext?: string | number | null, href?: string | number | null } | null, DistressScore?: number | string | null, DistressBand?: string | number | null, LikelyListingScore?: number | string | null, LikelyPurchaseScore?: number | string | null, LikelyRefinanceScore?: number | string | null, LikelyHelocScore?: number | string | null, isExpiredListing?: boolean | number | string | null, ForeclosureStage?: string | number | null, SaleTime?: string | number | null, SalePlace?: string | number | null, SaleAmount?: string | number | null, OpeningBid?: string | number | null, WinningBid?: string | number | null, DOTPosition?: string | number | null, SaleDate?: JsonValue | null, PostReason?: string | number | null, TrusteeSaleNum?: string | number | null, PreviousSaleDate?: JsonValue | null, OriginalSaleDate?: JsonValue | null, Trustee?: string | number | null, TrusteePhone?: string | number | null, ForeclosingLender?: string | number | null, DOTAmount?: string | number | null, DOTRecDate?: JsonValue | null, DOTDocNum?: string | number | null, ForeclosureRecDate?: JsonValue | null, ForeclosureDocType?: string | number | null, ForeclosureDocNumber?: string | number | null, ForeclosureBookNumber?: string | number | null, ForeclosurePageNumber?: string | number | null, Attorney?: string | number | null, AttorneyPhone?: string | number | null, CaseNumber?: string | number | null, LisPendensType?: string | number | null, OpeningBidDividedByAVM?: number | string | null, DefaultAmount?: string | number | null, DefaultAsOf?: JsonValue | null, TrusteeAddress?: string | number | null, TrusteeCityStZip?: string | number | null, LenderAddress?: string | number | null, LenderCityStZip?: string | number | null, isPreforeclosure?: boolean | number | string | null, isAuction?: boolean | number | string | null, isBankOwned?: boolean | number | string | null, SaleDateRelative?: JsonValue | null, Transactions?: string | number | null, CountyRecorderLink?: string | number | null, DisclaimerDetails?: string | number | null, CompsSales?: string | number | null, CompsListingsForSale?: string | number | null, _links?: string | number | null, EvictionFilings?: string | number | null }[] | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalResultCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "maxDistanceMiles",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.properties.getParcels",
+      "shortPath": "properties.getParcels",
+      "description": "Get the shape of the land of a property. It can have several parts. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "RadarID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique ID for locating properties within PropertyRadar."
+          },
+          {
+            "key": "Purchase",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "0 only tells the cost. 1 charges the account for every record returned, without refund."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ RadarID?: string | number | null, Boundary?: JsonValue | null, Centroid?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.properties.listComparableSales",
+      "shortPath": "properties.listComparableSales",
+      "description": "List recent sales of comparable properties. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "RadarID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique ID for locating properties within PropertyRadar."
+          },
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out. Default: default. The estimated value (AVM) and what is calculated from it come only when named."
+          },
+          {
+            "key": "Purchase",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "0 only tells the cost. 1 charges the account for every record returned, without refund."
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return. Left out, PropertyRadar uses 10, and with Purchase 1 one call can buy that many."
+          },
+          {
+            "key": "PType",
+            "optional": true,
+            "type": "(SFR | CND | MFR | APT | RES | COM | IND | AGR | LND | GOV | REC | TRA | UTL | OTH | UNK)[]",
+            "description": "Override the basic property type of the subject property"
+          },
+          {
+            "key": "Beds",
+            "optional": true,
+            "type": "number",
+            "description": "The number of bedrooms in the primary structure."
+          },
+          {
+            "key": "Baths",
+            "optional": true,
+            "type": "string",
+            "description": "The number of bathrooms in the primary structure (.5 is toilet and sink only, .75 adds shower but no tub)."
+          },
+          {
+            "key": "Units",
+            "optional": true,
+            "type": "number",
+            "description": "The number of units, if the property contains more than one."
+          },
+          {
+            "key": "SqFt",
+            "optional": true,
+            "type": "number",
+            "description": "The square footage of the primary structure."
+          },
+          {
+            "key": "LotSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the lot in square feet."
+          },
+          {
+            "key": "YearBuilt",
+            "optional": true,
+            "type": "string",
+            "description": "The year the property was built. Note that many counties will only have this data for newer properties after whatever date they began tracking it."
+          },
+          {
+            "key": "TransferType",
+            "optional": true,
+            "type": "(Market | MarketFlip | REOFlip | REOResale | 3rdResale | ShortSale | ShortSaleForeclosure | ShortSaleFlip)[]",
+            "description": "The transfer type of the most recent ownership change. Left out, PropertyRadar uses Market,MarketFlip,ShortSale,ShortSaleFlip,ShortSaleForeclosure,REOResale,REOFlip,3rdResale."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ ItemNumber?: string | number | null, RadarID?: string | number | null, Latitude?: number | string | null, Longitude?: number | string | null, Address?: string | number | null, City?: string | number | null, PType?: string | number | null, State?: string | number | null, ZipFive?: string | number | null, Beds?: number | string | null, Baths?: string | number | null, SqFt?: number | string | null, Units?: number | string | null, LotSize?: number | string | null, YearBuilt?: string | number | null, Score?: number | string | null, DistanceFeet?: number | string | null, TransferValue?: string | number | null, TransferDate?: string | number | null, TransferType?: string | number | null, PricePerSqFt?: string | number | null, AVM?: string | number | null, ValuePerSF?: string | number | null, ValuePerSFRaw?: string | number | null, EquityPercent?: string | number | null }[] | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.properties.listEvictions",
+      "shortPath": "properties.listEvictions",
+      "description": "List the evictions at a property. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "RadarID",
+            "optional": false,
+            "type": "string | number",
+            "description": "A unique identifier for the property."
+          },
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out."
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return. Left out, PropertyRadar uses 100, and with Purchase 1 one call can buy that many."
+          },
+          {
+            "key": "Start",
+            "optional": true,
+            "type": "number",
+            "description": "How many records to skip. Left out, PropertyRadar uses 0."
+          },
+          {
+            "key": "Purchase",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "0 only tells the cost. 1 charges the account for every record returned, without refund."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ EvictionCourt?: string | number | null, EvictionCountyST?: string | number | null, EvictionFilingDate?: string | number | null, EvictionCaseNumber?: string | number | null, EvictionPlaintiff?: string | number | null, EvictionDefendant?: string | number | null, EvictionPlaintiffAttorney?: string | number | null }[] | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.properties.listOwners",
+      "shortPath": "properties.listOwners",
+      "description": "List the owners of a property, with their PersonKey. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "RadarID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique ID for locating properties within PropertyRadar."
+          },
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out. Default: default."
+          },
+          {
+            "key": "Purchase",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "0 only tells the cost. 1 charges the account for every record returned, without refund."
+          },
+          {
+            "key": "PrimaryOnly",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "When true, returns at most one person per property: the primary contact, or the highest-ranked owner when none is marked primary. Charges and cost previews count only that person. When omitted or false, all associated persons are returned. Left out, PropertyRadar uses false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ RadarID?: string | number | null, PersonKey?: string | number | null, isPrimaryContact?: boolean | number | string | null, OwnershipRole?: string | number | null, PrimaryResidence?: JsonValue | null, OtherProperties?: JsonValue | null, NumberPropertiesOwned?: number | string | null, Status?: string | number | null, PersonType?: string | number | null, inBankruptcy?: boolean | number | string | null, FirstName?: string | number | null, MiddleName?: string | number | null, LastName?: string | number | null, Suffix?: string | number | null, EntityName?: string | number | null, AlsoKnownAs?: string | number | null, Age?: string | number | null, Gender?: string | number | null, BirthMonth?: number | string | null, Language?: string | number | null, BusinessOwner?: boolean | number | string | null, HomeBusiness?: boolean | number | string | null, isDeceased?: boolean | number | string | null, inDivorce?: boolean | number | string | null, PersonHasOpenLiens?: boolean | number | string | null, inProbate?: boolean | number | string | null, PersonNote?: string | number | null, SocialAccounts?: { href?: string | number | null, socialType?: string | number | null }[] | null, MailAddress?: JsonValue | null, MailCity?: string | number | null, MailState?: string | number | null, MailZipFive?: string | number | null, Occupation?: string | number | null, Phone?: { href?: string | number | null, linktext?: string | number | null, phoneType?: string | number | null, display_status?: string | number | null, status?: string | number | null, source?: string | number | null }[] | null, Email?: { href?: string | number | null, linktext?: string | number | null, display_status?: string | number | null, status?: string | number | null, source?: string | number | null }[] | null }[] | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.properties.listTransactions",
+      "shortPath": "properties.listTransactions",
+      "description": "List the sales, loans and notices recorded for a property. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "RadarID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the Property. Unique ID for locating properties within PropertyRadar."
+          },
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out. Default: Standard. The estimated value (AVM) and what is calculated from it come only when named."
+          },
+          {
+            "key": "Purchase",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "0 only tells the cost. 1 charges the account for every record returned, without refund."
+          },
+          {
+            "key": "Filter",
+            "optional": true,
+            "type": "CurrentOwner | All",
+            "description": "Filter by CurrentOwner or All. Left out, PropertyRadar uses All."
+          },
+          {
+            "key": "DocType",
+            "optional": true,
+            "type": "string",
+            "description": "One or more comma-separated raw three-letter document type codes. Applied before counting, limiting, and billing."
+          },
+          {
+            "key": "DocGroup",
+            "optional": true,
+            "type": "(Mortgage | Deed | Foreclosure | Lien | Notice | Release | Other)[]",
+            "description": "One or more comma-separated product DocGroup values. Applied before counting, limiting, and billing."
+          },
+          {
+            "key": "RecDate",
+            "optional": true,
+            "type": "string[]",
+            "description": "Recording date filter using RelativeDate grammar (for example, from: 01/01/2020 to: 12/31/2020). Applied before counting, limiting, and billing. Give phrases such as Last 30 Days, or a range such as from: 1/1/2027 to: 1/31/2027."
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return. Left out, PropertyRadar uses 500, and with Purchase 1 one call can buy that many."
+          },
+          {
+            "key": "DocumentID",
+            "optional": true,
+            "type": "string | number",
+            "description": "Document identifier scoped to RadarID. Returns at most one row and bypasses Limit."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ DocTypeUI?: string | number | null, RadarID?: string | number | null, Status?: string | number | null, Purpose?: string | number | null, LoanPosition?: string | number | null, DocNumber?: string | number | null, RecDate?: JsonValue | null, Grantor?: string | number | null, Grantee?: string | number | null, Amount?: string | number | null, LTVorDown?: string | number | null, hasDocumentImage?: string | number | null, isFirstCurrentOwnerRecord?: string | number | null, isParentType?: string | number | null, DocumentID?: string | number | null, DocGroup?: string | number | null, PurchaseMonthsSince?: number | string | null, DocType?: string | number | null, CountyST?: string | number | null, GrantorType?: string | number | null, GranteeType?: string | number | null, TitleCo?: string | number | null, DocImage?: { href?: string | number | null } | null, DocImagePurchase?: string | number | null, DocImageUpload?: string | number | null, AssociatedProperties?: string | number | null, TransferType?: string | number | null, DownPayment?: string | number | null, DownPaymentPercent?: string | number | null, isCashTransaction?: boolean | number | string | null, isFullValue?: boolean | number | string | null, isArmsLength?: boolean | number | string | null, wasListed?: boolean | number | string | null, LoanPurpose?: string | number | null, LoanType?: string | number | null, LoanPositionNum?: string | number | null, LoanStatus?: string | number | null, Concurrent?: boolean | number | string | null, CashOut?: string | number | null, LTV?: number | string | null, Term?: number | string | null, Lender?: string | number | null, Assigned?: boolean | number | string | null, AssignmentDate?: string | number | null, LenderCurrent?: string | number | null, Rate?: number | string | null, LoanBalance?: number | string | null, LoanPayment?: number | string | null, LoanMaturityDate?: string | number | null, RateType?: string | number | null, ARMIndex?: string | number | null, ARMMargin?: number | string | null, ARMFreq?: string | number | null, ARMInitial?: string | number | null, ARMNext?: string | number | null, ARMPrepay?: boolean | number | string | null, ARMPrepayDate?: string | number | null, ARMIntOnly?: boolean | number | string | null, ARMPayOption?: boolean | number | string | null, ARMNegAm?: boolean | number | string | null, LienFilingDate?: string | number | null, LienRate?: number | string | null, LienStatus?: string | number | null, PersonLienStatus?: string | number | null, LienPosition?: string | number | null, LienPositionNum?: string | number | null, LienContractDate?: string | number | null, LienType?: string | number | null, LienCourtCaseNumber?: string | number | null, LienNumber?: string | number | null, ParentDocumentID?: string | number | null, ForeclosureStage?: string | number | null, TrusteeSaleNum?: string | number | null, DefaultAmount?: string | number | null, DefaultAsOf?: string | number | null, SaleDate?: string | number | null, SaleTime?: string | number | null, SalePlace?: string | number | null, PostReason?: string | number | null, PreviousSaleDate?: string | number | null, OriginalSaleDate?: string | number | null, SaleAmount?: string | number | null, OpeningBid?: string | number | null, WinningBid?: string | number | null, ForeclosingLender?: string | number | null, LenderAddress?: string | number | null, LenderCityStZip?: string | number | null, LenderPhone?: string | number | null, Trustee?: string | number | null, TrusteeAddress?: string | number | null, TrusteeCityStZip?: string | number | null, TrusteePhone?: string | number | null, BookNumber?: string | number | null, PageNumber?: string | number | null, Attorney?: string | number | null, AttorneyPhone?: string | number | null, CaseNumber?: string | number | null, LisPendensType?: string | number | null, PublishedBidDiscountToAVMPercent?: string | number | null, OpeningBidDiscountToAVMPercent?: string | number | null, OpeningBidDiscountToPubBidPercent?: string | number | null, WinningBidDiscountToAVMPercent?: string | number | null, WinningBidDiscountToPubBidPercent?: string | number | null, NumProperties?: number | string | null }[] | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalResultCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.properties.previewSearch",
+      "shortPath": "properties.previewSearch",
+      "description": "Get the number of properties a search finds and what the records would cost. Nothing is charged. PropertyRadar allows this only to check the cost before buying. totalCost is for at most Limit records, 500 when left out; totalResultCount is the whole search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many records you would buy. totalCost is the price of at most this many, 500 when left out."
+          },
+          {
+            "key": "Criteria",
+            "optional": false,
+            "type": "{ name: string, value: JsonValue[] | Record<string, JsonValue> }[]",
+            "description": "What to search by: a list of name and value, such as {\"name\":\"ZipFive\",\"value\":[97202]}. All of them have to fit."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ PropertyKey?: number | string | null, Longitude?: number | string | null, Latitude?: number | string | null, State?: string | number | null, FIPS?: string | number | null, County?: string | number | null, City?: string | number | null, ZipFive?: string | number | null, CarrierRoute?: string | number | null, SiteCongressionalDistrict?: string | number | null, SchoolDistrict?: string | number | null, FullAddress?: string | number | null, Address?: string | number | null, isStreetNumberOdd?: string | number | null, SiteStreetName?: string | number | null, RadarID?: string | number | null, APN?: string | number | null, Subdivision?: string | number | null, Zoning?: string | number | null, TaxRateArea?: string | number | null, TaxSearchURL?: { linktext?: string | number | null, href?: string | number | null } | null, AssessorURL?: { linktext?: string | number | null, href?: string | number | null } | null, RecorderSearchURL?: { linktext?: string | number | null, href?: string | number | null } | null, Range?: string | number | null, Township?: string | number | null, Section?: string | number | null, LegalBookPage?: string | number | null, LegalBlock?: string | number | null, LegalLots?: string | number | null, LegalTractNumber?: string | number | null, FullLegal?: string | number | null, Taxpayer?: string | number | null, DirectionsURL?: { linktext?: string | number | null, href?: string | number | null } | null, CensusTract?: string | number | null, CensusBlock?: string | number | null, PType?: string | number | null, AdvancedPropertyType?: string | number | null, PropertyType?: { name?: string | number | null, value?: JsonValue[] | null }[] | null, Beds?: number | string | null, Baths?: string | number | null, SqFt?: number | string | null, LotSize?: number | string | null, LotSizeAcres?: number | string | null, YearBuilt?: string | number | null, Units?: number | string | null, Rooms?: number | string | null, Stories?: number | string | null, GarageSize?: string | number | null, HVAC?: boolean | number | string | null, AirCond?: boolean | number | string | null, Heating?: boolean | number | string | null, Pool?: boolean | number | string | null, Fireplace?: boolean | number | string | null, BasementType?: string | number | null, BasementFinishType?: string | number | null, BasementSqFt?: number | string | null, ImprovementCondition?: string | number | null, BuildingQuality?: string | number | null, ConstructionType?: string | number | null, FoundationType?: string | number | null, FrameType?: string | number | null, ExteriorWallType?: string | number | null, FloorType?: string | number | null, RoofType?: string | number | null, UtilitiesType?: string | number | null, ViewType?: string | number | null, LocationInfluence?: string | number | null, GarageSqFt?: number | string | null, LotFrontFootage?: number | string | null, LotDepthFootage?: number | string | null, isSameMailingOrExempt?: boolean | number | string | null, isNotSameMailingOrExempt?: boolean | number | string | null, isHighEquity?: boolean | number | string | null, isUnderwater?: boolean | number | string | null, isFreeAndClear?: boolean | number | string | null, isRecentFlip?: boolean | number | string | null, isRecentSale?: boolean | number | string | null, isCashBuyer?: boolean | number | string | null, isDeceasedProperty?: boolean | number | string | null, isSiteVacant?: boolean | number | string | null, OwnershipType?: string | number | null, Owner?: string | number | null, Owner2?: string | number | null, OwnerFirstName?: string | number | null, OwnerLastName?: string | number | null, OwnerSpouseFirstName?: string | number | null, OwnerAddress?: string | number | null, OwnerCity?: string | number | null, OwnerZipFive?: string | number | null, OwnerState?: string | number | null, OwnerCityStateZip?: string | number | null, isMailVacant?: boolean | number | string | null, MailCongressionalDistrict?: string | number | null, isSameMailing?: boolean | number | string | null, isSameCounty?: boolean | number | string | null, isSameState?: boolean | number | string | null, AVM?: string | number | null, ValuePerSF?: string | number | null, AssessedValue?: string | number | null, AssessedValueDividedByAVM?: number | string | null, EstimatedRent?: string | number | null, EstimatedTaxRate?: string | number | null, OwnerExemption?: boolean | number | string | null, LandValue?: string | number | null, ImpValue?: string | number | null, AssessedYear?: string | number | null, AnnualTaxes?: string | number | null, EquityPercent?: string | number | null, EquityBand?: string | number | null, CLTV?: string | number | null, TotalLoanBalance?: string | number | null, CapRate?: string | number | null, EstCashReturn?: string | number | null, AvailableEquity?: string | number | null, NumberLoans?: number | string | null, FirstPurpose?: string | number | null, FirstLoanType?: string | number | null, FirstDate?: JsonValue | null, FirstConcurrent?: boolean | number | string | null, FirstAmount?: string | number | null, FirstCashOut?: string | number | null, FirstAmountLTV?: string | number | null, FirstTermInYears?: string | number | null, FirstLenderOriginal?: string | number | null, FirstLenderCurrent?: string | number | null, FirstRateType?: string | number | null, FirstRate?: number | string | null, SecondPurpose?: string | number | null, SecondLoanType?: string | number | null, SecondDate?: JsonValue | null, SecondConcurrent?: boolean | number | string | null, SecondAmount?: string | number | null, SecondCashOut?: string | number | null, SecondAmountLTV?: string | number | null, SecondTermInYears?: string | number | null, SecondLenderOriginal?: string | number | null, SecondLenderCurrent?: string | number | null, SecondRateType?: string | number | null, SecondRate?: number | string | null, ForeclosureSelector?: string | number | null, NoticeKey?: number | string | null, inForeclosure?: boolean | number | string | null, inTaxDelinquency?: boolean | number | string | null, DelinquentAmount?: string | number | null, YearsDelinquent?: string | number | null, DelinquentYear?: string | number | null, NumberDelinquentInstallments?: number | string | null, TaxYear?: string | number | null, TaxYearBegin?: string | number | null, TaxYearEnd?: string | number | null, FirstPaymentInstallment?: string | number | null, FirstInstallmentAmount?: string | number | null, FirstInstallmentPaid?: string | number | null, SecondPaymentInstallment?: string | number | null, SecondInstallmentAmount?: string | number | null, SecondInstallmentPaid?: string | number | null, ThirdPaymentInstallment?: string | number | null, ThirdInstallmentAmount?: string | number | null, ThirdInstallmentPaid?: string | number | null, FourthPaymentInstallment?: string | number | null, FourthInstallmentAmount?: string | number | null, FourthInstallmentPaid?: string | number | null, LastTransferRecDate?: JsonValue | null, LastTransferType?: string | number | null, LastTransferValue?: string | number | null, LastTransferDownPayment?: string | number | null, LastTransferDownPaymentPercent?: string | number | null, LastTransferSeller?: string | number | null, PriorTransferChangeInPrice?: string | number | null, PriorTransferChangeInPricePercent?: string | number | null, PriorTransferMonthsSince?: number | string | null, ListingPrice?: string | number | null, ListingPricePerSqFt?: string | number | null, ListingDate?: JsonValue | null, DaysOnMarket?: number | string | null, InterestLevel?: number | string | null, StatusLevel?: number | string | null, isListedForSale?: boolean | number | string | null, isListedForSaleByOwner?: boolean | number | string | null, Persons?: JsonValue | null, PropertyHasOpenPersonLiens?: boolean | number | string | null, PropertyHasOpenLiens?: boolean | number | string | null, hasRecentEviction?: boolean | number | string | null, inProbateProperty?: boolean | number | string | null, inDivorce?: boolean | number | string | null, inBankruptcyProperty?: boolean | number | string | null, MyValue?: string | number | null, MyValuePerSqFt?: string | number | null, MyValueDate?: string | number | null, AVMPerSqFt?: string | number | null, AVMAsOf?: string | number | null, AVMReliability?: number | string | null, RentBreakEven?: string | number | null, RentBreakEvenPerSqFt?: string | number | null, RentBreakEvenDate?: string | number | null, MyRent?: string | number | null, MyRentPerSqFt?: string | number | null, MyRentDate?: string | number | null, HUDRent?: string | number | null, HUDRentPerSqFt?: string | number | null, HUDRentDate?: string | number | null, ValueBreakEven?: string | number | null, ValueBreakEvenPerSqFt?: string | number | null, ValueBreakEvenDate?: string | number | null, Comparables?: string | number | null, PhotoURL1?: string | number | null, PrimaryName?: string | number | null, PrimaryFirstName?: string | number | null, PrimaryLastName?: string | number | null, PrimaryPhone1Status?: string | number | null, PrimaryMobilePhone1Status?: string | number | null, SecondaryPhone1Status?: string | number | null, SecondaryMobilePhone1Status?: string | number | null, PrimaryPhone1Hashed?: string | number | null, PrimaryEmail1Hashed?: string | number | null, PrimaryEmail1Status?: string | number | null, SecondaryEmail1Status?: string | number | null, SecondaryName?: string | number | null, SecondaryFirstName?: string | number | null, SecondaryLastName?: string | number | null, SecondaryPhone1Hashed?: string | number | null, SecondaryEmail1Hashed?: string | number | null, PhoneAvailability?: string | number | null, EmailAvailability?: string | number | null, PropertyURL?: string | number | null, FloodZone?: string | number | null, FloodZoneRisk?: string | number | null, FloodMapDate?: string | number | null, FloodMapNumber?: { linktext?: string | number | null, href?: string | number | null } | null, DistressScore?: number | string | null, DistressBand?: string | number | null, LikelyListingScore?: number | string | null, LikelyPurchaseScore?: number | string | null, LikelyRefinanceScore?: number | string | null, LikelyHelocScore?: number | string | null, isExpiredListing?: boolean | number | string | null, ForeclosureStage?: string | number | null, SaleTime?: string | number | null, SalePlace?: string | number | null, SaleAmount?: string | number | null, OpeningBid?: string | number | null, WinningBid?: string | number | null, DOTPosition?: string | number | null, SaleDate?: JsonValue | null, PostReason?: string | number | null, TrusteeSaleNum?: string | number | null, PreviousSaleDate?: JsonValue | null, OriginalSaleDate?: JsonValue | null, Trustee?: string | number | null, TrusteePhone?: string | number | null, ForeclosingLender?: string | number | null, DOTAmount?: string | number | null, DOTRecDate?: JsonValue | null, DOTDocNum?: string | number | null, ForeclosureRecDate?: JsonValue | null, ForeclosureDocType?: string | number | null, ForeclosureDocNumber?: string | number | null, ForeclosureBookNumber?: string | number | null, ForeclosurePageNumber?: string | number | null, Attorney?: string | number | null, AttorneyPhone?: string | number | null, CaseNumber?: string | number | null, LisPendensType?: string | number | null, OpeningBidDividedByAVM?: number | string | null, DefaultAmount?: string | number | null, DefaultAsOf?: JsonValue | null, TrusteeAddress?: string | number | null, TrusteeCityStZip?: string | number | null, LenderAddress?: string | number | null, LenderCityStZip?: string | number | null, isPreforeclosure?: boolean | number | string | null, isAuction?: boolean | number | string | null, isBankOwned?: boolean | number | string | null, SaleDateRelative?: JsonValue | null, Transactions?: string | number | null, CountyRecorderLink?: string | number | null, DisclaimerDetails?: string | number | null, CompsSales?: string | number | null, CompsListingsForSale?: string | number | null, _links?: string | number | null, EvictionFilings?: string | number | null }[] | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalResultCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "maxDistanceMiles",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "facets",
+            "optional": true,
+            "type": "Record<string, number | string | { function?: string | number | null, linktext?: string | number | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.properties.search",
+      "shortPath": "properties.search",
+      "description": "Search properties and buy their records. Every record returned is charged and cannot be refunded, so set Limit. Check the cost with properties.previewSearch first.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return, a minus in front leaves one out. Left out, you get the fieldset Overview without listings, the estimated value (AVM) and what is calculated from it. Listing fields and the fieldsets ListingsTab, ValueTab, All are refused, and other fieldsets come without their listing fields."
+          },
+          {
+            "key": "TopLevelFields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out."
+          },
+          {
+            "key": "Limit",
+            "optional": false,
+            "type": "number",
+            "description": "Most records to buy. Every record returned is charged: at the list price of 2 cents, 500 records are about $10."
+          },
+          {
+            "key": "Sort",
+            "optional": true,
+            "type": "string",
+            "description": "Fields to sort by, with commas between them."
+          },
+          {
+            "key": "PageToken",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque token used to retrieve the next page of results. Use nextPageToken from the previous response."
+          },
+          {
+            "key": "Criteria",
+            "optional": false,
+            "type": "{ name: string, value: JsonValue[] | Record<string, JsonValue> }[]",
+            "description": "What to search by: a list of name and value, such as {\"name\":\"ZipFive\",\"value\":[97202]}. All of them have to fit."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ PropertyKey?: number | string | null, Longitude?: number | string | null, Latitude?: number | string | null, State?: string | number | null, FIPS?: string | number | null, County?: string | number | null, City?: string | number | null, ZipFive?: string | number | null, CarrierRoute?: string | number | null, SiteCongressionalDistrict?: string | number | null, SchoolDistrict?: string | number | null, FullAddress?: string | number | null, Address?: string | number | null, isStreetNumberOdd?: string | number | null, SiteStreetName?: string | number | null, RadarID?: string | number | null, APN?: string | number | null, Subdivision?: string | number | null, Zoning?: string | number | null, TaxRateArea?: string | number | null, TaxSearchURL?: { linktext?: string | number | null, href?: string | number | null } | null, AssessorURL?: { linktext?: string | number | null, href?: string | number | null } | null, RecorderSearchURL?: { linktext?: string | number | null, href?: string | number | null } | null, Range?: string | number | null, Township?: string | number | null, Section?: string | number | null, LegalBookPage?: string | number | null, LegalBlock?: string | number | null, LegalLots?: string | number | null, LegalTractNumber?: string | number | null, FullLegal?: string | number | null, Taxpayer?: string | number | null, DirectionsURL?: { linktext?: string | number | null, href?: string | number | null } | null, CensusTract?: string | number | null, CensusBlock?: string | number | null, PType?: string | number | null, AdvancedPropertyType?: string | number | null, PropertyType?: { name?: string | number | null, value?: JsonValue[] | null }[] | null, Beds?: number | string | null, Baths?: string | number | null, SqFt?: number | string | null, LotSize?: number | string | null, LotSizeAcres?: number | string | null, YearBuilt?: string | number | null, Units?: number | string | null, Rooms?: number | string | null, Stories?: number | string | null, GarageSize?: string | number | null, HVAC?: boolean | number | string | null, AirCond?: boolean | number | string | null, Heating?: boolean | number | string | null, Pool?: boolean | number | string | null, Fireplace?: boolean | number | string | null, BasementType?: string | number | null, BasementFinishType?: string | number | null, BasementSqFt?: number | string | null, ImprovementCondition?: string | number | null, BuildingQuality?: string | number | null, ConstructionType?: string | number | null, FoundationType?: string | number | null, FrameType?: string | number | null, ExteriorWallType?: string | number | null, FloorType?: string | number | null, RoofType?: string | number | null, UtilitiesType?: string | number | null, ViewType?: string | number | null, LocationInfluence?: string | number | null, GarageSqFt?: number | string | null, LotFrontFootage?: number | string | null, LotDepthFootage?: number | string | null, isSameMailingOrExempt?: boolean | number | string | null, isNotSameMailingOrExempt?: boolean | number | string | null, isHighEquity?: boolean | number | string | null, isUnderwater?: boolean | number | string | null, isFreeAndClear?: boolean | number | string | null, isRecentFlip?: boolean | number | string | null, isRecentSale?: boolean | number | string | null, isCashBuyer?: boolean | number | string | null, isDeceasedProperty?: boolean | number | string | null, isSiteVacant?: boolean | number | string | null, OwnershipType?: string | number | null, Owner?: string | number | null, Owner2?: string | number | null, OwnerFirstName?: string | number | null, OwnerLastName?: string | number | null, OwnerSpouseFirstName?: string | number | null, OwnerAddress?: string | number | null, OwnerCity?: string | number | null, OwnerZipFive?: string | number | null, OwnerState?: string | number | null, OwnerCityStateZip?: string | number | null, isMailVacant?: boolean | number | string | null, MailCongressionalDistrict?: string | number | null, isSameMailing?: boolean | number | string | null, isSameCounty?: boolean | number | string | null, isSameState?: boolean | number | string | null, AVM?: string | number | null, ValuePerSF?: string | number | null, AssessedValue?: string | number | null, AssessedValueDividedByAVM?: number | string | null, EstimatedRent?: string | number | null, EstimatedTaxRate?: string | number | null, OwnerExemption?: boolean | number | string | null, LandValue?: string | number | null, ImpValue?: string | number | null, AssessedYear?: string | number | null, AnnualTaxes?: string | number | null, EquityPercent?: string | number | null, EquityBand?: string | number | null, CLTV?: string | number | null, TotalLoanBalance?: string | number | null, CapRate?: string | number | null, EstCashReturn?: string | number | null, AvailableEquity?: string | number | null, NumberLoans?: number | string | null, FirstPurpose?: string | number | null, FirstLoanType?: string | number | null, FirstDate?: JsonValue | null, FirstConcurrent?: boolean | number | string | null, FirstAmount?: string | number | null, FirstCashOut?: string | number | null, FirstAmountLTV?: string | number | null, FirstTermInYears?: string | number | null, FirstLenderOriginal?: string | number | null, FirstLenderCurrent?: string | number | null, FirstRateType?: string | number | null, FirstRate?: number | string | null, SecondPurpose?: string | number | null, SecondLoanType?: string | number | null, SecondDate?: JsonValue | null, SecondConcurrent?: boolean | number | string | null, SecondAmount?: string | number | null, SecondCashOut?: string | number | null, SecondAmountLTV?: string | number | null, SecondTermInYears?: string | number | null, SecondLenderOriginal?: string | number | null, SecondLenderCurrent?: string | number | null, SecondRateType?: string | number | null, SecondRate?: number | string | null, ForeclosureSelector?: string | number | null, NoticeKey?: number | string | null, inForeclosure?: boolean | number | string | null, inTaxDelinquency?: boolean | number | string | null, DelinquentAmount?: string | number | null, YearsDelinquent?: string | number | null, DelinquentYear?: string | number | null, NumberDelinquentInstallments?: number | string | null, TaxYear?: string | number | null, TaxYearBegin?: string | number | null, TaxYearEnd?: string | number | null, FirstPaymentInstallment?: string | number | null, FirstInstallmentAmount?: string | number | null, FirstInstallmentPaid?: string | number | null, SecondPaymentInstallment?: string | number | null, SecondInstallmentAmount?: string | number | null, SecondInstallmentPaid?: string | number | null, ThirdPaymentInstallment?: string | number | null, ThirdInstallmentAmount?: string | number | null, ThirdInstallmentPaid?: string | number | null, FourthPaymentInstallment?: string | number | null, FourthInstallmentAmount?: string | number | null, FourthInstallmentPaid?: string | number | null, LastTransferRecDate?: JsonValue | null, LastTransferType?: string | number | null, LastTransferValue?: string | number | null, LastTransferDownPayment?: string | number | null, LastTransferDownPaymentPercent?: string | number | null, LastTransferSeller?: string | number | null, PriorTransferChangeInPrice?: string | number | null, PriorTransferChangeInPricePercent?: string | number | null, PriorTransferMonthsSince?: number | string | null, ListingPrice?: string | number | null, ListingPricePerSqFt?: string | number | null, ListingDate?: JsonValue | null, DaysOnMarket?: number | string | null, InterestLevel?: number | string | null, StatusLevel?: number | string | null, isListedForSale?: boolean | number | string | null, isListedForSaleByOwner?: boolean | number | string | null, Persons?: JsonValue | null, PropertyHasOpenPersonLiens?: boolean | number | string | null, PropertyHasOpenLiens?: boolean | number | string | null, hasRecentEviction?: boolean | number | string | null, inProbateProperty?: boolean | number | string | null, inDivorce?: boolean | number | string | null, inBankruptcyProperty?: boolean | number | string | null, MyValue?: string | number | null, MyValuePerSqFt?: string | number | null, MyValueDate?: string | number | null, AVMPerSqFt?: string | number | null, AVMAsOf?: string | number | null, AVMReliability?: number | string | null, RentBreakEven?: string | number | null, RentBreakEvenPerSqFt?: string | number | null, RentBreakEvenDate?: string | number | null, MyRent?: string | number | null, MyRentPerSqFt?: string | number | null, MyRentDate?: string | number | null, HUDRent?: string | number | null, HUDRentPerSqFt?: string | number | null, HUDRentDate?: string | number | null, ValueBreakEven?: string | number | null, ValueBreakEvenPerSqFt?: string | number | null, ValueBreakEvenDate?: string | number | null, Comparables?: string | number | null, PhotoURL1?: string | number | null, PrimaryName?: string | number | null, PrimaryFirstName?: string | number | null, PrimaryLastName?: string | number | null, PrimaryPhone1Status?: string | number | null, PrimaryMobilePhone1Status?: string | number | null, SecondaryPhone1Status?: string | number | null, SecondaryMobilePhone1Status?: string | number | null, PrimaryPhone1Hashed?: string | number | null, PrimaryEmail1Hashed?: string | number | null, PrimaryEmail1Status?: string | number | null, SecondaryEmail1Status?: string | number | null, SecondaryName?: string | number | null, SecondaryFirstName?: string | number | null, SecondaryLastName?: string | number | null, SecondaryPhone1Hashed?: string | number | null, SecondaryEmail1Hashed?: string | number | null, PhoneAvailability?: string | number | null, EmailAvailability?: string | number | null, PropertyURL?: string | number | null, FloodZone?: string | number | null, FloodZoneRisk?: string | number | null, FloodMapDate?: string | number | null, FloodMapNumber?: { linktext?: string | number | null, href?: string | number | null } | null, DistressScore?: number | string | null, DistressBand?: string | number | null, LikelyListingScore?: number | string | null, LikelyPurchaseScore?: number | string | null, LikelyRefinanceScore?: number | string | null, LikelyHelocScore?: number | string | null, isExpiredListing?: boolean | number | string | null, ForeclosureStage?: string | number | null, SaleTime?: string | number | null, SalePlace?: string | number | null, SaleAmount?: string | number | null, OpeningBid?: string | number | null, WinningBid?: string | number | null, DOTPosition?: string | number | null, SaleDate?: JsonValue | null, PostReason?: string | number | null, TrusteeSaleNum?: string | number | null, PreviousSaleDate?: JsonValue | null, OriginalSaleDate?: JsonValue | null, Trustee?: string | number | null, TrusteePhone?: string | number | null, ForeclosingLender?: string | number | null, DOTAmount?: string | number | null, DOTRecDate?: JsonValue | null, DOTDocNum?: string | number | null, ForeclosureRecDate?: JsonValue | null, ForeclosureDocType?: string | number | null, ForeclosureDocNumber?: string | number | null, ForeclosureBookNumber?: string | number | null, ForeclosurePageNumber?: string | number | null, Attorney?: string | number | null, AttorneyPhone?: string | number | null, CaseNumber?: string | number | null, LisPendensType?: string | number | null, OpeningBidDividedByAVM?: number | string | null, DefaultAmount?: string | number | null, DefaultAsOf?: JsonValue | null, TrusteeAddress?: string | number | null, TrusteeCityStZip?: string | number | null, LenderAddress?: string | number | null, LenderCityStZip?: string | number | null, isPreforeclosure?: boolean | number | string | null, isAuction?: boolean | number | string | null, isBankOwned?: boolean | number | string | null, SaleDateRelative?: JsonValue | null, Transactions?: string | number | null, CountyRecorderLink?: string | number | null, DisclaimerDetails?: string | number | null, CompsSales?: string | number | null, CompsListingsForSale?: string | number | null, _links?: string | number | null, EvictionFilings?: string | number | null }[]"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quantityFreeRemaining",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resultCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalResultCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "maxDistanceMiles",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "facets",
+            "optional": true,
+            "type": "Record<string, number | string | { function?: string | number | null, linktext?: string | number | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.suggestions.findAddress",
+      "shortPath": "suggestions.findAddress",
+      "description": "Find addresses that begin with some text. Each comes with the criteria that find the property.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SuggestionInput",
+            "optional": false,
+            "type": "string",
+            "description": "Typically this is the first few keystrokes the user has entered. Suggestions are filtered to match."
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most suggestions to return, up to 25. Left out, PropertyRadar uses 25."
+          },
+          {
+            "key": "Criteria",
+            "optional": true,
+            "type": "{ name: string, value: JsonValue[] | Record<string, JsonValue> }[]",
+            "description": "What to search by: a list of name and value, such as {\"name\":\"ZipFive\",\"value\":[97202]}. All of them have to fit."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ Criteria?: { name?: string | number | null, value?: JsonValue[] | string | number | { type?: JsonValue | null, coordinates?: JsonValue | null, radius?: JsonValue | null, radius_units?: JsonValue | null } | { type?: JsonValue | null, coordinates?: JsonValue | null } | null, menuLabels?: (string | number)[] | null, chipLabel?: string | number | null }[] | null, Label?: string | number | null, RadarIDs?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.suggestions.findCity",
+      "shortPath": "suggestions.findCity",
+      "description": "Find cities by name, with the criteria for a search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SuggestionInput",
+            "optional": false,
+            "type": "string",
+            "description": "Typically this is the first few keystrokes the user has entered. Suggestions are filtered to match."
+          },
+          {
+            "key": "Criteria",
+            "optional": true,
+            "type": "{ name: string, value: JsonValue[] | Record<string, JsonValue> }[]",
+            "description": "What to search by: a list of name and value, such as {\"name\":\"ZipFive\",\"value\":[97202]}. All of them have to fit."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ Criteria?: { name?: string | number | null, value?: JsonValue[] | string | number | { type?: JsonValue | null, coordinates?: JsonValue | null, radius?: JsonValue | null, radius_units?: JsonValue | null } | { type?: JsonValue | null, coordinates?: JsonValue | null } | null, menuLabels?: (string | number)[] | null, chipLabel?: string | number | null }[] | null, Label?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.suggestions.findCounty",
+      "shortPath": "suggestions.findCounty",
+      "description": "Find counties by name, with the FIPS criterion for a search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SuggestionInput",
+            "optional": false,
+            "type": "string",
+            "description": "Typically this is the first few keystrokes the user has entered. Suggestions are filtered to match."
+          },
+          {
+            "key": "Criteria",
+            "optional": true,
+            "type": "{ name: string, value: JsonValue[] | Record<string, JsonValue> }[]",
+            "description": "What to search by: a list of name and value, such as {\"name\":\"ZipFive\",\"value\":[97202]}. All of them have to fit."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ Criteria?: { name?: string | number | null, value?: JsonValue[] | string | number | { type?: JsonValue | null, coordinates?: JsonValue | null, radius?: JsonValue | null, radius_units?: JsonValue | null } | { type?: JsonValue | null, coordinates?: JsonValue | null } | null, menuLabels?: (string | number)[] | null, chipLabel?: string | number | null }[] | null, Label?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.suggestions.findSubdivision",
+      "shortPath": "suggestions.findSubdivision",
+      "description": "Find subdivisions by name, with the criteria for a search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SuggestionInput",
+            "optional": false,
+            "type": "string",
+            "description": "Typically this is the first few keystrokes the user has entered. Suggestions are filtered to match."
+          },
+          {
+            "key": "Criteria",
+            "optional": true,
+            "type": "{ name: string, value: JsonValue[] | Record<string, JsonValue> }[]",
+            "description": "What to search by: a list of name and value, such as {\"name\":\"ZipFive\",\"value\":[97202]}. All of them have to fit."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ Criteria?: { name?: string | number | null, value?: JsonValue[] | string | number | { type?: JsonValue | null, coordinates?: JsonValue | null, radius?: JsonValue | null, radius_units?: JsonValue | null } | { type?: JsonValue | null, coordinates?: JsonValue | null } | null, menuLabels?: (string | number)[] | null, chipLabel?: string | number | null }[] | null, Label?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Create a webhook. It gets data once the automation of a list names it in ExportToWebhookIDs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "HookUrl",
+            "optional": false,
+            "type": "string",
+            "description": "Address that gets the data."
+          },
+          {
+            "key": "WebhookName",
+            "optional": false,
+            "type": "string",
+            "description": "Webhook name"
+          },
+          {
+            "key": "Secret",
+            "optional": false,
+            "type": "string",
+            "description": "Sent with every delivery as a bearer token in the Authorization header, so that the receiver knows it is PropertyRadar."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ WebhookID?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a webhook. Automations no longer send to it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "WebhookID",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the webhook."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleteCount",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "propertyradar.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List webhooks. Of each address only the server is shown, and secrets are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields or fieldsets to return. A minus in front of one leaves it out."
+          },
+          {
+            "key": "Limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most records to return. Left out, PropertyRadar uses 100, and what comes after that is left out without a word. Go on with Start."
+          },
+          {
+            "key": "Sort",
+            "optional": true,
+            "type": "string",
+            "description": "Fields to sort by, with commas between them. Left out, PropertyRadar uses WebhookID."
+          },
+          {
+            "key": "Dir",
+            "optional": true,
+            "type": "string",
+            "description": "asc or desc, one for each field in Sort. Left out, PropertyRadar uses asc."
+          },
+          {
+            "key": "Start",
+            "optional": true,
+            "type": "number",
+            "description": "How many records to skip. Left out, PropertyRadar uses 0."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ WebhookID?: string | number | null, HookUrl?: string | number | null, WebhookName?: string | number | null, ClientName?: string | number | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "propertyradar.webhooks.property.changed",
+      "shortPath": "property.changed",
+      "description": "Something about a property in a list changed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "Change"
+          },
+          {
+            "key": "radarId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recordType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "changed",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ event: New Match | Change | New Record | Export, radarId: string, recordType?: string, changed?: string[] }",
+      "usageExample": "propertyradar({\n    webhookHooks: {\n        property: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "propertyradar.webhooks.property.exported",
+      "shortPath": "property.exported",
+      "description": "Someone sent a property to the webhook by hand.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "Export"
+          },
+          {
+            "key": "radarId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recordType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "changed",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ event: New Match | Change | New Record | Export, radarId: string, recordType?: string, changed?: string[] }",
+      "usageExample": "propertyradar({\n    webhookHooks: {\n        property: {\n            exported: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "propertyradar.webhooks.property.matched",
+      "shortPath": "property.matched",
+      "description": "A property now fits a dynamic list, or was added to a static one.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "New Match"
+          },
+          {
+            "key": "radarId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recordType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "changed",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ event: New Match | Change | New Record | Export, radarId: string, recordType?: string, changed?: string[] }",
+      "usageExample": "propertyradar({\n    webhookHooks: {\n        property: {\n            matched: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "propertyradar.webhooks.property.recordAdded",
+      "shortPath": "property.recordAdded",
+      "description": "Something new was recorded for a property in a list, such as a sale, loan or notice.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "New Record"
+          },
+          {
+            "key": "radarId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recordType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "changed",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "responseType": "{ event: New Match | Change | New Record | Export, radarId: string, recordType?: string, changed?: string[] }",
+      "usageExample": "propertyradar({\n    webhookHooks: {\n        property: {\n            recordAdded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

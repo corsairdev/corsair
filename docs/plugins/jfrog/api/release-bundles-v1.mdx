@@ -1,0 +1,753 @@
+---
+title: "JFrog API: Release Bundles V1"
+sidebarTitle: "Release Bundles V1"
+description: "JFrog API reference for Release Bundles V1: 15 `jfrog.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [JFrog API reference](/plugins/jfrog/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createReleaseBundleV1Version
+
+`releaseBundlesV1.createReleaseBundleV1Version`
+
+Create Release Bundle V1 Version
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jfrog.api.releaseBundlesV1.createReleaseBundleV1Version({
+	body: {
+		name: 'sample',
+		version: 'sample',
+		spec: {
+			queries: [{ aql: 'sample' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  version: string,
+  dry_run?: boolean,
+  sign_immediately?: boolean,
+  signing_key_alias?: string,
+  storing_repository?: string,
+  description?: string,
+  release_notes?: {
+    content: string,
+    syntax?: markdown | asciidoc | plain_text
+  },
+  spec: {
+    queries: {
+      aql: string,
+      query_name?: string,
+      mappings?: {
+        input: string,
+        output: string
+      }[],
+      added_props?: {
+        key: string,
+        values?: JsonValue[]
+      }[],
+      exclude_props_patterns?: string[]
+    }[],
+    project_key?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `storing_repository` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `release_notes` | `object \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `state` | `OPEN \| SIGNED \| STORED \| READY_FOR_DISTRIBUTION \| null` | No | — |
+| `state_details` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `artifacts_size` | `number \| null` | No | — |
+| `xray_triggering_status` | `TRIGGERED \| NOT_TRIGGERED \| PENDING_TRIGGERING \| null` | No | — |
+| `spec` | `object \| null` | No | — |
+| `artifacts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="release_notes full type">
+
+```text
+{
+  content: string,
+  syntax?: markdown | asciidoc | plain_text | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spec full type">
+
+```text
+{
+  queries: {
+    aql: string,
+    query_name?: string | null,
+    mappings?: {
+      input: string,
+      output: string
+    }[] | null,
+    added_props?: {
+      key: string,
+      values?: JsonValue[] | null
+    }[] | null,
+    exclude_props_patterns?: string[] | null
+  }[],
+  project_key?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="artifacts full type">
+
+```text
+{
+  checksum?: string | null,
+  source_artifactory_id?: string | null,
+  sourceRepoPath?: string | null,
+  targetRepoPath?: string | null,
+  props?: {
+    key: string,
+    values?: JsonValue[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAllReleaseBundleV1Versions
+
+`releaseBundlesV1.deleteAllReleaseBundleV1Versions`
+
+Delete All Release Bundle V1 Versions
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jfrog.api.releaseBundlesV1.deleteAllReleaseBundleV1Versions({ release_bundle_name: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_bundle_name` | `string` | Yes | — |
+| `archive` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `204` | Yes | — |
+
+
+
+---
+
+## deleteReleaseBundleV1Version
+
+`releaseBundlesV1.deleteReleaseBundleV1Version`
+
+Delete Release Bundle V1 Version
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jfrog.api.releaseBundlesV1.deleteReleaseBundleV1Version({ release_bundle_name: 'item', release_bundle_version: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_bundle_name` | `string` | Yes | — |
+| `release_bundle_version` | `string` | Yes | — |
+| `archive` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `204` | Yes | — |
+
+
+
+---
+
+## deleteReleaseBundleVersion
+
+`releaseBundlesV1.deleteReleaseBundleVersion`
+
+Delete a Release Bundle Version
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jfrog.api.releaseBundlesV1.deleteReleaseBundleVersion({ bundleName: 'item', bundleVersion: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bundleName` | `string` | Yes | — |
+| `bundleVersion` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+
+
+
+---
+
+## getAllBundles
+
+`releaseBundlesV1.getAllBundles`
+
+Get All Bundles
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.releaseBundlesV1.getAllBundles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_pos` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAllBundleVersions
+
+`releaseBundlesV1.getAllBundleVersions`
+
+Get All Bundle Versions
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.releaseBundlesV1.getAllBundleVersions({ bundleName: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bundleName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  version?: string | null,
+  created?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDistributionStatusDetails
+
+`releaseBundlesV1.getDistributionStatusDetails`
+
+Get Distribution Status Details
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.releaseBundlesV1.getDistributionStatusDetails({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getDistributionStatusDetailsByReleaseBundleV1Name
+
+`releaseBundlesV1.getDistributionStatusDetailsByReleaseBundleV1Name`
+
+Get Distribution Status Details by Release Bundle V1 Name
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.releaseBundlesV1.getDistributionStatusDetailsByReleaseBundleV1Name({ release_bundle_name: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_bundle_name` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getDistributionStatusDetailsByReleaseBundleV1TrackerId
+
+`releaseBundlesV1.getDistributionStatusDetailsByReleaseBundleV1TrackerId`
+
+Get Distribution Status Details by Release Bundle V1 Tracker ID
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.releaseBundlesV1.getDistributionStatusDetailsByReleaseBundleV1TrackerId({ release_bundle_name: 'item', release_bundle_version: 'item', distribution_tracker: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_bundle_name` | `string` | Yes | — |
+| `release_bundle_version` | `string` | Yes | — |
+| `distribution_tracker` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distribution_id` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `distributed_by` | `string \| null` | No | — |
+| `started` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `priority` | `low \| medium \| high \| null` | No | — |
+| `edge_nodes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edge_nodes full type">
+
+```text
+{
+  name?: string | null,
+  service_id?: string | null,
+  status?: string | null,
+  priority?: low | medium | high | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDistributionStatusDetailsByReleaseBundleV1Version
+
+`releaseBundlesV1.getDistributionStatusDetailsByReleaseBundleV1Version`
+
+Get Distribution Status Details by Release Bundle V1 Version
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.releaseBundlesV1.getDistributionStatusDetailsByReleaseBundleV1Version({ release_bundle_name: 'item', release_bundle_version: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_bundle_name` | `string` | Yes | — |
+| `release_bundle_version` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getReleaseBundleV1VersionDetails
+
+`releaseBundlesV1.getReleaseBundleV1VersionDetails`
+
+Get Release Bundle V1 Version Details
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.releaseBundlesV1.getReleaseBundleV1VersionDetails({ release_bundle_name: 'item', release_bundle_version: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_bundle_name` | `string` | Yes | — |
+| `release_bundle_version` | `string` | Yes | — |
+| `format` | `jws \| jose` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  text: string
+} | {
+  name?: string | null,
+  version?: string | null,
+  description?: string | null,
+  created?: string | null,
+  status?: string | null,
+  artifacts?: {
+    repo_path?: string | null,
+    checksum?: string | null,
+    props?: Record<string, JsonValue>[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getReleaseBundleV1VersionsByName
+
+`releaseBundlesV1.getReleaseBundleV1VersionsByName`
+
+Get Release Bundle V1 Versions by Name
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.releaseBundlesV1.getReleaseBundleV1VersionsByName({ release_bundle_name: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_bundle_name` | `string` | Yes | — |
+| `start_pos` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  version?: string | null,
+  created?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getReleaseBundleVersion
+
+`releaseBundlesV1.getReleaseBundleVersion`
+
+Get a Release Bundle Version
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.releaseBundlesV1.getReleaseBundleVersion({ bundleName: 'item', bundleVersion: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bundleName` | `string` | Yes | — |
+| `bundleVersion` | `string` | Yes | — |
+| `format` | `jws \| json` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  text: string
+} | {
+  name?: string | null,
+  version?: string | null,
+  description?: string | null,
+  created?: string | null,
+  artifacts?: {
+    repo_path?: string | null,
+    checksum?: string | null,
+    props?: Record<string, JsonValue>[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getReleaseBundleVersionImportStatus
+
+`releaseBundlesV1.getReleaseBundleVersionImportStatus`
+
+Get Release Bundle Version Import Status
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.releaseBundlesV1.getReleaseBundleVersionImportStatus({ name: 'item', version: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `format` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `IN_PROGRESS \| NOT_EXPORTED \| FAILED \| COMPLETED \| null` | No | — |
+
+
+
+---
+
+## updateReleaseBundleV1Version
+
+`releaseBundlesV1.updateReleaseBundleV1Version`
+
+Update Release Bundle V1 Version
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jfrog.api.releaseBundlesV1.updateReleaseBundleV1Version({
+	release_bundle_name: 'item',
+	release_bundle_version: 'item',
+	body: {
+		spec: {
+			queries: [{ aql: 'sample' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `release_bundle_name` | `string` | Yes | — |
+| `release_bundle_version` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dry_run?: boolean,
+  sign_immediately?: boolean,
+  signing_key_alias?: string,
+  storing_repository?: string,
+  description?: string,
+  release_notes?: {
+    content: string,
+    syntax?: markdown | asciidoc | plain_text
+  },
+  spec: {
+    queries: {
+      aql: string,
+      query_name?: string,
+      mappings?: {
+        input: string,
+        output: string
+      }[],
+      added_props?: {
+        key: string,
+        values?: JsonValue[]
+      }[],
+      exclude_props_patterns?: string[]
+    }[],
+    project_key?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `storing_repository` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `release_notes` | `object \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `state` | `OPEN \| SIGNED \| STORED \| READY_FOR_DISTRIBUTION \| null` | No | — |
+| `state_details` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `artifacts_size` | `number \| null` | No | — |
+| `xray_triggering_status` | `TRIGGERED \| NOT_TRIGGERED \| PENDING_TRIGGERING \| null` | No | — |
+| `spec` | `object \| null` | No | — |
+| `artifacts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="release_notes full type">
+
+```text
+{
+  content: string,
+  syntax?: markdown | asciidoc | plain_text | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spec full type">
+
+```text
+{
+  queries: {
+    aql: string,
+    query_name?: string | null,
+    mappings?: {
+      input: string,
+      output: string
+    }[] | null,
+    added_props?: {
+      key: string,
+      values?: JsonValue[] | null
+    }[] | null,
+    exclude_props_patterns?: string[] | null
+  }[],
+  project_key?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="artifacts full type">
+
+```text
+{
+  checksum?: string | null,
+  source_artifactory_id?: string | null,
+  sourceRepoPath?: string | null,
+  targetRepoPath?: string | null,
+  props?: {
+    key: string,
+    values?: JsonValue[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,531 @@
+---
+title: "Quo API: Phone Numbers"
+sidebarTitle: "Phone Numbers"
+description: "Quo API reference for Phone Numbers: 7 `quo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Quo API reference](/plugins/quo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAvailablePhoneNumbersBase
+
+`phoneNumbers.getAvailablePhoneNumbersBase`
+
+Get available phone numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.phoneNumbers.getAvailablePhoneNumbersBase({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `areaCode` | `string` | No | — |
+| `contains` | `string` | No | — |
+| `countryCode` | `string` | No | — |
+| `inLocality` | `string` | No | — |
+| `inRegion` | `string` | No | — |
+| `tollFree` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  phoneNumbers: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPhoneNumber
+
+`phoneNumbers.getPhoneNumber`
+
+Get a phone number by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.phoneNumbers.getPhoneNumber({
+	phoneNumberId: '123',
+	include: ['restrictions'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumberId` | `string` | Yes | — |
+| `include` | `(restrictions \| businessHours)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  groupId: string,
+  name: string,
+  phoneNumber: string,
+  formattedNumber: string | null,
+  forward: string | null,
+  portRequestId: string | null,
+  portingStatus: string | null,
+  symbol: string | null,
+  createdAt: string,
+  updatedAt: string,
+  restrictions?: {
+    calling: {
+      CA: restricted | unrestricted,
+      Intl: restricted | unrestricted,
+      US: restricted | unrestricted
+    },
+    messaging: {
+      CA: restricted | unrestricted,
+      Intl: restricted | unrestricted,
+      US: restricted | unrestricted
+    }
+  },
+  businessHours?: {
+    enabled: boolean,
+    timezone: string,
+    schedule: {
+      monday: {
+        start: string,
+        end: string
+      } | null,
+      tuesday: {
+        start: string,
+        end: string
+      } | null,
+      wednesday: {
+        start: string,
+        end: string
+      } | null,
+      thursday: {
+        start: string,
+        end: string
+      } | null,
+      friday: {
+        start: string,
+        end: string
+      } | null,
+      saturday: {
+        start: string,
+        end: string
+      } | null,
+      sunday: {
+        start: string,
+        end: string
+      } | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPhoneNumberSettings
+
+`phoneNumbers.getPhoneNumberSettings`
+
+Get settings for phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.phoneNumbers.getPhoneNumberSettings({ phoneNumberId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumberId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  phoneNumberId: string,
+  autoRecord: boolean,
+  callDisclosure: {
+    inbound: voice | audioTone | disabled,
+    outbound: voice | audioTone | disabled
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPhoneNumbers
+
+`phoneNumbers.listPhoneNumbers`
+
+List phone numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.phoneNumbers.listPhoneNumbers({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `phoneNumber` | `string` | No | — |
+| `include` | `restrictions[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  groupId: string,
+  name: string,
+  phoneNumber: string,
+  formattedNumber: string | null,
+  forward: string | null,
+  portRequestId: string | null,
+  portingStatus: string | null,
+  symbol: string | null,
+  createdAt: string,
+  updatedAt: string,
+  restrictions?: {
+    calling: {
+      CA: restricted | unrestricted,
+      Intl: restricted | unrestricted,
+      US: restricted | unrestricted
+    },
+    messaging: {
+      CA: restricted | unrestricted,
+      Intl: restricted | unrestricted,
+      US: restricted | unrestricted
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPhoneNumberUsers
+
+`phoneNumbers.listPhoneNumberUsers`
+
+List the members assigned to a phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.phoneNumbers.listPhoneNumberUsers({ phoneNumberId: '123', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumberId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  role: owner | admin | member,
+  groupId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePhoneNumber
+
+`phoneNumbers.updatePhoneNumber`
+
+Update a phone number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quo.api.phoneNumbers.updatePhoneNumber({
+	phoneNumberId: '123',
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumberId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  businessHours?: {
+    enabled?: boolean,
+    timezone?: string,
+    schedule?: {
+      monday?: {
+        start: string,
+        end: string
+      } | null,
+      tuesday?: {
+        start: string,
+        end: string
+      } | null,
+      wednesday?: {
+        start: string,
+        end: string
+      } | null,
+      thursday?: {
+        start: string,
+        end: string
+      } | null,
+      friday?: {
+        start: string,
+        end: string
+      } | null,
+      saturday?: {
+        start: string,
+        end: string
+      } | null,
+      sunday?: {
+        start: string,
+        end: string
+      } | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  groupId: string,
+  name: string,
+  phoneNumber: string,
+  formattedNumber: string | null,
+  forward: string | null,
+  portRequestId: string | null,
+  portingStatus: string | null,
+  symbol: string | null,
+  createdAt: string,
+  updatedAt: string,
+  restrictions?: {
+    calling: {
+      CA: restricted | unrestricted,
+      Intl: restricted | unrestricted,
+      US: restricted | unrestricted
+    },
+    messaging: {
+      CA: restricted | unrestricted,
+      Intl: restricted | unrestricted,
+      US: restricted | unrestricted
+    }
+  },
+  businessHours?: {
+    enabled: boolean,
+    timezone: string,
+    schedule: {
+      monday: {
+        start: string,
+        end: string
+      } | null,
+      tuesday: {
+        start: string,
+        end: string
+      } | null,
+      wednesday: {
+        start: string,
+        end: string
+      } | null,
+      thursday: {
+        start: string,
+        end: string
+      } | null,
+      friday: {
+        start: string,
+        end: string
+      } | null,
+      saturday: {
+        start: string,
+        end: string
+      } | null,
+      sunday: {
+        start: string,
+        end: string
+      } | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePhoneNumberSettings
+
+`phoneNumbers.updatePhoneNumberSettings`
+
+Update phone number settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quo.api.phoneNumbers.updatePhoneNumberSettings({
+	phoneNumberId: '123',
+	body: { autoRecord: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumberId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  autoRecord?: boolean,
+  callDisclosure?: {
+    inbound?: voice | audioTone | disabled,
+    outbound?: voice | audioTone | disabled
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  phoneNumberId: string,
+  autoRecord: boolean,
+  callDisclosure: {
+    inbound: voice | audioTone | disabled,
+    outbound: voice | audioTone | disabled
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

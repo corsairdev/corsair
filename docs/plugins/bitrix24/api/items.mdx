@@ -1,0 +1,662 @@
+---
+title: "Bitrix24 API: Items"
+sidebarTitle: "Items"
+description: "Bitrix24 API reference for Items: 11 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFieldValue
+
+`items.addFieldValue`
+
+Adds a single value to a multiple field of a CRM item and keeps the values already in the field. The items.update writes a multiple field as a whole: to add a value, you need to pass the entire new list.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.items.addFieldValue({
+	entity: 'smartprocess1038',
+	id: 27,
+	fieldName: 'UF_CRM_1687529546',
+	value: 'Heating',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| mycompany \| quote \| smartinvoice \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `fieldName` | `string` | Yes | — |
+| `value` | `JsonValue` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## copy
+
+`items.copy`
+
+Creates a copy of a CRM item and returns the ID of the copy. CRM automation rules can run. Use items.share for who can see it.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.items.copy({
+	entity: 'smartprocess1038',
+	id: 41,
+	fields: { title: 'Copy of the purchase request', opportunity: 3000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| mycompany \| quote \| smartinvoice \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `fields` | `object` | No | — |
+| `idempotencyKey` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  title?: string | null,
+  name?: string | null,
+  lastName?: string | null,
+  comments?: string | null,
+  assignedById?: string | number | null,
+  stageId?: string | number | null,
+  opportunity?: string | number | null,
+  currencyId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`items.count`
+
+Returns the number of CRM items that match a filter. For leads, deals, estimates, invoices, and SPAs, the method also calculates the total amount of items in the accounting currency, and for deals, the average amount as well.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.items.count({
+	entity: 'smartprocess1038',
+	select: {
+		count: ['id'],
+	},
+	filter: [['categoryId', '=', 69], ['opportunity', '>=', 10000]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| mycompany \| quote \| smartinvoice \| string` | Yes | — |
+| `select` | `Record<string, JsonValue>` | Yes | — |
+| `filter` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`items.create`
+
+Creates a CRM item and returns its ID. CRM automation rules can run and may contact the client. Use items.share for who can see it.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.items.create({
+	entity: 'smartprocess1038',
+	fields: {
+		title: 'Purchase request',
+		assignedById: 1,
+		opportunity: 150000,
+		currencyId: 'EUR',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| mycompany \| quote \| smartinvoice \| string` | Yes | — |
+| `fields` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  title?: string | null,
+  name?: string | null,
+  lastName?: string | null,
+  comments?: string | null,
+  assignedById?: string | number | null,
+  stageId?: string | number | null,
+  opportunity?: string | number | null,
+  currencyId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`items.delete`
+
+Deletes a CRM item by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.items.delete({ entity: 'smartprocess1038', id: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| mycompany \| quote \| smartinvoice \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteFieldValue
+
+`items.deleteFieldValue`
+
+Removes a single value from a multiple field of a CRM item. The other values of the field are kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.items.deleteFieldValue({
+	entity: 'smartprocess1038',
+	id: 27,
+	fieldName: 'contactsId',
+	value: 3215,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| mycompany \| quote \| smartinvoice \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `fieldName` | `string` | Yes | — |
+| `value` | `JsonValue` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`items.get`
+
+Returns the fields of a CRM item by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.items.get({
+	entity: 'smartprocess1038',
+	id: 15,
+	select: ['id', 'title', 'stageId', 'stage.name', 'assignedById', 'assignedBy.firstName', 'assignedBy.lastName', 'opportunity', 'currencyId', 'createdTime'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| mycompany \| quote \| smartinvoice \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `select` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: {
+    id?: string | number | null,
+    title?: string | null,
+    name?: string | null,
+    lastName?: string | null,
+    assignedById?: string | number | null,
+    stageId?: string | number | null,
+    opportunity?: string | number | null,
+    currencyId?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`items.list`
+
+Returns a list of CRM items with filtering, sorting, and pagination. The list includes only the items the user can view. The method skips items the user has no access to without returning an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.items.list({
+	entity: 'smartprocess1038',
+	select: ['id', 'title', 'stageId', 'opportunity', 'assignedBy.firstName'],
+	filter: [['categoryId', '=', 69], ['opportunity', '>=', 10000]],
+	order: { opportunity: 'DESC' },
+	pagination: { limit: 2, page: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| mycompany \| quote \| smartinvoice \| string` | Yes | — |
+| `select` | `string[]` | No | — |
+| `filter` | `JsonValue[]` | No | — |
+| `order` | `Record<string, JsonValue>` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  page?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  items: {
+    id?: string | number | null,
+    title?: string | null,
+    name?: string | null,
+    lastName?: string | null,
+    assignedById?: string | number | null,
+    stageId?: string | number | null,
+    opportunity?: string | number | null,
+    currencyId?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPrimaryContact
+
+`items.setPrimaryContact`
+
+Makes one of the contacts already linked to a CRM item the primary contact. The primary contact is the one whose ID the item returns in the contactId field. All linked contacts are listed in the contactsId field.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.items.setPrimaryContact({ entity: 'smartprocess1038', id: 27, contactId: 3215 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `deal \| lead \| quote \| smartdocument \| smartinvoice \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `contactId` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## share
+
+`items.share`
+
+Changes who can see a CRM record: opened makes it available to all users, and observersId replaces its observers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.items.share({
+	entity: 'deal',
+	id: 15,
+	fields: {
+		opened: true,
+		observersId: [8],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| mycompany \| quote \| smartinvoice \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `fields` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  opened?: boolean,
+  observersId?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`items.update`
+
+Updates the fields of an existing CRM item. Only the fields you send change. Moving to another stage can run automation rules that contact the client. Read the record again to confirm. Use items.share for who can see it.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.items.update({
+	entity: 'smartprocess1038',
+	id: 15,
+	fields: { title: 'Equipment purchase request', opportunity: 180000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| mycompany \| quote \| smartinvoice \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `fields` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  title?: string | null,
+  name?: string | null,
+  lastName?: string | null,
+  comments?: string | null,
+  assignedById?: string | number | null,
+  stageId?: string | number | null,
+  opportunity?: string | number | null,
+  currencyId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

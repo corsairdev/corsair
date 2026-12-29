@@ -1,0 +1,435 @@
+---
+title: "Nylas API: Metrics"
+sidebarTitle: "Metrics"
+description: "Nylas API reference for Metrics: 6 `nylas.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nylas API reference](/plugins/nylas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSendBreakdown
+
+`metrics.getSendBreakdown`
+
+Return send metrics by domain or sender
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.metrics.getSendBreakdown({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_by` | `sending_domain \| agent_account \| recipient_domain` | No | — |
+| `sort` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `sending_domain` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  group_by?: sending_domain | agent_account | recipient_domain,
+  window?: {
+    start?: string,
+    end?: string
+  } | null,
+  rows?: {
+    key?: string,
+    sent?: number,
+    delivered?: number,
+    bounced_hard?: number,
+    complaints?: number,
+    complaint_eligible?: number,
+    delivery_rate?: number | null,
+    bounce_rate?: number | null,
+    complaint_rate?: number | null,
+    is_others?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSendSummary
+
+`metrics.getSendSummary`
+
+Return a sending health summary
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.metrics.getSendSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `sending_domain` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  health?: {
+    state?: healthy | at_risk | critical | insufficient_data,
+    window?: {
+      start?: string,
+      end?: string
+    },
+    min_assess_volume?: number,
+    findings?: {
+      rule?: concentration | spike | overall,
+      severity?: high | watch,
+      title?: string,
+      evidence?: {
+        metric?: delivery_rate | bounce_rate | complaint_rate,
+        value?: number,
+        threshold?: number,
+        dimension?: sending_domain | agent_account | recipient_domain | "",
+        dimension_value?: string,
+        share_of_excess?: number,
+        day?: string,
+        baseline_value?: number,
+        totals?: {
+          sent: number,
+          delivered: number,
+          bounced_hard: number,
+          bounced_soft: number,
+          bounced_undetermined: number,
+          rejected: number,
+          complaints: number,
+          complaint_eligible: number
+        },
+        window?: {
+          start?: string,
+          end?: string
+        }
+      },
+      recommendation?: string,
+      logs_filter?: Record<string, JsonValue>
+    }[]
+  },
+  totals?: {
+    sent: number,
+    delivered: number,
+    bounced_hard: number,
+    bounced_soft: number,
+    bounced_undetermined: number,
+    rejected: number,
+    complaints: number,
+    complaint_eligible: number
+  },
+  metrics?: {
+    delivery_rate?: {
+      value?: number | null,
+      delta_pp?: number | null,
+      prior_value?: number | null,
+      status?: string | null
+    },
+    bounce_rate?: {
+      value?: number | null,
+      delta_pp?: number | null,
+      prior_value?: number | null,
+      status?: string | null
+    },
+    complaint_rate?: {
+      value?: number | null,
+      delta_pp?: number | null,
+      prior_value?: number | null,
+      status?: string | null
+    }
+  },
+  prior_period?: {
+    start?: string,
+    end?: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSendTimeseries
+
+`metrics.getSendTimeseries`
+
+Return send metrics over time
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.metrics.getSendTimeseries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `sending_domain` | `string` | No | — |
+| `granularity` | `auto \| day \| week \| month` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  granularity?: day | week | month,
+  buckets?: {
+    start?: string,
+    end?: string,
+    sent: number,
+    delivered: number,
+    bounced_hard: number,
+    bounced_soft: number,
+    bounced_undetermined: number,
+    rejected: number,
+    complaints: number,
+    complaint_eligible: number,
+    bounce_rate?: number | null,
+    complaint_rate?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrackingBreakdown
+
+`metrics.getTrackingBreakdown`
+
+Return engagement by domain or sender
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.metrics.getTrackingBreakdown({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_by` | `sending_domain \| agent_account` | No | — |
+| `sort` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `sending_domain` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  group_by?: sending_domain | agent_account,
+  window?: {
+    start?: string,
+    end?: string
+  },
+  rows?: {
+    key?: string,
+    tracked_opens?: number,
+    tracked_links?: number,
+    opened?: number,
+    clicked?: number,
+    opens_total?: number,
+    clicks_total?: number,
+    open_rate?: number | null,
+    click_rate?: number | null,
+    is_others?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrackingSummary
+
+`metrics.getTrackingSummary`
+
+Return an engagement summary
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.metrics.getTrackingSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `sending_domain` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  totals?: {
+    tracked_opens?: number,
+    tracked_links?: number,
+    opened?: number,
+    clicked?: number,
+    opens_total?: number,
+    clicks_total?: number
+  },
+  metrics?: {
+    open_rate?: {
+      value?: number | null,
+      delta_pp?: number | null,
+      prior_value?: number | null
+    },
+    click_rate?: {
+      value?: number | null,
+      delta_pp?: number | null,
+      prior_value?: number | null
+    }
+  },
+  prior_period?: {
+    start?: string,
+    end?: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrackingTimeseries
+
+`metrics.getTrackingTimeseries`
+
+Return engagement over time
+
+**Risk:** `read`
+
+```ts
+await corsair.nylas.api.metrics.getTrackingTimeseries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `sending_domain` | `string` | No | — |
+| `granularity` | `auto \| day \| week \| month` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  granularity?: day | week | month,
+  buckets?: {
+    start?: string,
+    end?: string,
+    tracked_opens?: number,
+    tracked_links?: number,
+    opened?: number,
+    clicked?: number,
+    opens_total?: number,
+    clicks_total?: number,
+    open_rate?: number | null,
+    click_rate?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

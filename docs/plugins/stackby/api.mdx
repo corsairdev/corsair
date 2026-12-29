@@ -1,0 +1,1201 @@
+---
+title: "Stackby API reference"
+sidebarTitle: "API"
+description: "API reference for the Stackby plugin in Corsair: every `stackby.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Fields
+
+### create
+
+`fields.create`
+
+Add a column to a table. The field type determines which time, option or linked-table settings are required.
+
+**Risk:** `write`
+
+```ts
+await corsair.stackby.api.fields.create({
+	type: 'shortText',
+	name: 'Column 1',
+	stackId: 'stkIDmXrWsPZFlErFg',
+	tableId: 'tb48VYD41baB46wTmQ',
+	viewId: 'vw1779101907067c8ece0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `shortText \| longText \| singleCollaborator \| multipleCollaborator \| singleOption \| multipleOptions \| attachment \| checkbox \| dateAndTime \| number \| phoneNumber \| duration \| time \| rating \| email \| url \| barcode \| formula \| createdTime \| updatedTime \| createdBy \| updatedBy \| autoNumber \| checkList \| location \| signatureEndFragment \| link \| lookup \| lookupCount \| aggregation` | Yes | — |
+| `name` | `string` | Yes | — |
+| `stackId` | `string` | Yes | — |
+| `tableId` | `string` | Yes | — |
+| `viewId` | `string` | Yes | — |
+| `options` | `string[]` | No | — |
+| `isTimeInclude` | `boolean` | No | — |
+| `timeFormat` | `12 \| 24` | No | — |
+| `linkToTableId` | `string` | No | — |
+| `linkToTableViewId` | `string` | No | — |
+| `linkColumnId` | `string` | No | — |
+| `linkedColumnId` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  columnId?: string | null,
+  name?: string | null,
+  type?: string | null,
+  typeOptions?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`fields.delete`
+
+Delete the specified field and its cell data from a table view.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stackby.api.fields.delete({
+	stackId: 'st123abc',
+	tableId: 'tb48VYD41baB46wTmQ',
+	viewId: 'vw1779101907067c8ece0',
+	columnId: 'cl1779425789893d819d4',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+| `tableId` | `string` | Yes | — |
+| `viewId` | `string` | Yes | — |
+| `columnId` | `string` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  columnId?: string | null,
+  name?: string | null,
+  type?: string | null,
+  typeOptions?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`fields.list`
+
+List field IDs, names, types, and configured type options for one table.
+
+**Risk:** `read`
+
+```ts
+await corsair.stackby.api.fields.list({ stackId: 'stk123abc', tableId: 'tbl456def' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+| `tableId` | `string` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  columnId?: string | null,
+  name?: string | null,
+  type?: string | null,
+  typeOptions?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Files
+
+### upload
+
+`files.upload`
+
+Upload an attachment to a table. Use the returned URL and filename when setting an attachment cell.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stackby.api.files.upload({
+	stackId: 'stk123abc',
+	tableId: 'tbl456def',
+	file: { base64: 'TmV3IENvbXBhbnkK', filename: 'document.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+| `tableId` | `string` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  data?: {
+    fileId?: string | null,
+    filename?: string | null,
+    mimeType?: string | null,
+    size?: number | null,
+    url?: string | null,
+    uploadedAt?: string | null
+  } | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Rows
+
+### createMany
+
+`rows.createMany`
+
+Append up to ten rows to a table. Each row specifies cell values by the exact column name.
+
+**Risk:** `write`
+
+```ts
+await corsair.stackby.api.rows.createMany({
+	stackId: 'stk123abc',
+	tableId: 'tbl456def',
+	rows: [{
+		fields: { Name: 'New Company', Status: 'Active', Revenue: 50000 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+| `tableId` | `string` | Yes | — |
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  fields: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  data?: {
+    rows?: {
+      rowId?: string | null,
+      fields?: {
+      } | null,
+      createdTime?: string | null,
+      lastModifiedTime?: string | null
+    }[] | null
+  } | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`rows.delete`
+
+Permanently delete the specified row from its table.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stackby.api.rows.delete({ stackId: 'stk123abc', tableId: 'tbl456def', rowId: 'row_abc001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+| `tableId` | `string` | Yes | — |
+| `rowId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  data?: {
+    rowId?: string | null,
+    deleted?: boolean | null
+  } | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### deleteMany
+
+`rows.deleteMany`
+
+Delete up to ten rows identified by explicit row IDs from one table.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stackby.api.rows.deleteMany({
+	stackId: 'stk123abc',
+	tableId: 'tbl456def',
+	rowIds: ['rw15628240845663015b8', 'rw158108273052769fbf5'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+| `tableId` | `string` | Yes | — |
+| `rowIds` | `string[]` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+}[] | {
+  data?: {
+  }[] | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`rows.get`
+
+Retrieve one row and its cell values by stack, table and row ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.stackby.api.rows.get({ stackId: 'stk123abc', tableId: 'tbl456def', rowId: 'row_abc001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+| `tableId` | `string` | Yes | — |
+| `rowId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  data?: {
+    rowId?: string | null,
+    fields?: {
+    } | null,
+    createdTime?: string | null,
+    lastModifiedTime?: string | null
+  } | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`rows.list`
+
+List up to 100 rows from a table and optionally filter by view. Use the returned offset to get the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.stackby.api.rows.list({ stackId: 'stk123abc', tableId: 'tbl456def', maxRecord: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+| `tableId` | `string` | Yes | — |
+| `maxRecord` | `number` | No | — |
+| `offset` | `string` | No | — |
+| `viewId` | `string` | No | — |
+| `rowIds` | `string[]` | No | — |
+| `view` | `string` | No | — |
+| `filter` | `string` | No | — |
+| `sort` | `object[]` | No | — |
+| `pageSize` | `number` | No | — |
+| `latest` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  field: string,
+  direction: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  data?: {
+    rowId?: string | null,
+    fields?: {
+    } | null,
+    createdTime?: string | null,
+    lastModifiedTime?: string | null
+  }[] | null,
+  status?: string | null,
+  offset?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listRecent
+
+`rows.listRecent`
+
+Retrieve the newest rows in a saved view. Use maxRecord to limit the number returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.stackby.api.rows.listRecent({
+	stackId: 'stqYn5AvM8wJP1pfjw',
+	tableId: 'tbmtIz6IUXZ1ogNJeB',
+	viewId: 'vw1693302001816506de2',
+	maxRecord: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+| `tableId` | `string` | Yes | — |
+| `viewId` | `string` | Yes | — |
+| `maxRecord` | `number` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  rowId?: string | null,
+  fields?: {
+  } | null,
+  createdTime?: string | null,
+  lastModifiedTime?: string | null
+}[] | {
+  data?: {
+    rowId?: string | null,
+    fields?: {
+    } | null,
+    createdTime?: string | null,
+    lastModifiedTime?: string | null
+  }[] | null,
+  status?: string | null,
+  offset?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`rows.update`
+
+Update only the supplied cells in a row. Send null for a column to clear it.
+
+**Risk:** `write`
+
+```ts
+await corsair.stackby.api.rows.update({
+	stackId: 'stk123abc',
+	tableId: 'tbl456def',
+	rowId: 'row_abc001',
+	fields: { Status: 'Inactive', Revenue: 130000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+| `tableId` | `string` | Yes | — |
+| `rowId` | `string` | Yes | — |
+| `fields` | `Record<string, JsonValue> \| null` | Yes | Cell values keyed by the exact Stackby column name. Use null to clear a cell. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  data?: {
+    rowId?: string | null,
+    fields?: {
+    } | null,
+    createdTime?: string | null,
+    lastModifiedTime?: string | null
+  } | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateMany
+
+`rows.updateMany`
+
+Patch up to ten rows in one call. Each record uses its row ID and the cells to change.
+
+**Risk:** `write`
+
+```ts
+await corsair.stackby.api.rows.updateMany({
+	stackId: 'stk123abc',
+	tableId: 'tbl456def',
+	records: [{
+		id: 'rw17054017479362efee7',
+		field: { Name: 'New Test Row' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+| `tableId` | `string` | Yes | — |
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id: string,
+  field: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  rowId?: string | null,
+  fields?: {
+  } | null,
+  createdTime?: string | null,
+  lastModifiedTime?: string | null
+}[] | {
+  data?: {
+    rowId?: string | null,
+    fields?: {
+    } | null,
+    createdTime?: string | null,
+    lastModifiedTime?: string | null
+  }[] | null,
+  status?: string | null,
+  offset?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Stacks
+
+### create
+
+`stacks.create`
+
+Create a stack in a workspace. Set skipDefaultColumns to True to omit the usual starter columns.
+
+**Risk:** `write`
+
+```ts
+await corsair.stackby.api.stacks.create({
+	name: 'My Stack',
+	color: '#4F46E5',
+	icon: '📊',
+	workspaceId: 'ws178057332398207d384',
+	skipDefaultColumns: 'True',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `color` | `string` | No | — |
+| `icon` | `string` | No | — |
+| `workspaceId` | `string` | Yes | — |
+| `skipDefaultColumns` | `True \| False` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  stack?: {
+    id?: string | null,
+    stackId?: string | null,
+    stackName?: string | null,
+    workspaceId?: string | null,
+    firstTableId?: string | null,
+    firstViewId?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`stacks.delete`
+
+Delete a stack and its tables. Use the stack ID returned by stacks.list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stackby.api.stacks.delete({ stackId: 'st123abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  stackId?: string | null,
+  stackName?: string | null,
+  workspaceId?: string | null,
+  firstTableId?: string | null,
+  firstViewId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`stacks.list`
+
+Retrieve the stacks in the specified workspace, including each stack’s initial table and view IDs.
+
+**Risk:** `write`
+
+```ts
+await corsair.stackby.api.stacks.list({ workspaceId: 'ws178057332398207d384' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  data?: {
+    id?: string | null,
+    stackId?: string | null,
+    stackName?: string | null,
+    workspaceId?: string | null,
+    firstTableId?: string | null,
+    firstViewId?: string | null
+  }[] | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tables
+
+### create
+
+`tables.create`
+
+Create a named table in a stack, with options for initial data and copying table structure or cells.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stackby.api.tables.create({
+	stackId: 'stabc123',
+	name: 'Tasks',
+	type: 'default',
+	data: '',
+	copyTableData: false,
+	copyTable: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `default` | Yes | — |
+| `data` | `string` | No | — |
+| `copyTableData` | `boolean` | No | — |
+| `copyTable` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | number | null,
+  tableId?: string | null,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`tables.delete`
+
+Delete a table from its stack, including the table’s rows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stackby.api.tables.delete({ stackId: 'stkIDmXrWsPZFlErFg', tableId: 'tbl1779429037404b8e386' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+| `tableId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | number | null,
+  tableId?: string | null,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`tables.list`
+
+Return the table IDs and names in the specified stack.
+
+**Risk:** `read`
+
+```ts
+await corsair.stackby.api.tables.list({ stackId: 'stk123abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | number | null,
+  tableId?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Views
+
+### list
+
+`views.list`
+
+Return the saved grid, kanban, timeline and other views configured for a table.
+
+**Risk:** `read`
+
+```ts
+await corsair.stackby.api.views.list({ stackId: 'stk123abc', tableId: 'tbl456def' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackId` | `string` | Yes | — |
+| `tableId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  data?: {
+    views?: {
+      viewId?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Workspaces
+
+### create
+
+`workspaces.create`
+
+Create a named workspace for the account that owns the credential.
+
+**Risk:** `write`
+
+```ts
+await corsair.stackby.api.workspaces.create({ name: 'My New Workspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  data?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    name?: string | null,
+    planName?: string | null
+  } | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`workspaces.get`
+
+Read details about a workspace owned by the current user, including its plan and user allowance.
+
+**Risk:** `read`
+
+```ts
+await corsair.stackby.api.workspaces.get({ workspaceId: 'ws178057332398207d384' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  data?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    name?: string | null,
+    planName?: string | null
+  } | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`workspaces.list`
+
+List workspaces owned by the current user, with an optional case-insensitive name filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.stackby.api.workspaces.list({ workspaceName: 'marketing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceName` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  data?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    name?: string | null,
+    planName?: string | null
+  }[] | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

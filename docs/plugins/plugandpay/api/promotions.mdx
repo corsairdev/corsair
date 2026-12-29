@@ -1,0 +1,553 @@
+---
+title: "Plug&Pay API: Promotions"
+sidebarTitle: "Promotions"
+description: "Plug&Pay API reference for Promotions: 5 `plugandpay.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Plug&Pay API reference](/plugins/plugandpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`promotions.create`
+
+Create a promotion with a code buyers can use.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.promotions.create({
+	name: 'Autumn',
+	type: 'percentage',
+	value: 20,
+	code: { code: 'AUTUMN20' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string` | No | Extra parts, separated by commas: affiliate_codes, bulk_codes, codes, product, products |
+| `code` | `object` | No | — |
+| `currency` | `string` | No | Required when type is `fixed`. Currency code. |
+| `is_recurring` | `boolean` | No | Apply discount to recurring payments |
+| `max_uses` | `number \| null` | No | Maximum total uses (null = unlimited) |
+| `min_amount` | `number \| null` | No | Minimum order amount required |
+| `name` | `string` | Yes | Name of the promotion |
+| `once_per_user` | `boolean` | No | Limit to one use per customer |
+| `per_item` | `boolean` | No | Apply discount per item rather than per order |
+| `product_id` | `string \| number \| null` | No | Restrict to specific product (null = all products) |
+| `type` | `fixed \| free_product \| free_shipping \| percentage` | Yes | Type of promotion discount |
+| `value` | `number \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="code full type">
+
+```text
+{
+  code: string,
+  starts_at?: string | null,
+  expires_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  affiliate?: string | null,
+  bulk_codes?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  codes?: {
+    code?: string | null,
+    id?: string | number | null,
+    is_valid?: boolean | null,
+    starts_at?: string | null,
+    expires_at?: string | null,
+    usage?: number | string | null
+  }[] | null,
+  created_at?: string | null,
+  currency?: string | null,
+  default_code?: string | null,
+  is_active?: boolean | null,
+  is_recurring?: number | string | null,
+  max_usage?: number | string | null,
+  max_usage_per_email?: number | string | null,
+  min_amount?: number | string | null,
+  name?: string | null,
+  nr_of_codes?: number | string | null,
+  nr_of_affiliates?: number | string | null,
+  nr_of_used_codes?: number | string | null,
+  once_per_user?: number | string | null,
+  only_upsell?: boolean | null,
+  per_item?: number | string | null,
+  product_id?: string | number | null,
+  product?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    description?: string | null,
+    group?: string | null,
+    is_physical?: boolean | null,
+    ledger?: number | string | null,
+    public_title?: string | null,
+    sku?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | null,
+  products?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    description?: string | null,
+    group?: string | null,
+    is_physical?: boolean | null,
+    ledger?: number | string | null,
+    public_title?: string | null,
+    sku?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  type?: string | null,
+  updated_at?: string | null,
+  usage?: number | string | null,
+  value?: number | string | Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`promotions.delete`
+
+Delete a promotion, so its codes stop working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.promotions.delete({ id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`promotions.get`
+
+Get one promotion.
+
+**Risk:** `read`
+
+```ts
+await corsair.plugandpay.api.promotions.get({ id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string` | No | Extra parts, separated by commas: affiliate_codes, bulk_codes, codes, product, products |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  affiliate?: string | null,
+  bulk_codes?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  codes?: {
+    code?: string | null,
+    id?: string | number | null,
+    is_valid?: boolean | null,
+    starts_at?: string | null,
+    expires_at?: string | null,
+    usage?: number | string | null
+  }[] | null,
+  created_at?: string | null,
+  currency?: string | null,
+  default_code?: string | null,
+  is_active?: boolean | null,
+  is_recurring?: number | string | null,
+  max_usage?: number | string | null,
+  max_usage_per_email?: number | string | null,
+  min_amount?: number | string | null,
+  name?: string | null,
+  nr_of_codes?: number | string | null,
+  nr_of_affiliates?: number | string | null,
+  nr_of_used_codes?: number | string | null,
+  once_per_user?: number | string | null,
+  only_upsell?: boolean | null,
+  per_item?: number | string | null,
+  product_id?: string | number | null,
+  product?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    description?: string | null,
+    group?: string | null,
+    is_physical?: boolean | null,
+    ledger?: number | string | null,
+    public_title?: string | null,
+    sku?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | null,
+  products?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    description?: string | null,
+    group?: string | null,
+    is_physical?: boolean | null,
+    ledger?: number | string | null,
+    public_title?: string | null,
+    sku?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  type?: string | null,
+  updated_at?: string | null,
+  usage?: number | string | null,
+  value?: number | string | Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`promotions.list`
+
+List discount promotions with their codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.plugandpay.api.promotions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string` | No | Extra parts, separated by commas: affiliate_codes, bulk_codes, codes, product, products |
+| `product_id` | `string \| number` | No | Filter promotions by product ID |
+| `q` | `string` | No | Search query for promotion name |
+| `limit` | `number` | No | Records per page, 25 by default |
+| `page` | `number` | No | Page number, from 1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  affiliate?: string | null,
+  bulk_codes?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  codes?: {
+    code?: string | null,
+    id?: string | number | null,
+    is_valid?: boolean | null,
+    starts_at?: string | null,
+    expires_at?: string | null,
+    usage?: number | string | null
+  }[] | null,
+  created_at?: string | null,
+  currency?: string | null,
+  default_code?: string | null,
+  is_active?: boolean | null,
+  is_recurring?: number | string | null,
+  max_usage?: number | string | null,
+  max_usage_per_email?: number | string | null,
+  min_amount?: number | string | null,
+  name?: string | null,
+  nr_of_codes?: number | string | null,
+  nr_of_affiliates?: number | string | null,
+  nr_of_used_codes?: number | string | null,
+  once_per_user?: number | string | null,
+  only_upsell?: boolean | null,
+  per_item?: number | string | null,
+  product_id?: string | number | null,
+  product?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    description?: string | null,
+    group?: string | null,
+    is_physical?: boolean | null,
+    ledger?: number | string | null,
+    public_title?: string | null,
+    sku?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | null,
+  products?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    description?: string | null,
+    group?: string | null,
+    is_physical?: boolean | null,
+    ledger?: number | string | null,
+    public_title?: string | null,
+    sku?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  type?: string | null,
+  updated_at?: string | null,
+  usage?: number | string | null,
+  value?: number | string | Record<string, any> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  links?: Record<string, any>[] | null,
+  path?: string | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`promotions.update`
+
+Change a promotion's discount, code, limits or dates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.promotions.update({ id: 7, max_uses: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string` | No | Extra parts, separated by commas: affiliate_codes, bulk_codes, codes, product, products |
+| `id` | `string \| number` | Yes | — |
+| `code` | `object` | No | — |
+| `currency` | `string` | No | Required when type is `fixed`. Currency code. |
+| `is_recurring` | `boolean` | No | Apply discount to recurring payments |
+| `max_uses` | `number \| null` | No | Maximum total uses (null = unlimited) |
+| `min_amount` | `number \| null` | No | Minimum order amount required |
+| `name` | `string` | No | Name of the promotion |
+| `once_per_user` | `boolean` | No | Limit to one use per customer |
+| `per_item` | `boolean` | No | Apply discount per item rather than per order |
+| `product_id` | `string \| number \| null` | No | Restrict to specific product (null = all products) |
+| `type` | `fixed \| free_product \| free_shipping \| percentage` | No | Type of promotion discount |
+| `value` | `number \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="code full type">
+
+```text
+{
+  code: string,
+  starts_at?: string | null,
+  expires_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  affiliate?: string | null,
+  bulk_codes?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  codes?: {
+    code?: string | null,
+    id?: string | number | null,
+    is_valid?: boolean | null,
+    starts_at?: string | null,
+    expires_at?: string | null,
+    usage?: number | string | null
+  }[] | null,
+  created_at?: string | null,
+  currency?: string | null,
+  default_code?: string | null,
+  is_active?: boolean | null,
+  is_recurring?: number | string | null,
+  max_usage?: number | string | null,
+  max_usage_per_email?: number | string | null,
+  min_amount?: number | string | null,
+  name?: string | null,
+  nr_of_codes?: number | string | null,
+  nr_of_affiliates?: number | string | null,
+  nr_of_used_codes?: number | string | null,
+  once_per_user?: number | string | null,
+  only_upsell?: boolean | null,
+  per_item?: number | string | null,
+  product_id?: string | number | null,
+  product?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    description?: string | null,
+    group?: string | null,
+    is_physical?: boolean | null,
+    ledger?: number | string | null,
+    public_title?: string | null,
+    sku?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | null,
+  products?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    description?: string | null,
+    group?: string | null,
+    is_physical?: boolean | null,
+    ledger?: number | string | null,
+    public_title?: string | null,
+    sku?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  type?: string | null,
+  updated_at?: string | null,
+  usage?: number | string | null,
+  value?: number | string | Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
