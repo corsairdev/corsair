@@ -124,7 +124,9 @@ async function findPublicServer(key: string): Promise<string> {
 			(response) => {
 				// Only the status counts, so a body that fails to close changes nothing.
 				response.body?.cancel().catch(() => undefined);
-				if (response.status === 429) wait = retryAfter(response) ?? wait;
+				const asked =
+					response.status === 429 ? retryAfter(response) : undefined;
+				if (asked !== undefined) wait = Math.max(wait ?? 0, asked);
 				return response.status;
 			},
 			() => 0,

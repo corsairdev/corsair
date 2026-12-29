@@ -426,6 +426,21 @@ describe('the server of a key', () => {
 		expect(origins().slice(2)).toEqual([GLOBAL, GLOBAL]);
 	});
 
+	it('waits as long as the busier server asks, in either order', async () => {
+		for (const [first, second] of [
+			['120', '0'],
+			['0', '120'],
+		] as const) {
+			calls = [];
+			answer(429, { 'retry-after': first });
+			answer(429, { 'retry-after': second });
+			await expect(
+				endpointFor('assets.list')(with_(`both-busy-${first}`), {}),
+			).rejects.toMatchObject({ status: 429, retryAfter: 120_000 });
+			expect(calls).toHaveLength(2);
+		}
+	});
+
 	it('is found although a refused reply fails to close', async () => {
 		jest.spyOn(globalThis, 'fetch').mockImplementationOnce(async (url) => {
 			calls.push({
