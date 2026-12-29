@@ -1,0 +1,3349 @@
+{
+  "id": "karakeep",
+  "displayName": "Karakeep",
+  "description": "Work with bookmarks on your own Karakeep server or on Karakeep Cloud: save links, notes, images and PDFs, search them, read the saved pages, and manage tags, lists, highlights, feeds and backups.",
+  "npmPackageName": "@corsair-dev/karakeep",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 56,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://karakeep.example.org"
+      },
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "ak2_..., from User Settings > API Keys"
+      }
+    },
+    "check": {
+      "op": "user.checkKey"
+    }
+  },
+  "api": [
+    {
+      "path": "karakeep.api.backups.create",
+      "shortPath": "backups.create",
+      "description": "Starts a backup of all your bookmarks. backups.get tells when it is done.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "assetId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "bookmarkCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.backups.delete",
+      "shortPath": "backups.delete",
+      "description": "Deletes a backup with its file.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the backup, from backups.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "karakeep.api.backups.get",
+      "shortPath": "backups.get",
+      "description": "Gives the state of one backup. Once it succeeded, files.download with its assetId gives the file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the backup, from backups.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "assetId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "bookmarkCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.backups.list",
+      "shortPath": "backups.list",
+      "description": "Lists the backups of your bookmarks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backups",
+            "optional": false,
+            "type": "{ id?: string | number | null, userId?: string | number | null, assetId?: string | number | null, createdAt?: string | number | null, size?: number | string | null, bookmarkCount?: number | string | null, status?: string | number | null, errorMessage?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.addTags",
+      "shortPath": "bookmarks.addTags",
+      "description": "Puts tags on a bookmark. attached gives the ids of the tags that are on it now; an id that does not exist is missing there. The bookmark can show up on a public smart list. Your rules in Karakeep may act on it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the bookmark"
+          },
+          {
+            "key": "tagNames",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tags by name. One that does not exist yet is made"
+          },
+          {
+            "key": "tagIds",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Tags by their ids, from tags.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attached",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.attachFile",
+      "shortPath": "bookmarks.attachFile",
+      "description": "Adds a file from files.upload to a bookmark. A file of another bookmark moves here: that one still opens it, but no longer lists it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the bookmark"
+          },
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the file, from files.upload. A file of another bookmark moves here"
+          },
+          {
+            "key": "assetType",
+            "optional": false,
+            "type": "screenshot | assetScreenshot | pdf | bannerImage | video | precrawledArchive | userUploaded",
+            "description": "What the file is to the bookmark. userUploaded is a plain attachment"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "assetType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "fileName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.delete",
+      "shortPath": "bookmarks.delete",
+      "description": "Deletes a bookmark for good, with its highlights and files.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the bookmark"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.deleteFile",
+      "shortPath": "bookmarks.deleteFile",
+      "description": "Deletes a file of a bookmark. The file that makes up an image or PDF bookmark cannot be deleted this way.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the bookmark"
+          },
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the file, from the assets of the bookmark"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.findByUrl",
+      "shortPath": "bookmarks.findByUrl",
+      "description": "Tells whether a link is saved already, and under which id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The whole address. What follows # and a slash at the end do not count"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.get",
+      "shortPath": "bookmarks.get",
+      "description": "Gives one bookmark with its tags and files.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the bookmark"
+          },
+          {
+            "key": "includeContent",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also gives the whole saved page or text of each bookmark, which can be long"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "firstCreatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modifiedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "favourited",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "taggingStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "summarizationStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "embeddingStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, attachedBy?: string | number | null }[] | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "{ type?: string | number | null, url?: string | number | null, title?: string | number | null, description?: string | number | null, imageUrl?: string | number | null, imageAssetId?: string | number | null, screenshotAssetId?: string | number | null, pdfAssetId?: string | number | null, fullPageArchiveAssetId?: string | number | null, precrawledArchiveAssetId?: string | number | null, videoAssetId?: string | number | null, favicon?: string | number | null, htmlContent?: string | number | null, contentAssetId?: string | number | null, readerViewStatus?: string | number | null, readerViewScore?: number | string | null, preferredPreview?: string | number | null, crawledAt?: string | number | null, crawlStatus?: string | number | null, author?: string | number | null, publisher?: string | number | null, datePublished?: string | number | null, dateModified?: string | number | null } | { type?: string | number | null, text?: string | number | null, sourceUrl?: string | number | null } | { type?: string | number | null, assetType?: string | number | null, assetId?: string | number | null, fileName?: string | number | null, sourceUrl?: string | number | null, size?: number | string | null, content?: string | number | null } | { type?: string | number | null } | null"
+          },
+          {
+            "key": "assets",
+            "optional": true,
+            "type": "{ id?: string | number | null, assetType?: string | number | null, fileName?: string | number | null, size?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.getContent",
+      "shortPath": "bookmarks.getContent",
+      "description": "Gives the readable text of a bookmark, in parts when it is long.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the bookmark"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "markdown | text",
+            "description": "markdown or text. Left out, markdown"
+          },
+          {
+            "key": "maxChars",
+            "optional": true,
+            "type": "number",
+            "description": "Most characters in one part, up to 50000. Left out, 12000"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor of the part before"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "bookmarkType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "contentVersion",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "{ start?: number | string | null, end?: number | string | null, total?: number | string | null } | null"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.list",
+      "shortPath": "bookmarks.list",
+      "description": "Lists your bookmarks, the newest first unless sortOrder says otherwise. Gives 20 at a time unless limit says otherwise.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "true gives only archived bookmarks, false only the others. Left out, both"
+          },
+          {
+            "key": "favourited",
+            "optional": true,
+            "type": "boolean",
+            "description": "true gives only favorites, false only the others. Left out, both"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "By the date saved: asc puts the oldest first, desc the newest"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 100. Left out, 20"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor of the page before"
+          },
+          {
+            "key": "includeContent",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also gives the whole saved page or text of each bookmark, which can be long"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarks",
+            "optional": false,
+            "type": "{ id?: string | number | null, firstCreatedAt?: string | number | null, createdAt?: string | number | null, modifiedAt?: string | number | null, title?: string | number | null, archived?: boolean | number | string | null, favourited?: boolean | number | string | null, taggingStatus?: string | number | null, summarizationStatus?: string | number | null, embeddingStatus?: string | number | null, note?: string | number | null, summary?: string | number | null, source?: string | number | null, userId?: string | number | null, tags?: { id?: string | number | null, name?: string | number | null, attachedBy?: string | number | null }[] | null, content?: { type?: string | number | null, url?: string | number | null, title?: string | number | null, description?: string | number | null, imageUrl?: string | number | null, imageAssetId?: string | number | null, screenshotAssetId?: string | number | null, pdfAssetId?: string | number | null, fullPageArchiveAssetId?: string | number | null, precrawledArchiveAssetId?: string | number | null, videoAssetId?: string | number | null, favicon?: string | number | null, htmlContent?: string | number | null, contentAssetId?: string | number | null, readerViewStatus?: string | number | null, readerViewScore?: number | string | null, preferredPreview?: string | number | null, crawledAt?: string | number | null, crawlStatus?: string | number | null, author?: string | number | null, publisher?: string | number | null, datePublished?: string | number | null, dateModified?: string | number | null } | { type?: string | number | null, text?: string | number | null, sourceUrl?: string | number | null } | { type?: string | number | null, assetType?: string | number | null, assetId?: string | number | null, fileName?: string | number | null, sourceUrl?: string | number | null, size?: number | string | null, content?: string | number | null } | { type?: string | number | null } | null, assets?: { id?: string | number | null, assetType?: string | number | null, fileName?: string | number | null, size?: number | string | null }[] | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.listHighlights",
+      "shortPath": "bookmarks.listHighlights",
+      "description": "Gives the highlights in a bookmark.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the bookmark"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "highlights",
+            "optional": false,
+            "type": "{ bookmarkId?: string | number | null, startOffset?: number | string | null, endOffset?: number | string | null, color?: string | number | null, text?: string | number | null, prefix?: string | number | null, suffix?: string | number | null, note?: string | number | null, id?: string | number | null, userId?: string | number | null, createdAt?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.listLists",
+      "shortPath": "bookmarks.listLists",
+      "description": "Gives the lists a bookmark was put on. Smart lists are not among them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the bookmark"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lists",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, icon?: string | number | null, parentId?: string | number | null, type?: string | number | null, query?: string | number | null, public?: boolean | number | string | null, hasCollaborators?: boolean | number | string | null, userRole?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.removeTags",
+      "shortPath": "bookmarks.removeTags",
+      "description": "Takes tags off a bookmark. The tags stay. detached gives the ids of the tags it found by these names and ids.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the bookmark"
+          },
+          {
+            "key": "tagNames",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tags by name, with the same capital letters as in tags.list"
+          },
+          {
+            "key": "tagIds",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Tags by their ids, from tags.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "detached",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.replaceFile",
+      "shortPath": "bookmarks.replaceFile",
+      "description": "Puts a file from files.upload in place of a file of a bookmark. The old file is deleted. Refused when the old file does not belong to the bookmark, and when both are the same file.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the bookmark"
+          },
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the file, from the assets of the bookmark"
+          },
+          {
+            "key": "newAssetId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the new file, from files.upload"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.saveFile",
+      "shortPath": "bookmarks.saveFile",
+      "description": "Saves an image or PDF from files.upload as a bookmark. The AI of the server tags it, and the AI provider can charge for that. It can show up on a public smart list. Your rules in Karakeep may act on it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the file, from files.upload. A file of another bookmark moves here"
+          },
+          {
+            "key": "assetType",
+            "optional": false,
+            "type": "image | pdf",
+            "description": "image or pdf, as the contentType of the upload says"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title to show in place of the one of the page"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Your note on it"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string",
+            "description": "Summary to show"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "true puts it into the archive"
+          },
+          {
+            "key": "favourited",
+            "optional": true,
+            "type": "boolean",
+            "description": "true makes it a favorite"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string",
+            "description": "When it was saved. Bookmarks are sorted by it. Left out, now"
+          },
+          {
+            "key": "fileName",
+            "optional": true,
+            "type": "string",
+            "description": "Name to show"
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Where the file comes from"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "firstCreatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modifiedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "favourited",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "taggingStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "summarizationStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "embeddingStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, attachedBy?: string | number | null }[] | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "{ type?: string | number | null, url?: string | number | null, title?: string | number | null, description?: string | number | null, imageUrl?: string | number | null, imageAssetId?: string | number | null, screenshotAssetId?: string | number | null, pdfAssetId?: string | number | null, fullPageArchiveAssetId?: string | number | null, precrawledArchiveAssetId?: string | number | null, videoAssetId?: string | number | null, favicon?: string | number | null, htmlContent?: string | number | null, contentAssetId?: string | number | null, readerViewStatus?: string | number | null, readerViewScore?: number | string | null, preferredPreview?: string | number | null, crawledAt?: string | number | null, crawlStatus?: string | number | null, author?: string | number | null, publisher?: string | number | null, datePublished?: string | number | null, dateModified?: string | number | null } | { type?: string | number | null, text?: string | number | null, sourceUrl?: string | number | null } | { type?: string | number | null, assetType?: string | number | null, assetId?: string | number | null, fileName?: string | number | null, sourceUrl?: string | number | null, size?: number | string | null, content?: string | number | null } | { type?: string | number | null } | null"
+          },
+          {
+            "key": "assets",
+            "optional": true,
+            "type": "{ id?: string | number | null, assetType?: string | number | null, fileName?: string | number | null, size?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.saveLink",
+      "shortPath": "bookmarks.saveLink",
+      "description": "Saves a link. When it is saved already, that bookmark goes to the top and out of the archive, and the title, note and summary you give replace its own. The AI of the server tags it, and the AI provider can charge for that. It can show up on a public smart list. Your rules in Karakeep may act on it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the page"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title to show in place of the one of the page"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Your note on it"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string",
+            "description": "Summary to show"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "true puts it into the archive"
+          },
+          {
+            "key": "favourited",
+            "optional": true,
+            "type": "boolean",
+            "description": "true makes it a favorite"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string",
+            "description": "When it was saved. Bookmarks are sorted by it. Left out, now"
+          },
+          {
+            "key": "precrawledArchiveId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Id of an HTML file from files.upload, to use instead of loading the page. A file of another bookmark moves here. It is not used when the link is saved already"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "firstCreatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modifiedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "favourited",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "taggingStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "summarizationStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "embeddingStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, attachedBy?: string | number | null }[] | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "{ type?: string | number | null, url?: string | number | null, title?: string | number | null, description?: string | number | null, imageUrl?: string | number | null, imageAssetId?: string | number | null, screenshotAssetId?: string | number | null, pdfAssetId?: string | number | null, fullPageArchiveAssetId?: string | number | null, precrawledArchiveAssetId?: string | number | null, videoAssetId?: string | number | null, favicon?: string | number | null, htmlContent?: string | number | null, contentAssetId?: string | number | null, readerViewStatus?: string | number | null, readerViewScore?: number | string | null, preferredPreview?: string | number | null, crawledAt?: string | number | null, crawlStatus?: string | number | null, author?: string | number | null, publisher?: string | number | null, datePublished?: string | number | null, dateModified?: string | number | null } | { type?: string | number | null, text?: string | number | null, sourceUrl?: string | number | null } | { type?: string | number | null, assetType?: string | number | null, assetId?: string | number | null, fileName?: string | number | null, sourceUrl?: string | number | null, size?: number | string | null, content?: string | number | null } | { type?: string | number | null } | null"
+          },
+          {
+            "key": "assets",
+            "optional": true,
+            "type": "{ id?: string | number | null, assetType?: string | number | null, fileName?: string | number | null, size?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.saveText",
+      "shortPath": "bookmarks.saveText",
+      "description": "Saves a text as a bookmark. The AI of the server tags it, and the AI provider can charge for that. It can show up on a public smart list. Your rules in Karakeep may act on it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The text, which can be Markdown"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title to show in place of the one of the page"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Your note on it"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string",
+            "description": "Summary to show"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "true puts it into the archive"
+          },
+          {
+            "key": "favourited",
+            "optional": true,
+            "type": "boolean",
+            "description": "true makes it a favorite"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string",
+            "description": "When it was saved. Bookmarks are sorted by it. Left out, now"
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Where the text comes from"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "firstCreatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modifiedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "favourited",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "taggingStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "summarizationStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "embeddingStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, attachedBy?: string | number | null }[] | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "{ type?: string | number | null, url?: string | number | null, title?: string | number | null, description?: string | number | null, imageUrl?: string | number | null, imageAssetId?: string | number | null, screenshotAssetId?: string | number | null, pdfAssetId?: string | number | null, fullPageArchiveAssetId?: string | number | null, precrawledArchiveAssetId?: string | number | null, videoAssetId?: string | number | null, favicon?: string | number | null, htmlContent?: string | number | null, contentAssetId?: string | number | null, readerViewStatus?: string | number | null, readerViewScore?: number | string | null, preferredPreview?: string | number | null, crawledAt?: string | number | null, crawlStatus?: string | number | null, author?: string | number | null, publisher?: string | number | null, datePublished?: string | number | null, dateModified?: string | number | null } | { type?: string | number | null, text?: string | number | null, sourceUrl?: string | number | null } | { type?: string | number | null, assetType?: string | number | null, assetId?: string | number | null, fileName?: string | number | null, sourceUrl?: string | number | null, size?: number | string | null, content?: string | number | null } | { type?: string | number | null } | null"
+          },
+          {
+            "key": "assets",
+            "optional": true,
+            "type": "{ id?: string | number | null, assetType?: string | number | null, fileName?: string | number | null, size?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.search",
+      "shortPath": "bookmarks.search",
+      "description": "Finds bookmarks by words, tags, lists, dates and more. Gives 20 at a time unless limit says otherwise.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Words to look for, with qualifiers such as #recipes, tag:recipes, list:\"To read\", is:fav, is:archived, is:tagged, is:inlist, is:link, is:text, is:media, is:broken, has:notes, has:highlights, url:example.org, title:pasta, feed:News, source:api, after:2026-01-01, before:2026-12-31 or age:<7d. A minus in front turns one around, and and, or and brackets combine them"
+          },
+          {
+            "key": "searchMode",
+            "optional": true,
+            "type": "fts | semantic | hybrid",
+            "description": "fts looks for the words, semantic for the meaning, hybrid for both. The last two need embeddings on the server"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc | relevance",
+            "description": "By the date saved: asc puts the oldest first, desc the newest. relevance puts the best match first, which is what you get when it is left out"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 100. Left out, 20"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor of the page before"
+          },
+          {
+            "key": "includeContent",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also gives the whole saved page or text of each bookmark, which can be long"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarks",
+            "optional": false,
+            "type": "{ id?: string | number | null, firstCreatedAt?: string | number | null, createdAt?: string | number | null, modifiedAt?: string | number | null, title?: string | number | null, archived?: boolean | number | string | null, favourited?: boolean | number | string | null, taggingStatus?: string | number | null, summarizationStatus?: string | number | null, embeddingStatus?: string | number | null, note?: string | number | null, summary?: string | number | null, source?: string | number | null, userId?: string | number | null, tags?: { id?: string | number | null, name?: string | number | null, attachedBy?: string | number | null }[] | null, content?: { type?: string | number | null, url?: string | number | null, title?: string | number | null, description?: string | number | null, imageUrl?: string | number | null, imageAssetId?: string | number | null, screenshotAssetId?: string | number | null, pdfAssetId?: string | number | null, fullPageArchiveAssetId?: string | number | null, precrawledArchiveAssetId?: string | number | null, videoAssetId?: string | number | null, favicon?: string | number | null, htmlContent?: string | number | null, contentAssetId?: string | number | null, readerViewStatus?: string | number | null, readerViewScore?: number | string | null, preferredPreview?: string | number | null, crawledAt?: string | number | null, crawlStatus?: string | number | null, author?: string | number | null, publisher?: string | number | null, datePublished?: string | number | null, dateModified?: string | number | null } | { type?: string | number | null, text?: string | number | null, sourceUrl?: string | number | null } | { type?: string | number | null, assetType?: string | number | null, assetId?: string | number | null, fileName?: string | number | null, sourceUrl?: string | number | null, size?: number | string | null, content?: string | number | null } | { type?: string | number | null } | null, assets?: { id?: string | number | null, assetType?: string | number | null, fileName?: string | number | null, size?: number | string | null }[] | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.summarize",
+      "shortPath": "bookmarks.summarize",
+      "description": "Has the AI of the server write a new summary. It replaces the one there, and the AI provider can charge for it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the bookmark"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.bookmarks.update",
+      "shortPath": "bookmarks.update",
+      "description": "Changes a bookmark. Fields left out stay. It can show up on a public smart list. Your rules in Karakeep may act on it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the bookmark"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null",
+            "description": "Title. null shows the one of the page"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Your note. Empty text removes it"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null",
+            "description": "Summary. null removes it"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "true puts it into the archive, false takes it out"
+          },
+          {
+            "key": "favourited",
+            "optional": true,
+            "type": "boolean",
+            "description": "true makes it a favorite, false ends that"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string",
+            "description": "When it was saved. Bookmarks are sorted by it"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "New address, for a link. The page is not loaded again"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description of the page, for a link. null removes it"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null",
+            "description": "Author, for a link. null removes it"
+          },
+          {
+            "key": "publisher",
+            "optional": true,
+            "type": "string | null",
+            "description": "Publisher, for a link. null removes it"
+          },
+          {
+            "key": "datePublished",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the page was published, for a link. null removes it"
+          },
+          {
+            "key": "dateModified",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the page last changed, for a link. null removes it"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The whole new text, for a text"
+          },
+          {
+            "key": "assetContent",
+            "optional": true,
+            "type": "string | null",
+            "description": "The text found in the file, for an image or PDF. null removes it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "firstCreatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modifiedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "favourited",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "taggingStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "summarizationStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "embeddingStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.feeds.create",
+      "shortPath": "feeds.create",
+      "description": "Adds a feed. While it is enabled, its new items become bookmarks every hour. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the RSS or Atom feed. A login and what follows ? are not shown again"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "true loads the feed every hour and saves its new items as bookmarks. false does neither"
+          },
+          {
+            "key": "importTags",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also takes over the categories of the items as tags"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "importTags",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "lastFetchedStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastFetchedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastSuccessfulFetchAt",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.feeds.delete",
+      "shortPath": "feeds.delete",
+      "description": "Deletes a feed. The bookmarks it made stay. Refused when the search of a public list names it, because other bookmarks could become public.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the feed, from feeds.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "karakeep.api.feeds.enable",
+      "shortPath": "feeds.enable",
+      "description": "Switches a feed on. From then on, its new items become bookmarks every hour. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the feed, from feeds.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "importTags",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "lastFetchedStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastFetchedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastSuccessfulFetchAt",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.feeds.fetch",
+      "shortPath": "feeds.fetch",
+      "description": "Loads a feed now and saves its new items as bookmarks, also when it is not enabled. This goes on in the background. The AI of the server tags each new one, and the AI provider can charge for that. They can show up on a public smart list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the feed, from feeds.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "karakeep.api.feeds.get",
+      "shortPath": "feeds.get",
+      "description": "Gives one feed with when it was last loaded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the feed, from feeds.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "importTags",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "lastFetchedStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastFetchedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastSuccessfulFetchAt",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.feeds.list",
+      "shortPath": "feeds.list",
+      "description": "Lists the RSS feeds that are read into your bookmarks. A login and what follows ? in an address are not shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feeds",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, url?: string | number | null, enabled?: boolean | number | string | null, importTags?: boolean | number | string | null, lastFetchedStatus?: string | number | null, lastFetchedAt?: string | number | null, lastSuccessfulFetchAt?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.feeds.update",
+      "shortPath": "feeds.update",
+      "description": "Changes a feed, or switches it off. feeds.enable switches it on. Fields left out stay. A new address of a feed that is on brings new bookmarks, and the AI provider can charge for tagging them. A new name is refused when the search of a public list names the old or the new one.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feedId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the feed, from feeds.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "Address of the RSS or Atom feed. A login and what follows ? are not shown again"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "false",
+            "description": "false stops loading the feed every hour"
+          },
+          {
+            "key": "importTags",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also takes over the categories of the items as tags"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "importTags",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "lastFetchedStatus",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastFetchedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastSuccessfulFetchAt",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.files.download",
+      "shortPath": "files.download",
+      "description": "Gives a file of a bookmark, or a finished backup by its assetId, up to 100 MB. Get a larger one in the settings of Karakeep.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the file, from the assets of the bookmark"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Uploads a file and gives its id, for bookmarks.saveFile, bookmarks.attachFile or bookmarks.saveLink.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file: JPEG, PNG, GIF, WebP, PDF, HTML, MP4, WebM or MKV. The server sets the largest size, 50 MB at first"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "fileName",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.highlights.create",
+      "shortPath": "highlights.create",
+      "description": "Marks words in the text of a bookmark.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Bookmark with the text"
+          },
+          {
+            "key": "startOffset",
+            "optional": false,
+            "type": "number",
+            "description": "Where it starts, in characters from the beginning of the text of the page"
+          },
+          {
+            "key": "endOffset",
+            "optional": false,
+            "type": "number",
+            "description": "Where it ends, counted the same way"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The words between the two"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "yellow | red | green | blue",
+            "description": "Color. Left out, yellow"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Your note on it"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string",
+            "description": "The words just before, which help to find the place again"
+          },
+          {
+            "key": "suffix",
+            "optional": true,
+            "type": "string",
+            "description": "The words just after"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "startOffset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "endOffset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "suffix",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.highlights.delete",
+      "shortPath": "highlights.delete",
+      "description": "Deletes a highlight.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "highlightId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the highlight, from highlights.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "startOffset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "endOffset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "suffix",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.highlights.get",
+      "shortPath": "highlights.get",
+      "description": "Gives one highlight.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "highlightId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the highlight, from highlights.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "startOffset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "endOffset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "suffix",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.highlights.list",
+      "shortPath": "highlights.list",
+      "description": "Lists all your highlights with their bookmarks, the newest first. Gives 20 at a time unless limit says otherwise.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 100. Left out, 20"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor of the page before"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "highlights",
+            "optional": false,
+            "type": "{ bookmarkId?: string | number | null, startOffset?: number | string | null, endOffset?: number | string | null, color?: string | number | null, text?: string | number | null, prefix?: string | number | null, suffix?: string | number | null, note?: string | number | null, id?: string | number | null, userId?: string | number | null, createdAt?: string | number | null, bookmark?: { title?: string | number | null, url?: string | number | null } | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.highlights.update",
+      "shortPath": "highlights.update",
+      "description": "Changes the color or note of a highlight.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "highlightId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the highlight, from highlights.list"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "yellow | red | green | blue",
+            "description": "Color"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null",
+            "description": "Your note on it. null removes it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarkId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "startOffset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "endOffset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "suffix",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.lists.addBookmark",
+      "shortPath": "lists.addBookmark",
+      "description": "Puts a bookmark on a list. People the list is shared with see it there, and so does anyone who has an RSS address of the list. Your rules in Karakeep may act on it. A public list is refused, and so is one that the search of a public list names, and so is a list of someone else, because Karakeep does not say whether that one is public.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the list, from lists.list"
+          },
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the bookmark"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "karakeep.api.lists.addBookmarkToPublicList",
+      "shortPath": "lists.addBookmarkToPublicList",
+      "description": "Puts a bookmark on a list, also on a public one, where anyone can see it, or on one of someone else.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the list, from lists.list"
+          },
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the bookmark"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "karakeep.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "Adds a list. With query it is a smart list, which finds its bookmarks by itself. A new list is private.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What the list is for"
+          },
+          {
+            "key": "icon",
+            "optional": false,
+            "type": "string",
+            "description": "Emoji shown with the name"
+          },
+          {
+            "key": "parentId",
+            "optional": true,
+            "type": "string | number",
+            "description": "List it goes under"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "What the list finds, in qualifiers of bookmarks.search such as #recipes is:fav. Plain words are refused"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hasCollaborators",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "userRole",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Deletes a list. The bookmarks stay, and lists below it move to the top level. People it is shared with lose it, and rules in Karakeep that name it are deleted or changed.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the list, from lists.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "karakeep.api.lists.get",
+      "shortPath": "lists.get",
+      "description": "Gives one list. For a list of someone else, public is false in any case.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the list, from lists.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hasCollaborators",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "userRole",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "Gives all your lists, and the ones others share with you.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lists",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, icon?: string | number | null, parentId?: string | number | null, type?: string | number | null, query?: string | number | null, public?: boolean | number | string | null, hasCollaborators?: boolean | number | string | null, userRole?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.lists.listBookmarks",
+      "shortPath": "lists.listBookmarks",
+      "description": "Lists the bookmarks on a list, the newest first unless sortOrder says otherwise. Gives 20 at a time unless limit says otherwise.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the list, from lists.list"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "By the date saved: asc puts the oldest first, desc the newest"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 100. Left out, 20"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor of the page before"
+          },
+          {
+            "key": "includeContent",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also gives the whole saved page or text of each bookmark, which can be long"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarks",
+            "optional": false,
+            "type": "{ id?: string | number | null, firstCreatedAt?: string | number | null, createdAt?: string | number | null, modifiedAt?: string | number | null, title?: string | number | null, archived?: boolean | number | string | null, favourited?: boolean | number | string | null, taggingStatus?: string | number | null, summarizationStatus?: string | number | null, embeddingStatus?: string | number | null, note?: string | number | null, summary?: string | number | null, source?: string | number | null, userId?: string | number | null, tags?: { id?: string | number | null, name?: string | number | null, attachedBy?: string | number | null }[] | null, content?: { type?: string | number | null, url?: string | number | null, title?: string | number | null, description?: string | number | null, imageUrl?: string | number | null, imageAssetId?: string | number | null, screenshotAssetId?: string | number | null, pdfAssetId?: string | number | null, fullPageArchiveAssetId?: string | number | null, precrawledArchiveAssetId?: string | number | null, videoAssetId?: string | number | null, favicon?: string | number | null, htmlContent?: string | number | null, contentAssetId?: string | number | null, readerViewStatus?: string | number | null, readerViewScore?: number | string | null, preferredPreview?: string | number | null, crawledAt?: string | number | null, crawlStatus?: string | number | null, author?: string | number | null, publisher?: string | number | null, datePublished?: string | number | null, dateModified?: string | number | null } | { type?: string | number | null, text?: string | number | null, sourceUrl?: string | number | null } | { type?: string | number | null, assetType?: string | number | null, assetId?: string | number | null, fileName?: string | number | null, sourceUrl?: string | number | null, size?: number | string | null, content?: string | number | null } | { type?: string | number | null } | null, assets?: { id?: string | number | null, assetType?: string | number | null, fileName?: string | number | null, size?: number | string | null }[] | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.lists.removeBookmark",
+      "shortPath": "lists.removeBookmark",
+      "description": "Takes a bookmark off a list. The bookmark stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the list, from lists.list"
+          },
+          {
+            "key": "bookmarkId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the bookmark"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "karakeep.api.lists.setPublic",
+      "shortPath": "lists.setPublic",
+      "description": "Makes a list public or private. Anyone can open a public list, with the bookmarks on it, without an account. An RSS address made for the list in Karakeep is open to anyone who has it, public or not, until it is switched off there.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the list, from lists.list"
+          },
+          {
+            "key": "public",
+            "optional": false,
+            "type": "boolean",
+            "description": "true lets anyone with the link of the list see it. false ends that, but not an RSS address of the list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hasCollaborators",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "userRole",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.lists.setSearch",
+      "shortPath": "lists.setSearch",
+      "description": "Changes what a smart list finds. When the list is public, anyone can see what it finds now.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the list, from lists.list"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What the list finds, in qualifiers of bookmarks.search such as #recipes is:fav. Plain words are refused"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hasCollaborators",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "userRole",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.lists.update",
+      "shortPath": "lists.update",
+      "description": "Changes the name, description, icon or place of a list. Fields left out stay. A new name is refused when the search of a public list names the old or the new one.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the list, from lists.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "What the list is for. null removes it"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string",
+            "description": "Emoji shown with the name"
+          },
+          {
+            "key": "parentId",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "List it goes under. null puts it at the top level"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hasCollaborators",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "userRole",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Adds a tag.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name. A # in front is dropped"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.tags.delete",
+      "shortPath": "tags.delete",
+      "description": "Deletes a tag. Every bookmark loses it. Refused when the search of a public list names it, because other bookmarks could become public.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the tag, from tags.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "karakeep.api.tags.get",
+      "shortPath": "tags.get",
+      "description": "Gives one tag with how many bookmarks have it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the tag, from tags.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "numBookmarks",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "numBookmarksByAttachedType",
+            "optional": true,
+            "type": "{ ai?: number | string | null, human?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "Lists the tags with how many bookmarks have them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nameContains",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the name"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "name | usage | relevance",
+            "description": "usage puts the most used first. relevance needs nameContains"
+          },
+          {
+            "key": "attachedBy",
+            "optional": true,
+            "type": "ai | human | none",
+            "description": "human gives tags people put on, ai those the server put on, none those on no bookmark"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 1000. Left out, all of them"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, numBookmarks?: number | string | null, numBookmarksByAttachedType?: { ai?: number | string | null, human?: number | string | null } | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.tags.listBookmarks",
+      "shortPath": "tags.listBookmarks",
+      "description": "Lists the bookmarks with a tag, the newest first unless sortOrder says otherwise. Gives 20 at a time unless limit says otherwise.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the tag, from tags.list"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "By the date saved: asc puts the oldest first, desc the newest"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 100. Left out, 20"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor of the page before"
+          },
+          {
+            "key": "includeContent",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also gives the whole saved page or text of each bookmark, which can be long"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookmarks",
+            "optional": false,
+            "type": "{ id?: string | number | null, firstCreatedAt?: string | number | null, createdAt?: string | number | null, modifiedAt?: string | number | null, title?: string | number | null, archived?: boolean | number | string | null, favourited?: boolean | number | string | null, taggingStatus?: string | number | null, summarizationStatus?: string | number | null, embeddingStatus?: string | number | null, note?: string | number | null, summary?: string | number | null, source?: string | number | null, userId?: string | number | null, tags?: { id?: string | number | null, name?: string | number | null, attachedBy?: string | number | null }[] | null, content?: { type?: string | number | null, url?: string | number | null, title?: string | number | null, description?: string | number | null, imageUrl?: string | number | null, imageAssetId?: string | number | null, screenshotAssetId?: string | number | null, pdfAssetId?: string | number | null, fullPageArchiveAssetId?: string | number | null, precrawledArchiveAssetId?: string | number | null, videoAssetId?: string | number | null, favicon?: string | number | null, htmlContent?: string | number | null, contentAssetId?: string | number | null, readerViewStatus?: string | number | null, readerViewScore?: number | string | null, preferredPreview?: string | number | null, crawledAt?: string | number | null, crawlStatus?: string | number | null, author?: string | number | null, publisher?: string | number | null, datePublished?: string | number | null, dateModified?: string | number | null } | { type?: string | number | null, text?: string | number | null, sourceUrl?: string | number | null } | { type?: string | number | null, assetType?: string | number | null, assetId?: string | number | null, fileName?: string | number | null, sourceUrl?: string | number | null, size?: number | string | null, content?: string | number | null } | { type?: string | number | null } | null, assets?: { id?: string | number | null, assetType?: string | number | null, fileName?: string | number | null, size?: number | string | null }[] | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.tags.rename",
+      "shortPath": "tags.rename",
+      "description": "Changes the name of a tag, on every bookmark that has it. Refused when the search of a public list names the old or the new one, because other bookmarks could become public.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the tag, from tags.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "New name. A # in front is dropped"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.user.checkKey",
+      "shortPath": "user.checkKey",
+      "description": "Tells whether the server takes the key, also a key that is limited to some areas. The user comes along when the key may read it (users:read).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accepted",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.user.get",
+      "shortPath": "user.get",
+      "description": "Gives the user the key belongs to. A limited key needs users:read for it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "localUser",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "karakeep.api.user.getStats",
+      "shortPath": "user.getStats",
+      "description": "Counts your bookmarks, tags, lists and highlights, with the sites you save most.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "numBookmarks",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "numFavorites",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "numArchived",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "numTags",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "numLists",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "numHighlights",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "bookmarksByType",
+            "optional": true,
+            "type": "{ link?: number | string | null, text?: number | string | null, asset?: number | string | null } | null"
+          },
+          {
+            "key": "topDomains",
+            "optional": false,
+            "type": "{ domain?: string | number | null, count?: number | string | null }[]"
+          },
+          {
+            "key": "totalAssetSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "assetsByType",
+            "optional": false,
+            "type": "{ type?: string | number | null, count?: number | string | null, totalSize?: number | string | null }[]"
+          },
+          {
+            "key": "bookmarkingActivity",
+            "optional": true,
+            "type": "{ thisWeek?: number | string | null, thisMonth?: number | string | null, thisYear?: number | string | null, byHour?: { hour?: number | string | null, count?: number | string | null }[] | null, byDayOfWeek?: { day?: number | string | null, count?: number | string | null }[] | null } | null"
+          },
+          {
+            "key": "tagUsage",
+            "optional": false,
+            "type": "{ name?: string | number | null, count?: number | string | null }[]"
+          },
+          {
+            "key": "bookmarksBySource",
+            "optional": false,
+            "type": "{ source?: string | number | null, count?: number | string | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

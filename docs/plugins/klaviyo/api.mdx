@@ -1,0 +1,113 @@
+---
+title: "Klaviyo API reference"
+sidebarTitle: "API"
+description: "API reference for the Klaviyo plugin in Corsair: every `klaviyo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Klaviyo has 39 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Events
+
+Reference: [Events](/plugins/klaviyo/api/events)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`events.create`](/plugins/klaviyo/api/events#create) | `write` | Record an event against a profile by metric name; Klaviyo creates the metric on first use, and the event can trigger flows |
+| [`events.get`](/plugins/klaviyo/api/events#get) | `read` | Read one event by id, with its properties and timestamp |
+| [`events.list`](/plugins/klaviyo/api/events#list) | `read` | Page the events recorded for the account, filtered by metric, profile or time |
+
+## Lists
+
+Reference: [Lists](/plugins/klaviyo/api/lists)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`lists.addProfiles`](/plugins/klaviyo/api/lists#addprofiles) | `write` | Add up to 1000 profiles to a list by id; adding does not change their subscription consent |
+| [`lists.create`](/plugins/klaviyo/api/lists#create) | `write` | Create an empty marketing list with a name |
+| [`lists.get`](/plugins/klaviyo/api/lists#get) | `read` | Read one marketing list by id, with its name and timestamps |
+| [`lists.list`](/plugins/klaviyo/api/lists#list) | `read` | List the marketing lists on the account, filtered and cursor-paged |
+| [`lists.profiles`](/plugins/klaviyo/api/lists#profiles) | `read` | Page the profiles that belong to a list |
+| [`lists.remove`](/plugins/klaviyo/api/lists#remove) | `destructive` · irreversible | Delete a list; the profiles on it stay on the account but lose that membership, and the list cannot be restored |
+| [`lists.removeProfiles`](/plugins/klaviyo/api/lists#removeprofiles) | `destructive` · irreversible | Remove up to 1000 profiles from a list; their submission or consent elsewhere is untouched |
+| [`lists.update`](/plugins/klaviyo/api/lists#update) | `write` | Rename an existing list |
+
+## Metrics
+
+Reference: [Metrics](/plugins/klaviyo/api/metrics)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`metrics.aggregate`](/plugins/klaviyo/api/metrics#aggregate) | `read` | Aggregate a metric into time buckets, such as a daily count over a date range, optionally grouped by a dimension |
+| [`metrics.get`](/plugins/klaviyo/api/metrics#get) | `read` | Read one metric by id |
+| [`metrics.list`](/plugins/klaviyo/api/metrics#list) | `read` | List the metrics defined on the account, such as Placed Order |
+
+## Profiles
+
+Reference: [Profiles](/plugins/klaviyo/api/profiles)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`profiles.create`](/plugins/klaviyo/api/profiles#create) | `write` | Create a profile from an email, phone number or external id, with names, location and custom properties; Klaviyo merges a duplicate onto… |
+| [`profiles.get`](/plugins/klaviyo/api/profiles#get) | `read` | Read one profile by id, optionally including its conversations or push tokens |
+| [`profiles.list`](/plugins/klaviyo/api/profiles#list) | `read` | Search profiles with a Klaviyo filter expression, sorted and cursor-paged; returns each profile with its attributes and subscription state |
+| [`profiles.subscribe`](/plugins/klaviyo/api/profiles#subscribe) | `write` | Subscribe a profile to a list over email or SMS; this grants marketing consent through a queued bulk job, so it confirms the request was… |
+| [`profiles.update`](/plugins/klaviyo/api/profiles#update) | `write` | Change a profile name, location, custom properties or identifiers by id |
+
+## Segments
+
+Reference: [Segments](/plugins/klaviyo/api/segments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`segments.create`](/plugins/klaviyo/api/segments#create) | `write` | Create a segment from a condition group; Klaviyo evaluates it server-side, so the segment is not immediately populated |
+| [`segments.get`](/plugins/klaviyo/api/segments#get) | `read` | Read one segment by id, with its active flag |
+| [`segments.list`](/plugins/klaviyo/api/segments#list) | `read` | List the segments on the account, filtered and cursor-paged |
+| [`segments.profiles`](/plugins/klaviyo/api/segments#profiles) | `read` | Page the profiles that currently match a segment |
+| [`segments.remove`](/plugins/klaviyo/api/segments#remove) | `destructive` · irreversible | Delete a segment; its definition is lost and cannot be restored |
+| [`segments.update`](/plugins/klaviyo/api/segments#update) | `write` | Change a segment name or its condition group |
+
+## Tag Groups
+
+Reference: [Tag Groups](/plugins/klaviyo/api/tag-groups)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tagGroups.create`](/plugins/klaviyo/api/tag-groups#create) | `write` | Create a tag group, optionally exclusive so only one of its tags applies |
+| [`tagGroups.list`](/plugins/klaviyo/api/tag-groups#list) | `read` | List the tag groups, which namespace tags and can allow only one tag each |
+| [`tagGroups.remove`](/plugins/klaviyo/api/tag-groups#remove) | `destructive` · irreversible | Delete a tag group; the tags inside it go with it and cannot be restored |
+
+## Tags
+
+Reference: [Tags](/plugins/klaviyo/api/tags)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tags.create`](/plugins/klaviyo/api/tags#create) | `write` | Create a tag with a name, unique within its tag group |
+| [`tags.get`](/plugins/klaviyo/api/tags#get) | `read` | Read one tag by id, with its name and timestamps |
+| [`tags.list`](/plugins/klaviyo/api/tags#list) | `read` | List the tags on the account, filtered and cursor-paged |
+| [`tags.remove`](/plugins/klaviyo/api/tags#remove) | `destructive` · irreversible | Delete a tag; it detaches from every campaign, flow, list and segment that carried it |
+| [`tags.update`](/plugins/klaviyo/api/tags#update) | `write` | Rename a tag; its group and attachments stay as they are |
+
+## Webhooks
+
+Reference: [Webhooks](/plugins/klaviyo/api/webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.create`](/plugins/klaviyo/api/webhooks#create) | `write` | Create a webhook with an endpoint URL, a shared secret and one or more topics; Klaviyo signs each delivery with that secret |
+| [`webhooks.get`](/plugins/klaviyo/api/webhooks#get) | `read` | Read one webhook by id |
+| [`webhooks.list`](/plugins/klaviyo/api/webhooks#list) | `read` | List the webhooks configured on the account |
+| [`webhooks.remove`](/plugins/klaviyo/api/webhooks#remove) | `destructive` · irreversible | Delete a webhook; deliveries stop immediately and it cannot be restored |
+| [`webhooks.update`](/plugins/klaviyo/api/webhooks#update) | `write` | Change a webhook name, description, endpoint URL or enabled flag |
+
+## Webhook Topics
+
+Reference: [Webhook Topics](/plugins/klaviyo/api/webhook-topics)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhookTopics.list`](/plugins/klaviyo/api/webhook-topics#list) | `read` | List the topics a webhook can subscribe to, such as Placed Order |

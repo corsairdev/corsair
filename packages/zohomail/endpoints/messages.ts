@@ -3,13 +3,14 @@ import {
 	makeAuthenticatedZohoRequest,
 	resolveAccountId,
 	resolveInboxFolderId,
+	resolveZohoMailRegion,
 } from '../client';
 import type { ZohoMailEndpoints } from '../index';
 import type { ZohoMessage, ZohoMessageDetail, ZohoResponse } from '../types';
 import { zohoEntityId } from '../webhooks/types';
 
 export const list: ZohoMailEndpoints['messagesList'] = async (ctx, input) => {
-	const region = ctx.options.region;
+	const region = await resolveZohoMailRegion(ctx);
 	const accountId = await resolveAccountId(ctx, region, input.accountId);
 	const folderId = await resolveInboxFolderId(
 		ctx,
@@ -66,7 +67,7 @@ export const list: ZohoMailEndpoints['messagesList'] = async (ctx, input) => {
 };
 
 export const get: ZohoMailEndpoints['messagesGet'] = async (ctx, input) => {
-	const region = ctx.options.region;
+	const region = await resolveZohoMailRegion(ctx);
 	const accountId = await resolveAccountId(ctx, region, input.accountId);
 
 	// `/details` returns the email metadata (subject, from/to, dates) with a
@@ -115,7 +116,7 @@ export const get: ZohoMailEndpoints['messagesGet'] = async (ctx, input) => {
 };
 
 export const send: ZohoMailEndpoints['messagesSend'] = async (ctx, input) => {
-	const region = ctx.options.region;
+	const region = await resolveZohoMailRegion(ctx);
 	const accountId = await resolveAccountId(ctx, region, input.accountId);
 
 	const res = await makeAuthenticatedZohoRequest<ZohoResponse<ZohoMessage>>(
@@ -150,7 +151,7 @@ export const deleteMessage: ZohoMailEndpoints['messagesDelete'] = async (
 	ctx,
 	input,
 ) => {
-	const region = ctx.options.region;
+	const region = await resolveZohoMailRegion(ctx);
 	const accountId = await resolveAccountId(ctx, region, input.accountId);
 
 	await makeAuthenticatedZohoRequest<ZohoResponse<unknown>>(
@@ -176,7 +177,7 @@ export const deleteMessage: ZohoMailEndpoints['messagesDelete'] = async (
 };
 
 export const move: ZohoMailEndpoints['messagesMove'] = async (ctx, input) => {
-	const region = ctx.options.region;
+	const region = await resolveZohoMailRegion(ctx);
 	const accountId = await resolveAccountId(ctx, region, input.accountId);
 
 	await makeAuthenticatedZohoRequest<ZohoResponse<unknown>>(
@@ -205,7 +206,7 @@ export const markRead: ZohoMailEndpoints['messagesMarkRead'] = async (
 	ctx,
 	input,
 ) => {
-	const region = ctx.options.region;
+	const region = await resolveZohoMailRegion(ctx);
 	const accountId = await resolveAccountId(ctx, region, input.accountId);
 
 	await makeAuthenticatedZohoRequest<ZohoResponse<unknown>>(
@@ -230,7 +231,7 @@ export const markUnread: ZohoMailEndpoints['messagesMarkUnread'] = async (
 	ctx,
 	input,
 ) => {
-	const region = ctx.options.region;
+	const region = await resolveZohoMailRegion(ctx);
 	const accountId = await resolveAccountId(ctx, region, input.accountId);
 
 	await makeAuthenticatedZohoRequest<ZohoResponse<unknown>>(

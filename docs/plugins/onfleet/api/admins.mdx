@@ -1,0 +1,273 @@
+---
+title: "Onfleet API: Admins"
+sidebarTitle: "Admins"
+description: "Onfleet API reference for Admins: 5 `onfleet.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Onfleet API reference](/plugins/onfleet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`admins.create`
+
+Add an administrator to the dashboard. Onfleet emails them an invitation, and they can see and change deliveries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.admins.create({ name: 'Chelsea M', email: 'cm@onf.lt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `phone` | `string` | No | — |
+| `type` | `super \| standard` | No | super may do everything, standard is a dispatcher |
+| `isReadOnly` | `boolean` | No | May look but not change anything |
+| `teams` | `string[]` | No | Teams this admin manages |
+| `metadata` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  name: string,
+  type: boolean | number | string | object | array,
+  subtype?: boolean | number | string | object,
+  visibility?: (api | dashboard | worker)[],
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `isReadOnly` | `boolean \| number \| string \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `teams` | `(string \| number)[] \| null` | No | — |
+| `metadata` | `JsonValue[] \| null` | No | — |
+| `isAccountOwner` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`admins.delete`
+
+Remove an administrator, who loses access at once.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.onfleet.api.admins.delete({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`admins.list`
+
+List administrators with their role and teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.admins.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  organization?: string | number | null,
+  email?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  isActive?: boolean | number | string | null,
+  isReadOnly?: boolean | number | string | null,
+  phone?: string | number | null,
+  teams?: (string | number)[] | null,
+  metadata?: JsonValue[] | null,
+  isAccountOwner?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchMetadata
+
+`admins.searchMetadata`
+
+Find administrators by metadata. All entries you give must match.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.admins.searchMetadata({
+	body: [{ name: 'hasDog', type: 'boolean', value: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: boolean | number | string | object | array,
+  subtype?: boolean | number | string | object,
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  organization?: string | number | null,
+  email?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  isActive?: boolean | number | string | null,
+  isReadOnly?: boolean | number | string | null,
+  phone?: string | number | null,
+  teams?: (string | number)[] | null,
+  metadata?: JsonValue[] | null,
+  isAccountOwner?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`admins.update`
+
+Change the details or the rights of an administrator. super and standard cannot be swapped: remove the administrator and add them again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.admins.update({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `name` | `string` | No | — |
+| `email` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `isReadOnly` | `boolean` | No | — |
+| `metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  $set?: {
+    name: string,
+    type: boolean | number | string | object | array,
+    subtype?: boolean | number | string | object,
+    visibility?: (api | dashboard | worker)[],
+    value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+  }[],
+  $pop?: {
+    name: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `isReadOnly` | `boolean \| number \| string \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `teams` | `(string \| number)[] \| null` | No | — |
+| `metadata` | `JsonValue[] \| null` | No | — |
+| `isAccountOwner` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

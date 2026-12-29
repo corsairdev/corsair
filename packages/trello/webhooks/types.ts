@@ -1,9 +1,9 @@
+import * as crypto from 'node:crypto';
 import type {
 	CorsairWebhookMatcher,
 	RawWebhookRequest,
 	WebhookRequest,
 } from 'corsair/core';
-import * as crypto from 'crypto';
 import { z } from 'zod';
 
 // ── Shared Trello action sub-schemas ─────────────────────────────────────────
@@ -236,8 +236,10 @@ export function verifyTrelloWebhookSignature(
 	// WebhookRequest<unknown> because signature verification only needs raw bytes and headers,
 	// not a typed payload — the payload type is resolved by callers after verification
 	request: WebhookRequest<unknown>,
-	secret: string,
+	secret: string | undefined,
+	callbackUrl?: string,
 ): { valid: boolean; error?: string } {
+	if (request.hubVerified === true) return { valid: true };
 	if (!secret) {
 		return { valid: false, error: 'Missing webhook secret' };
 	}
@@ -258,16 +260,14 @@ export function verifyTrelloWebhookSignature(
 	if (!signature) {
 		return { valid: false, error: 'Missing x-trello-webhook header' };
 	}
-	// payload is unknown; extract callbackURL from the webhook object Trello includes in every payload
-	const payloadCallbackUrl = (
-		(request.payload as Record<string, unknown>)?.webhook as Record<
-			string,
-			unknown
-		>
-	)?.callbackURL;
-
+	// The action schemas may strip webhook metadata. Read it from the
+	// original delivery when no fixed callback URL was configured.
 	try {
-		const content = payloadCallbackUrl ? rawBody + payloadCallbackUrl : rawBody;
+		const url: unknown =
+			callbackUrl ?? JSON.parse(rawBody)?.webhook?.callbackURL;
+		if (typeof url !== 'string' || !url)
+			return { valid: false, error: 'Missing webhook callback URL' };
+		const content = rawBody + url;
 		const expected = crypto
 			.createHmac('sha1', secret)
 			.update(content)

@@ -1,0 +1,266 @@
+---
+title: "PrestaShop API: Orders"
+sidebarTitle: "Orders"
+description: "PrestaShop API reference for Orders: 5 `prestashop.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PrestaShop API reference](/plugins/prestashop/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orders.create`
+
+Create a order. Supply the writable fields from the shop schema.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.orders.create({
+	body: {
+		id_address_delivery: 1,
+		id_address_invoice: 1,
+		id_cart: 1,
+		id_currency: 1,
+		id_lang: 1,
+		id_customer: 1,
+		id_carrier: 1,
+		module: 'ps_wirepayment',
+		payment: 'Bank transfer',
+		total_paid: '12.50',
+		total_paid_real: '12.50',
+		total_products: '12.50',
+		total_products_wt: '12.50',
+		conversion_rate: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments \| product_bundle \| stock_availables \| customizations, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id: number | string,
+  name?: string | {
+    value: string | null
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null,
+  reference?: string | null,
+  total_paid?: number | string | null,
+  id_customer?: number | string | null,
+  current_state?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Read a single order by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.prestashop.api.orders.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `language` | `number` | No | — |
+| `id_shop` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id: number | string,
+  name?: string | {
+    value: string | null
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null,
+  reference?: string | null,
+  total_paid?: number | string | null,
+  id_customer?: number | string | null,
+  current_state?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List orders by page or ID range.
+
+**Risk:** `read`
+
+```ts
+await corsair.prestashop.api.orders.list({ limit: '0,20', display: 'full' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `1` | No | — |
+| `limit` | `string` | No | — |
+| `display` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `filter[id]` | `string` | No | — |
+| `language` | `number` | No | — |
+| `id_shop` | `number` | No | — |
+
+
+
+**Output:** `object \| []`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  orders: {
+    id?: number | string,
+    name?: string | {
+      value: string | null
+    }[] | null,
+    date_add?: string | null,
+    date_upd?: string | null,
+    active?: boolean | number | string | null,
+    reference?: string | null,
+    total_paid?: number | string | null,
+    id_customer?: number | string | null,
+    current_state?: number | string | null
+  }[]
+} | []
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`orders.remove`
+
+Delete a order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.orders.remove({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`orders.update`
+
+Update a order. Supply the writable fields from the shop schema.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.orders.update({
+	id: 1,
+	body: { id_address_delivery: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments \| product_bundle \| stock_availables \| customizations, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id: number | string,
+  name?: string | {
+    value: string | null
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null,
+  reference?: string | null,
+  total_paid?: number | string | null,
+  id_customer?: number | string | null,
+  current_state?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

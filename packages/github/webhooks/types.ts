@@ -52,6 +52,12 @@ export const RepositorySchema = z.object({
 });
 export type Repository = z.infer<typeof RepositorySchema>;
 
+// Matches the stored schema: GitHub can send a branch without its ref.
+const PullRequestRefSchema = z.object({
+	ref: z.string().optional(),
+	sha: z.string().optional(),
+});
+
 export const PullRequestSchema = z.object({
 	url: z.string(),
 	id: z.number(),
@@ -84,6 +90,8 @@ export const PullRequestSchema = z.object({
 	changed_files: z.number(),
 	active_lock_reason: z.string().nullable().optional(),
 	merged_by: UserSchema.nullable().optional(),
+	head: PullRequestRefSchema.optional(),
+	base: PullRequestRefSchema.optional(),
 });
 export type PullRequest = z.infer<typeof PullRequestSchema>;
 
@@ -667,6 +675,53 @@ export const PullRequestConvertedToDraftEventSchema = z.object({
 });
 export type PullRequestConvertedToDraftEvent = z.infer<
 	typeof PullRequestConvertedToDraftEventSchema
+>;
+
+export const PullRequestEditedEventSchema = z.object({
+	action: z.literal('edited'),
+	number: z.number(),
+	pull_request: PullRequestSchema,
+	changes: z
+		.object({
+			title: z.object({ from: z.string() }).optional(),
+			body: z.object({ from: z.string() }).optional(),
+		})
+		.optional(),
+	repository: RepositorySchema,
+	installation: InstallationSchema.optional(),
+	organization: OrganizationSchema.optional(),
+	sender: UserSchema,
+});
+export type PullRequestEditedEvent = z.infer<
+	typeof PullRequestEditedEventSchema
+>;
+
+export const PullRequestAssignedEventSchema = z.object({
+	action: z.literal('assigned'),
+	number: z.number(),
+	pull_request: PullRequestSchema,
+	assignee: UserSchema.nullable().optional(),
+	repository: RepositorySchema,
+	installation: InstallationSchema.optional(),
+	organization: OrganizationSchema.optional(),
+	sender: UserSchema,
+});
+export type PullRequestAssignedEvent = z.infer<
+	typeof PullRequestAssignedEventSchema
+>;
+
+export const PullRequestUnassignedEventSchema = z.object({
+	action: z.literal('unassigned'),
+	number: z.number(),
+	pull_request: PullRequestSchema,
+	assignee: UserSchema.nullable().optional(),
+	repository: RepositorySchema,
+	installation: InstallationSchema.optional(),
+	organization: OrganizationSchema.optional(),
+	sender: UserSchema,
+});
+export type PullRequestUnassignedEvent = z.infer<
+	typeof PullRequestUnassignedEventSchema
 >;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1846,6 +1901,9 @@ export type GithubWebhookEvent =
 	| PullRequestReviewRequestedEvent
 	| PullRequestReadyForReviewEvent
 	| PullRequestConvertedToDraftEvent
+	| PullRequestEditedEvent
+	| PullRequestAssignedEvent
+	| PullRequestUnassignedEvent
 	| PullRequestReviewSubmittedEvent
 	| PullRequestReviewDismissedEvent
 	| PullRequestReviewEditedEvent
@@ -1948,6 +2006,9 @@ export const GithubWebhookEventSchema: z.ZodType<GithubWebhookEvent> = z.union([
 	PullRequestReviewRequestedEventSchema,
 	PullRequestReadyForReviewEventSchema,
 	PullRequestConvertedToDraftEventSchema,
+	PullRequestEditedEventSchema,
+	PullRequestAssignedEventSchema,
+	PullRequestUnassignedEventSchema,
 	PullRequestReviewSubmittedEventSchema,
 	PullRequestReviewDismissedEventSchema,
 	PullRequestReviewEditedEventSchema,
@@ -2056,6 +2117,9 @@ export type GithubWebhookOutputs = {
 	pullRequestReviewRequested: PullRequestReviewRequestedEvent;
 	pullRequestReadyForReview: PullRequestReadyForReviewEvent;
 	pullRequestConvertedToDraft: PullRequestConvertedToDraftEvent;
+	pullRequestEdited: PullRequestEditedEvent;
+	pullRequestAssigned: PullRequestAssignedEvent;
+	pullRequestUnassigned: PullRequestUnassignedEvent;
 	// Pull Request Reviews
 	pullRequestReviewSubmitted: PullRequestReviewSubmittedEvent;
 	pullRequestReviewDismissed: PullRequestReviewDismissedEvent;

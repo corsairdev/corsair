@@ -1,0 +1,409 @@
+---
+title: "Xendit API: Payment Token"
+sidebarTitle: "Payment Token"
+description: "Xendit API reference for Payment Token: 4 `xendit.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Xendit API reference](/plugins/xendit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelPaymentToken
+
+`paymentToken.cancelPaymentToken`
+
+Cancel and deactivate a payment token
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.paymentToken.cancelPaymentToken({ 'api-version': '2024-11-11', payment_token_id: 'sampleaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2024-11-11` | Yes | — |
+| `payment_token_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_token_id` | `string \| null` | No | — |
+| `channel_code` | `string \| null` | No | — |
+| `country` | `ID \| PH \| VN \| TH \| SG \| MY \| HK \| MX \| null` | No | — |
+| `business_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `reference_id` | `string \| null` | No | — |
+| `currency` | `IDR \| PHP \| VND \| THB \| SGD \| MYR \| USD \| HKD \| AUD \| GBP \| EUR \| JPY \| MXN \| AED \| AFN \| ALL \| AMD \| AOA \| ARS \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BOV \| BRL \| BSD \| BTN \| BWP \| BYN \| BZD \| CAD \| CDF \| CHF \| CLF \| CLP \| CNY \| COP \| COU \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| FJD \| FKP \| GEL \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HNL \| HTG \| HUF \| ILS \| INR \| IQD \| IRR \| ISK \| JMD \| JOD \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRU \| MUR \| MVR \| MWK \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SHP \| SLE \| SOS \| SRD \| SSP \| STN \| SVC \| SYP \| SZL \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TWD \| TZS \| UAH \| UGX \| UYU \| UZS \| VEF \| VES \| VUV \| WST \| XAF \| XCD \| XCG \| XOF \| XPF \| YER \| ZAR \| ZMW \| ZWG \| ZWL \| null` | No | — |
+| `channel_properties` | `Record<string, JsonValue> \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `status` | `REQUIRES_ACTION \| PENDING \| ACTIVE \| FAILED \| EXPIRED \| CANCELED \| null` | No | — |
+| `token_details` | `object \| null` | No | — |
+| `failure_code` | `ACCOUNT_ALREADY_LINKED \| INVALID_ACCOUNT_DETAILS \| AUTHENTICATION_FAILED \| CARD_DECLINED \| CAPTURE_AMOUNT_EXCEEDED \| CAPTURE_AMOUNT_EXCEEDED  \| INSUFFICIENT_BALANCE \| ISSUER_UNAVAILABLE \| CHANNEL_UNAVAILABLE \| INVALID_MERCHANT_SETTINGS \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  type?: PRESENT_TO_CUSTOMER | REDIRECT_CUSTOMER | API_POST_REQUEST | null,
+  descriptor?: CAPTURE_PAYMENT | PAYMENT_CODE | QR_STRING | VIRTUAL_ACCOUNT_NUMBER | WEB_URL | DEEPLINK_URL | VALIDATE_OTP | RESEND_OTP | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="token_details full type">
+
+```text
+{
+  authorization_data?: {
+    authorization_code?: string | null,
+    cvn_verification_result?: M | N | null,
+    address_verification_result?: M | N | null,
+    retrieval_reference_number?: string | null,
+    network_response_code?: string | null,
+    network_response_code_descriptor?: string | null,
+    network_transaction_id?: string | null,
+    transaction_link_id?: string | null,
+    acquirer_merchant_id?: string | null,
+    reconciliation_id?: string | null
+  } | null,
+  authentication_data?: {
+    flow?: FULL_AUTH | FRICTIONLESS | null,
+    a_res?: {
+      eci?: string | null,
+      message_version?: string | null,
+      authentication_value?: string | null,
+      ds_trans_id?: string | null
+    } | null
+  } | null,
+  account_name?: string | null,
+  account_balance?: string | null,
+  account_point_balance?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPaymentToken
+
+`paymentToken.createPaymentToken`
+
+Create a new payment token
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xendit.api.paymentToken.createPaymentToken({
+	'api-version': '2024-11-11',
+	body: {
+		reference_id: 'sample',
+		country: 'ID',
+		currency: 'IDR',
+		channel_code: 'sample',
+		channel_properties: { item: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2024-11-11` | Yes | — |
+| `for-user-id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reference_id: string,
+  country: ID | PH | VN | TH | SG | MY | HK | MX,
+  currency: IDR | PHP | VND | THB | SGD | MYR | USD | HKD | AUD | GBP | EUR | JPY | MXN | AED | AFN | ALL | AMD | AOA | ARS | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYN | BZD | CAD | CDF | CHF | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | FJD | FKP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HNL | HTG | HUF | ILS | INR | IQD | IRR | ISK | JMD | JOD | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRU | MUR | MVR | MWK | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SHP | SLE | SOS | SRD | SSP | STN | SVC | SYP | SZL | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | UYU | UZS | VEF | VES | VUV | WST | XAF | XCD | XCG | XOF | XPF | YER | ZAR | ZMW | ZWG | ZWL,
+  channel_code: string,
+  channel_properties: Record<string, JsonValue>,
+  customer_id?: string,
+  customer?: {
+    type: INDIVIDUAL,
+    reference_id: string,
+    email?: string,
+    mobile_number?: string,
+    individual_detail: {
+      given_names: string,
+      surname?: string,
+      nationality?: string,
+      place_of_birth?: string,
+      date_of_birth?: string,
+      gender?: MALE | FEMALE | OTHER
+    }
+  },
+  description?: string,
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_token_id` | `string \| null` | No | — |
+| `channel_code` | `string \| null` | No | — |
+| `country` | `ID \| PH \| VN \| TH \| SG \| MY \| HK \| MX \| null` | No | — |
+| `business_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `reference_id` | `string \| null` | No | — |
+| `currency` | `IDR \| PHP \| VND \| THB \| SGD \| MYR \| USD \| HKD \| AUD \| GBP \| EUR \| JPY \| MXN \| AED \| AFN \| ALL \| AMD \| AOA \| ARS \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BOV \| BRL \| BSD \| BTN \| BWP \| BYN \| BZD \| CAD \| CDF \| CHF \| CLF \| CLP \| CNY \| COP \| COU \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| FJD \| FKP \| GEL \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HNL \| HTG \| HUF \| ILS \| INR \| IQD \| IRR \| ISK \| JMD \| JOD \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRU \| MUR \| MVR \| MWK \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SHP \| SLE \| SOS \| SRD \| SSP \| STN \| SVC \| SYP \| SZL \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TWD \| TZS \| UAH \| UGX \| UYU \| UZS \| VEF \| VES \| VUV \| WST \| XAF \| XCD \| XCG \| XOF \| XPF \| YER \| ZAR \| ZMW \| ZWG \| ZWL \| null` | No | — |
+| `channel_properties` | `Record<string, JsonValue> \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `status` | `REQUIRES_ACTION \| PENDING \| ACTIVE \| FAILED \| EXPIRED \| CANCELED \| null` | No | — |
+| `token_details` | `object \| null` | No | — |
+| `failure_code` | `ACCOUNT_ALREADY_LINKED \| INVALID_ACCOUNT_DETAILS \| AUTHENTICATION_FAILED \| CARD_DECLINED \| CAPTURE_AMOUNT_EXCEEDED \| CAPTURE_AMOUNT_EXCEEDED  \| INSUFFICIENT_BALANCE \| ISSUER_UNAVAILABLE \| CHANNEL_UNAVAILABLE \| INVALID_MERCHANT_SETTINGS \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  type?: PRESENT_TO_CUSTOMER | REDIRECT_CUSTOMER | API_POST_REQUEST | null,
+  descriptor?: CAPTURE_PAYMENT | PAYMENT_CODE | QR_STRING | VIRTUAL_ACCOUNT_NUMBER | WEB_URL | DEEPLINK_URL | VALIDATE_OTP | RESEND_OTP | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="token_details full type">
+
+```text
+{
+  authorization_data?: {
+    authorization_code?: string | null,
+    cvn_verification_result?: M | N | null,
+    address_verification_result?: M | N | null,
+    retrieval_reference_number?: string | null,
+    network_response_code?: string | null,
+    network_response_code_descriptor?: string | null,
+    network_transaction_id?: string | null,
+    transaction_link_id?: string | null,
+    acquirer_merchant_id?: string | null,
+    reconciliation_id?: string | null
+  } | null,
+  authentication_data?: {
+    flow?: FULL_AUTH | FRICTIONLESS | null,
+    a_res?: {
+      eci?: string | null,
+      message_version?: string | null,
+      authentication_value?: string | null,
+      ds_trans_id?: string | null
+    } | null
+  } | null,
+  account_name?: string | null,
+  account_balance?: string | null,
+  account_point_balance?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPaymentToken
+
+`paymentToken.getPaymentToken`
+
+Get the status of a payment token
+
+**Risk:** `read`
+
+```ts
+await corsair.xendit.api.paymentToken.getPaymentToken({ 'api-version': '2024-11-11', payment_token_id: 'sampleaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2024-11-11` | Yes | — |
+| `payment_token_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_token_id` | `string \| null` | No | — |
+| `channel_code` | `string \| null` | No | — |
+| `country` | `ID \| PH \| VN \| TH \| SG \| MY \| HK \| MX \| null` | No | — |
+| `business_id` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `reference_id` | `string \| null` | No | — |
+| `currency` | `IDR \| PHP \| VND \| THB \| SGD \| MYR \| USD \| HKD \| AUD \| GBP \| EUR \| JPY \| MXN \| AED \| AFN \| ALL \| AMD \| AOA \| ARS \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BOV \| BRL \| BSD \| BTN \| BWP \| BYN \| BZD \| CAD \| CDF \| CHF \| CLF \| CLP \| CNY \| COP \| COU \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| FJD \| FKP \| GEL \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HNL \| HTG \| HUF \| ILS \| INR \| IQD \| IRR \| ISK \| JMD \| JOD \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRU \| MUR \| MVR \| MWK \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SHP \| SLE \| SOS \| SRD \| SSP \| STN \| SVC \| SYP \| SZL \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TWD \| TZS \| UAH \| UGX \| UYU \| UZS \| VEF \| VES \| VUV \| WST \| XAF \| XCD \| XCG \| XOF \| XPF \| YER \| ZAR \| ZMW \| ZWG \| ZWL \| null` | No | — |
+| `channel_properties` | `Record<string, JsonValue> \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `status` | `REQUIRES_ACTION \| PENDING \| ACTIVE \| FAILED \| EXPIRED \| CANCELED \| null` | No | — |
+| `token_details` | `object \| null` | No | — |
+| `failure_code` | `ACCOUNT_ALREADY_LINKED \| INVALID_ACCOUNT_DETAILS \| AUTHENTICATION_FAILED \| CARD_DECLINED \| CAPTURE_AMOUNT_EXCEEDED \| CAPTURE_AMOUNT_EXCEEDED  \| INSUFFICIENT_BALANCE \| ISSUER_UNAVAILABLE \| CHANNEL_UNAVAILABLE \| INVALID_MERCHANT_SETTINGS \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  type?: PRESENT_TO_CUSTOMER | REDIRECT_CUSTOMER | API_POST_REQUEST | null,
+  descriptor?: CAPTURE_PAYMENT | PAYMENT_CODE | QR_STRING | VIRTUAL_ACCOUNT_NUMBER | WEB_URL | DEEPLINK_URL | VALIDATE_OTP | RESEND_OTP | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="token_details full type">
+
+```text
+{
+  authorization_data?: {
+    authorization_code?: string | null,
+    cvn_verification_result?: M | N | null,
+    address_verification_result?: M | N | null,
+    retrieval_reference_number?: string | null,
+    network_response_code?: string | null,
+    network_response_code_descriptor?: string | null,
+    network_transaction_id?: string | null,
+    transaction_link_id?: string | null,
+    acquirer_merchant_id?: string | null,
+    reconciliation_id?: string | null
+  } | null,
+  authentication_data?: {
+    flow?: FULL_AUTH | FRICTIONLESS | null,
+    a_res?: {
+      eci?: string | null,
+      message_version?: string | null,
+      authentication_value?: string | null,
+      ds_trans_id?: string | null
+    } | null
+  } | null,
+  account_name?: string | null,
+  account_balance?: string | null,
+  account_point_balance?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaymentTokens
+
+`paymentToken.listPaymentTokens`
+
+List payment tokens of a customer
+
+**Risk:** `read`
+
+```ts
+await corsair.xendit.api.paymentToken.listPaymentTokens({ 'api-version': '2024-11-11', customer_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api-version` | `2024-11-11` | Yes | — |
+| `for-user-id` | `string` | No | — |
+| `customer_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payment_token_id?: string | null,
+  channel_code?: string | null,
+  country?: ID | PH | VN | TH | SG | MY | HK | MX | null,
+  business_id?: string | null,
+  customer_id?: string | null,
+  reference_id?: string | null,
+  currency?: IDR | PHP | VND | THB | SGD | MYR | USD | HKD | AUD | GBP | EUR | JPY | MXN | AED | AFN | ALL | AMD | AOA | ARS | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYN | BZD | CAD | CDF | CHF | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | FJD | FKP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HNL | HTG | HUF | ILS | INR | IQD | IRR | ISK | JMD | JOD | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRU | MUR | MVR | MWK | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SHP | SLE | SOS | SRD | SSP | STN | SVC | SYP | SZL | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | UYU | UZS | VEF | VES | VUV | WST | XAF | XCD | XCG | XOF | XPF | YER | ZAR | ZMW | ZWG | ZWL | null,
+  channel_properties?: Record<string, JsonValue> | null,
+  actions?: {
+    type?: PRESENT_TO_CUSTOMER | REDIRECT_CUSTOMER | API_POST_REQUEST | null,
+    descriptor?: CAPTURE_PAYMENT | PAYMENT_CODE | QR_STRING | VIRTUAL_ACCOUNT_NUMBER | WEB_URL | DEEPLINK_URL | VALIDATE_OTP | RESEND_OTP | null,
+    value?: string | null
+  }[] | null,
+  status?: REQUIRES_ACTION | PENDING | ACTIVE | FAILED | EXPIRED | CANCELED | null,
+  token_details?: {
+    authorization_data?: {
+      authorization_code?: string | null,
+      cvn_verification_result?: M | N | null,
+      address_verification_result?: M | N | null,
+      retrieval_reference_number?: string | null,
+      network_response_code?: string | null,
+      network_response_code_descriptor?: string | null,
+      network_transaction_id?: string | null,
+      transaction_link_id?: string | null,
+      acquirer_merchant_id?: string | null,
+      reconciliation_id?: string | null
+    } | null,
+    authentication_data?: {
+      flow?: FULL_AUTH | FRICTIONLESS | null,
+      a_res?: {
+        eci?: string | null,
+        message_version?: string | null,
+        authentication_value?: string | null,
+        ds_trans_id?: string | null
+      } | null
+    } | null,
+    account_name?: string | null,
+    account_balance?: string | null,
+    account_point_balance?: string | null
+  } | null,
+  failure_code?: ACCOUNT_ALREADY_LINKED | INVALID_ACCOUNT_DETAILS | AUTHENTICATION_FAILED | CARD_DECLINED | CAPTURE_AMOUNT_EXCEEDED | CAPTURE_AMOUNT_EXCEEDED | INSUFFICIENT_BALANCE | ISSUER_UNAVAILABLE | CHANNEL_UNAVAILABLE | INVALID_MERCHANT_SETTINGS | null,
+  description?: string | null,
+  created?: string | null,
+  updated?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

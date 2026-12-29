@@ -1,0 +1,589 @@
+---
+title: "Mighty Networks API: Rsvps"
+sidebarTitle: "Rsvps"
+description: "Mighty Networks API reference for Rsvps: 5 `mightynetworks.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mighty Networks API reference](/plugins/mightynetworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`rsvps.delete`
+
+Delete a member's reply to an event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.rsvps.delete({ event_id: 1234, id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `number \| string` | Yes | ID of the event |
+| `id` | `number \| string` | Yes | ID of the RSVP |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`rsvps.get`
+
+Read one reply to an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.mightynetworks.api.rsvps.get({ event_id: 1234, id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `number \| string` | Yes | ID of the event |
+| `id` | `number \| string` | Yes | ID of the RSVP |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `member` | `object \| null` | No | — |
+| `event_instance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  post_type?: string | null,
+  space_id?: number | string | null,
+  creator_id?: number | string | null,
+  title?: string | null,
+  summary?: string | null,
+  event_type?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  time_zone?: string | null,
+  location?: string | null,
+  frequency?: string | null,
+  interval?: number | string | null,
+  rsvp_enabled?: boolean | null,
+  rsvp_closed?: boolean | null,
+  restricted_event?: boolean | null,
+  post_in_feed?: boolean | null,
+  creator?: {
+    id?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    email?: string | null,
+    member_type?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    time_zone?: string | null,
+    location?: string | null,
+    bio?: string | null,
+    referral_count?: number | string | null,
+    avatar?: string | null,
+    categories?: string | null,
+    permalink?: string | null,
+    ambassador_level?: string | null,
+    last_visited_at?: string | null
+  } | null,
+  space?: {
+    id?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    collection_id?: number | string | null
+  } | null,
+  images?: string[] | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="member full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  email?: string | null,
+  member_type?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  time_zone?: string | null,
+  location?: string | null,
+  bio?: string | null,
+  referral_count?: number | string | null,
+  avatar?: string | null,
+  categories?: string | null,
+  permalink?: string | null,
+  ambassador_level?: string | null,
+  last_visited_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="event_instance full type">
+
+```text
+{
+  post_id?: number | string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  instance_index?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rsvps.list`
+
+List who replied to an event. For a repeating event, instance_at picks one date. Raise page while links.next is set.
+
+**Risk:** `read`
+
+```ts
+await corsair.mightynetworks.api.rsvps.list({
+	event_id: 1234,
+	page: 1,
+	per_page: 50,
+	instance_at: '2027-01-15T17:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `number \| string` | Yes | ID of the event |
+| `instance_at` | `string` | No | Filter RSVPs for a specific recurring event instance |
+| `page` | `number` | No | Page number for pagination |
+| `per_page` | `number` | No | Items per page (max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  updated?: string | null,
+  status?: string | null,
+  event?: {
+    id?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    post_type?: string | null,
+    space_id?: number | string | null,
+    creator_id?: number | string | null,
+    title?: string | null,
+    summary?: string | null,
+    event_type?: string | null,
+    starts_at?: string | null,
+    ends_at?: string | null,
+    time_zone?: string | null,
+    location?: string | null,
+    frequency?: string | null,
+    interval?: number | string | null,
+    rsvp_enabled?: boolean | null,
+    rsvp_closed?: boolean | null,
+    restricted_event?: boolean | null,
+    post_in_feed?: boolean | null,
+    creator?: {
+      id?: number | string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      email?: string | null,
+      member_type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      time_zone?: string | null,
+      location?: string | null,
+      bio?: string | null,
+      referral_count?: number | string | null,
+      avatar?: string | null,
+      categories?: string | null,
+      permalink?: string | null,
+      ambassador_level?: string | null,
+      last_visited_at?: string | null
+    } | null,
+    space?: {
+      id?: number | string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      name?: string | null,
+      collection_id?: number | string | null
+    } | null,
+    images?: string[] | null,
+    permalink?: string | null
+  } | null,
+  member?: {
+    id?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    email?: string | null,
+    member_type?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    time_zone?: string | null,
+    location?: string | null,
+    bio?: string | null,
+    referral_count?: number | string | null,
+    avatar?: string | null,
+    categories?: string | null,
+    permalink?: string | null,
+    ambassador_level?: string | null,
+    last_visited_at?: string | null
+  } | null,
+  event_instance?: {
+    post_id?: number | string | null,
+    starts_at?: string | null,
+    ends_at?: string | null,
+    instance_index?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`rsvps.set`
+
+Reply to an event for a member, or change the reply they gave. Mighty does not say whether the member is told.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.rsvps.set({
+	event_id: 1234,
+	body: { member_id: 1234, status: 'yes' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `number \| string` | Yes | ID of the event |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  member_id: number | string,
+  status: yes | maybe | no,
+  instance_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `member` | `object \| null` | No | — |
+| `event_instance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  post_type?: string | null,
+  space_id?: number | string | null,
+  creator_id?: number | string | null,
+  title?: string | null,
+  summary?: string | null,
+  event_type?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  time_zone?: string | null,
+  location?: string | null,
+  frequency?: string | null,
+  interval?: number | string | null,
+  rsvp_enabled?: boolean | null,
+  rsvp_closed?: boolean | null,
+  restricted_event?: boolean | null,
+  post_in_feed?: boolean | null,
+  creator?: {
+    id?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    email?: string | null,
+    member_type?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    time_zone?: string | null,
+    location?: string | null,
+    bio?: string | null,
+    referral_count?: number | string | null,
+    avatar?: string | null,
+    categories?: string | null,
+    permalink?: string | null,
+    ambassador_level?: string | null,
+    last_visited_at?: string | null
+  } | null,
+  space?: {
+    id?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    collection_id?: number | string | null
+  } | null,
+  images?: string[] | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="member full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  email?: string | null,
+  member_type?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  time_zone?: string | null,
+  location?: string | null,
+  bio?: string | null,
+  referral_count?: number | string | null,
+  avatar?: string | null,
+  categories?: string | null,
+  permalink?: string | null,
+  ambassador_level?: string | null,
+  last_visited_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="event_instance full type">
+
+```text
+{
+  post_id?: number | string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  instance_index?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`rsvps.update`
+
+Change a reply to an event. Mighty does not say whether the member is told.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.rsvps.update({
+	event_id: 1234,
+	id: 1234,
+	body: { status: 'maybe' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `number \| string` | Yes | ID of the event |
+| `id` | `number \| string` | Yes | ID of the RSVP |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  member_id?: number | string,
+  status?: yes | maybe | no,
+  instance_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `member` | `object \| null` | No | — |
+| `event_instance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  post_type?: string | null,
+  space_id?: number | string | null,
+  creator_id?: number | string | null,
+  title?: string | null,
+  summary?: string | null,
+  event_type?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  time_zone?: string | null,
+  location?: string | null,
+  frequency?: string | null,
+  interval?: number | string | null,
+  rsvp_enabled?: boolean | null,
+  rsvp_closed?: boolean | null,
+  restricted_event?: boolean | null,
+  post_in_feed?: boolean | null,
+  creator?: {
+    id?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    email?: string | null,
+    member_type?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    time_zone?: string | null,
+    location?: string | null,
+    bio?: string | null,
+    referral_count?: number | string | null,
+    avatar?: string | null,
+    categories?: string | null,
+    permalink?: string | null,
+    ambassador_level?: string | null,
+    last_visited_at?: string | null
+  } | null,
+  space?: {
+    id?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    name?: string | null,
+    collection_id?: number | string | null
+  } | null,
+  images?: string[] | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="member full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  email?: string | null,
+  member_type?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  time_zone?: string | null,
+  location?: string | null,
+  bio?: string | null,
+  referral_count?: number | string | null,
+  avatar?: string | null,
+  categories?: string | null,
+  permalink?: string | null,
+  ambassador_level?: string | null,
+  last_visited_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="event_instance full type">
+
+```text
+{
+  post_id?: number | string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  instance_index?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

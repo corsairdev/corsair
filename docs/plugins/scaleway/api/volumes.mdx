@@ -1,0 +1,399 @@
+---
+title: "Scaleway API: Volumes"
+sidebarTitle: "Volumes"
+description: "Scaleway API reference for Volumes: 6 `scaleway.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Scaleway API reference](/plugins/scaleway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`volumes.create`
+
+Provision an Instance volume with storage charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scaleway.api.volumes.create({
+	zone: 'fr-par-1',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  organization?: string | null,
+  project?: string | null,
+  tags?: string[],
+  volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot,
+  size?: number | null,
+  base_snapshot?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="volume full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  export_uri?: string | null,
+  size?: number | string | null,
+  volume_type?: string | null,
+  creation_date?: string | null,
+  modification_date?: string | null,
+  organization?: string | null,
+  project?: string | null,
+  tags?: string[] | null,
+  server?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  state?: string | null,
+  zone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`volumes.delete`
+
+Delete the volume and all its data permanently.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scaleway.api.volumes.delete({ zone: 'fr-par-1', volume_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `volume_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`volumes.get`
+
+Get details of a volume with the specified ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.scaleway.api.volumes.get({ zone: 'fr-par-1', volume_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `volume_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="volume full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  export_uri?: string | null,
+  size?: number | string | null,
+  volume_type?: string | null,
+  creation_date?: string | null,
+  modification_date?: string | null,
+  organization?: string | null,
+  project?: string | null,
+  tags?: string[] | null,
+  server?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  state?: string | null,
+  zone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`volumes.list`
+
+List volumes in the specified Availability Zone.
+
+**Risk:** `read`
+
+```ts
+await corsair.scaleway.api.volumes.list({ zone: 'fr-par-1', per_page: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `volume_type` | `l_ssd \| b_ssd \| unified \| scratch \| sbs_volume \| sbs_snapshot` | No | — |
+| `per_page` | `number \| string` | No | — |
+| `page` | `number \| string` | No | — |
+| `organization` | `string` | No | — |
+| `project` | `string` | No | — |
+| `tags` | `string` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number` | No | — |
+| `volumes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="volumes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  export_uri?: string | null,
+  size?: number | string | null,
+  volume_type?: string | null,
+  creation_date?: string | null,
+  modification_date?: string | null,
+  organization?: string | null,
+  project?: string | null,
+  tags?: string[] | null,
+  server?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  state?: string | null,
+  zone?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`volumes.set`
+
+Replace the full volume settings. Omitted settings may reset. Use volumes.update for partial edits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scaleway.api.volumes.set({
+	zone: 'fr-par-1',
+	id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		name: 'data',
+		tags: ['production'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  tags?: JsonValue[] | null,
+  export_uri?: string,
+  size?: number,
+  volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot,
+  creation_date?: string | null,
+  modification_date?: string | null,
+  organization?: string,
+  project?: string,
+  server?: {
+    id?: string | number,
+    name?: string
+  },
+  state?: available | snapshotting | fetching | saving | attaching | resizing | hotsyncing | error
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="volume full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  export_uri?: string | null,
+  size?: number | string | null,
+  volume_type?: string | null,
+  creation_date?: string | null,
+  modification_date?: string | null,
+  organization?: string | null,
+  project?: string | null,
+  tags?: string[] | null,
+  server?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  state?: string | null,
+  zone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`volumes.update`
+
+Replace the name and/or size properties of a volume specified by its ID, with the specified value(s).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scaleway.api.volumes.update({
+	zone: 'fr-par-1',
+	volume_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `volume_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  tags?: JsonValue[] | null,
+  size?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="volume full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  export_uri?: string | null,
+  size?: number | string | null,
+  volume_type?: string | null,
+  creation_date?: string | null,
+  modification_date?: string | null,
+  organization?: string | null,
+  project?: string | null,
+  tags?: string[] | null,
+  server?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  state?: string | null,
+  zone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

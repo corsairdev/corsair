@@ -1,0 +1,409 @@
+---
+title: "MailSlurp API reference"
+sidebarTitle: "API"
+description: "API reference for the MailSlurp plugin in Corsair: every `mailslurp.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Emails
+
+### get
+
+`emails.get`
+
+Read parsed message content. This may mark the message as read.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailslurp.api.emails.get({ emailId: '804ac929-7c46-404f-a166-72c6b3cea049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `inboxId` | `string` | Yes | — |
+| `read` | `boolean` | Yes | — |
+| `subject` | `string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `attachments` | `(string \| null)[] \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `from` | `string \| null` | No | — |
+| `to` | `(string \| null)[]` | Yes | — |
+| `contentType` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`emails.list`
+
+Search email summaries by inbox, date or text with zero-based pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailslurp.api.emails.list({
+	inboxId: '5e6665b0-c276-494f-abfc-01e7b1151461',
+	page: 0,
+	size: 20,
+	unreadOnly: true,
+	searchFilter: 'Receipt & tax',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `ASC \| DESC` | No | — |
+| `since` | `string` | No | — |
+| `before` | `string` | No | — |
+| `inboxId` | `string` | No | — |
+| `unreadOnly` | `boolean` | No | — |
+| `searchFilter` | `string` | No | — |
+| `plusAddressId` | `string` | No | — |
+| `favourited` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalElements` | `number` | Yes | — |
+| `totalPages` | `number` | Yes | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `last` | `boolean \| null` | No | — |
+| `content` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string,
+  inboxId: string,
+  read: boolean,
+  subject?: string | null,
+  createdAt: string,
+  attachments?: (string | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listAttachments
+
+`emails.listAttachments`
+
+Inspect attachment IDs, content types and sizes without downloading files.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailslurp.api.emails.listAttachments({ emailId: '804ac929-7c46-404f-a166-72c6b3cea049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  contentType: string,
+  name: string,
+  contentLength: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### queryHtml
+
+`emails.queryHtml`
+
+Check rendered HTML content with a CSS selector.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailslurp.api.emails.queryHtml({ emailId: '804ac929-7c46-404f-a166-72c6b3cea049', htmlSelector: '.receipt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+| `htmlSelector` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lines` | `string[]` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+---
+
+### textLines
+
+`emails.textLines`
+
+Read email text as separate lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailslurp.api.emails.textLines({ emailId: '804ac929-7c46-404f-a166-72c6b3cea049', decodeHtmlEntities: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `string` | Yes | — |
+| `decodeHtmlEntities` | `boolean` | No | — |
+| `lineSeparator` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lines` | `string[]` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+---
+
+### unreadCount
+
+`emails.unreadCount`
+
+Count unread messages across the account or in one inbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailslurp.api.emails.unreadCount({ inboxId: '5e6665b0-c276-494f-abfc-01e7b1151461' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboxId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+
+
+
+---
+
+## Inboxes
+
+### count
+
+`inboxes.count`
+
+Check how many inboxes belong to this account.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailslurp.api.inboxes.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalElements` | `number` | Yes | — |
+
+
+
+---
+
+### countEmails
+
+`inboxes.countEmails`
+
+Count messages in one inbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailslurp.api.inboxes.countEmails({ inboxId: '5e6665b0-c276-494f-abfc-01e7b1151461' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboxId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalElements` | `number` | Yes | — |
+
+
+
+---
+
+### get
+
+`inboxes.get`
+
+Check the address and status of a test inbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailslurp.api.inboxes.get({ inboxId: '5e6665b0-c276-494f-abfc-01e7b1151461' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboxId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `emailAddress` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `virtualInbox` | `boolean \| null` | No | — |
+| `inboxType` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`inboxes.list`
+
+Find inboxes by tag, search text or domain using zero-based pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailslurp.api.inboxes.list({
+	page: 0,
+	size: 20,
+	tag: 'qa',
+	sort: 'DESC',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `ASC \| DESC` | No | — |
+| `since` | `string` | No | — |
+| `before` | `string` | No | — |
+| `favourite` | `boolean` | No | — |
+| `search` | `string` | No | — |
+| `tag` | `string` | No | — |
+| `teamAccess` | `boolean` | No | — |
+| `domainId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalElements` | `number` | Yes | — |
+| `totalPages` | `number` | Yes | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `last` | `boolean \| null` | No | — |
+| `content` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string,
+  emailAddress: string,
+  name?: string | null,
+  createdAt: string,
+  virtualInbox?: boolean | null,
+  inboxType?: string | null,
+  expiresAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

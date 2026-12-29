@@ -1,0 +1,783 @@
+---
+title: "Saleor API: Promotions"
+sidebarTitle: "Promotions"
+description: "Saleor API reference for Promotions: 6 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDelete
+
+`promotions.bulkDelete`
+
+Delete several promotions with their rules. Prices go back at once. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.promotions.bulkDelete({
+	ids: ['UHJvbW90aW9uOjdiNmE1OTQ4LTM3MjYtNDE1MC04ZjllLThkN2M2YjVhNDkzOA=='],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List of promotion IDs to delete. The number of items is limited to 100 by default. Exceeding the limit returns an INVALID error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  field?: string | number | null,
+  path?: string | number | null,
+  message?: string | number | null,
+  code?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`promotions.create`
+
+Create a promotion, with rules if you like. It lowers prices in the store from its start date, and at once when that is left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.promotions.create({
+	input: {
+		name: 'Summer',
+		type: 'CATALOGUE',
+		startDate: '2027-06-01T00:00:00Z',
+		endDate: '2027-07-01T00:00:00Z',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields requires to create a promotion. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  description?: JsonValue,
+  startDate?: string,
+  endDate?: string | null,
+  externalReference?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[],
+  name: string,
+  type: CATALOGUE | ORDER,
+  rules?: {
+    name?: string,
+    description?: JsonValue,
+    cataloguePredicate?: {
+      variantPredicate?: {
+        metadata?: {
+          key: string,
+          value?: string
+        }[],
+        ids?: string[],
+        sku?: {
+          eq?: string,
+          oneOf?: string[]
+        },
+        externalReference?: {
+          eq?: string,
+          oneOf?: string[]
+        },
+        updatedAt?: {
+          gte?: string,
+          lte?: string
+        },
+        attributes?: {
+          slug?: string,
+          value?: {
+            slug?: {
+              eq?: string,
+              oneOf?: string[]
+            },
+            name?: {
+              eq?: string,
+              oneOf?: string[]
+            },
+            numeric?: {
+              eq?: number,
+              oneOf?: number[],
+              range?: {
+                gte?: number,
+                lte?: number
+              }
+            },
+            date?: {
+              gte?: string,
+              lte?: string
+            },
+            dateTime?: {
+              gte?: string,
+              lte?: string
+            },
+            boolean?: boolean,
+            reference?: {
+              referencedIds?: {
+                containsAny?: string[],
+                containsAll?: string[]
+              },
+              pageSlugs?: {
+                containsAny?: string[],
+                containsAll?: string[]
+              },
+              productSlugs?: {
+                containsAny?: string[],
+                containsAll?: string[]
+              },
+              productVariantSkus?: {
+                containsAny?: string[],
+                containsAll?: string[]
+              },
+              categorySlugs?: {
+                containsAny?: string[],
+                containsAll?: string[]
+              },
+              collectionSlugs?: {
+                containsAny?: string[],
+                containsAll?: string[]
+              }
+            }
+          }
+        }[],
+        stockAvailability?: IN_STOCK | OUT_OF_STOCK,
+        stocks?: {
+          warehouseIds?: string[],
+          quantity?: {
+            gte?: number,
+            lte?: number
+          }
+        },
+        AND?: JsonValue[],
+        OR?: JsonValue[]
+      },
+      productPredicate?: {
+        metadata?: {
+          key: string,
+          value?: string
+        }[],
+        ids?: string[],
+        name?: {
+          eq?: string,
+          oneOf?: string[]
+        },
+        slug?: {
+          eq?: string,
+          oneOf?: string[]
+        },
+        externalReference?: {
+          eq?: string,
+          oneOf?: string[]
+        },
+        productType?: {
+          eq?: string,
+          oneOf?: string[]
+        },
+        category?: {
+          eq?: string,
+          oneOf?: string[]
+        },
+        collection?: {
+          eq?: string,
+          oneOf?: string[]
+        },
+        isAvailable?: boolean,
+        isPublished?: boolean,
+        isVisibleInListing?: boolean,
+        publishedFrom?: string,
+        availableFrom?: string,
+        hasCategory?: boolean,
+        price?: {
+          eq?: number,
+          oneOf?: number[],
+          range?: {
+            gte?: number,
+            lte?: number
+          }
+        },
+        minimalPrice?: {
+          eq?: number,
+          oneOf?: number[],
+          range?: {
+            gte?: number,
+            lte?: number
+          }
+        },
+        attributes?: {
+          slug?: string,
+          value?: {
+            slug?: {
+              eq?: string,
+              oneOf?: string[]
+            },
+            name?: {
+              eq?: string,
+              oneOf?: string[]
+            },
+            numeric?: {
+              eq?: number,
+              oneOf?: number[],
+              range?: {
+                gte?: number,
+                lte?: number
+              }
+            },
+            date?: {
+              gte?: string,
+              lte?: string
+            },
+            dateTime?: {
+              gte?: string,
+              lte?: string
+            },
+            boolean?: boolean,
+            reference?: {
+              referencedIds?: {
+                containsAny?: string[],
+                containsAll?: string[]
+              },
+              pageSlugs?: {
+                containsAny?: string[],
+                containsAll?: string[]
+              },
+              productSlugs?: {
+                containsAny?: string[],
+                containsAll?: string[]
+              },
+              productVariantSkus?: {
+                containsAny?: string[],
+                containsAll?: string[]
+              },
+              categorySlugs?: {
+                containsAny?: string[],
+                containsAll?: string[]
+              },
+              collectionSlugs?: {
+                containsAny?: string[],
+                containsAll?: string[]
+              }
+            }
+          }
+        }[],
+        stockAvailability?: IN_STOCK | OUT_OF_STOCK,
+        stocks?: {
+          warehouseIds?: string[],
+          quantity?: {
+            gte?: number,
+            lte?: number
+          }
+        },
+        giftCard?: boolean,
+        updatedAt?: {
+          eq?: string,
+          oneOf?: string[],
+          range?: {
+            gte?: string,
+            lte?: string
+          }
+        },
+        AND?: JsonValue[],
+        OR?: JsonValue[]
+      },
+      categoryPredicate?: {
+        metadata?: {
+          key: string,
+          value?: string
+        }[],
+        ids?: string[],
+        AND?: JsonValue[],
+        OR?: JsonValue[]
+      },
+      collectionPredicate?: {
+        metadata?: {
+          key: string,
+          value?: string
+        }[],
+        ids?: string[],
+        AND?: JsonValue[],
+        OR?: JsonValue[]
+      },
+      AND?: JsonValue[],
+      OR?: JsonValue[]
+    },
+    orderPredicate?: {
+      discountedObjectPredicate?: {
+        baseSubtotalPrice?: {
+          eq?: number,
+          oneOf?: number[],
+          range?: {
+            gte?: number,
+            lte?: number
+          }
+        },
+        baseTotalPrice?: {
+          eq?: number,
+          oneOf?: number[],
+          range?: {
+            gte?: number,
+            lte?: number
+          }
+        },
+        AND?: JsonValue[],
+        OR?: JsonValue[]
+      },
+      AND?: JsonValue[],
+      OR?: JsonValue[]
+    },
+    rewardValueType?: FIXED | PERCENTAGE,
+    rewardValue?: number,
+    rewardType?: SUBTOTAL_DISCOUNT | GIFT,
+    channels?: string[],
+    gifts?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotion` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="promotion full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  description?: JsonValue | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  rules?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: JsonValue | null,
+    channels?: {
+      id?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    rewardType?: string | number | null,
+    rewardValueType?: string | number | null,
+    rewardValue?: number | string | null,
+    predicateType?: string | number | null,
+    cataloguePredicate?: JsonValue | null,
+    orderPredicate?: JsonValue | null,
+    giftIds?: (string | number)[] | null,
+    giftsLimit?: number | string | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`promotions.delete`
+
+Delete a promotion with its rules. Prices go back at once. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.promotions.delete({ id: 'UHJvbW90aW9uOjdiNmE1OTQ4LTM3MjYtNDE1MC04ZjllLThkN2M2YjVhNDkzOA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | The ID of the promotion to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotion` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="promotion full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`promotions.get`
+
+Get a promotion with its rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.promotions.get({ id: 'UHJvbW90aW9uOjdiNmE1OTQ4LTM3MjYtNDE1MC04ZjllLThkN2M2YjVhNDkzOA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the promotion. |
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `description` | `JsonValue \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: JsonValue | null,
+  channels?: {
+    id?: string | number | null,
+    slug?: string | number | null
+  }[] | null,
+  rewardType?: string | number | null,
+  rewardValueType?: string | number | null,
+  rewardValue?: number | string | null,
+  predicateType?: string | number | null,
+  cataloguePredicate?: JsonValue | null,
+  orderPredicate?: JsonValue | null,
+  giftIds?: (string | number)[] | null,
+  giftsLimit?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`promotions.list`
+
+List promotions with their rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.promotions.list({ first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `where` | `object` | No | Conditions that must all hold. AND and OR hold lists of more. |
+| `sortBy` | `object` | No | The order. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+<AccordionGroup>
+<Accordion title="where full type">
+
+```text
+{
+  metadata?: {
+    key: string,
+    value?: string
+  }[],
+  ids?: string[],
+  name?: {
+    eq?: string,
+    oneOf?: string[]
+  },
+  endDate?: {
+    eq?: string,
+    oneOf?: string[],
+    range?: {
+      gte?: string,
+      lte?: string
+    }
+  } | null,
+  startDate?: {
+    eq?: string,
+    oneOf?: string[],
+    range?: {
+      gte?: string,
+      lte?: string
+    }
+  },
+  isOldSale?: boolean,
+  type?: {
+    eq?: CATALOGUE | ORDER,
+    oneOf?: (CATALOGUE | ORDER)[]
+  },
+  AND?: JsonValue[],
+  OR?: JsonValue[]
+}
+```
+</Accordion>
+
+<Accordion title="sortBy full type">
+
+```text
+{
+  direction: ASC | DESC,
+  field: NAME | START_DATE | END_DATE | CREATED_AT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  description?: JsonValue | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  rules?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: JsonValue | null,
+    channels?: {
+      id?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    rewardType?: string | number | null,
+    rewardValueType?: string | number | null,
+    rewardValue?: number | string | null,
+    predicateType?: string | number | null,
+    cataloguePredicate?: JsonValue | null,
+    orderPredicate?: JsonValue | null,
+    giftIds?: (string | number)[] | null,
+    giftsLimit?: number | string | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`promotions.update`
+
+Change the name or dates of a promotion. Prices in the store follow at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.promotions.update({
+	input: { endDate: '2027-08-01T00:00:00Z' },
+	id: 'UHJvbW90aW9uOjdiNmE1OTQ4LTM3MjYtNDE1MC04ZjllLThkN2M2YjVhNDkzOA==',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of the promotion to update. |
+| `input` | `object` | Yes | Fields required to update a promotion. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  description?: JsonValue,
+  startDate?: string,
+  endDate?: string | null,
+  externalReference?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[],
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotion` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="promotion full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  description?: JsonValue | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  rules?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: JsonValue | null,
+    channels?: {
+      id?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    rewardType?: string | number | null,
+    rewardValueType?: string | number | null,
+    rewardValue?: number | string | null,
+    predicateType?: string | number | null,
+    cataloguePredicate?: JsonValue | null,
+    orderPredicate?: JsonValue | null,
+    giftIds?: (string | number)[] | null,
+    giftsLimit?: number | string | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

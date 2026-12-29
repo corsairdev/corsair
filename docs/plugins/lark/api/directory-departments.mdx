@@ -1,0 +1,597 @@
+---
+title: "Lark API: Directory Departments"
+sidebarTitle: "Directory Departments"
+description: "Lark API reference for Directory Departments: 6 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`directoryDepartments.create`
+
+Create department. For creating departments under an enterprise. Scopes (any one): `directory:department.create:write`, `directory:department:write`. Rate limit: 5 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.directoryDepartments.create({
+	department: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id_type` | `open_id \| union_id \| employee_id` | No | User ID categories Values: `open_id`: Identifies the identity of a user in an application. The same user has different Open IDs in different applications. Learn more: How to get an Open ID; `union_id`: Identifies the identity of a user under an application developer. The Union ID of the same user in an application under the same developer is the same, and the...; `employee_id`: The unique identifier of an employee within the enterprise. Supports customization, the system automatically generates it if it is not customized. |
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call Values: `department_id`: Used to identify a unique department within a tenant; `open_department_id`: Used to identify a department in a specific application, where the open_department_id is different for the same department in different applications. |
+| `department` | `object` | Yes | Create Department |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  custom_department_id?: string,
+  name?: {
+    default_value: string,
+    i18n_value?: Record<string, string>
+  },
+  parent_department_id?: string,
+  leaders?: {
+    leader_type: 1 | 2,
+    leader_id: string
+  }[],
+  order_weight?: string,
+  enabled_status?: boolean,
+  custom_field_values?: {
+    field_type?: 1 | 2 | 3 | 4 | 9 | 10 | 11,
+    text_value?: {
+      default_value: string,
+      i18n_value?: Record<string, string>
+    },
+    url_value?: {
+      link_text: {
+        default_value: string,
+        i18n_value?: Record<string, string>
+      },
+      url: string,
+      pcurl: string
+    },
+    enum_value?: {
+      enum_ids: string[],
+      enum_type: 1 | 2
+    },
+    user_values?: {
+      ids: string[]
+    }[],
+    phone_value?: {
+      phone_number: string,
+      extension_number?: string
+    },
+    field_key?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_id` | `string \| null` | No | Department ID |
+
+
+
+---
+
+## delete
+
+`directoryDepartments.delete`
+
+Delete department. For deleting departments. Scopes (any one): `directory:department.delete:write`, `directory:department:write`. Rate limit: 10 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.directoryDepartments.delete({ department_id: 'weasdqwe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call Values: `department_id`: Used to identify a unique department within a tenant; `open_department_id`: It is used to identify a department in a specific application, and the same department has different open_department_id in different applications. |
+| `department_id` | `string` | Yes | Department ID, consistent with the department_id_type type |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## filter
+
+`directoryDepartments.filter`
+
+List department. It is used to obtain a list of eligible department details in batches according to the specified conditions. Scopes (any one): `directory:department:list`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.directoryDepartments.filter({
+	filter: {
+		conditions: [{ field: 'parent_department_id', operator: 'eq', value: '"0"' }],
+	},
+	required_fields: ['name'],
+	page_request: { page_size: 100, page_token: 'iuu14140aknladna91ndas' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id_type` | `open_id \| union_id \| employee_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `employee_id`: The unique identifier of an employee within the enterprise. Supports customization, the system automatically generates it if it is not customized. |
+| `department_id_type` | `open_department_id \| department_id` | No | The type of department ID used in this call Values: `open_department_id`: Used to identify a department in a specific application, the same department, the same open_department_id in different applications.; `department_id`: Used to identify a unique department within a tenant |
+| `filter` | `object` | Yes | Query Conditions Learn more: Query Conditions Usage |
+| `required_fields` | `string[]` | Yes | List of fields to query. Permissioned row and column data will be returned according to the passed field list. If not passed, no fields will be returned Learn more: Field enumeration instructions |
+| `page_request` | `object` | Yes | paging information |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  conditions: {
+    field: string,
+    operator: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="page_request full type">
+
+```text
+{
+  page_size?: number,
+  page_token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[] \| null` | No | Department information |
+| `page_response` | `object \| null` | No | Paginated results |
+| `abnormals` | `object[] \| null` | No | Abnormal info |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  department_id?: string | null,
+  department_count?: {
+    recursive_members_count?: string | null,
+    direct_members_count?: string | null,
+    recursive_members_count_exclude_leaders?: string | null,
+    recursive_departments_count?: string | null,
+    direct_departments_count?: string | null
+  } | null,
+  has_child?: boolean | null,
+  leaders?: {
+    leader_type?: number | string | null,
+    leader_id?: string | null
+  }[] | null,
+  parent_department_id?: string | null,
+  name?: {
+    default_value?: string | null,
+    i18n_value?: Record<string, string> | null
+  } | null,
+  enabled_status?: boolean | null,
+  order_weight?: string | null,
+  custom_field_values?: {
+    field_type?: string | null,
+    text_value?: {
+      default_value?: string | null,
+      i18n_value?: Record<string, string> | null
+    } | null,
+    url_value?: {
+      link_text?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      url?: string | null,
+      pcurl?: string | null
+    } | null,
+    enum_value?: {
+      enum_ids?: string[] | null,
+      enum_type?: string | null
+    } | null,
+    user_values?: {
+      ids?: string[] | null
+    }[] | null,
+    phone_value?: {
+      phone_number?: string | null,
+      extension_number?: string | null
+    } | null,
+    field_key?: string | null
+  }[] | null,
+  department_path_infos?: {
+    department_id?: string | null,
+    department_name?: {
+      default_value?: string | null,
+      i18n_value?: Record<string, string> | null
+    } | null
+  }[] | null,
+  data_source?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_response full type">
+
+```text
+{
+  has_more?: boolean | null,
+  page_token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="abnormals full type">
+
+```text
+{
+  id?: string | null,
+  row_error?: number | string | null,
+  field_errors?: Record<string, number | string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`directoryDepartments.getMany`
+
+Batch get department info. It is used to query the details of the department according to the ID of the department in batches. Scopes (any one): `directory:department:read`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.directoryDepartments.getMany({
+	department_ids: ['adqwea'],
+	required_fields: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id_type` | `open_id \| union_id \| employee_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `employee_id`: The unique identifier of an employee within the enterprise. Supports customization, the system automatically generates it if it is not customized. |
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call Values: `department_id`: Used to identify a unique department within a tenant; `open_department_id`: Used to identify a department in a specific application, the same department, the same open_department_id in different applications. |
+| `department_ids` | `string[]` | Yes | Department ID, consistent with the department_id_type. The way to get the ID: you can query it through the management background. |
+| `required_fields` | `string[]` | Yes | List of fields to query. Permissioned row and column data will be returned according to the passed field list. If not passed, no fields will be returned Learn more: Field enumeration instructions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[] \| null` | No | Department information |
+| `abnormals` | `object[] \| null` | No | Field abnormal info |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  department_id?: string | null,
+  department_count?: {
+    recursive_members_count?: string | null,
+    direct_members_count?: string | null,
+    recursive_members_count_exclude_leaders?: string | null,
+    recursive_departments_count?: string | null,
+    direct_departments_count?: string | null
+  } | null,
+  has_child?: boolean | null,
+  leaders?: {
+    leader_type?: number | string | null,
+    leader_id?: string | null
+  }[] | null,
+  parent_department_id?: string | null,
+  name?: {
+    default_value?: string | null,
+    i18n_value?: Record<string, string> | null
+  } | null,
+  enabled_status?: boolean | null,
+  order_weight?: string | null,
+  custom_field_values?: {
+    field_key?: string | null,
+    field_type?: string | null,
+    text_value?: {
+      default_value?: string | null,
+      i18n_value?: Record<string, string> | null
+    } | null,
+    url_value?: {
+      link_text?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      url?: string | null,
+      pcurl?: string | null
+    } | null,
+    enum_value?: {
+      enum_ids?: string[] | null,
+      enum_type?: string | null
+    } | null,
+    user_values?: {
+      ids?: string[] | null
+    }[] | null
+  }[] | null,
+  department_path_infos?: {
+    department_id?: string | null,
+    department_name?: {
+      default_value?: string | null,
+      i18n_value?: Record<string, string> | null
+    } | null
+  }[] | null,
+  data_source?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="abnormals full type">
+
+```text
+{
+  id?: string | null,
+  row_error?: number | string | null,
+  field_errors?: Record<string, number | string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`directoryDepartments.search`
+
+Search department. For searching for department information. Scopes (any one): `directory:department:search`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.directoryDepartments.search({
+	query: 'Zhang',
+	page_request: { page_size: 100, page_token: 'Xdcftvygbuhijhgrexr' },
+	required_fields: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id_type` | `open_id \| union_id \| employee_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `employee_id`: The unique identifier of an employee within the enterprise. Supports customization, the system automatically generates it if it is not customized. |
+| `department_id_type` | `open_department_id \| department_id` | No | The type of department ID used in this call Values: `open_department_id`: It is used to identify a department in a specific application, and the same department has different open_department_id in different applications.; `department_id`: Used to identify a unique department within a tenant |
+| `query` | `string` | Yes | Search for keywords. Supports searching by department name, with a maximum input of 100 characters. |
+| `page_request` | `object` | Yes | paging information |
+| `required_fields` | `string[]` | Yes | List of fields to be queried. Permissioned row and column data will be returned according to the passed field list. If not passed, no fields will be returned Learn more: Field enumeration instructions |
+
+<AccordionGroup>
+<Accordion title="page_request full type">
+
+```text
+{
+  page_size?: number,
+  page_token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[] \| null` | No | Department information |
+| `page_response` | `object \| null` | No | Paginated results |
+| `abnormals` | `object[] \| null` | No | Field exception information |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  department_id?: string | null,
+  department_count?: {
+    recursive_members_count?: string | null,
+    direct_members_count?: string | null,
+    recursive_members_count_exclude_leaders?: string | null,
+    recursive_departments_count?: string | null,
+    direct_departments_count?: string | null
+  } | null,
+  has_child?: boolean | null,
+  leaders?: {
+    leader_type?: number | string | null,
+    leader_id?: string | null
+  }[] | null,
+  parent_department_id?: string | null,
+  name?: {
+    default_value?: string | null,
+    i18n_value?: Record<string, string> | null
+  } | null,
+  enabled_status?: boolean | null,
+  order_weight?: string | null,
+  custom_field_values?: {
+    field_type?: string | null,
+    text_value?: {
+      default_value?: string | null,
+      i18n_value?: Record<string, string> | null
+    } | null,
+    url_value?: {
+      link_text?: {
+        default_value?: string | null,
+        i18n_value?: Record<string, string> | null
+      } | null,
+      url?: string | null,
+      pcurl?: string | null
+    } | null,
+    enum_value?: {
+      enum_ids?: string[] | null,
+      enum_type?: string | null
+    } | null,
+    user_values?: {
+      ids?: string[] | null
+    }[] | null,
+    phone_value?: {
+      phone_number?: string | null,
+      extension_number?: string | null
+    } | null,
+    field_key?: string | null
+  }[] | null,
+  department_path_infos?: {
+    department_id?: string | null,
+    department_name?: {
+      default_value?: string | null,
+      i18n_value?: Record<string, string> | null
+    } | null
+  }[] | null,
+  data_source?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_response full type">
+
+```text
+{
+  has_more?: boolean | null,
+  page_token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="abnormals full type">
+
+```text
+{
+  id?: string | null,
+  row_error?: number | string | null,
+  field_errors?: Record<string, number | string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`directoryDepartments.update`
+
+Update department. Used to update department information. Update only the part of the explicitly passed parameter. Scopes (any one): `directory:department.update:write`, `directory:department:write`. Rate limit: 10 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.directoryDepartments.update({
+	department_id: 'H12921',
+	department: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id_type` | `open_id \| union_id \| employee_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `employee_id`: The unique identifier of an employee within the enterprise. Supports customization, the system automatically generates it if it is not customized. |
+| `department_id_type` | `open_department_id \| department_id` | No | The type of department ID used in this call Values: `open_department_id`: It is used to identify a department in a specific application, and the same department has different open_department_id in different applications.; `department_id`: Used to identify a unique department within a tenant |
+| `department_id` | `string` | Yes | Department ID, consistent with the department_id_type type |
+| `department` | `object` | Yes | Update department information |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  custom_department_id?: string,
+  name?: {
+    default_value: string,
+    i18n_value?: Record<string, string>
+  },
+  parent_department_id?: string,
+  leaders?: {
+    leader_type: 1 | 2,
+    leader_id: string
+  }[],
+  order_weight?: string,
+  enabled_status?: boolean,
+  custom_field_values?: {
+    field_key?: string,
+    field_type?: 1 | 2 | 3 | 4 | 10 | 11,
+    text_value?: {
+      default_value: string,
+      i18n_value?: Record<string, string>
+    },
+    url_value?: {
+      link_text: {
+        default_value: string,
+        i18n_value?: Record<string, string>
+      },
+      url: string,
+      pcurl: string
+    },
+    enum_value?: {
+      enum_ids: string[],
+      enum_type: 1 | 2
+    },
+    user_values?: {
+      ids: string[],
+      user_type: 1
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

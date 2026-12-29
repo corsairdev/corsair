@@ -1,0 +1,815 @@
+---
+title: "Porkbun API: Dns"
+sidebarTitle: "Dns"
+description: "Porkbun API reference for Dns: 16 `porkbun.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## compareSnapshots
+
+`dns.compareSnapshots`
+
+What changed between a restore point and the zone as it stands now.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.dns.compareSnapshots({ domain: 'example.com', snapshotId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `snapshotId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `snapshot` | `object \| null` | No | — |
+| `missing` | `object[] \| null` | No | — |
+| `extra` | `object[] \| null` | No | — |
+| `inSync` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  id?: string | number | null,
+  takenAt?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="missing full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDnssecRecord
+
+`dns.createDnssecRecord`
+
+Create a DNSSEC DS or key record at the registry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.dns.createDnssecRecord({
+	domain: 'example.com',
+	body: {
+		keyTag: 'example',
+		alg: 'example',
+		digestType: 'example',
+		digest: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  keyTag: string,
+  alg: string,
+  digestType: string,
+  digest: string,
+  maxSigLife?: string,
+  keyDataFlags?: string,
+  keyDataProtocol?: string,
+  keyDataAlgo?: string,
+  keyDataPubKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## createRecord
+
+`dns.createRecord`
+
+Create a new DNS record for a domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.dns.createRecord({
+	domain: 'example.com',
+	body: { type: 'A', content: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  type: A | AAAA | MX | CNAME | ALIAS | TXT | NS | SRV | TLSA | CAA | SSHFP | HTTPS | SVCB | DS | SMIMEA | OPENPGPKEY,
+  content: string,
+  ttl?: number | string,
+  prio?: number | string,
+  notes?: string,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `id` | `string \| number \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+
+
+
+---
+
+## deleteByNameType
+
+`dns.deleteByNameType`
+
+Delete all matching records at the specified subdomain. An explicit empty string targets the root domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.dns.deleteByNameType({ domain: 'example.com', type: 'example', subdomain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `type` | `string \| number` | Yes | — |
+| `subdomain` | `string \| number \| ""` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteDnssecRecord
+
+`dns.deleteDnssecRecord`
+
+Delete a DNSSEC record from the registry by key tag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.dns.deleteDnssecRecord({ domain: 'example.com', keytag: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `keytag` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteRecord
+
+`dns.deleteRecord`
+
+Delete a specific DNS record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.dns.deleteRecord({ domain: 'example.com', id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## getHistory
+
+`dns.getHistory`
+
+Every version of a zone we still hold, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.dns.getHistory({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `restorePoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="restorePoints full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecord
+
+`dns.getRecord`
+
+Retrieve a specific DNS record by its numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.dns.getRecord({ domain: 'example.com', id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `cloudflare` | `string \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importRecords
+
+`dns.importRecords`
+
+Create many records in one call, so a domain arriving from another registrar keeps resolving instead of going dark.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.dns.importRecords({
+	domain: 'example.com',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  records?: {
+    name?: string,
+    type?: string,
+    content?: string,
+    ttl?: number | string,
+    prio?: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `created` | `number \| string \| null` | No | — |
+| `skipped` | `number \| string \| null` | No | — |
+| `failed` | `number \| string \| null` | No | — |
+| `failures` | `Record<string, JsonValue>[] \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+
+
+
+---
+
+## listByNameType
+
+`dns.listByNameType`
+
+Retrieve all DNS records for a domain that match a specific subdomain and record type.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.dns.listByNameType({ domain: 'example.com', type: 'example', subdomain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `type` | `string \| number` | Yes | — |
+| `subdomain` | `string \| number \| ""` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `cloudflare` | `string \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDnssecRecords
+
+`dns.listDnssecRecords`
+
+Retrieve DNSSEC records associated with the domain at the registry.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.dns.listDnssecRecords({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `records` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## listRecords
+
+`dns.listRecords`
+
+Retrieve all editable DNS records for a domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.dns.listRecords({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `cloudflare` | `string \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  type?: string | null,
+  content?: string | null,
+  ttl?: number | string | null,
+  prio?: number | string | null,
+  notes?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preflight
+
+`dns.preflight`
+
+Check whether a change will break the domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.dns.preflight({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `intent` | `general \| move-nameservers \| transfer-out \| enable-dnssec` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `intent` | `string \| null` | No | — |
+| `safe` | `boolean \| null` | No | — |
+| `blockers` | `string[] \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+| `checks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`dns.restore`
+
+Put a zone back to a restore point.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.dns.restore({
+	domain: 'example.com',
+	body: { snapshotId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  snapshotId: number | string,
+  prune?: boolean,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `restoredFrom` | `number \| string \| null` | No | — |
+| `previousStateSavedAs` | `number \| string \| null` | No | — |
+| `restored` | `number \| string \| null` | No | — |
+| `removed` | `number \| string \| null` | No | — |
+| `failed` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateByNameType
+
+`dns.updateByNameType`
+
+Replace all matching records at the specified subdomain. An explicit empty string targets the root domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.dns.updateByNameType({
+	domain: 'example.com',
+	type: 'example',
+	subdomain: 'example.com',
+	body: { content: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `type` | `string \| number` | Yes | — |
+| `subdomain` | `string \| number \| ""` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: string,
+  ttl?: number | string,
+  prio?: number | string,
+  notes?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## updateRecord
+
+`dns.updateRecord`
+
+Edit a specific DNS record by its numeric ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.dns.updateRecord({
+	domain: 'example.com',
+	id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  type?: A | AAAA | MX | CNAME | ALIAS | TXT | NS | SRV | TLSA | CAA | SSHFP | HTTPS | SVCB | DS | SMIMEA | OPENPGPKEY,
+  content?: string,
+  ttl?: number | string,
+  prio?: number | string,
+  notes?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+

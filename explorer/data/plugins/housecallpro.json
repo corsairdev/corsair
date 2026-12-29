@@ -1,0 +1,4633 @@
+{
+  "id": "housecallpro",
+  "displayName": "Housecall Pro",
+  "description": "Manage Housecall Pro jobs, appointments, customers, leads and dispatch. Read invoices, estimates and pricing and receive signed events.",
+  "npmPackageName": "@corsair-dev/housecallpro",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 58,
+    "webhooks": 30,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Housecall Pro API key"
+      }
+    },
+    "check": {
+      "op": "company.get",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "housecallpro.api.addresses.create",
+      "shortPath": "addresses.create",
+      "description": "Create an Address on a Customer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ street: string, street_line_2?: string, city: string, state: string, zip: string, country: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "street",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "zip",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.addresses.get",
+      "shortPath": "addresses.get",
+      "description": "Get a Customer's Address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "address_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "street",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "zip",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.addresses.list",
+      "shortPath": "addresses.list",
+      "description": "Get All of a Customer's Addresses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "created_at | updated_at"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "desc | asc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "addresses",
+            "optional": false,
+            "type": "{ id: string, street?: string | null, city?: string | null, state?: string | null, zip?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.appointments.create",
+      "shortPath": "appointments.create",
+      "description": "Create appointment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ start_time: string, end_time: string, arrival_window_minutes?: number, dispatched_employees_ids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "arrival_window_minutes",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.appointments.delete",
+      "shortPath": "appointments.delete",
+      "description": "Delete appointment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "appointment_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.appointments.list",
+      "shortPath": "appointments.list",
+      "description": "Get Appointments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appointments",
+            "optional": false,
+            "type": "{ id: string, start_time?: string | null, end_time?: string | null, arrival_window_minutes?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.appointments.update",
+      "shortPath": "appointments.update",
+      "description": "Update Appointment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "appointment_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ start_time: string, end_time: string, arrival_window_minutes?: number, dispatched_employees_ids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "arrival_window_minutes",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.company.availability",
+      "shortPath": "company.availability",
+      "description": "Schedule Windows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "daily_availabilities",
+            "optional": false,
+            "type": "{ data: { day_name?: string | null, schedule_windows?: {}[] | null }[] }"
+          },
+          {
+            "key": "availability_buffer_in_days",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.company.bookingWindows",
+      "shortPath": "company.bookingWindows",
+      "description": "Booking Windows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_for_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "service_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "service_duration",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "price_form_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "employee_ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking_windows",
+            "optional": false,
+            "type": "{}[]"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.company.get",
+      "shortPath": "company.get",
+      "description": "Get Company.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.customers.create",
+      "shortPath": "customers.create",
+      "description": "Create Customer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ first_name?: string, last_name?: string, email?: string, company?: string, mobile_number?: string, home_number?: string, work_number?: string, notifications_enabled?: boolean, tags?: string[], lead_source?: string, notes?: string, addresses?: { street: string, street_line_2?: string, city: string, state: string, zip: string, country: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.customers.get",
+      "shortPath": "customers.get",
+      "description": "Get Customer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "(attachments | do_not_service)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.customers.list",
+      "shortPath": "customers.list",
+      "description": "Get Customers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "location_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "(attachments | do_not_service)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "customers",
+            "optional": false,
+            "type": "{ id?: string, first_name?: string | null, last_name?: string | null, email?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.customers.update",
+      "shortPath": "customers.update",
+      "description": "Update Customer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ first_name?: string, last_name?: string, email?: string, company?: string, mobile_number?: string, home_number?: string, work_number?: string, notifications_enabled?: boolean, tags?: string[], lead_source?: string, notes?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.employees.list",
+      "shortPath": "employees.list",
+      "description": "Get Employees.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "location_ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "employees",
+            "optional": false,
+            "type": "{ id: string, first_name?: string | null, last_name?: string | null, email?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.estimateItems.list",
+      "shortPath": "estimateItems.list",
+      "description": "List estimate option line items.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "estimate_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "option_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "line_items",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, quantity?: number | string | null, unit_price?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.estimateNotes.create",
+      "shortPath": "estimateNotes.create",
+      "description": "Create Estimate option note.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "estimate_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "option_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ content: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.estimateNotes.delete",
+      "shortPath": "estimateNotes.delete",
+      "description": "Delete estimate option note.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "estimate_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "option_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.estimates.get",
+      "shortPath": "estimates.get",
+      "description": "Get a single estimate by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "estimate_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "attachments[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "estimate_number",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "work_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string, first_name?: string | null, last_name?: string | null, email?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.estimates.list",
+      "shortPath": "estimates.list",
+      "description": "Get Estimates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scheduled_start_min",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "scheduled_start_max",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "scheduled_end_min",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "scheduled_end_max",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "employee_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "work_status",
+            "optional": true,
+            "type": "(unscheduled | scheduled | in_progress | completed | canceled)[]"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "location_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "attachments[]"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "created_at | updated_at | id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "estimates",
+            "optional": false,
+            "type": "{ id: string, estimate_number?: string | number | null, work_status?: string | null, customer?: { id: string, first_name?: string | null, last_name?: string | null, email?: string | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.events.get",
+      "shortPath": "events.get",
+      "description": "Get the event via ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.events.list",
+      "shortPath": "events.list",
+      "description": "Get Events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "name | note | created_at | updated_at | street | street_line_2 | city | state | zip"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "location_ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ id: string, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.invoices.get",
+      "shortPath": "invoices.get",
+      "description": "Get Invoice by UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "due_amount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.invoices.list",
+      "shortPath": "invoices.list",
+      "description": "Get Invoices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(open | pending_payment | paid | voided | uncollectible | canceled)[]"
+          },
+          {
+            "key": "customer_uuid",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "created_at_min",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at_max",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "due_at_min",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "due_at_max",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "paid_at_min",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "paid_at_max",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "amount_due_min",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "amount_due_max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "payment_method",
+            "optional": true,
+            "type": "(consumer_financing | credit_card | ach | external | mobile_check_deposit)[]"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "amount | created_at | due_amount | due_at | invoice_number | paid_at | sent_at | status | updated_at"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "invoices",
+            "optional": false,
+            "type": "{ id: string, status?: string | null, amount?: number | string | null, due_amount?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobItems.create",
+      "shortPath": "jobItems.create",
+      "description": "Add a line item to a Job.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, quantity?: number, unit_price?: number, unit_cost?: number, taxable?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "quantity",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unit_price",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobItems.list",
+      "shortPath": "jobItems.list",
+      "description": "Lists all line items for a job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, quantity?: number | string | null, unit_price?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobNotes.create",
+      "shortPath": "jobNotes.create",
+      "description": "Add job note.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ content: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobNotes.delete",
+      "shortPath": "jobNotes.delete",
+      "description": "Delete job note.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobs.create",
+      "shortPath": "jobs.create",
+      "description": "Create a Job.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customer_id: string, address_id: string, assigned_employee_ids?: string[], line_items?: { name: string, description?: string, quantity?: number, unit_price?: number, unit_cost?: number, taxable?: boolean }[], notes?: string, tags?: string[], lead_source?: string, schedule?: { scheduled_start: string, scheduled_end: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "invoice_number",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "work_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string, first_name?: string | null, last_name?: string | null, email?: string | null } | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ id: string, street?: string | null, city?: string | null, state?: string | null, zip?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobs.dispatch",
+      "shortPath": "jobs.dispatch",
+      "description": "Dispatch job to employees.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ dispatched_employees: { employee_id: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assigned_employees",
+            "optional": false,
+            "type": "{ id: string, first_name?: string | null, last_name?: string | null, email?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Get a Job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "(attachments | appointments)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "invoice_number",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "work_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string, first_name?: string | null, last_name?: string | null, email?: string | null } | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ id: string, street?: string | null, city?: string | null, state?: string | null, zip?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobs.invoices",
+      "shortPath": "jobs.invoices",
+      "description": "Get Job Invoices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoices",
+            "optional": false,
+            "type": "{ id: string, status?: string | null, amount?: number | string | null, due_amount?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "Get Jobs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scheduled_start_min",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "scheduled_start_max",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "scheduled_end_min",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "scheduled_end_max",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "employee_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "work_status",
+            "optional": true,
+            "type": "(unscheduled | scheduled | in_progress | completed | canceled)[]"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "location_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "(attachments | appointments)[]"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "created_at | updated_at | invoice_number | id | description | work_status"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "jobs",
+            "optional": false,
+            "type": "{ id: string, invoice_number?: string | number | null, work_status?: string | null, description?: string | null, total_amount?: number | string | null, customer?: { id: string, first_name?: string | null, last_name?: string | null, email?: string | null } | null, address?: { id: string, street?: string | null, city?: string | null, state?: string | null, zip?: string | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobs.schedule",
+      "shortPath": "jobs.schedule",
+      "description": "Update job schedule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ start_time: string, end_time: string, arrival_window_in_minutes?: number, notify: boolean, notify_pro: boolean, dispatched_employees?: { employee_id: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "assigned_employees",
+            "optional": true,
+            "type": "{ id: string, first_name?: string | null, last_name?: string | null, email?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobs.unschedule",
+      "shortPath": "jobs.unschedule",
+      "description": "Delete job schedule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "object",
+            "optional": false,
+            "type": "schedule"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobTags.add",
+      "shortPath": "jobTags.add",
+      "description": "Add job tag.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ id: string, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobTags.remove",
+      "shortPath": "jobTags.remove",
+      "description": "Remove job tag.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tag_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ id: string, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobTypes.create",
+      "shortPath": "jobTypes.create",
+      "description": "Create Job Type.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobTypes.list",
+      "shortPath": "jobTypes.list",
+      "description": "Get Job Types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "job_types",
+            "optional": false,
+            "type": "{ id: string, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.jobTypes.update",
+      "shortPath": "jobTypes.update",
+      "description": "Update a Job Type.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_type_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.leadItems.list",
+      "shortPath": "leadItems.list",
+      "description": "Lists all line items for a lead.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "line_items",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, quantity?: number | string | null, unit_price?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.leads.create",
+      "shortPath": "leads.create",
+      "description": "Create Lead.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customer_id: string, address_id?: string, assigned_employee_id?: string, note?: string, tags?: string[], lead_source?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string, first_name?: string | null, last_name?: string | null, email?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.leads.get",
+      "shortPath": "leads.get",
+      "description": "Get Lead.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string, first_name?: string | null, last_name?: string | null, email?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.leads.list",
+      "shortPath": "leads.list",
+      "description": "Get Leads.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "employee_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "customer_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "lost | open | won"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "tag_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "lead_source",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "location_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "created_at | updated_at | id | status"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "leads",
+            "optional": false,
+            "type": "{ id: string, number?: number | string | null, status?: string | null, total_amount?: number | string | null, customer?: { id: string, first_name?: string | null, last_name?: string | null, email?: string | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.leadSources.create",
+      "shortPath": "leadSources.create",
+      "description": "Create lead source.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.leadSources.list",
+      "shortPath": "leadSources.list",
+      "description": "Get Lead Sources.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lead_sources",
+            "optional": false,
+            "type": "{ id: string, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.leadSources.update",
+      "shortPath": "leadSources.update",
+      "description": "Update Lead Source.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lead_source_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.materialCategories.list",
+      "shortPath": "materialCategories.list",
+      "description": "Get Material Categories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parent_uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "name | updated_at | created_at"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ uuid: string, name?: string | null }[] | { uuid: string, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.materials.list",
+      "shortPath": "materials.list",
+      "description": "Get Materials.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "material_category_uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "name | updated_at | created_at"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ uuid: string, name?: string | null }[] | { uuid: string, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.pipeline.list",
+      "shortPath": "pipeline.list",
+      "description": "Get Pipeline Statuses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource_type",
+            "optional": false,
+            "type": "lead | job | estimate"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "statuses",
+            "optional": false,
+            "type": "{ id: string, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.routes.list",
+      "shortPath": "routes.list",
+      "description": "Get Routes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "routes",
+            "optional": false,
+            "type": "{ id: string, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.services.list",
+      "shortPath": "services.list",
+      "description": "Get Price Book Services.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "(service_materials | service_labor_rates)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ uuid: string, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.serviceZones.list",
+      "shortPath": "serviceZones.list",
+      "description": "Get Service Zones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "zip_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "service_zones",
+            "optional": false,
+            "type": "{ id: string, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Create a tag.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "Get tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "created_at | name"
+          },
+          {
+            "key": "sort_direction",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_pages_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ id: string, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.tags.update",
+      "shortPath": "tags.update",
+      "description": "Update a tag.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.webhooks.subscribe",
+      "shortPath": "webhooks.subscribe",
+      "description": "Create a Webhook Subscription.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "housecallpro.api.webhooks.unsubscribe",
+      "shortPath": "webhooks.unsubscribe",
+      "description": "Delete a Webhook Subscription.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "housecallpro.webhooks.customers.created",
+      "shortPath": "customers.created",
+      "description": "Receive a signed customer.created event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        customers: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.customers.deleted",
+      "shortPath": "customers.deleted",
+      "description": "Receive a signed customer.deleted event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        customers: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.customers.updated",
+      "shortPath": "customers.updated",
+      "description": "Receive a signed customer.updated event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        customers: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.estimates.completed",
+      "shortPath": "estimates.completed",
+      "description": "Receive a signed estimate.completed event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        estimates: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.estimates.copyToJob",
+      "shortPath": "estimates.copyToJob",
+      "description": "Receive a signed estimate.copy_to_job event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        estimates: {\n            copyToJob: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.estimates.created",
+      "shortPath": "estimates.created",
+      "description": "Receive a signed estimate.created event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        estimates: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.estimates.onMyWay",
+      "shortPath": "estimates.onMyWay",
+      "description": "Receive a signed estimate.on_my_way event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        estimates: {\n            onMyWay: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.estimates.scheduled",
+      "shortPath": "estimates.scheduled",
+      "description": "Receive a signed estimate.scheduled event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        estimates: {\n            scheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.estimates.sent",
+      "shortPath": "estimates.sent",
+      "description": "Receive a signed estimate.sent event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        estimates: {\n            sent: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.estimates.updated",
+      "shortPath": "estimates.updated",
+      "description": "Receive a signed estimate.updated event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        estimates: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.invoices.amountUpdated",
+      "shortPath": "invoices.amountUpdated",
+      "description": "Receive a signed invoice.amount_updated event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        invoices: {\n            amountUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.invoices.canceled",
+      "shortPath": "invoices.canceled",
+      "description": "Receive a signed invoice.canceled event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        invoices: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.invoices.created",
+      "shortPath": "invoices.created",
+      "description": "Receive a signed invoice.created event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        invoices: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.invoices.paid",
+      "shortPath": "invoices.paid",
+      "description": "Receive a signed invoice.paid event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        invoices: {\n            paid: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.invoices.sent",
+      "shortPath": "invoices.sent",
+      "description": "Receive a signed invoice.sent event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        invoices: {\n            sent: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.invoices.voided",
+      "shortPath": "invoices.voided",
+      "description": "Receive a signed invoice.voided event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        invoices: {\n            voided: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.jobs.canceled",
+      "shortPath": "jobs.canceled",
+      "description": "Receive a signed job.canceled event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        jobs: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.jobs.completed",
+      "shortPath": "jobs.completed",
+      "description": "Receive a signed job.completed event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        jobs: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.jobs.created",
+      "shortPath": "jobs.created",
+      "description": "Receive a signed job.created event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        jobs: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.jobs.deleted",
+      "shortPath": "jobs.deleted",
+      "description": "Receive a signed job.deleted event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        jobs: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.jobs.onMyWay",
+      "shortPath": "jobs.onMyWay",
+      "description": "Receive a signed job.on_my_way event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        jobs: {\n            onMyWay: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.jobs.paid",
+      "shortPath": "jobs.paid",
+      "description": "Receive a signed job.paid event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        jobs: {\n            paid: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.jobs.scheduled",
+      "shortPath": "jobs.scheduled",
+      "description": "Receive a signed job.scheduled event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        jobs: {\n            scheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.jobs.started",
+      "shortPath": "jobs.started",
+      "description": "Receive a signed job.started event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        jobs: {\n            started: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.jobs.updated",
+      "shortPath": "jobs.updated",
+      "description": "Receive a signed job.updated event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        jobs: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.leads.converted",
+      "shortPath": "leads.converted",
+      "description": "Receive a signed lead.converted event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        leads: {\n            converted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.leads.created",
+      "shortPath": "leads.created",
+      "description": "Receive a signed lead.created event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        leads: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.leads.deleted",
+      "shortPath": "leads.deleted",
+      "description": "Receive a signed lead.deleted event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        leads: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.leads.lost",
+      "shortPath": "leads.lost",
+      "description": "Receive a signed lead.lost event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        leads: {\n            lost: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "housecallpro.webhooks.leads.updated",
+      "shortPath": "leads.updated",
+      "description": "Receive a signed lead.updated event with resource identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "estimate",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "invoice",
+            "optional": true,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ company_id: string, event: string, event_occurred_at: string, customer?: { id: string }, job?: { id: string }, estimate?: { id: string }, lead?: { id: string }, invoice?: { id: string } }",
+      "usageExample": "housecallpro({\n    webhookHooks: {\n        leads: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

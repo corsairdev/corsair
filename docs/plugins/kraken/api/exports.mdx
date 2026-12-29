@@ -1,0 +1,211 @@
+---
+title: "Kraken API: Exports"
+sidebarTitle: "Exports"
+description: "Kraken API reference for Exports: 4 `kraken.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kraken API reference](/plugins/kraken/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addExport
+
+`exports.addExport`
+
+Queue a trades or ledgers report. Poll exportStatus before downloading.
+
+**Risk:** `write`
+
+```ts
+await corsair.kraken.api.exports.addExport({
+	report: 'trades',
+	description: 'yearly report',
+	format: 'CSV',
+	starttm: 1695728276,
+	endtm: 1695828276,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `trades \| ledgers` | Yes | — |
+| `format` | `CSV \| TSV` | No | — |
+| `description` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+| `starttm` | `number` | No | — |
+| `endtm` | `number` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    id?: string | number | null
+  } | null,
+  error?: string[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportStatus
+
+`exports.exportStatus`
+
+Get status of requested data exports.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.exports.exportStatus({ report: 'trades' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `trades \| ledgers` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: {
+    id?: string | number | null,
+    descr?: string | null,
+    format?: string | null,
+    report?: string | null,
+    subtype?: string | null,
+    status?: string | null,
+    error?: string | null,
+    flags?: string | null,
+    fields?: string | null,
+    createdtm?: string | null,
+    expiretm?: string | null,
+    starttm?: string | null,
+    completedtm?: string | null,
+    datastarttm?: string | null,
+    dataendtm?: string | null,
+    aclass?: string | null,
+    asset?: string | null,
+    asset_classes?: JsonValue[] | null,
+    endtm?: string | null,
+    delete?: boolean | null
+  }[],
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeExport
+
+`exports.removeExport`
+
+Cancel a pending export or delete a completed report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.exports.removeExport({ id: '1234556', type: 'cancel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `cancel \| delete` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    delete?: boolean | null,
+    cancel?: boolean | null
+  } | null,
+  error?: string[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## retrieveExport
+
+`exports.retrieveExport`
+
+Download a completed account export as a ZIP, CSV, TSV or PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.exports.retrieveExport({ id: '1234556' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `packaging` | `zip \| none` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

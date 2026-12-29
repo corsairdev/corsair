@@ -1,0 +1,900 @@
+---
+title: "Plug&Pay webhooks"
+sidebarTitle: "Webhooks"
+description: "Plug&Pay incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Plug&Pay plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/plugandpay/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `affiliate`
+  - `accepted` (`affiliate.accepted`)
+  - `denied` (`affiliate.denied`)
+  - `quit` (`affiliate.quit`)
+- `form`
+  - `submitted` (`form.submitted`)
+- `installment`
+  - `ended` (`installment.ended`)
+  - `started` (`installment.started`)
+- `order`
+  - `created` (`order.created`)
+  - `invoiceCreated` (`order.invoiceCreated`)
+  - `paid` (`order.paid`)
+  - `paymentFailed` (`order.paymentFailed`)
+  - `paymentStarted` (`order.paymentStarted`)
+- `subscription`
+  - `canceled` (`subscription.canceled`)
+  - `changed` (`subscription.changed`)
+  - `created` (`subscription.created`)
+  - `ended` (`subscription.ended`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Affiliate
+
+### Accepted
+
+`affiliate.accepted`
+
+An affiliate was accepted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `affiliate_accepted` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `ruleId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
+| `sentAt` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: affiliate_accepted,
+  id: string | number,
+  type?: string | null,
+  ruleId: string | number,
+  tenantId: string | number,
+  sentAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+plugandpay({
+    webhookHooks: {
+        affiliate: {
+            accepted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Denied
+
+`affiliate.denied`
+
+An affiliate was turned down.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `affiliate_denied` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `ruleId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
+| `sentAt` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: affiliate_denied,
+  id: string | number,
+  type?: string | null,
+  ruleId: string | number,
+  tenantId: string | number,
+  sentAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+plugandpay({
+    webhookHooks: {
+        affiliate: {
+            denied: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Quit
+
+`affiliate.quit`
+
+An affiliate left.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `affiliate_quit` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `ruleId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
+| `sentAt` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: affiliate_quit,
+  id: string | number,
+  type?: string | null,
+  ruleId: string | number,
+  tenantId: string | number,
+  sentAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+plugandpay({
+    webhookHooks: {
+        affiliate: {
+            quit: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Form
+
+### Submitted
+
+`form.submitted`
+
+Someone filled in a form.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `form_submitted` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `ruleId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
+| `sentAt` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: form_submitted,
+  id: string | number,
+  type?: string | null,
+  ruleId: string | number,
+  tenantId: string | number,
+  sentAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+plugandpay({
+    webhookHooks: {
+        form: {
+            submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Installment
+
+### Ended
+
+`installment.ended`
+
+A payment plan ended.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `installment_ended` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `ruleId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
+| `sentAt` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: installment_ended,
+  id: string | number,
+  type?: string | null,
+  ruleId: string | number,
+  tenantId: string | number,
+  sentAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+plugandpay({
+    webhookHooks: {
+        installment: {
+            ended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`installment.started`
+
+A payment plan started.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `installment_started` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `ruleId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
+| `sentAt` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: installment_started,
+  id: string | number,
+  type?: string | null,
+  ruleId: string | number,
+  tenantId: string | number,
+  sentAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+plugandpay({
+    webhookHooks: {
+        installment: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Order
+
+### Created
+
+`order.created`
+
+An order was placed. It may not be paid yet.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `order_created` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `ruleId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
+| `sentAt` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_created,
+  id: string | number,
+  type?: string | null,
+  ruleId: string | number,
+  tenantId: string | number,
+  sentAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+plugandpay({
+    webhookHooks: {
+        order: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Invoice Created
+
+`order.invoiceCreated`
+
+An order got its invoice.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `order_invoice_created` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `ruleId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
+| `sentAt` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_invoice_created,
+  id: string | number,
+  type?: string | null,
+  ruleId: string | number,
+  tenantId: string | number,
+  sentAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+plugandpay({
+    webhookHooks: {
+        order: {
+            invoiceCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Paid
+
+`order.paid`
+
+An order was paid.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `order_payment_completed` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `ruleId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
+| `sentAt` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_payment_completed,
+  id: string | number,
+  type?: string | null,
+  ruleId: string | number,
+  tenantId: string | number,
+  sentAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+plugandpay({
+    webhookHooks: {
+        order: {
+            paid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Payment Failed
+
+`order.paymentFailed`
+
+A payment or direct debit failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `order_payment_failed` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `ruleId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
+| `sentAt` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_payment_failed,
+  id: string | number,
+  type?: string | null,
+  ruleId: string | number,
+  tenantId: string | number,
+  sentAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+plugandpay({
+    webhookHooks: {
+        order: {
+            paymentFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Payment Started
+
+`order.paymentStarted`
+
+A buyer started a payment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `order_payment_initiated` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `ruleId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
+| `sentAt` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: order_payment_initiated,
+  id: string | number,
+  type?: string | null,
+  ruleId: string | number,
+  tenantId: string | number,
+  sentAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+plugandpay({
+    webhookHooks: {
+        order: {
+            paymentStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscription
+
+### Canceled
+
+`subscription.canceled`
+
+A subscription was canceled. It can still run until its end date.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription_cancelled` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `ruleId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
+| `sentAt` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: subscription_cancelled,
+  id: string | number,
+  type?: string | null,
+  ruleId: string | number,
+  tenantId: string | number,
+  sentAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+plugandpay({
+    webhookHooks: {
+        subscription: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Changed
+
+`subscription.changed`
+
+A subscription was changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription_changed` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `ruleId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
+| `sentAt` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: subscription_changed,
+  id: string | number,
+  type?: string | null,
+  ruleId: string | number,
+  tenantId: string | number,
+  sentAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+plugandpay({
+    webhookHooks: {
+        subscription: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`subscription.created`
+
+A subscription started.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription_created` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `ruleId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
+| `sentAt` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: subscription_created,
+  id: string | number,
+  type?: string | null,
+  ruleId: string | number,
+  tenantId: string | number,
+  sentAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+plugandpay({
+    webhookHooks: {
+        subscription: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ended
+
+`subscription.ended`
+
+A subscription ended.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription_ended` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `ruleId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
+| `sentAt` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: subscription_ended,
+  id: string | number,
+  type?: string | null,
+  ruleId: string | number,
+  tenantId: string | number,
+  sentAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+plugandpay({
+    webhookHooks: {
+        subscription: {
+            ended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

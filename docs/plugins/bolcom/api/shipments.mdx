@@ -1,0 +1,355 @@
+---
+title: "bol Retailer API API: Shipments"
+sidebarTitle: "Shipments"
+description: "bol Retailer API API reference for Shipments: 4 `bolcom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [bol Retailer API API reference](/plugins/bolcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTracking
+
+`shipments.addTracking`
+
+Add tracking visible to the buyer using the transport ID from shipments.get. Accepted for processing. Check processes.get with processStatusId before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bolcom.api.shipments.addTracking({
+	transportId: '1234567',
+	body: { trackAndTrace: '3SBOL0987654321' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transportId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  transporterCode?: string | null,
+  trackAndTrace: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processStatusId` | `string \| number \| null` | No | — |
+| `entityId` | `string \| number \| null` | No | — |
+| `eventType` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `createTimestamp` | `string \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  hreflang?: string | null,
+  title?: string | null,
+  type?: string | null,
+  deprecation?: string | null,
+  profile?: string | null,
+  name?: string | null,
+  templated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`shipments.create`
+
+Ship the selected items and notify the customer. Omitting quantity ships the entire open quantity. Accepted for processing. Check processes.get with processStatusId before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bolcom.api.shipments.create({
+	body: {
+		orderItems: [{ orderItemId: '2012345678' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  orderItems: {
+    orderItemId: string | number,
+    quantity?: number | null
+  }[],
+  shipmentReference?: string | null,
+  shippingLabelId?: string | number | null,
+  transport?: {
+    transporterCode: string,
+    trackAndTrace?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processStatusId` | `string \| number \| null` | No | — |
+| `entityId` | `string \| number \| null` | No | — |
+| `eventType` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `createTimestamp` | `string \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  hreflang?: string | null,
+  title?: string | null,
+  type?: string | null,
+  deprecation?: string | null,
+  profile?: string | null,
+  name?: string | null,
+  templated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`shipments.get`
+
+Get a shipment by shipment id.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.shipments.get({ shipmentId: '1234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string \| number \| null` | No | — |
+| `shipmentDateTime` | `string \| null` | No | — |
+| `shipmentReference` | `string \| null` | No | — |
+| `pickupPoint` | `boolean \| null` | No | — |
+| `order` | `object \| null` | No | — |
+| `shipmentDetails` | `object \| null` | No | — |
+| `billingDetails` | `object \| null` | No | — |
+| `shipmentItems` | `object[] \| null` | Yes | — |
+| `transport` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  orderId?: string | number | null,
+  orderPlacedDateTime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipmentDetails full type">
+
+```text
+{
+  pickupPointName?: string | null,
+  salutation?: string | null,
+  firstName?: string | null,
+  surname?: string | null,
+  streetName?: string | null,
+  houseNumber?: string | null,
+  houseNumberExtension?: string | null,
+  extraAddressInformation?: string | null,
+  zipCode?: string | null,
+  city?: string | null,
+  countryCode?: string | null,
+  email?: string | null,
+  company?: string | null,
+  deliveryPhoneNumber?: string | null,
+  language?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingDetails full type">
+
+```text
+{
+  salutation?: string | null,
+  firstName?: string | null,
+  surname?: string | null,
+  streetName?: string | null,
+  houseNumber?: string | null,
+  houseNumberExtension?: string | null,
+  extraAddressInformation?: string | null,
+  zipCode?: string | null,
+  city?: string | null,
+  countryCode?: string | null,
+  email?: string | null,
+  company?: string | null,
+  vatNumber?: string | null,
+  kvkNumber?: string | null,
+  orderReference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipmentItems full type">
+
+```text
+{
+  orderItemId?: string | number | null,
+  fulfilment?: {
+    method?: string | null,
+    distributionParty?: string | null,
+    latestDeliveryDate?: string | null
+  } | null,
+  offer?: {
+    offerId?: string | number | null,
+    reference?: string | null
+  } | null,
+  product?: {
+    ean?: string | number | null,
+    title?: string | null
+  } | null,
+  quantity?: number | string | null,
+  quantityShipped?: number | string | null,
+  unitPrice?: number | string | null,
+  commission?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transport full type">
+
+```text
+{
+  transportId?: string | number | null,
+  transporterCode?: string | null,
+  trackAndTrace?: string | null,
+  shippingLabelId?: string | number | null,
+  transportEvents: {
+    eventCode?: string | null,
+    eventDateTime?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shipments.list`
+
+Get shipment list.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.shipments.list({ page: 1, fulfilmentMethod: 'FBR', orderId: 'A2K8290LP8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `fulfilmentMethod` | `string` | No | — |
+| `orderId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shipments full type">
+
+```text
+{
+  shipmentId?: string | number | null,
+  shipmentDateTime?: string | null,
+  shipmentReference?: string | null,
+  order?: {
+    orderId?: string | number | null,
+    orderPlacedDateTime?: string | null
+  } | null,
+  shipmentItems: {
+    orderItemId?: string | number | null,
+    ean?: string | number | null
+  }[] | null,
+  transport?: {
+    transportId?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

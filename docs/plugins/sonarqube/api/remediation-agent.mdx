@@ -1,0 +1,257 @@
+---
+title: "SonarQube API: Remediation Agent"
+sidebarTitle: "Remediation Agent"
+description: "SonarQube API reference for Remediation Agent: 5 `sonarqube.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SonarQube API reference](/plugins/sonarqube/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBacklogJob
+
+`remediationAgent.createBacklogJob`
+
+Triggers a new full-repository remediation job for a project. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.remediationAgent.createBacklogJob({
+	body: {
+		projectKey: 'sample',
+		issueKeys: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectKey: string,
+  repositoryUrl?: string,
+  branch?: string,
+  issueKeys: string[],
+  agentTask?: SONAR_REPORT | HUNTER_FIX
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  projectId?: string | number | null,
+  branchId?: string | number | null,
+  status?: string | null,
+  subStatus?: string | null,
+  analysisType?: string | null,
+  triggerType?: string | null,
+  startTime?: number | string | null,
+  durationSeconds?: number | string | null,
+  consumedCredits?: number | string | null,
+  requestTime?: number | string | null,
+  updatedAt?: number | string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPullRequestJob
+
+`remediationAgent.createPullRequestJob`
+
+Triggers a new pull-request-scoped remediation job for a project. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.remediationAgent.createPullRequestJob({
+	body: {
+		projectKey: 'sample',
+		pullRequestKey: 'sample',
+		issueKeys: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectKey: string,
+  pullRequestKey: string,
+  repositoryUrl?: string,
+  issueKeys: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  projectId?: string | number | null,
+  branchId?: string | number | null,
+  status?: string | null,
+  subStatus?: string | null,
+  analysisType?: string | null,
+  triggerType?: string | null,
+  startTime?: number | string | null,
+  durationSeconds?: number | string | null,
+  consumedCredits?: number | string | null,
+  requestTime?: number | string | null,
+  updatedAt?: number | string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBacklogJob
+
+`remediationAgent.getBacklogJob`
+
+Retrieve a remediation backlog job, including its current status. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.remediationAgent.getBacklogJob({ jobId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `branchId` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `subStatus` | `string \| null` | No | — |
+| `analysisType` | `string \| null` | No | — |
+| `triggerType` | `string \| null` | No | — |
+| `startTime` | `number \| string \| null` | No | — |
+| `durationSeconds` | `number \| string \| null` | No | — |
+| `consumedCredits` | `number \| string \| null` | No | — |
+| `requestTime` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getBlockedRules
+
+`remediationAgent.getBlockedRules`
+
+Returns the rules and rule repositories that the orchestrator refuses to dispatch to the remediation agent. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.remediationAgent.getBlockedRules({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules` | `string[] \| null` | No | — |
+| `ruleRepositories` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getPullRequestJob
+
+`remediationAgent.getPullRequestJob`
+
+Retrieve a remediation pull-request job, including its current status. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.remediationAgent.getPullRequestJob({ jobId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `branchId` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `subStatus` | `string \| null` | No | — |
+| `analysisType` | `string \| null` | No | — |
+| `triggerType` | `string \| null` | No | — |
+| `startTime` | `number \| string \| null` | No | — |
+| `durationSeconds` | `number \| string \| null` | No | — |
+| `consumedCredits` | `number \| string \| null` | No | — |
+| `requestTime` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+
+
+
+---
+

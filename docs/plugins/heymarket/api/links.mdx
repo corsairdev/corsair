@@ -1,0 +1,417 @@
+---
+title: "Heymarket API: Links"
+sidebarTitle: "Links"
+description: "Heymarket API reference for Links: 7 `heymarket.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Heymarket API reference](/plugins/heymarket/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`links.create`
+
+Create a tracked short URL for a destination URL. The link is owned by the team identified
+by your API credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.links.create({
+	body: { original_url: 'https://example.com/promo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  original_url: string,
+  conversation_id?: number,
+  broadcast_id?: number,
+  campaign_step_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  short_code?: string | null,
+  short_url?: string | null,
+  original_url?: string | null,
+  team_id?: number | null,
+  target?: string | null,
+  conversation_id?: number | null,
+  broadcast_id?: number | null,
+  campaign_step_id?: number | null,
+  template_id?: number | null,
+  last_visited_at?: string | null,
+  created_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMany
+
+`links.createMany`
+
+Create up to 5 tracked short URLs in one request. Validation is all-or-nothing: if any item
+is invalid, no links are created.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.links.createMany({
+	body: {
+		links: [{ original_url: 'https://example.com/promo' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  links: {
+    original_url: string,
+    conversation_id?: number,
+    broadcast_id?: number,
+    campaign_step_id?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    id?: number | null,
+    short_code?: string | null,
+    short_url?: string | null,
+    original_url?: string | null,
+    team_id?: number | null,
+    target?: string | null,
+    conversation_id?: number | null,
+    broadcast_id?: number | null,
+    campaign_step_id?: number | null,
+    template_id?: number | null,
+    last_visited_at?: string | null,
+    created_at?: string | null
+  }[] | null,
+  total?: number | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`links.delete`
+
+Delete a link by its ID. IDs belonging to other teams return `404`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.links.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`links.get`
+
+Fetch a link by its ID. IDs belonging to other teams return `404`.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.links.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `short_code` | `string \| null` | No | — |
+| `short_url` | `string \| null` | No | — |
+| `original_url` | `string \| null` | No | — |
+| `team_id` | `number \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `conversation_id` | `number \| null` | No | — |
+| `broadcast_id` | `number \| null` | No | — |
+| `campaign_step_id` | `number \| null` | No | — |
+| `template_id` | `number \| null` | No | — |
+| `last_visited_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getByCode
+
+`links.getByCode`
+
+Fetch a link by its short code. Short codes belonging to other teams return `404`.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.links.getByCode({ code: 'ab12cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `short_code` | `string \| null` | No | — |
+| `short_url` | `string \| null` | No | — |
+| `original_url` | `string \| null` | No | — |
+| `team_id` | `number \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `conversation_id` | `number \| null` | No | — |
+| `broadcast_id` | `number \| null` | No | — |
+| `campaign_step_id` | `number \| null` | No | — |
+| `template_id` | `number \| null` | No | — |
+| `last_visited_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`links.list`
+
+Get your team's links, newest first by default. Requires paginating to fetch all.
+Sending a request with an empty body (or empty JSON object) returns the first page of 20 links.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.links.list({
+	body: { limit: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  page?: number,
+  limit?: number,
+  order?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  id?: number | null,
+  short_code?: string | null,
+  short_url?: string | null,
+  original_url?: string | null,
+  team_id?: number | null,
+  target?: string | null,
+  conversation_id?: number | null,
+  broadcast_id?: number | null,
+  campaign_step_id?: number | null,
+  template_id?: number | null,
+  last_visited_at?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`links.update`
+
+Change the destination URL of an existing short link. The short URL keeps its code; future
+clicks redirect to the new destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.links.update({
+	id: 1,
+	body: { new_url: 'https://example.com/new-destination' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  new_url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  short_code?: string | null,
+  short_url?: string | null,
+  original_url?: string | null,
+  team_id?: number | null,
+  target?: string | null,
+  conversation_id?: number | null,
+  broadcast_id?: number | null,
+  campaign_step_id?: number | null,
+  template_id?: number | null,
+  last_visited_at?: string | null,
+  created_at?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

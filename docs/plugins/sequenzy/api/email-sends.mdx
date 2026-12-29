@@ -1,0 +1,289 @@
+---
+title: "Sequenzy API: Email Sends"
+sidebarTitle: "Email Sends"
+description: "Sequenzy API reference for Email Sends: 2 `sequenzy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sequenzy API reference](/plugins/sequenzy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`emailSends.get`
+
+Get email send.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.emailSends.get({ emailSendId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailSendId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `source` | `database \| clickhouse_events \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `emailSend` | `object \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emailSend full type">
+
+```text
+{
+  id: string,
+  companyId?: string | null,
+  type?: campaign | transactional | sequence | null,
+  emailType?: marketing | transactional | null,
+  isTransactional?: boolean | null,
+  isTestEmail?: boolean | null,
+  captured?: boolean | null,
+  campaignId?: string | null,
+  transactionalEmailId?: string | null,
+  automationNodeId?: string | null,
+  automationTokenId?: string | null,
+  abTestVariantId?: string | null,
+  subscriberId?: string | null,
+  subscriberExternalId?: string | null,
+  recipientEmail?: string | null,
+  additionalRecipients?: {
+    to?: string[] | null,
+    cc?: string[] | null,
+    bcc?: string[] | null
+  } | null,
+  subject?: string | null,
+  senderEmail?: string | null,
+  senderName?: string | null,
+  authenticatedDomainId?: string | null,
+  originalReplyTo?: string | null,
+  sendingIpAddress?: string | null,
+  observedSendingIpAddress?: string | null,
+  sesMessageId?: string | null,
+  status?: pending | sent | delivered | opened | clicked | bounced | complained | failed | suppressed | null,
+  outcome?: bounced | blocked | delayed | failed | null,
+  reason?: string | null,
+  bounceType?: string | null,
+  bounceSubType?: string | null,
+  complaintType?: string | null,
+  suppressionReason?: bounced | complaint | unsubscribed | null,
+  errorMessage?: string | null,
+  internalFailureCode?: transport_exhausted | admin_bounce | crash_orphaned_claim | null,
+  emailBody?: string | null,
+  emailText?: string | null,
+  isCopiedRecipient?: boolean | null,
+  primaryEmailSendId?: string | null,
+  sentAt?: string | null,
+  deliveredAt?: string | null,
+  bouncedAt?: string | null,
+  complainedAt?: string | null,
+  openedAt?: string | null,
+  clickedAt?: string | null,
+  unsubscribedAt?: string | null,
+  suppressedAt?: string | null,
+  createdAt?: string | null,
+  subscriber?: {
+    id: string,
+    email?: string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null | null,
+  campaign?: {
+    id: string,
+    name?: string | null
+  } | null | null,
+  automation?: {
+    id: string,
+    name?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  id: string,
+  emailSendId?: string | null,
+  companyId?: string | null,
+  campaignId?: string | null,
+  transactionalEmailId?: string | null,
+  subscriberId?: string | null,
+  email?: string | null,
+  emailName?: string | null,
+  emailType?: campaign | transactional | sequence | null,
+  deliveryPolicy?: marketing | transactional | null,
+  abTestId?: string | null,
+  abTestVariantId?: string | null,
+  eventType?: string | null,
+  bounceType?: string | null,
+  bounceSubType?: string | null,
+  complaintType?: string | null,
+  clickedUrl?: string | null,
+  ipAddress?: string | null,
+  userAgent?: string | null,
+  countryCode?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  eventTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emailSends.list`
+
+List sent emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.emailSends.list({ page: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | — |
+| `q` | `string` | No | — |
+| `subject` | `string` | No | — |
+| `title` | `string` | No | — |
+| `recipient` | `string` | No | — |
+| `status` | `pending \| sent \| delivered \| opened \| clicked \| bounced \| complained \| failed \| suppressed` | No | — |
+| `emailType` | `campaign \| transactional \| sequence` | No | — |
+| `bounceType` | `Permanent \| Transient \| Soft \| Blocked` | No | — |
+| `campaignId` | `string` | No | — |
+| `transactionalEmailId` | `string` | No | — |
+| `automationId` | `string` | No | — |
+| `automationNodeId` | `string` | No | — |
+| `mailboxProvider` | `string` | No | — |
+| `listId` | `string` | No | — |
+| `captured` | `boolean` | No | — |
+| `days` | `number` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sortField` | `recipientEmail \| subject \| status \| eventAt \| sentAt \| createdAt` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `retentionDays` | `number \| null` | No | — |
+| `emailSends` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emailSends full type">
+
+```text
+{
+  id: string,
+  companyId?: string | null,
+  type?: campaign | transactional | sequence | null,
+  emailType?: marketing | transactional | null,
+  isTransactional?: boolean | null,
+  isTestEmail?: boolean | null,
+  captured?: boolean | null,
+  campaignId?: string | null,
+  transactionalEmailId?: string | null,
+  automationNodeId?: string | null,
+  automationTokenId?: string | null,
+  abTestVariantId?: string | null,
+  subscriberId?: string | null,
+  subscriberExternalId?: string | null,
+  recipientEmail?: string | null,
+  additionalRecipients?: {
+    to?: string[] | null,
+    cc?: string[] | null,
+    bcc?: string[] | null
+  } | null,
+  subject?: string | null,
+  senderEmail?: string | null,
+  senderName?: string | null,
+  authenticatedDomainId?: string | null,
+  originalReplyTo?: string | null,
+  sendingIpAddress?: string | null,
+  observedSendingIpAddress?: string | null,
+  sesMessageId?: string | null,
+  status?: pending | sent | delivered | opened | clicked | bounced | complained | failed | suppressed | null,
+  outcome?: bounced | blocked | delayed | failed | null,
+  reason?: string | null,
+  bounceType?: string | null,
+  bounceSubType?: string | null,
+  complaintType?: string | null,
+  suppressionReason?: bounced | complaint | unsubscribed | null,
+  errorMessage?: string | null,
+  internalFailureCode?: transport_exhausted | admin_bounce | crash_orphaned_claim | null,
+  emailBody?: string | null,
+  emailText?: string | null,
+  isCopiedRecipient?: boolean | null,
+  primaryEmailSendId?: string | null,
+  sentAt?: string | null,
+  deliveredAt?: string | null,
+  bouncedAt?: string | null,
+  complainedAt?: string | null,
+  openedAt?: string | null,
+  clickedAt?: string | null,
+  unsubscribedAt?: string | null,
+  suppressedAt?: string | null,
+  createdAt?: string | null,
+  subscriber?: {
+    id: string,
+    email?: string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null | null,
+  campaign?: {
+    id: string,
+    name?: string | null
+  } | null | null,
+  automation?: {
+    id: string,
+    name?: string | null
+  } | null | null,
+  eventAt?: string | null,
+  opened?: boolean | null,
+  clicked?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

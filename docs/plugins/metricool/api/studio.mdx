@@ -1,0 +1,1035 @@
+---
+title: "Metricool API: Studio"
+sidebarTitle: "Studio"
+description: "Metricool API reference for Studio: 12 `metricool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metricool API reference](/plugins/metricool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFromTemplate
+
+`studio.createFromTemplate`
+
+Make a Studio report from one of Metricool's templates.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.studio.createFromTemplate({
+	blogId: 123456,
+	templateType: 'compare-periods',
+	brandIds: ['12345'],
+	mainPeriod: { from: '2026-11-01', to: '2026-11-30' },
+	prompt: 'Focus on engagement metrics and compare growth trends',
+	network: 'instagram',
+	comparisonPeriod: { from: '2026-10-01', to: '2026-10-31' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `templateType` | `string` | Yes | Identifier of the shortcut template to apply |
+| `network` | `string` | No | Social network the shortcut targets. Required for every template except 'year-in-review', which covers every connected network of the brand and must not send it. Only 'instagram' for 'instagram-benchmark'. |
+| `brandIds` | `(string \| number)[]` | Yes | Brand (blog) identifiers the shortcut report covers. Exactly one for 'instagram-benchmark'. |
+| `mainPeriod` | `object` | Yes | Date range of a Studio period |
+| `comparisonPeriod` | `object` | No | Date range of a Studio period |
+| `tableName` | `string` | No | Source table the insight is built from. Required for the 'table-insights' template; unused for 'compare-periods' and 'instagram-benchmark' and not allowed for 'year-in-review'. |
+| `question` | `string` | No | Predefined question the insight answers. Required for the 'table-insights' template; unused for 'compare-periods' and 'instagram-benchmark' and not allowed for 'year-in-review'. |
+| `sortDirection` | `string` | No | Ranking direction ('asc' or 'desc') for the topContent charts of 'table-insights' and 'instagram-benchmark', overriding the template's default. Unused for 'compare-periods' and not allowed for 'year-in-review'. |
+| `prompt` | `string` | Yes | User prompt saved for refresh |
+
+<AccordionGroup>
+<Accordion title="mainPeriod full type">
+
+```text
+{
+  from: string,
+  to: string
+}
+```
+</Accordion>
+
+<Accordion title="comparisonPeriod full type">
+
+```text
+{
+  from: string,
+  to: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | number | null,
+  status?: string | number | null,
+  errorMessage?: string | number | null,
+  errorType?: string | number | null,
+  prompt?: string | number | null,
+  versionCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  studioCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  studioId?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  period?: string | number | null,
+  mainPeriod?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null,
+  comparisonPeriod?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null,
+  networks?: (string | number)[] | null,
+  brands?: {
+    blogId?: string | number | null,
+    name?: string | number | null,
+    logo?: string | number | null
+  }[] | null,
+  accessBlockedReason?: string | number | null,
+  totalVersions?: number | string | null,
+  customLogoUrl?: string | number | null,
+  sharedLink?: string | number | null,
+  selected?: boolean | number | string | null,
+  hasManualEdits?: boolean | number | string | null,
+  totalAgents?: number | string | null,
+  failedAgents?: number | string | null,
+  failedAgentDetails?: {
+    taskIndex?: number | string | null,
+    agentName?: string | number | null,
+    errorType?: string | number | null
+  }[] | null,
+  shownVersionState?: string | number | null,
+  metrifactCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  metrifactId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createReport
+
+`studio.createReport`
+
+Ask Metricool's AI for a report in your own words. It is made in the background: follow it with studio.getProgress.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.studio.createReport({ blogId: 123456, prompt: 'Quiero un gráfico de barras que compare mis estadísticas de tiktok de todas mis marcas' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `prompt` | `string` | Yes | User prompt for the report generation |
+| `mode` | `Guided \| Expert` | No | Generation mode |
+| `customLogoUrl` | `string` | No | Public URL of a custom logo to display in the anonymous viewer header. Must be an HTTPS URL hosted on a Metricool S3/CDN domain. If null, the default Metricool logo is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | number | null,
+  status?: string | number | null,
+  errorMessage?: string | number | null,
+  errorType?: string | number | null,
+  prompt?: string | number | null,
+  versionCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  studioCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  studioId?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  period?: string | number | null,
+  mainPeriod?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null,
+  comparisonPeriod?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null,
+  networks?: (string | number)[] | null,
+  brands?: {
+    blogId?: string | number | null,
+    name?: string | number | null,
+    logo?: string | number | null
+  }[] | null,
+  accessBlockedReason?: string | number | null,
+  totalVersions?: number | string | null,
+  customLogoUrl?: string | number | null,
+  sharedLink?: string | number | null,
+  selected?: boolean | number | string | null,
+  hasManualEdits?: boolean | number | string | null,
+  totalAgents?: number | string | null,
+  failedAgents?: number | string | null,
+  failedAgentDetails?: {
+    taskIndex?: number | string | null,
+    agentName?: string | number | null,
+    errorType?: string | number | null
+  }[] | null,
+  shownVersionState?: string | number | null,
+  metrifactCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  metrifactId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createShareLink
+
+`studio.createShareLink`
+
+Create a link with which anyone who has it can see a Studio report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.studio.createShareLink({ reportId: '25674c14-a879-4e1f-8fd7-c09243a10726', blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string \| number` | Yes | Report ID |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  link?: string | number | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteReport
+
+`studio.deleteReport`
+
+Delete a Studio report with its versions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.metricool.api.studio.deleteReport({ reportId: '25674c14-a879-4e1f-8fd7-c09243a10726', blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string \| number` | Yes | Report ID |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteShareLink
+
+`studio.deleteShareLink`
+
+End the public link of a Studio report.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.metricool.api.studio.deleteShareLink({ reportId: '25674c14-a879-4e1f-8fd7-c09243a10726', blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string \| number` | Yes | Report ID |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteVersion
+
+`studio.deleteVersion`
+
+Delete one version of a Studio report.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.metricool.api.studio.deleteVersion({ versionId: '25674c14-a879-4e1f-8fd7-c09243a10726', blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionId` | `string \| number` | Yes | Version ID |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getActiveVersion
+
+`studio.getActiveVersion`
+
+Get the current version of a Studio report.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.studio.getActiveVersion({ reportId: '25674c14-a879-4e1f-8fd7-c09243a10726', blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string \| number` | Yes | Report ID |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | number | null,
+  status?: string | number | null,
+  errorMessage?: string | number | null,
+  errorType?: string | number | null,
+  prompt?: string | number | null,
+  versionCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  studioCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  studioId?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  period?: string | number | null,
+  mainPeriod?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null,
+  comparisonPeriod?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null,
+  networks?: (string | number)[] | null,
+  brands?: {
+    blogId?: string | number | null,
+    name?: string | number | null,
+    logo?: string | number | null
+  }[] | null,
+  accessBlockedReason?: string | number | null,
+  totalVersions?: number | string | null,
+  customLogoUrl?: string | number | null,
+  sharedLink?: string | number | null,
+  selected?: boolean | number | string | null,
+  hasManualEdits?: boolean | number | string | null,
+  totalAgents?: number | string | null,
+  failedAgents?: number | string | null,
+  failedAgentDetails?: {
+    taskIndex?: number | string | null,
+    agentName?: string | number | null,
+    errorType?: string | number | null
+  }[] | null,
+  shownVersionState?: string | number | null,
+  metrifactCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  metrifactId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProgress
+
+`studio.getProgress`
+
+See whether a version of a Studio report is ready.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.studio.getProgress({ versionId: '25674c14-a879-4e1f-8fd7-c09243a10726', blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionId` | `string \| number` | Yes | Version ID |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | number | null,
+  status?: string | number | null,
+  errorMessage?: string | number | null,
+  errorType?: string | number | null,
+  prompt?: string | number | null,
+  versionCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  studioCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  studioId?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  period?: string | number | null,
+  mainPeriod?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null,
+  comparisonPeriod?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null,
+  networks?: (string | number)[] | null,
+  brands?: {
+    blogId?: string | number | null,
+    name?: string | number | null,
+    logo?: string | number | null
+  }[] | null,
+  accessBlockedReason?: string | number | null,
+  totalVersions?: number | string | null,
+  customLogoUrl?: string | number | null,
+  sharedLink?: string | number | null,
+  selected?: boolean | number | string | null,
+  hasManualEdits?: boolean | number | string | null,
+  totalAgents?: number | string | null,
+  failedAgents?: number | string | null,
+  failedAgentDetails?: {
+    taskIndex?: number | string | null,
+    agentName?: string | number | null,
+    errorType?: string | number | null
+  }[] | null,
+  shownVersionState?: string | number | null,
+  metrifactCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  metrifactId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShareLink
+
+`studio.getShareLink`
+
+Get the link with which anyone can see a Studio report.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.studio.getShareLink({ reportId: '25674c14-a879-4e1f-8fd7-c09243a10726', blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string \| number` | Yes | Report ID |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  link?: string | number | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`studio.getVersion`
+
+Get one version of a Studio report.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.studio.getVersion({ versionId: '25674c14-a879-4e1f-8fd7-c09243a10726', blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versionId` | `string \| number` | Yes | Version ID |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | number | null,
+  status?: string | number | null,
+  errorMessage?: string | number | null,
+  errorType?: string | number | null,
+  prompt?: string | number | null,
+  versionCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  studioCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  studioId?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  period?: string | number | null,
+  mainPeriod?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null,
+  comparisonPeriod?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null,
+  networks?: (string | number)[] | null,
+  brands?: {
+    blogId?: string | number | null,
+    name?: string | number | null,
+    logo?: string | number | null
+  }[] | null,
+  accessBlockedReason?: string | number | null,
+  totalVersions?: number | string | null,
+  customLogoUrl?: string | number | null,
+  sharedLink?: string | number | null,
+  selected?: boolean | number | string | null,
+  hasManualEdits?: boolean | number | string | null,
+  totalAgents?: number | string | null,
+  failedAgents?: number | string | null,
+  failedAgentDetails?: {
+    taskIndex?: number | string | null,
+    agentName?: string | number | null,
+    errorType?: string | number | null
+  }[] | null,
+  shownVersionState?: string | number | null,
+  metrifactCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  metrifactId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReports
+
+`studio.listReports`
+
+List the reports made with Metricool Studio.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.studio.listReports({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `forNotifications` | `boolean` | No | Filter for notifications |
+| `includeTotalVersions` | `boolean` | No | Include total number of non-deleted versions per report |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | number | null,
+  status?: string | number | null,
+  errorMessage?: string | number | null,
+  errorType?: string | number | null,
+  prompt?: string | number | null,
+  versionCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  studioCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  studioId?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  period?: string | number | null,
+  mainPeriod?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null,
+  comparisonPeriod?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null,
+  networks?: (string | number)[] | null,
+  brands?: {
+    blogId?: string | number | null,
+    name?: string | number | null,
+    logo?: string | number | null
+  }[] | null,
+  accessBlockedReason?: string | number | null,
+  totalVersions?: number | string | null,
+  customLogoUrl?: string | number | null,
+  sharedLink?: string | number | null,
+  selected?: boolean | number | string | null,
+  hasManualEdits?: boolean | number | string | null,
+  totalAgents?: number | string | null,
+  failedAgents?: number | string | null,
+  failedAgentDetails?: {
+    taskIndex?: number | string | null,
+    agentName?: string | number | null,
+    errorType?: string | number | null
+  }[] | null,
+  shownVersionState?: string | number | null,
+  metrifactCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  metrifactId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`studio.listVersions`
+
+List the versions of a Studio report.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.studio.listVersions({ reportId: '25674c14-a879-4e1f-8fd7-c09243a10726', blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string \| number` | Yes | Report ID |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | number | null,
+  status?: string | number | null,
+  errorMessage?: string | number | null,
+  errorType?: string | number | null,
+  prompt?: string | number | null,
+  versionCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  studioCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  studioId?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  period?: string | number | null,
+  mainPeriod?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null,
+  comparisonPeriod?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null,
+  networks?: (string | number)[] | null,
+  brands?: {
+    blogId?: string | number | null,
+    name?: string | number | null,
+    logo?: string | number | null
+  }[] | null,
+  accessBlockedReason?: string | number | null,
+  totalVersions?: number | string | null,
+  customLogoUrl?: string | number | null,
+  sharedLink?: string | number | null,
+  selected?: boolean | number | string | null,
+  hasManualEdits?: boolean | number | string | null,
+  totalAgents?: number | string | null,
+  failedAgents?: number | string | null,
+  failedAgentDetails?: {
+    taskIndex?: number | string | null,
+    agentName?: string | number | null,
+    errorType?: string | number | null
+  }[] | null,
+  shownVersionState?: string | number | null,
+  metrifactCreatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  metrifactId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

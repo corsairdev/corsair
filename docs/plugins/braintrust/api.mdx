@@ -1,0 +1,769 @@
+---
+title: "Braintrust API reference"
+sidebarTitle: "API"
+description: "API reference for the Braintrust plugin in Corsair: every `braintrust.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Datasets
+
+### create
+
+`datasets.create`
+
+Create or find dataset by name
+
+**Risk:** `write`
+
+```ts
+await corsair.braintrust.api.datasets.create({ name: 'Sample', project_id: '22345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `tags` | `string[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `tags` | `string[] \| null` | No | — |
+| `url_slug` | `string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`datasets.delete`
+
+Delete one dataset
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintrust.api.datasets.delete({ id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `tags` | `string[] \| null` | No | — |
+| `url_slug` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`datasets.get`
+
+Get one dataset
+
+**Risk:** `read`
+
+```ts
+await corsair.braintrust.api.datasets.get({ id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `tags` | `string[] \| null` | No | — |
+| `url_slug` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`datasets.list`
+
+List datasets
+
+**Risk:** `read`
+
+```ts
+await corsair.braintrust.api.datasets.list({
+	limit: 5,
+	ids: ['12345678-1234-4123-8123-123456789012', '22345678-1234-4123-8123-123456789012'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `starting_after` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+| `ids` | `string[]` | No | — |
+| `project_name` | `string` | No | — |
+| `org_name` | `string` | No | — |
+| `project_id` | `string` | No | — |
+| `dataset_name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  created?: string | null,
+  deleted_at?: string | null,
+  project_id: string,
+  tags?: string[] | null,
+  url_slug: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### summarize
+
+`datasets.summarize`
+
+Summarize dataset results
+
+**Risk:** `read`
+
+```ts
+await corsair.braintrust.api.datasets.summarize({ id: '12345678-1234-4123-8123-123456789012', summarize_data: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `summarize_data` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_name` | `string` | Yes | — |
+| `project_url` | `string` | Yes | — |
+| `dataset_name` | `string` | Yes | — |
+| `dataset_url` | `string` | Yes | — |
+| `data_summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data_summary full type">
+
+```text
+{
+  total_records: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`datasets.update`
+
+Rename or describe one dataset
+
+**Risk:** `write`
+
+```ts
+await corsair.braintrust.api.datasets.update({ id: '12345678-1234-4123-8123-123456789012', name: 'Updated' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `tags` | `string[] \| null` | No | — |
+| `url_slug` | `string` | Yes | — |
+
+
+
+---
+
+## Experiments
+
+### create
+
+`experiments.create`
+
+Create or find experiment by name
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintrust.api.experiments.create({ name: 'Sample', project_id: '22345678-1234-4123-8123-123456789012', public: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `tags` | `string[] \| null` | No | — |
+| `public` | `boolean` | Yes | — |
+| `dataset_id` | `string` | No | — |
+| `dataset_version` | `string` | No | — |
+| `base_exp_id` | `string` | No | — |
+| `ensure_new` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `tags` | `string[] \| null` | No | — |
+| `public` | `boolean` | Yes | — |
+| `dataset_id` | `string \| null` | No | — |
+| `base_exp_id` | `string \| null` | No | — |
+| `dataset_version` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`experiments.delete`
+
+Delete one experiment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintrust.api.experiments.delete({ id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `tags` | `string[] \| null` | No | — |
+| `public` | `boolean` | Yes | — |
+| `dataset_id` | `string \| null` | No | — |
+| `base_exp_id` | `string \| null` | No | — |
+| `dataset_version` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`experiments.get`
+
+Get one experiment
+
+**Risk:** `read`
+
+```ts
+await corsair.braintrust.api.experiments.get({ id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `tags` | `string[] \| null` | No | — |
+| `public` | `boolean` | Yes | — |
+| `dataset_id` | `string \| null` | No | — |
+| `base_exp_id` | `string \| null` | No | — |
+| `dataset_version` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`experiments.list`
+
+List experiments
+
+**Risk:** `read`
+
+```ts
+await corsair.braintrust.api.experiments.list({
+	limit: 5,
+	ids: ['12345678-1234-4123-8123-123456789012', '22345678-1234-4123-8123-123456789012'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `starting_after` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+| `ids` | `string[]` | No | — |
+| `project_name` | `string` | No | — |
+| `org_name` | `string` | No | — |
+| `project_id` | `string` | No | — |
+| `experiment_name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  created?: string | null,
+  deleted_at?: string | null,
+  project_id: string,
+  tags?: string[] | null,
+  public: boolean,
+  dataset_id?: string | null,
+  base_exp_id?: string | null,
+  dataset_version?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### summarize
+
+`experiments.summarize`
+
+Summarize experiment results
+
+**Risk:** `read`
+
+```ts
+await corsair.braintrust.api.experiments.summarize({ id: '12345678-1234-4123-8123-123456789012', summarize_scores: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `summarize_scores` | `boolean` | No | — |
+| `comparison_experiment_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_name` | `string` | Yes | — |
+| `project_url` | `string` | Yes | — |
+| `experiment_name` | `string` | Yes | — |
+| `experiment_url` | `string` | Yes | — |
+| `comparison_experiment_name` | `string \| null` | No | — |
+| `scores` | `object \| null` | No | — |
+| `metrics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scores full type">
+
+```text
+Record<string, {
+  name: string,
+  diff?: number,
+  improvements: number,
+  regressions: number,
+  score: number
+}> | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+Record<string, {
+  name: string,
+  diff?: number,
+  improvements: number,
+  regressions: number,
+  metric: number,
+  unit: string
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`experiments.update`
+
+Rename or describe one experiment
+
+**Risk:** `write`
+
+```ts
+await corsair.braintrust.api.experiments.update({ id: '12345678-1234-4123-8123-123456789012', name: 'Updated' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `tags` | `string[] \| null` | No | — |
+| `public` | `boolean` | Yes | — |
+| `dataset_id` | `string \| null` | No | — |
+| `base_exp_id` | `string \| null` | No | — |
+| `dataset_version` | `string \| null` | No | — |
+
+
+
+---
+
+## Projects
+
+### create
+
+`projects.create`
+
+Create or find project by name
+
+**Risk:** `write`
+
+```ts
+await corsair.braintrust.api.projects.create({ name: 'Sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `org_name` | `string` | No | — |
+| `project_group_name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `org_id` | `string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`projects.delete`
+
+Delete one project
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintrust.api.projects.delete({ id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `org_id` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`projects.get`
+
+Get one project
+
+**Risk:** `read`
+
+```ts
+await corsair.braintrust.api.projects.get({ id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `org_id` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`projects.list`
+
+List projects
+
+**Risk:** `read`
+
+```ts
+await corsair.braintrust.api.projects.list({
+	limit: 5,
+	ids: ['12345678-1234-4123-8123-123456789012', '22345678-1234-4123-8123-123456789012'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `starting_after` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+| `ids` | `string[]` | No | — |
+| `project_name` | `string` | No | — |
+| `org_name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  created?: string | null,
+  deleted_at?: string | null,
+  org_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`projects.update`
+
+Rename or describe one project
+
+**Risk:** `write`
+
+```ts
+await corsair.braintrust.api.projects.update({ id: '12345678-1234-4123-8123-123456789012', name: 'Updated' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `org_id` | `string` | Yes | — |
+
+
+
+---

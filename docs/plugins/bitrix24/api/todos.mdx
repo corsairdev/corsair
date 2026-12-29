@@ -1,0 +1,249 @@
+---
+title: "Bitrix24 API: Todos"
+sidebarTitle: "Todos"
+description: "Bitrix24 API reference for Todos: 4 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`todos.create`
+
+Creates a universal To-do activity in a CRM item and returns the created activity with all fields. A To-do activity is the same activity a user creates in the item card timeline: subject, description, deadline, reminders, color, clients, address, link, and calendar event. It invites nobody to its calendar event. Use events.createWithAttendees for that.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.todos.create({
+	entity: 'deal',
+	fields: {
+		ownerId: 10223,
+		deadlineTime: '2026-12-22T15:00:00+03:00',
+		subject: 'Call the client',
+		description: 'Confirm the delivery address',
+		isImportant: true,
+		pingOffsets: [15, 60],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| smartinvoice \| string` | Yes | — |
+| `fields` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  ownerId: string | number,
+  deadlineTime: string,
+  subject?: string | null,
+  description?: string | null,
+  isImportant?: boolean | null,
+  pingOffsets?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`todos.get`
+
+Returns a universal To-do activity by ID: the activity fields, color, reminders, clients, address, link, and calendar event. The method finds only a To-do activity bound to an item of this object type.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.todos.get({
+	entity: 'deal',
+	id: 8885,
+	select: ['id', 'subject', 'deadlineTime', 'isCompleted', 'pingOffsets', 'bindings'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| smartinvoice \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `select` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`todos.list`
+
+Returns To-do activities of a single CRM item. The list includes only To-do activities: the method skips activities of other kinds, and they do not take up space on the page. All activities of the item are returned by itemActivities.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.todos.list({
+	entity: 'deal',
+	filter: [['ownerId', '=', 10223], ['isCompleted', '=', false]],
+	select: ['id', 'subject', 'deadlineTime'],
+	order: { deadlineTime: 'ASC' },
+	pagination: { limit: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| smartinvoice \| string` | Yes | — |
+| `filter` | `JsonValue[]` | Yes | — |
+| `select` | `JsonValue[]` | No | — |
+| `order` | `Record<string, JsonValue>` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  page?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  items: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`todos.update`
+
+Updates an uncompleted To-do activity and returns it. It invites nobody to its calendar event. Use events.createWithAttendees for that.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.todos.update({
+	entity: 'deal',
+	id: 8885,
+	fields: { deadlineTime: '2026-12-23T11:00:00+03:00', colorId: 'default' },
+	select: ['id', 'deadlineTime', 'colorId', 'updatedTime'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| smartinvoice \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `select` | `JsonValue[]` | No | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

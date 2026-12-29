@@ -1,0 +1,2599 @@
+---
+title: "Social Fetch API: Shopify"
+sidebarTitle: "Shopify"
+description: "Social Fetch API reference for Shopify: 25 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getArticle
+
+`shopify.getArticle`
+
+Get one Shopify article by handle, with its comments. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.getArticle({ blogHandle: 'news', handle: 'setting-up-your-pedalboard', store: 'www.allbirds.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogHandle` | `string` | Yes | The blog handle, as it appears in its URL, e.g. `news`. |
+| `handle` | `string` | Yes | The article handle, as it appears in its URL. |
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `commentLimit` | `number` | No | Comments per page, 1 to 250. Default: 50. |
+| `cursor` | `string` | No | Cursor from `commentsPage.nextCursor` of the previous response, for the next page of comments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  blogHandle?: string | null,
+  handle?: string | null,
+  article?: {
+    id?: string | null,
+    gid?: string | null,
+    handle?: string | null,
+    title?: string | null,
+    url?: string | null,
+    excerpt?: string | null,
+    content?: string | null,
+    contentHtml?: string | null,
+    publishedAt?: string | null,
+    tags?: string[] | null,
+    seo?: {
+      title?: string | null,
+      description?: string | null
+    } | null,
+    author?: {
+      name?: string | null,
+      bio?: string | null
+    } | null,
+    image?: {
+      id?: string | null,
+      url?: string | null,
+      altText?: string | null,
+      width?: number | null,
+      height?: number | null,
+      variantIds?: string[] | null
+    } | null,
+    comments?: {
+      id?: string | null,
+      body?: string | null,
+      author?: string | null
+    }[] | null,
+    commentsHasMore?: boolean | null
+  } | null,
+  commentsPage?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCollection
+
+`shopify.getCollection`
+
+Get one Shopify collection with its filter facets and counts. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.getCollection({ handle: 'general-clothes-example-products', store: '000000band.myshopify.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | The collection handle, as it appears in its URL. |
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `country` | `string` | No | ISO 3166-1 alpha-2 country used for prices, currency and language, e.g. `GB`. Default: the store's own market. |
+| `language` | `string` | No | Two-letter language code, e.g. `EN`. Default: the store's own language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  collection?: {
+    id?: string | null,
+    gid?: string | null,
+    handle?: string | null,
+    title?: string | null,
+    url?: string | null,
+    description?: string | null,
+    descriptionHtml?: string | null,
+    seo?: {
+      title?: string | null,
+      description?: string | null
+    } | null,
+    image?: {
+      id?: string | null,
+      url?: string | null,
+      altText?: string | null,
+      width?: number | null,
+      height?: number | null,
+      variantIds?: string[] | null
+    } | null,
+    updatedAt?: string | null,
+    productsCount?: number | null,
+    filters?: {
+      id?: string | null,
+      label?: string | null,
+      type?: string | null,
+      presentation?: string | null,
+      values?: {
+        id?: string | null,
+        label?: string | null,
+        count?: number | null,
+        input?: string | null,
+        swatch?: {
+          color?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  warnings?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPage
+
+`shopify.getPage`
+
+Get one Shopify page by handle. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.getPage({ handle: 'contact', store: 'www.allbirds.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | The page handle, as it appears in its URL. |
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  page?: {
+    id?: string | null,
+    gid?: string | null,
+    handle?: string | null,
+    title?: string | null,
+    url?: string | null,
+    body?: string | null,
+    bodySummary?: string | null,
+    seo?: {
+      title?: string | null,
+      description?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProduct
+
+`shopify.getProduct`
+
+Get a Shopify product by handle. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.getProduct({ handle: 'mens-wool-runners', store: 'www.allbirds.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | The product handle, as it appears in its URL. |
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `country` | `string` | No | ISO 3166-1 alpha-2 country used for prices, currency and language, e.g. `GB`. Default: the store's own market. |
+| `language` | `string` | No | Two-letter language code, e.g. `EN`. Default: the store's own language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  product?: {
+    id?: string | null,
+    gid?: string | null,
+    handle?: string | null,
+    url?: string | null,
+    title?: string | null,
+    vendor?: string | null,
+    productType?: string | null,
+    tags?: string[] | null,
+    availableForSale?: boolean | null,
+    updatedAt?: string | null,
+    priceRange?: {
+      min?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      max?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    compareAtPriceRange?: {
+      min?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      max?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    featuredImage?: {
+      id?: string | null,
+      url?: string | null,
+      altText?: string | null,
+      width?: number | null,
+      height?: number | null,
+      variantIds?: string[] | null
+    } | null,
+    description?: string | null,
+    descriptionHtml?: string | null,
+    isGiftCard?: boolean | null,
+    createdAt?: string | null,
+    publishedAt?: string | null,
+    hasOnlyDefaultVariant?: boolean | null,
+    category?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    seo?: {
+      title?: string | null,
+      description?: string | null
+    } | null,
+    options?: {
+      id?: string | null,
+      name?: string | null,
+      values?: string[] | null,
+      swatches?: {
+        value?: string | null,
+        color?: string | null
+      }[] | null
+    }[] | null,
+    variants?: {
+      id?: string | null,
+      title?: string | null,
+      sku?: string | null,
+      barcode?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      available?: boolean | null,
+      currentlyNotInStock?: boolean | null,
+      price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      compareAtPrice?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      options?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      weight?: {
+        value?: number | null,
+        unit?: string | null
+      } | null,
+      requiresShipping?: boolean | null,
+      taxable?: boolean | null,
+      inventoryQuantity?: number | null,
+      inventoryPolicy?: string | null,
+      inventoryManagement?: string | null,
+      image?: {
+        id?: string | null,
+        url?: string | null,
+        altText?: string | null,
+        width?: number | null,
+        height?: number | null,
+        variantIds?: string[] | null
+      } | null,
+      quantityRule?: {
+        min?: number | null,
+        max?: number | null,
+        increment?: number | null
+      } | null,
+      taxCode?: string | null,
+      unitPrice?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      unitPriceMeasurement?: {
+        measuredType?: string | null,
+        quantityUnit?: string | null,
+        quantityValue?: number | null,
+        referenceUnit?: string | null,
+        referenceValue?: number | null
+      } | null,
+      sellingPlanAllocations?: {
+        sellingPlan?: {
+          id?: string | null,
+          name?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    images?: {
+      id?: string | null,
+      url?: string | null,
+      altText?: string | null,
+      width?: number | null,
+      height?: number | null,
+      variantIds?: string[] | null
+    }[] | null,
+    media?: {
+      id?: string | null,
+      type?: string | null,
+      alt?: string | null,
+      previewUrl?: string | null,
+      width?: number | null,
+      height?: number | null,
+      position?: number | null,
+      sources?: {
+        url?: string | null,
+        mimeType?: string | null
+      }[] | null,
+      embedUrl?: string | null,
+      host?: string | null
+    }[] | null,
+    collections?: {
+      id?: string | null,
+      handle?: string | null,
+      title?: string | null
+    }[] | null,
+    sellingPlanGroups?: {
+      id?: string | null,
+      name?: string | null,
+      options?: {
+        name?: string | null,
+        position?: number | null,
+        values?: string[] | null
+      }[] | null,
+      plans?: {
+        id?: string | null,
+        name?: string | null,
+        description?: string | null,
+        recurringDeliveries?: boolean | null,
+        options?: {
+          name?: string | null,
+          position?: number | null,
+          value?: string | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    requiresSellingPlan?: boolean | null,
+    templateSuffix?: string | null
+  } | null,
+  variantsTruncated?: boolean | null,
+  imagesTruncated?: boolean | null,
+  mediaTruncated?: boolean | null,
+  stockAvailable?: boolean | null,
+  warnings?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductMetafields
+
+`shopify.getProductMetafields`
+
+Get merchant-exposed metafields for one Shopify product. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.getProductMetafields({ handle: 'mens-wool-runners', store: 'www.allbirds.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | The product handle, as it appears in its URL. |
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `keys` | `string[] \| string` | No | Metafield keys as `namespace.key`, comma-separated, up to 25. Defaults are `reviews.rating`, `reviews.rating_count`, `shopify.color-pattern`, `global.title_tag`, `global.description_tag` and `custom.color`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  handle?: string | null,
+  metafieldsAvailable?: boolean | null,
+  metafields?: {
+    namespace?: string | null,
+    key?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductReviewSummary
+
+`shopify.getProductReviewSummary`
+
+Get a Shopify product's review summary and star distribution. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.getProductReviewSummary({ handle: 'bae-eyeshadow', store: 'colourpop.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | The product handle, as it appears in its URL. |
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  handle?: string | null,
+  reviewsAvailable?: boolean | null,
+  summary?: {
+    rating?: number | null,
+    ratingCount?: number | null,
+    distribution?: {
+      one?: number | null,
+      two?: number | null,
+      three?: number | null,
+      four?: number | null,
+      five?: number | null
+    } | null,
+    recommendedCount?: number | null,
+    mediaCount?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductsBatch
+
+`shopify.getProductsBatch`
+
+Get up to 25 Shopify products by handle in one call. Cost: 1 credit per product handle; up to 25 handles per request; max 25 credits; a handle the store does not know is still charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.getProductsBatch({
+	store: 'www.allbirds.com',
+	handles: ['mens-wool-runners', 'mens-tree-runners'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `handles` | `string[] \| string` | Yes | Product handles, comma-separated, 1 to 25. Duplicates are dropped and order is kept. |
+| `country` | `string` | No | ISO 3166-1 alpha-2 country used for prices, currency and language, e.g. `GB`. Default: the store's own market. |
+| `language` | `string` | No | Two-letter language code, e.g. `EN`. Default: the store's own language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  results?: {
+    handle?: string | null,
+    lookupStatus?: string | null,
+    product?: {
+      id?: string | null,
+      gid?: string | null,
+      handle?: string | null,
+      url?: string | null,
+      title?: string | null,
+      vendor?: string | null,
+      productType?: string | null,
+      tags?: string[] | null,
+      availableForSale?: boolean | null,
+      updatedAt?: string | null,
+      priceRange?: {
+        min?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        max?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      } | null,
+      compareAtPriceRange?: {
+        min?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        max?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      } | null,
+      featuredImage?: {
+        id?: string | null,
+        url?: string | null,
+        altText?: string | null,
+        width?: number | null,
+        height?: number | null,
+        variantIds?: string[] | null
+      } | null
+    } | null
+  }[] | null,
+  summary?: {
+    requested?: number | null,
+    found?: number | null,
+    notFound?: number | null
+  } | null,
+  warnings?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStore
+
+`shopify.getStore`
+
+Get a Shopify store's identity, brand, market, payment settings, policy summary and agent-commerce capabilities. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.getStore({ store: 'www.allbirds.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `country` | `string` | No | ISO 3166-1 alpha-2 country used for prices, currency and language, e.g. `GB`. Default: the store's own market. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: {
+    id?: number | null,
+    gid?: string | null,
+    name?: string | null,
+    description?: string | null,
+    domain?: string | null,
+    url?: string | null,
+    myshopifyDomain?: string | null,
+    currency?: string | null,
+    moneyFormat?: string | null,
+    country?: string | null,
+    address?: {
+      city?: string | null,
+      province?: string | null,
+      country?: string | null
+    } | null,
+    counts?: {
+      products?: number | null,
+      collections?: number | null
+    } | null,
+    shipsToCountries?: string[] | null,
+    payment?: {
+      cardBrands?: string[] | null,
+      digitalWallets?: string[] | null,
+      presentmentCurrencies?: string[] | null,
+      shopPayInstallments?: boolean | null
+    } | null,
+    brand?: {
+      logoUrl?: string | null,
+      slogan?: string | null,
+      shortDescription?: string | null
+    } | null,
+    market?: {
+      country?: string | null,
+      countryName?: string | null,
+      language?: string | null,
+      languageName?: string | null
+    } | null,
+    markets?: {
+      code?: string | null,
+      name?: string | null
+    }[] | null,
+    languages?: {
+      code?: string | null,
+      endonym?: string | null
+    }[] | null,
+    policies?: {
+      type?: string | null,
+      title?: string | null,
+      url?: string | null
+    }[] | null,
+    agentCommerce?: {
+      version?: string | null,
+      supportedVersions?: string[] | null,
+      capabilities?: string[] | null,
+      transports?: string[] | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStoreMenu
+
+`shopify.getStoreMenu`
+
+Get one of a Shopify store's navigation menus, including nested items. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.getStoreMenu({ handle: 'main-menu', store: 'www.allbirds.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | The menu handle, as it appears in its URL, e.g. `main-menu`. |
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  handle?: string | null,
+  menu?: {
+    id?: string | null,
+    title?: string | null,
+    itemsCount?: number | null,
+    truncated?: boolean | null,
+    items?: {
+      id?: string | null,
+      title?: string | null,
+      type?: string | null,
+      url?: string | null,
+      resourceId?: string | null,
+      tags?: string[] | null,
+      items?: {
+        id?: string | null,
+        title?: string | null,
+        type?: string | null,
+        url?: string | null,
+        resourceId?: string | null,
+        tags?: string[] | null,
+        items?: {
+          id?: string | null,
+          title?: string | null,
+          type?: string | null,
+          url?: string | null,
+          resourceId?: string | null,
+          tags?: string[] | null,
+          items?: {
+            id?: string | null,
+            title?: string | null,
+            type?: string | null,
+            url?: string | null,
+            resourceId?: string | null,
+            tags?: string[] | null
+          }[] | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStorePolicies
+
+`shopify.getStorePolicies`
+
+Get a Shopify store's privacy, refund, shipping, terms, subscription, contact and legal policies with their full text. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.getStorePolicies({ store: 'www.allbirds.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `policy` | `privacy \| refund \| shipping \| terms_of_service \| terms_of_sale \| subscription \| contact \| legal_notice` | No | One policy kind, or omit for all of them: `privacy`, `refund`, `shipping`, `terms_of_service`, `terms_of_sale`, `subscription`, `contact` or `legal_notice`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  policies?: {
+    type?: string | null,
+    title?: string | null,
+    handle?: string | null,
+    id?: string | null,
+    url?: string | null,
+    body?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listArticles
+
+`shopify.listArticles`
+
+List articles in a Shopify blog. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.listArticles({ blogHandle: 'news', store: 'www.allbirds.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogHandle` | `string` | Yes | The blog handle, as it appears in its URL, e.g. `news`. |
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `limit` | `number` | No | Articles per page, 1 to 250. Default: 10. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  blogHandle?: string | null,
+  blog?: {
+    id?: string | null,
+    handle?: string | null,
+    title?: string | null
+  } | null,
+  articles?: {
+    id?: string | null,
+    gid?: string | null,
+    handle?: string | null,
+    title?: string | null,
+    url?: string | null,
+    excerpt?: string | null,
+    content?: string | null,
+    contentHtml?: string | null,
+    publishedAt?: string | null,
+    tags?: string[] | null,
+    seo?: {
+      title?: string | null,
+      description?: string | null
+    } | null,
+    author?: {
+      name?: string | null,
+      bio?: string | null
+    } | null,
+    image?: {
+      id?: string | null,
+      url?: string | null,
+      altText?: string | null,
+      width?: number | null,
+      height?: number | null,
+      variantIds?: string[] | null
+    } | null,
+    comments?: {
+      id?: string | null,
+      body?: string | null,
+      author?: string | null
+    }[] | null,
+    commentsHasMore?: boolean | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBlogs
+
+`shopify.listBlogs`
+
+List a Shopify store's blogs. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.listBlogs({ store: 'www.allbirds.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `limit` | `number` | No | Blogs per page, 1 to 250. Default: 20. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  blogs?: {
+    id?: string | null,
+    gid?: string | null,
+    handle?: string | null,
+    title?: string | null,
+    url?: string | null,
+    seo?: {
+      title?: string | null,
+      description?: string | null
+    } | null,
+    authors?: {
+      name?: string | null,
+      bio?: string | null
+    }[] | null,
+    articles?: {
+      id?: string | null,
+      gid?: string | null,
+      handle?: string | null,
+      title?: string | null,
+      url?: string | null,
+      excerpt?: string | null,
+      content?: string | null,
+      contentHtml?: string | null,
+      publishedAt?: string | null,
+      tags?: string[] | null,
+      seo?: {
+        title?: string | null,
+        description?: string | null
+      } | null,
+      author?: {
+        name?: string | null,
+        bio?: string | null
+      } | null,
+      image?: {
+        id?: string | null,
+        url?: string | null,
+        altText?: string | null,
+        width?: number | null,
+        height?: number | null,
+        variantIds?: string[] | null
+      } | null,
+      comments?: {
+        id?: string | null,
+        body?: string | null,
+        author?: string | null
+      }[] | null,
+      commentsHasMore?: boolean | null
+    }[] | null,
+    articlesHasMore?: boolean | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCollectionProducts
+
+`shopify.listCollectionProducts`
+
+List products in a Shopify collection. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.listCollectionProducts({ handle: 'general-clothes-example-products', store: '000000band.myshopify.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | The collection handle, as it appears in its URL. |
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `sort` | `collection_default \| best_selling \| created \| price \| title` | No | `collection_default`, `best_selling`, `created`, `price` or `title`. A collection cannot be ordered by vendor or product type on Shopify; filter on them instead. |
+| `reverse` | `boolean` | No | Reverse the sort order. |
+| `available` | `boolean` | No | Only products with an available variant. |
+| `priceMin` | `number` | No | Lowest price to include. |
+| `priceMax` | `number` | No | Highest price to include. |
+| `productType` | `string` | No | Product type. |
+| `vendor` | `string` | No | The product vendor to filter by. |
+| `tag` | `string` | No | The product tag to filter by. |
+| `limit` | `number` | No | Rows per page, 1 to 250. Default: 50. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+| `country` | `string` | No | ISO 3166-1 alpha-2 country used for prices, currency and language, e.g. `GB`. Default: the store's own market. |
+| `language` | `string` | No | Two-letter language code, e.g. `EN`. Default: the store's own language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  collection?: {
+    id?: string | null,
+    handle?: string | null,
+    title?: string | null
+  } | null,
+  products?: {
+    id?: string | null,
+    gid?: string | null,
+    handle?: string | null,
+    url?: string | null,
+    title?: string | null,
+    vendor?: string | null,
+    productType?: string | null,
+    tags?: string[] | null,
+    availableForSale?: boolean | null,
+    updatedAt?: string | null,
+    priceRange?: {
+      min?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      max?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    compareAtPriceRange?: {
+      min?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      max?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    featuredImage?: {
+      id?: string | null,
+      url?: string | null,
+      altText?: string | null,
+      width?: number | null,
+      height?: number | null,
+      variantIds?: string[] | null
+    } | null
+  }[] | null,
+  filters?: {
+    id?: string | null,
+    label?: string | null,
+    type?: string | null,
+    presentation?: string | null,
+    values?: {
+      id?: string | null,
+      label?: string | null,
+      count?: number | null,
+      input?: string | null,
+      swatch?: {
+        color?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null,
+  warnings?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCollections
+
+`shopify.listCollections`
+
+List a Shopify store's collections. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.listCollections({ store: 'www.allbirds.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `limit` | `number` | No | Rows per page, 1 to 250. Default: 50. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  collections?: {
+    id?: string | null,
+    gid?: string | null,
+    handle?: string | null,
+    title?: string | null,
+    url?: string | null,
+    description?: string | null,
+    descriptionHtml?: string | null,
+    seo?: {
+      title?: string | null,
+      description?: string | null
+    } | null,
+    image?: {
+      id?: string | null,
+      url?: string | null,
+      altText?: string | null,
+      width?: number | null,
+      height?: number | null,
+      variantIds?: string[] | null
+    } | null,
+    updatedAt?: string | null,
+    productsCount?: number | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPages
+
+`shopify.listPages`
+
+List a Shopify store's pages. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.listPages({ store: 'www.allbirds.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `limit` | `number` | No | Rows per page, 1 to 250. Default: 50. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  pages?: {
+    id?: string | null,
+    gid?: string | null,
+    handle?: string | null,
+    title?: string | null,
+    url?: string | null,
+    body?: string | null,
+    bodySummary?: string | null,
+    seo?: {
+      title?: string | null,
+      description?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProductAvailability
+
+`shopify.listProductAvailability`
+
+List per-variant pickup availability and location for one Shopify product. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.listProductAvailability({ handle: 'mens-wool-runners', store: 'www.allbirds.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | The product handle, as it appears in its URL. |
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `limit` | `number` | No | Variants per page, 1 to 250. Default: 10. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  handle?: string | null,
+  variants?: {
+    variantId?: string | null,
+    variantTitle?: string | null,
+    locations?: {
+      name?: string | null,
+      available?: boolean | null,
+      pickUpTime?: string | null
+    }[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProductRecommendations
+
+`shopify.listProductRecommendations`
+
+Get the products a Shopify store recommends beside one product, related or complementary. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.listProductRecommendations({ handle: 'mens-wool-runners', store: 'www.allbirds.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | The product handle, as it appears in its URL. |
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `intent` | `related \| complementary` | No | `related` (default) or `complementary`. |
+| `country` | `string` | No | ISO 3166-1 alpha-2 country used for prices, currency and language, e.g. `GB`. Default: the store's own market. |
+| `language` | `string` | No | Two-letter language code, e.g. `EN`. Default: the store's own language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  handle?: string | null,
+  intent?: string | null,
+  products?: {
+    id?: string | null,
+    gid?: string | null,
+    handle?: string | null,
+    url?: string | null,
+    title?: string | null,
+    vendor?: string | null,
+    productType?: string | null,
+    tags?: string[] | null,
+    availableForSale?: boolean | null,
+    updatedAt?: string | null,
+    priceRange?: {
+      min?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      max?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    compareAtPriceRange?: {
+      min?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      max?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    featuredImage?: {
+      id?: string | null,
+      url?: string | null,
+      altText?: string | null,
+      width?: number | null,
+      height?: number | null,
+      variantIds?: string[] | null
+    } | null
+  }[] | null,
+  warnings?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProductReviews
+
+`shopify.listProductReviews`
+
+List a Shopify product's reviews, ratings and review media the store publishes. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.listProductReviews({ handle: 'bae-eyeshadow', store: 'colourpop.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | The product handle, as it appears in its URL. |
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `limit` | `number` | No | Reviews per page, 1 to 250. Default: 25. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+| `sort` | `newest \| rating \| helpful \| with_photos` | No | `newest` (default), `rating`, `helpful` or `with_photos`. A sort the store's reviews do not support is ignored. |
+| `rating` | `number` | No | Only reviews with this star rating, 1 to 5. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  handle?: string | null,
+  reviewsAvailable?: boolean | null,
+  reviews?: {
+    id?: string | null,
+    productId?: string | null,
+    productHandle?: string | null,
+    rating?: number | null,
+    title?: string | null,
+    body?: string | null,
+    author?: {
+      name?: string | null,
+      location?: string | null,
+      country?: string | null
+    } | null,
+    verified?: boolean | null,
+    recommended?: boolean | null,
+    incentivised?: boolean | null,
+    helpfulCount?: number | null,
+    unhelpfulCount?: number | null,
+    status?: string | null,
+    language?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    variant?: string | null,
+    sku?: string | null,
+    reply?: string | null,
+    media?: {
+      url?: string | null,
+      alt?: string | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    sentiment?: number | null,
+    customQuestions?: {
+      question?: string | null,
+      answer?: string | null
+    }[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProducts
+
+`shopify.listProducts`
+
+List a Shopify store's products. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.listProducts({ store: 'www.allbirds.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `query` | `string` | No | The store's own product query, e.g. `product_type:Shoes AND tag:sale`. |
+| `sort` | `best_selling \| created \| updated \| price \| title \| vendor \| product_type \| relevance` | No | Order: `best_selling`, `created`, `updated`, `price`, `title`, `vendor`, `product_type` or `relevance`. `relevance` needs the `query` parameter. Default: the store's own order. |
+| `reverse` | `boolean` | No | Reverse the sort order. |
+| `available` | `boolean` | No | Only products with an available variant. |
+| `createdAfter` | `string` | No | Only products created at or after this time, as an ISO 8601 date or time (such as `2026-01-31`) or epoch seconds. A time with no zone is UTC. |
+| `createdBefore` | `string` | No | Only products created before this time, as an ISO 8601 date or time (such as `2026-01-31`) or epoch seconds. A time with no zone is UTC. |
+| `limit` | `number` | No | Rows per page, 1 to 250. Default: 50. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+| `country` | `string` | No | ISO 3166-1 alpha-2 country used for prices, currency and language, e.g. `GB`. Default: the store's own market. |
+| `language` | `string` | No | Two-letter language code, e.g. `EN`. Default: the store's own language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  products?: {
+    id?: string | null,
+    gid?: string | null,
+    handle?: string | null,
+    url?: string | null,
+    title?: string | null,
+    vendor?: string | null,
+    productType?: string | null,
+    tags?: string[] | null,
+    availableForSale?: boolean | null,
+    updatedAt?: string | null,
+    priceRange?: {
+      min?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      max?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    compareAtPriceRange?: {
+      min?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      max?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    featuredImage?: {
+      id?: string | null,
+      url?: string | null,
+      altText?: string | null,
+      width?: number | null,
+      height?: number | null,
+      variantIds?: string[] | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null,
+  warnings?: string[] | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStoreLocations
+
+`shopify.listStoreLocations`
+
+List a Shopify store's physical locations. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.listStoreLocations({ store: '0171d6-3.myshopify.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `limit` | `number` | No | Locations per page, 1 to 250. Default: 50. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  locations?: {
+    id?: string | null,
+    name?: string | null,
+    address?: {
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      province?: string | null,
+      provinceCode?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      countryCode?: string | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      phone?: string | null,
+      formatted?: string[] | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStoreRedirects
+
+`shopify.listStoreRedirects`
+
+List a Shopify store's URL redirect table. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.listStoreRedirects({ store: 'www.allbirds.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `limit` | `number` | No | Redirects per page, 1 to 250. Default: 50. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  redirects?: {
+    id?: string | null,
+    path?: string | null,
+    target?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStoreReviews
+
+`shopify.listStoreReviews`
+
+List a Shopify store's store-wide reviews, ratings and review media the store publishes. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.listStoreReviews({ store: 'colourpop.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `limit` | `number` | No | Reviews per page, 1 to 250. Default: 25. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+| `sort` | `newest \| rating \| helpful \| with_photos` | No | `newest` (default), `rating`, `helpful` or `with_photos`. A sort the store's reviews do not support is ignored. |
+| `rating` | `number` | No | Only reviews with this star rating, 1 to 5. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  reviewsAvailable?: boolean | null,
+  reviews?: {
+    id?: string | null,
+    productId?: string | null,
+    productHandle?: string | null,
+    rating?: number | null,
+    title?: string | null,
+    body?: string | null,
+    author?: {
+      name?: string | null,
+      location?: string | null,
+      country?: string | null
+    } | null,
+    verified?: boolean | null,
+    recommended?: boolean | null,
+    incentivised?: boolean | null,
+    helpfulCount?: number | null,
+    unhelpfulCount?: number | null,
+    status?: string | null,
+    language?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    variant?: string | null,
+    sku?: string | null,
+    reply?: string | null,
+    media?: {
+      url?: string | null,
+      alt?: string | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    sentiment?: number | null,
+    customQuestions?: {
+      question?: string | null,
+      answer?: string | null
+    }[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStoreSitemap
+
+`shopify.listStoreSitemap`
+
+Get a Shopify store's sitemap index or one typed child sitemap, with last-modified dates and image metadata. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.listStoreSitemap({ store: 'www.allbirds.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `type` | `product \| collection \| page \| blog \| article \| metaobject_page \| agentic_discovery` | No | The child sitemap to return: `product`, `collection`, `page`, `blog`, `article`, `metaobject_page` or `agentic_discovery`. Omit for the sitemap index. |
+| `page` | `number` | No | Child sitemap page, 1 to 10,000. Default: 1. |
+| `locale` | `string` | No | The locale path prefix, e.g. `de-ch`. Omit for the root locale. |
+| `limit` | `number` | No | Entries per page, 1 to 250. Default: 250. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  type?: string | null,
+  sitemaps?: {
+    url?: string | null,
+    type?: string | null,
+    page?: number | null,
+    locale?: string | null,
+    from?: string | null,
+    to?: string | null
+  }[] | null,
+  entries?: {
+    url?: string | null,
+    handle?: string | null,
+    type?: string | null,
+    lastModified?: string | null,
+    image?: {
+      url?: string | null,
+      title?: string | null,
+      caption?: string | null
+    } | null
+  }[] | null,
+  truncated?: boolean | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`shopify.search`
+
+Search a Shopify store's products, articles and pages, with the store's facets and result count. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.search({ store: 'www.allbirds.com', query: 'shirt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `query` | `string` | Yes | What to search for in the store. |
+| `type` | `product \| article \| page` | No | Restrict the search to `product`, `article` or `page`. Default: all three. |
+| `available` | `boolean` | No | Only products with an available variant. |
+| `priceMin` | `number` | No | Lowest product price to include. |
+| `priceMax` | `number` | No | Highest product price to include. |
+| `limit` | `number` | No | Rows per page, 1 to 250. Default: 50. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+| `country` | `string` | No | ISO 3166-1 alpha-2 country used for prices, currency and language, e.g. `GB`. Default: the store's own market. |
+| `language` | `string` | No | Two-letter language code, e.g. `EN`. Default: the store's own language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  query?: string | null,
+  type?: string[] | null,
+  totalCount?: number | null,
+  totalCountCapped?: boolean | null,
+  products?: {
+    id?: string | null,
+    gid?: string | null,
+    handle?: string | null,
+    url?: string | null,
+    title?: string | null,
+    vendor?: string | null,
+    productType?: string | null,
+    tags?: string[] | null,
+    availableForSale?: boolean | null,
+    updatedAt?: string | null,
+    priceRange?: {
+      min?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      max?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    compareAtPriceRange?: {
+      min?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      max?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    featuredImage?: {
+      id?: string | null,
+      url?: string | null,
+      altText?: string | null,
+      width?: number | null,
+      height?: number | null,
+      variantIds?: string[] | null
+    } | null
+  }[] | null,
+  articles?: {
+    id?: string | null,
+    handle?: string | null,
+    title?: string | null,
+    url?: string | null,
+    excerpt?: string | null,
+    author?: string | null,
+    publishedAt?: string | null,
+    tags?: string[] | null,
+    image?: {
+      id?: string | null,
+      url?: string | null,
+      altText?: string | null,
+      width?: number | null,
+      height?: number | null,
+      variantIds?: string[] | null
+    } | null
+  }[] | null,
+  pages?: {
+    id?: string | null,
+    handle?: string | null,
+    title?: string | null,
+    url?: string | null,
+    bodySummary?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  filters?: {
+    id?: string | null,
+    label?: string | null,
+    type?: string | null,
+    presentation?: string | null,
+    values?: {
+      id?: string | null,
+      label?: string | null,
+      count?: number | null,
+      input?: string | null,
+      swatch?: {
+        color?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null,
+  warnings?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestSearch
+
+`shopify.suggestSearch`
+
+Get a Shopify store's search suggestions across products, collections, pages, articles and queries. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.shopify.suggestSearch({ store: 'www.allbirds.com', query: 'shirt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted. |
+| `query` | `string` | Yes | The partial query to suggest completions for. |
+| `limit` | `number` | No | Rows per page, 1 to 10. Default: 10. |
+| `country` | `string` | No | ISO 3166-1 alpha-2 country used for prices, currency and language, e.g. `GB`. Default: the store's own market. |
+| `language` | `string` | No | Two-letter language code, e.g. `EN`. Default: the store's own language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  store?: string | null,
+  query?: string | null,
+  products?: {
+    id?: string | null,
+    gid?: string | null,
+    handle?: string | null,
+    url?: string | null,
+    title?: string | null,
+    vendor?: string | null,
+    productType?: string | null,
+    tags?: string[] | null,
+    availableForSale?: boolean | null,
+    updatedAt?: string | null,
+    priceRange?: {
+      min?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      max?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    compareAtPriceRange?: {
+      min?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      max?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    featuredImage?: {
+      id?: string | null,
+      url?: string | null,
+      altText?: string | null,
+      width?: number | null,
+      height?: number | null,
+      variantIds?: string[] | null
+    } | null,
+    body?: string | null,
+    variants?: {
+      id?: string | null,
+      title?: string | null,
+      price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      available?: boolean | null,
+      url?: string | null,
+      image?: string | null
+    }[] | null
+  }[] | null,
+  collections?: {
+    id?: string | null,
+    handle?: string | null,
+    title?: string | null,
+    url?: string | null,
+    body?: string | null,
+    publishedAt?: string | null,
+    image?: {
+      id?: string | null,
+      url?: string | null,
+      altText?: string | null,
+      width?: number | null,
+      height?: number | null,
+      variantIds?: string[] | null
+    } | null
+  }[] | null,
+  pages?: {
+    id?: string | null,
+    handle?: string | null,
+    title?: string | null,
+    url?: string | null,
+    body?: string | null,
+    author?: string | null,
+    publishedAt?: string | null
+  }[] | null,
+  articles?: {
+    id?: string | null,
+    handle?: string | null,
+    title?: string | null,
+    url?: string | null,
+    body?: string | null,
+    summaryHtml?: string | null,
+    author?: string | null,
+    publishedAt?: string | null,
+    tags?: string[] | null,
+    image?: {
+      id?: string | null,
+      url?: string | null,
+      altText?: string | null,
+      width?: number | null,
+      height?: number | null,
+      variantIds?: string[] | null
+    } | null
+  }[] | null,
+  queries?: {
+    text?: string | null,
+    styledText?: string | null,
+    url?: string | null
+  }[] | null,
+  warnings?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

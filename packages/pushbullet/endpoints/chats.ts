@@ -1,6 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
-import { makePushbulletRequest } from '../client';
 import type { PushbulletEndpoints } from '../index';
+import { callPushbullet } from './call';
 import type { PushbulletEndpointOutputs } from './types';
 import {
 	PushbulletEndpointInputSchemas,
@@ -12,13 +12,15 @@ export const create: PushbulletEndpoints['chatsCreate'] = async (
 	input,
 ) => {
 	const parsed = PushbulletEndpointInputSchemas.chatsCreate.parse(input);
-	const result = await makePushbulletRequest<
-		PushbulletEndpointOutputs['chatsCreate']
-	>('chats', ctx.key, {
-		method: 'POST',
-		body: { ...parsed },
-		schema: PushbulletEndpointOutputSchemas.chatsCreate,
-	});
+	const result = await callPushbullet<PushbulletEndpointOutputs['chatsCreate']>(
+		ctx,
+		'chats',
+		{
+			method: 'POST',
+			body: { ...parsed },
+			schema: PushbulletEndpointOutputSchemas.chatsCreate,
+		},
+	);
 
 	// The event log keeps identifiers, not content: the chat target's email
 	// is personal data and does not belong in events.
@@ -33,13 +35,15 @@ export const create: PushbulletEndpoints['chatsCreate'] = async (
 
 export const list: PushbulletEndpoints['chatsList'] = async (ctx, input) => {
 	const parsed = PushbulletEndpointInputSchemas.chatsList.parse(input);
-	const result = await makePushbulletRequest<
-		PushbulletEndpointOutputs['chatsList']
-	>('chats', ctx.key, {
-		method: 'GET',
-		query: parsed,
-		schema: PushbulletEndpointOutputSchemas.chatsList,
-	});
+	const result = await callPushbullet<PushbulletEndpointOutputs['chatsList']>(
+		ctx,
+		'chats',
+		{
+			method: 'GET',
+			query: parsed,
+			schema: PushbulletEndpointOutputSchemas.chatsList,
+		},
+	);
 
 	await logEventFromContext(
 		ctx,
@@ -56,9 +60,9 @@ export const setMuted: PushbulletEndpoints['chatsSetMuted'] = async (
 ) => {
 	const parsed = PushbulletEndpointInputSchemas.chatsSetMuted.parse(input);
 	const { iden, ...body } = parsed;
-	const result = await makePushbulletRequest<
+	const result = await callPushbullet<
 		PushbulletEndpointOutputs['chatsSetMuted']
-	>(`chats/${encodeURIComponent(iden)}`, ctx.key, {
+	>(ctx, `chats/${encodeURIComponent(iden)}`, {
 		method: 'POST',
 		body,
 		schema: PushbulletEndpointOutputSchemas.chatsSetMuted,
@@ -78,12 +82,14 @@ export const remove: PushbulletEndpoints['chatsDelete'] = async (
 	input,
 ) => {
 	const parsed = PushbulletEndpointInputSchemas.chatsDelete.parse(input);
-	const result = await makePushbulletRequest<
-		PushbulletEndpointOutputs['chatsDelete']
-	>(`chats/${encodeURIComponent(parsed.iden)}`, ctx.key, {
-		method: 'DELETE',
-		schema: PushbulletEndpointOutputSchemas.chatsDelete,
-	});
+	const result = await callPushbullet<PushbulletEndpointOutputs['chatsDelete']>(
+		ctx,
+		`chats/${encodeURIComponent(parsed.iden)}`,
+		{
+			method: 'DELETE',
+			schema: PushbulletEndpointOutputSchemas.chatsDelete,
+		},
+	);
 
 	await logEventFromContext(
 		ctx,

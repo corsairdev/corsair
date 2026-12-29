@@ -1,0 +1,1261 @@
+---
+title: "Datto RMM API reference"
+sidebarTitle: "API"
+description: "API reference for the Datto RMM plugin in Corsair: every `dattormm.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read account details and totals for managed, online, and offline devices.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: number | null,
+  name?: string | null,
+  uid?: string | null,
+  currency?: string | null,
+  devicesStatus?: {
+    numberOfDevices?: number | null,
+    numberOfOnlineDevices?: number | null,
+    numberOfOfflineDevices?: number | null,
+    numberOfOnDemandDevices?: number | null,
+    numberOfManagedDevices?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Alerts
+
+### get
+
+`alerts.get`
+
+Read a single alert classification and source metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.alerts.get({ alertUid: '395d9ffa-52bc-4410-aad3-34a0d29c7450' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertUid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  alertUid?: string | null,
+  priority?: string | null,
+  resolved?: boolean | null,
+  resolvedOn?: string | null,
+  muted?: boolean | null,
+  ticketNumber?: string | null,
+  timestamp?: string | null,
+  alertSourceInfo?: {
+    deviceUid?: string | null,
+    deviceName?: string | null,
+    siteUid?: string | null,
+    siteName?: string | null
+  } | null,
+  autoresolveMins?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listOpenForAccount
+
+`alerts.listOpenForAccount`
+
+List open alerts for the account, with source identifiers and timestamps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.alerts.listOpenForAccount({ page: 1, max: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `max` | `number` | No | — |
+| `muted` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  pageDetails?: {
+    count?: number | null,
+    totalCount?: number | null
+  } | null,
+  alerts?: {
+    alertUid?: string | null,
+    priority?: string | null,
+    resolved?: boolean | null,
+    resolvedOn?: string | null,
+    muted?: boolean | null,
+    ticketNumber?: string | null,
+    timestamp?: string | null,
+    alertSourceInfo?: {
+      deviceUid?: string | null,
+      deviceName?: string | null,
+      siteUid?: string | null,
+      siteName?: string | null
+    } | null,
+    autoresolveMins?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listOpenForDevice
+
+`alerts.listOpenForDevice`
+
+List open alerts for the device, with source identifiers and timestamps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.alerts.listOpenForDevice({ deviceUid: 'a619c5fd-1acc-4d61-a8fa-355fe2eb722e', page: 1, max: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceUid` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `max` | `number` | No | — |
+| `muted` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  pageDetails?: {
+    count?: number | null,
+    totalCount?: number | null
+  } | null,
+  alerts?: {
+    alertUid?: string | null,
+    priority?: string | null,
+    resolved?: boolean | null,
+    resolvedOn?: string | null,
+    muted?: boolean | null,
+    ticketNumber?: string | null,
+    timestamp?: string | null,
+    alertSourceInfo?: {
+      deviceUid?: string | null,
+      deviceName?: string | null,
+      siteUid?: string | null,
+      siteName?: string | null
+    } | null,
+    autoresolveMins?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listOpenForSite
+
+`alerts.listOpenForSite`
+
+List open alerts for the site, with source identifiers and timestamps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.alerts.listOpenForSite({ siteUid: 'bb8b0c2e-4002-4ecf-8e61-6a2de2a3724a', page: 1, max: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteUid` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `max` | `number` | No | — |
+| `muted` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  pageDetails?: {
+    count?: number | null,
+    totalCount?: number | null
+  } | null,
+  alerts?: {
+    alertUid?: string | null,
+    priority?: string | null,
+    resolved?: boolean | null,
+    resolvedOn?: string | null,
+    muted?: boolean | null,
+    ticketNumber?: string | null,
+    timestamp?: string | null,
+    alertSourceInfo?: {
+      deviceUid?: string | null,
+      deviceName?: string | null,
+      siteUid?: string | null,
+      siteName?: string | null
+    } | null,
+    autoresolveMins?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listResolvedForAccount
+
+`alerts.listResolvedForAccount`
+
+List resolved alerts for the account, with source identifiers and timestamps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.alerts.listResolvedForAccount({ page: 1, max: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `max` | `number` | No | — |
+| `muted` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  pageDetails?: {
+    count?: number | null,
+    totalCount?: number | null
+  } | null,
+  alerts?: {
+    alertUid?: string | null,
+    priority?: string | null,
+    resolved?: boolean | null,
+    resolvedOn?: string | null,
+    muted?: boolean | null,
+    ticketNumber?: string | null,
+    timestamp?: string | null,
+    alertSourceInfo?: {
+      deviceUid?: string | null,
+      deviceName?: string | null,
+      siteUid?: string | null,
+      siteName?: string | null
+    } | null,
+    autoresolveMins?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listResolvedForDevice
+
+`alerts.listResolvedForDevice`
+
+List resolved alerts for the device, with source identifiers and timestamps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.alerts.listResolvedForDevice({ deviceUid: 'a619c5fd-1acc-4d61-a8fa-355fe2eb722e', page: 1, max: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceUid` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `max` | `number` | No | — |
+| `muted` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  pageDetails?: {
+    count?: number | null,
+    totalCount?: number | null
+  } | null,
+  alerts?: {
+    alertUid?: string | null,
+    priority?: string | null,
+    resolved?: boolean | null,
+    resolvedOn?: string | null,
+    muted?: boolean | null,
+    ticketNumber?: string | null,
+    timestamp?: string | null,
+    alertSourceInfo?: {
+      deviceUid?: string | null,
+      deviceName?: string | null,
+      siteUid?: string | null,
+      siteName?: string | null
+    } | null,
+    autoresolveMins?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listResolvedForSite
+
+`alerts.listResolvedForSite`
+
+List resolved alerts for the site, with source identifiers and timestamps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.alerts.listResolvedForSite({ siteUid: 'bb8b0c2e-4002-4ecf-8e61-6a2de2a3724a', page: 1, max: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteUid` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `max` | `number` | No | — |
+| `muted` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  pageDetails?: {
+    count?: number | null,
+    totalCount?: number | null
+  } | null,
+  alerts?: {
+    alertUid?: string | null,
+    priority?: string | null,
+    resolved?: boolean | null,
+    resolvedOn?: string | null,
+    muted?: boolean | null,
+    ticketNumber?: string | null,
+    timestamp?: string | null,
+    alertSourceInfo?: {
+      deviceUid?: string | null,
+      deviceName?: string | null,
+      siteUid?: string | null,
+      siteName?: string | null
+    } | null,
+    autoresolveMins?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Audits
+
+### getHardware
+
+`audits.getHardware`
+
+Read hardware, storage and operating system audit summaries for a device.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.audits.getHardware({ deviceUid: 'a619c5fd-1acc-4d61-a8fa-355fe2eb722e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceUid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  systemInfo?: {
+    manufacturer?: string | null,
+    model?: string | null,
+    totalPhysicalMemory?: number | null,
+    dotNetVersion?: string | null,
+    totalCpuCores?: number | null
+  } | null,
+  bios?: {
+    releaseDate?: string | null,
+    smBiosVersion?: string | null
+  } | null,
+  baseBoard?: {
+    manufacturer?: string | null,
+    product?: string | null
+  } | null,
+  logicalDisks?: {
+    description?: string | null,
+    freespace?: number | null,
+    size?: number | null
+  }[] | null,
+  processors?: {
+    name?: string | null
+  }[] | null,
+  physicalMemory?: {
+    module?: string | null,
+    size?: number | null,
+    type?: string | null,
+    speed?: string | null
+  }[] | null,
+  osInfo?: {
+    osName?: string | null,
+    osVersion?: string | null,
+    osArchitecture?: string | null,
+    osDisplayVersion?: string | null,
+    osInstallationType?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getPrinter
+
+`audits.getPrinter`
+
+Read printer hardware, counters and supply levels from its audit.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.audits.getPrinter({ deviceUid: 'a619c5fd-1acc-4d61-a8fa-355fe2eb722e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceUid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  printerMarkerSupplies?: {
+    description?: string | null,
+    maxCapacity?: string | null,
+    suppliesLevel?: string | null
+  }[] | null,
+  printer?: {
+    printedPageCount?: number | null
+  } | null,
+  systemInfo?: {
+    manufacturer?: string | null,
+    model?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listSoftware
+
+`audits.listSoftware`
+
+List software titles and versions from a device audit.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.audits.listSoftware({ deviceUid: 'a619c5fd-1acc-4d61-a8fa-355fe2eb722e', page: 1, max: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceUid` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `max` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  pageDetails?: {
+    count?: number | null,
+    totalCount?: number | null
+  } | null,
+  software?: {
+    name?: string | null,
+    version?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Devices
+
+### get
+
+`devices.get`
+
+Read a device record with OS, connection and patch health.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.devices.get({ deviceUid: 'a619c5fd-1acc-4d61-a8fa-355fe2eb722e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceUid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: number | null,
+  uid?: string | null,
+  siteId?: number | null,
+  siteUid?: string | null,
+  siteName?: string | null,
+  deviceType?: {
+    category?: string | null,
+    type?: string | null
+  } | null,
+  hostname?: string | null,
+  operatingSystem?: string | null,
+  cagVersion?: string | null,
+  displayVersion?: string | null,
+  rebootRequired?: boolean | null,
+  online?: boolean | null,
+  suspended?: boolean | null,
+  deleted?: boolean | null,
+  lastSeen?: string | null,
+  lastReboot?: string | null,
+  lastAuditDate?: string | null,
+  creationDate?: string | null,
+  snmpEnabled?: boolean | null,
+  deviceClass?: string | null,
+  warrantyDate?: string | null,
+  antivirus?: {
+    antivirusProduct?: string | null,
+    antivirusStatus?: string | null
+  } | null,
+  patchManagement?: {
+    patchStatus?: string | null,
+    patchesApprovedPending?: number | null,
+    patchesNotApproved?: number | null,
+    patchesInstalled?: number | null
+  } | null,
+  softwareStatus?: string | null,
+  onboardedViaNetworkMonitor?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`devices.list`
+
+List managed devices across the account, with numbered pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.devices.list({ page: 1, max: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `max` | `number` | No | — |
+| `deviceType` | `string` | No | Optional. Filters results based on the provided value using the LIKE operator. Partial matches are allowed. |
+| `operatingSystem` | `string` | No | Optional. Filters results based on the provided value using the LIKE operator. Partial matches are allowed. |
+| `siteName` | `string` | No | Optional. Filters results based on the provided value using the LIKE operator. Partial matches are allowed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  pageDetails?: {
+    count?: number | null,
+    totalCount?: number | null
+  } | null,
+  devices?: {
+    id?: number | null,
+    uid?: string | null,
+    siteId?: number | null,
+    siteUid?: string | null,
+    siteName?: string | null,
+    deviceType?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    hostname?: string | null,
+    operatingSystem?: string | null,
+    cagVersion?: string | null,
+    displayVersion?: string | null,
+    rebootRequired?: boolean | null,
+    online?: boolean | null,
+    suspended?: boolean | null,
+    deleted?: boolean | null,
+    lastSeen?: string | null,
+    lastReboot?: string | null,
+    lastAuditDate?: string | null,
+    creationDate?: string | null,
+    snmpEnabled?: boolean | null,
+    deviceClass?: string | null,
+    warrantyDate?: string | null,
+    antivirus?: {
+      antivirusProduct?: string | null,
+      antivirusStatus?: string | null
+    } | null,
+    patchManagement?: {
+      patchStatus?: string | null,
+      patchesApprovedPending?: number | null,
+      patchesNotApproved?: number | null,
+      patchesInstalled?: number | null
+    } | null,
+    softwareStatus?: string | null,
+    onboardedViaNetworkMonitor?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listForSite
+
+`devices.listForSite`
+
+List managed device metadata for a site with numbered pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.devices.listForSite({ siteUid: 'bb8b0c2e-4002-4ecf-8e61-6a2de2a3724a', page: 1, max: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteUid` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `max` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  pageDetails?: {
+    count?: number | null,
+    totalCount?: number | null
+  } | null,
+  devices?: {
+    id?: number | null,
+    uid?: string | null,
+    siteId?: number | null,
+    siteUid?: string | null,
+    siteName?: string | null,
+    deviceType?: {
+      category?: string | null,
+      type?: string | null
+    } | null,
+    hostname?: string | null,
+    operatingSystem?: string | null,
+    cagVersion?: string | null,
+    displayVersion?: string | null,
+    rebootRequired?: boolean | null,
+    online?: boolean | null,
+    suspended?: boolean | null,
+    deleted?: boolean | null,
+    lastSeen?: string | null,
+    lastReboot?: string | null,
+    lastAuditDate?: string | null,
+    creationDate?: string | null,
+    snmpEnabled?: boolean | null,
+    deviceClass?: string | null,
+    warrantyDate?: string | null,
+    antivirus?: {
+      antivirusProduct?: string | null,
+      antivirusStatus?: string | null
+    } | null,
+    patchManagement?: {
+      patchStatus?: string | null,
+      patchesApprovedPending?: number | null,
+      patchesNotApproved?: number | null,
+      patchesInstalled?: number | null
+    } | null,
+    softwareStatus?: string | null,
+    onboardedViaNetworkMonitor?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setWarranty
+
+`devices.setWarranty`
+
+Set a device warranty date in yyyy-mm-dd format or clear the date with null. Clearing removes the previous value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dattormm.api.devices.setWarranty({ deviceUid: 'a619c5fd-1acc-4d61-a8fa-355fe2eb722e', warrantyDate: '2026-12-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceUid` | `string` | Yes | — |
+| `warrantyDate` | `string \| null` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+## Patches
+
+### listForDevice
+
+`patches.listForDevice`
+
+List patch IDs and installation states for one device.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.patches.listForDevice({ deviceUid: 'a619c5fd-1acc-4d61-a8fa-355fe2eb722e', page: 1, max: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceUid` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `max` | `number` | No | — |
+| `installStatus` | `INSTALLED \| APPROVED_PENDING \| NOT_APPROVED` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  pageDetails?: {
+    count?: number | null,
+    totalCount?: number | null
+  } | null,
+  patches?: {
+    patchId?: string | null,
+    category?: string[] | null,
+    type?: string | null,
+    title?: string | null,
+    releaseDate?: string | null,
+    severity?: string | null,
+    maxSize?: number | null,
+    rebootRequired?: boolean | null,
+    requireUserInput?: boolean | null,
+    kbArticleId?: string | null,
+    installStatus?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listForSite
+
+`patches.listForSite`
+
+List patch statuses and affected device counts for a site.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.patches.listForSite({ siteUid: 'bb8b0c2e-4002-4ecf-8e61-6a2de2a3724a', page: 1, max: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteUid` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `max` | `number` | No | — |
+| `installStatus` | `INSTALLED \| APPROVED_PENDING \| NOT_APPROVED` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  pageDetails?: {
+    count?: number | null,
+    totalCount?: number | null
+  } | null,
+  patches?: {
+    patchId?: string | null,
+    category?: string[] | null,
+    type?: string | null,
+    title?: string | null,
+    releaseDate?: string | null,
+    severity?: string | null,
+    maxSize?: number | null,
+    rebootRequired?: boolean | null,
+    requireUserInput?: boolean | null,
+    kbArticleId?: string | null,
+    installStatus?: string | null,
+    totalDevices?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Sites
+
+### get
+
+`sites.get`
+
+Read site metadata and aggregate device counts by site UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.sites.get({ siteUid: 'bb8b0c2e-4002-4ecf-8e61-6a2de2a3724a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteUid` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: number | null,
+  uid?: string | null,
+  accountUid?: string | null,
+  name?: string | null,
+  description?: string | null,
+  onDemand?: boolean | null,
+  devicesStatus?: {
+    numberOfDevices?: number | null,
+    numberOfOnlineDevices?: number | null,
+    numberOfOfflineDevices?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`sites.list`
+
+List site metadata and device totals using page and max.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.sites.list({ page: 1, max: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `max` | `number` | No | — |
+| `siteName` | `string` | No | Optional. Filters results based on the provided value using the LIKE operator. Partial matches are allowed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  pageDetails?: {
+    count?: number | null,
+    totalCount?: number | null
+  } | null,
+  sites?: {
+    id?: number | null,
+    uid?: string | null,
+    accountUid?: string | null,
+    name?: string | null,
+    description?: string | null,
+    onDemand?: boolean | null,
+    devicesStatus?: {
+      numberOfDevices?: number | null,
+      numberOfOnlineDevices?: number | null,
+      numberOfOfflineDevices?: number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## System
+
+### getPagination
+
+`system.getPagination`
+
+Read the platform maximum page size for paginated APIs.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.system.getPagination({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  max?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getRequestRate
+
+`system.getRequestRate`
+
+Read current request usage, limits and window information.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.system.getRequestRate({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  slidingTimeWindowSizeSeconds?: number | null,
+  accountCount?: number | null,
+  accountRateLimit?: number | null,
+  accountCutOffRatio?: number | null,
+  accountWriteRateLimit?: number | null,
+  accountWriteCount?: number | null,
+  operationWriteStatus?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getStatus
+
+`system.getStatus`
+
+Read the Datto platform version and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.dattormm.api.system.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  version?: string | null,
+  status?: string | null,
+  started?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

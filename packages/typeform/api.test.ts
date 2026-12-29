@@ -39,13 +39,24 @@ import type {
 } from './endpoints/types';
 import { TypeformEndpointOutputSchemas } from './endpoints/types';
 
-const TEST_ACCESS_TOKEN = process.env.TYPEFORM_ACCESS_TOKEN!;
+const TEST_ACCESS_TOKEN = process.env.TYPEFORM_ACCESS_TOKEN ?? '';
+const hasAccessToken = TEST_ACCESS_TOKEN.length > 0;
+
+// Live API tests must skip, not fail, when the credential is unavailable
+// (plugin PR rules R8). The warning comes from the same check that skips.
+if (!hasAccessToken) {
+	console.warn(
+		'Skipping Typeform live API tests: TYPEFORM_ACCESS_TOKEN is not set',
+	);
+}
+
+const describeLiveApi = hasAccessToken ? describe : describe.skip;
 
 // Minimal 1×1 transparent PNG for image upload tests
 const TINY_PNG_BASE64 =
 	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
-describe('Typeform API Type Tests', () => {
+describeLiveApi('Typeform API Type Tests', () => {
 	describe('me', () => {
 		it('meGet returns correct type', async () => {
 			const response = await makeTypeformRequest<MeGetResponse>(

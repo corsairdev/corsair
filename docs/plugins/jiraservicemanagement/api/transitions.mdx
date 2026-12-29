@@ -1,0 +1,129 @@
+---
+title: "Jira Service Management API: Transitions"
+sidebarTitle: "Transitions"
+description: "Jira Service Management API reference for Transitions: 2 `jiraservicemanagement.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Jira Service Management API reference](/plugins/jiraservicemanagement/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`transitions.list`
+
+Get customer transitions. Requires read:servicedesk-request.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiraservicemanagement.api.transitions.list({ issueIdOrKey: 'IT-10', start: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueIdOrKey` | `string` | Yes | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[]` | Yes | — |
+| `isLastPage` | `boolean` | Yes | — |
+| `start` | `number \| string` | Yes | — |
+| `limit` | `number \| string` | Yes | — |
+| `size` | `number \| string` | Yes | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  id: number | string,
+  name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## perform
+
+`transitions.perform`
+
+Perform customer transition. Requires write:servicedesk-request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiraservicemanagement.api.transitions.perform({
+	target: { cloudId: '12345678-1234-4234-8234-123456789012', accountId: 'acme-service-desk' },
+	issueIdOrKey: 'IT-10',
+	body: { id: '21' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `object` | Yes | — |
+| `issueIdOrKey` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  cloudId: string,
+  accountId: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  id: string,
+  additionalComment?: {
+    body: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---

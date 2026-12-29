@@ -100,14 +100,20 @@ export async function makeGraphRequest<T>(
 	token: string,
 	options: {
 		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-		body?: Record<string, unknown> | string;
+		/** JSON, or a file's own content (text or a Blob) sent as it is. */
+		body?: Record<string, unknown> | string | Blob;
+		/** Never a JSON type for a file's content: the request layer JSON-encodes any body sent with one. */
 		mediaType?: string;
 		query?: Record<string, string | number | boolean | undefined>;
+		/** Return the body as bytes (`BinaryResponse`) instead of decoding it as text. */
+		responseType?: 'binary';
 	} = {},
 ): Promise<T> {
-	const { method = 'GET', body, mediaType, query } = options;
+	const { method = 'GET', body, mediaType, query, responseType } = options;
 
-	const isRawBody = typeof body === 'string';
+	const isRawBody =
+		typeof body === 'string' ||
+		(typeof Blob !== 'undefined' && body instanceof Blob);
 	const effectiveMediaType =
 		mediaType ?? (isRawBody ? 'text/plain' : 'application/json');
 
@@ -128,7 +134,9 @@ export async function makeGraphRequest<T>(
 				? body
 				: undefined,
 		mediaType: effectiveMediaType,
-		query: method === 'GET' ? query : undefined,
+		// A PUT of a file's content takes its conflict behaviour in the query too.
+		query: method === 'GET' || method === 'PUT' ? query : undefined,
+		responseType,
 	};
 
 	const response = await request<T>(config, requestOptions, {

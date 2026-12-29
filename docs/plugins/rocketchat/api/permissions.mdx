@@ -1,0 +1,178 @@
+---
+title: "Rocket.Chat API: Permissions"
+sidebarTitle: "Permissions"
+description: "Rocket.Chat API reference for Permissions: 4 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addRole
+
+`permissions.addRole`
+
+Give a role one permission. A permission group gives all permissions in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.permissions.addRole({ permissionId: 'create-team-channel', role: 'user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissionId` | `string` | Yes | The permission ID. |
+| `role` | `string` | Yes | The role to grant the permission to. For default Rocket.Chat roles, enter the role name, such as admin or user. For custom roles, enter the role ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`permissions.list`
+
+List every permission with the roles that have it.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.permissions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updatedSince` | `string \| string` | No | Only what changed since this time, in ISO 8601 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `update` | `object[] \| null` | No | — |
+| `remove` | `Record<string, JsonValue>[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="update full type">
+
+```text
+{
+  _id?: string | null,
+  _updatedAt?: string | null,
+  roles?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeRole
+
+`permissions.removeRole`
+
+Take one permission away from a role. A permission group takes all permissions in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.permissions.removeRole({ permissionId: 'create-team-channel', role: 'user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissionId` | `string` | Yes | The permission ID. |
+| `role` | `string` | Yes | The role to revoke the permission from. For default Rocket.Chat roles, enter the role name, such as admin or user. For custom roles, enter the role ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`permissions.update`
+
+Set which roles have a permission. The list replaces the one before.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.permissions.update({
+	permissions: [{
+		_id: 'access-permissions',
+		roles: ['admin'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `object[]` | Yes | The permissions to change. The roles you give replace the ones a permission had. |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  _id: string,
+  roles: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  _id?: string | null,
+  roles?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,601 @@
+---
+title: "Sendblue API: Lines"
+sidebarTitle: "Lines"
+description: "Sendblue API reference for Lines: 11 `sendblue.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sendblue API reference](/plugins/sendblue/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`lines.add`
+
+Buy a line. It charges the card on file at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.lines.add({ preview_token: 'lpv_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preview_token` | `string` | Yes | preview_token from the preview call. It works once, for 10 minutes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `preview_token` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `worker_id` | `string \| null` | No | — |
+| `subscription_id` | `string \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+| `effect` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  model?: string | null,
+  current_line_count?: number | null,
+  new_quantity?: number | null,
+  line_minimum?: number | null,
+  subscription_id?: string | null,
+  subscription_item_id?: string | null,
+  quantity?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="effect full type">
+
+```text
+{
+  new_quantity?: number | null,
+  proration?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clearCallForwarding
+
+`lines.clearCallForwarding`
+
+Stop forwarding calls to a line. They go to the company number instead, if there is one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.lines.clearCallForwarding({ sendblue_number: '+14155551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sendblue_number` | `string` | Yes | Your Sendblue number, such as +14155551234 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forwarding_number` | `string \| null` | No | — |
+| `sendblue_number` | `string \| null` | No | — |
+
+
+
+---
+
+## getCallForwarding
+
+`lines.getCallForwarding`
+
+Read where calls to a line are forwarded.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.lines.getCallForwarding({ sendblue_number: '+14155551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sendblue_number` | `string` | Yes | Your Sendblue number, such as +14155551234 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forwarding_number` | `string \| null` | No | — |
+| `sendblue_number` | `string \| null` | No | — |
+
+
+
+---
+
+## getContactStatus
+
+`lines.getContactStatus`
+
+Check whether a person is new to one of your lines or already known. New ones count toward a limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.lines.getContactStatus({ number: '+14155559876', sendblue_number: '+14155551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | Contact phone number (E.164 format). Formatted phone numbers are converted to E.164; email addresses are not supported. |
+| `sendblue_number` | `string` | Yes | Your Sendblue phone number (E.164 format). Old lines still available during a replacement grace period are also supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `classification` | `string` | Yes | — |
+| `known_contact` | `boolean \| null` | No | — |
+| `new_contact_lookback_days` | `number \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `sampled_at` | `string \| null` | No | — |
+| `sendblue_number` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `pacing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pacing full type">
+
+```text
+{
+  activity?: string | null,
+  service?: string | null,
+  version?: number | null,
+  warning?: {
+    expires_at?: string | null,
+    reasons?: string[] | null,
+    version?: number | null,
+    new_contacts_remaining?: number | null,
+    new_contacts_reset_at?: string | null,
+    suggested_delay_ms?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`lines.getUsage`
+
+Read how many new contacts each line reached this hour and today, and what is left.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.lines.getUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `lines` | `object[]` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `pacing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  availableAt?: string | null,
+  daily?: {
+    resetsAt?: string | null,
+    limit?: number | null,
+    nextSlotAt?: string | null,
+    remaining?: number | null,
+    used?: number | null
+  } | null,
+  hourly?: {
+    limit?: number | null,
+    nextSlotAt?: string | null,
+    remaining?: number | null,
+    used?: number | null
+  } | null,
+  phone?: string | null,
+  sampledAt?: string | null,
+  state?: string | null,
+  newContactLookbackDays?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pacing full type">
+
+```text
+{
+  enabled?: boolean | null,
+  lines?: {
+    burst?: {
+      limit?: number | null,
+      remaining?: number | null,
+      suggestedDelayMs?: number | null
+    } | null,
+    cold?: {
+      limit?: number | null,
+      remaining?: number | null,
+      suggestedDelayMs?: number | null
+    } | null,
+    expiresAt?: string | null,
+    newContacts?: {
+      remaining?: number | null,
+      resetsAt?: string | null
+    } | null,
+    phone?: string | null,
+    sampledAt?: string | null,
+    state?: string | null,
+    total?: {
+      limit?: number | null,
+      remaining?: number | null,
+      suggestedDelayMs?: number | null
+    } | null,
+    warm?: {
+      limit?: number | null,
+      remaining?: number | null,
+      suggestedDelayMs?: number | null
+    } | null
+  }[] | null,
+  unavailable?: boolean | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAreaCodes
+
+`lines.listAreaCodes`
+
+List the area codes that have free numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.lines.listAreaCodes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  area_codes: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStates
+
+`lines.listStates`
+
+List your lines with their numbers and whether they are online.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.lines.listStates({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `snapshot_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assignment?: string | null,
+  sendblue_number?: string | null,
+  status?: string | null,
+  worker_id?: string | null,
+  degraded_since?: string | null,
+  effective_until?: string | null,
+  status_changed_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewAdd
+
+`lines.previewAdd`
+
+Check whether you can add a line and what it does to your bill. Returns a token for lines.add. Nothing is bought.
+
+**Risk:** `write`
+
+```ts
+await corsair.sendblue.api.lines.previewAdd({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `preview_token` | `string` | Yes | — |
+| `expires_at` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `worker_id` | `string \| null` | No | — |
+| `subscription_id` | `string \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+| `effect` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  model?: string | null,
+  current_line_count?: number | null,
+  new_quantity?: number | null,
+  line_minimum?: number | null,
+  subscription_id?: string | null,
+  subscription_item_id?: string | null,
+  quantity?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="effect full type">
+
+```text
+{
+  new_quantity?: number | null,
+  proration?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewRemove
+
+`lines.previewRemove`
+
+Check what giving up a line does. Returns a token for lines.remove. Nothing changes yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.sendblue.api.lines.previewRemove({ phone_number: '+14155559876' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | Your Sendblue number, such as +14155551234 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `preview_token` | `string` | Yes | — |
+| `expires_at` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `worker_id` | `string \| null` | No | — |
+| `subscription_id` | `string \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+| `effect` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  model?: string | null,
+  current_line_count?: number | null,
+  new_quantity?: number | null,
+  line_minimum?: number | null,
+  subscription_id?: string | null,
+  subscription_item_id?: string | null,
+  quantity?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="effect full type">
+
+```text
+{
+  new_quantity?: number | null,
+  proration?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`lines.remove`
+
+Give up a line for good. The number cannot be recovered and there is no refund.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.lines.remove({ preview_token: 'lpv_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preview_token` | `string` | Yes | preview_token from the preview call. It works once, for 10 minutes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `preview_token` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `worker_id` | `string \| null` | No | — |
+| `subscription_id` | `string \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+| `effect` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  model?: string | null,
+  current_line_count?: number | null,
+  new_quantity?: number | null,
+  line_minimum?: number | null,
+  subscription_id?: string | null,
+  subscription_item_id?: string | null,
+  quantity?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="effect full type">
+
+```text
+{
+  new_quantity?: number | null,
+  proration?: string | null,
+  note?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCallForwarding
+
+`lines.setCallForwarding`
+
+Forward calls to a line to another number. Calls are only forwarded when your company has forwarding turned on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.lines.setCallForwarding({ sendblue_number: '+14155551234', forwarding_number: '+12125550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sendblue_number` | `string` | Yes | Your Sendblue number, such as +14155551234 |
+| `forwarding_number` | `string` | Yes | Phone number to forward calls to (E.164 or US local format) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forwarding_number` | `string \| null` | No | — |
+| `sendblue_number` | `string \| null` | No | — |
+
+
+
+---
+

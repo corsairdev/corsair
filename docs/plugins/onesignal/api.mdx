@@ -1,0 +1,642 @@
+---
+title: "OneSignal API reference"
+sidebarTitle: "API"
+description: "API reference for the OneSignal plugin in Corsair: every `onesignal.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Activities
+
+### start
+
+`activities.start`
+
+Start an iOS Live Activity
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onesignal.api.activities.start({
+	app_id: '11111111-1111-1111-1111-111111111111',
+	activity_type: 'order_status',
+	activity_id: 'order-1',
+	name: 'Order',
+	contents: { en: 'Out for delivery' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | OneSignal app id |
+| `activity_type` | `string` | Yes | — |
+| `activity_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `contents` | `object` | Yes | Push body; `en` is required |
+| `headings` | `object` | Yes | Push title; `en` is required |
+| `event_attributes` | `Record<string, any>` | Yes | Static data that initializes the activity |
+| `event_updates` | `Record<string, any>` | Yes | Dynamic data the activity displays |
+| `include_subscription_ids` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  en: string
+}
+```
+</Accordion>
+
+<Accordion title="headings full type">
+
+```text
+{
+  en: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+
+
+
+---
+
+## Aliases
+
+### delete
+
+`aliases.delete`
+
+Delete one alias from a user
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onesignal.api.aliases.delete({
+	app_id: '11111111-1111-1111-1111-111111111111',
+	alias_label: 'external_id',
+	alias_id: 'user-1',
+	alias_label_to_delete: 'shop_id',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | OneSignal app id |
+| `alias_label` | `string` | Yes | — |
+| `alias_id` | `string` | Yes | — |
+| `alias_label_to_delete` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## Apps
+
+### get
+
+`apps.get`
+
+Read an app name and player count
+
+**Risk:** `read`
+
+```ts
+await corsair.onesignal.api.apps.get({ app_id: '11111111-1111-1111-1111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | OneSignal app id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `name` | `string` | No | — |
+| `players` | `number` | No | — |
+
+
+
+---
+
+## Devices
+
+### delete
+
+`devices.delete`
+
+Delete a device record
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onesignal.api.devices.delete({ app_id: '11111111-1111-1111-1111-111111111111', player_id: '33333333-3333-3333-3333-333333333333' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | OneSignal app id |
+| `player_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+### get
+
+`devices.get`
+
+Read one device without its push token
+
+**Risk:** `read`
+
+```ts
+await corsair.onesignal.api.devices.get({ app_id: '11111111-1111-1111-1111-111111111111', player_id: '33333333-3333-3333-3333-333333333333' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | OneSignal app id |
+| `player_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `device_type` | `number` | No | — |
+| `invalid_identifier` | `boolean` | No | — |
+
+
+
+---
+
+### list
+
+`devices.list`
+
+List devices without their push tokens
+
+**Risk:** `read`
+
+```ts
+await corsair.onesignal.api.devices.list({ app_id: '11111111-1111-1111-1111-111111111111', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | OneSignal app id |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number` | No | — |
+| `players` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="players full type">
+
+```text
+{
+  id?: string,
+  device_type?: number,
+  invalid_identifier?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`devices.update`
+
+Update language, tags, or subscription state
+
+**Risk:** `write`
+
+```ts
+await corsair.onesignal.api.devices.update({ app_id: '11111111-1111-1111-1111-111111111111', player_id: '33333333-3333-3333-3333-333333333333', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | OneSignal app id |
+| `player_id` | `string` | Yes | — |
+| `language` | `string` | No | — |
+| `timezone` | `number` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+| `external_user_id` | `string` | No | — |
+| `notification_types` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## Identity
+
+### get
+
+`identity.get`
+
+Read the aliases stored for a user
+
+**Risk:** `read`
+
+```ts
+await corsair.onesignal.api.identity.get({ app_id: '11111111-1111-1111-1111-111111111111', alias_label: 'external_id', alias_id: 'user-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | OneSignal app id |
+| `alias_label` | `string` | Yes | — |
+| `alias_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `Record<string, string>` | Yes | — |
+
+
+
+---
+
+## Messages
+
+### eligible
+
+`messages.eligible`
+
+Count in-app messages a subscription can show
+
+**Risk:** `read`
+
+```ts
+await corsair.onesignal.api.messages.eligible({ app_id: '11111111-1111-1111-1111-111111111111', subscription_id: '22222222-2222-2222-2222-222222222222' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | OneSignal app id |
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+
+
+
+---
+
+## Notifications
+
+### create
+
+`notifications.create`
+
+Send a push, email, or SMS notification
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onesignal.api.notifications.create({
+	app_id: '11111111-1111-1111-1111-111111111111',
+	included_segments: ['Subscribed Users'],
+	contents: { en: 'Hello' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | OneSignal app id |
+| `contents` | `Record<string, string>` | No | — |
+| `headings` | `Record<string, string>` | No | — |
+| `included_segments` | `string[]` | No | — |
+| `include_aliases` | `Record<string, string[]>` | No | — |
+| `target_channel` | `string` | No | — |
+| `template_id` | `string` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `recipients` | `number` | No | — |
+
+
+
+---
+
+### list
+
+`notifications.list`
+
+List notification ids and delivery counts
+
+**Risk:** `read`
+
+```ts
+await corsair.onesignal.api.notifications.list({ app_id: '11111111-1111-1111-1111-111111111111', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | OneSignal app id |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `kind` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number` | No | — |
+| `notifications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  id?: string,
+  successful?: number,
+  failed?: number,
+  queued_at?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Segments
+
+### list
+
+`segments.list`
+
+List segment ids and names
+
+**Risk:** `read`
+
+```ts
+await corsair.onesignal.api.segments.list({ app_id: '11111111-1111-1111-1111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | OneSignal app id |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number` | No | — |
+| `segments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscriptions
+
+### update
+
+`subscriptions.update`
+
+Enable or disable a subscription
+
+**Risk:** `write`
+
+```ts
+await corsair.onesignal.api.subscriptions.update({ app_id: '11111111-1111-1111-1111-111111111111', subscription_id: '22222222-2222-2222-2222-222222222222', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | OneSignal app id |
+| `subscription_id` | `string` | Yes | — |
+| `type` | `string` | No | Subscription type, e.g. Email, SMS or iOSPush |
+| `token` | `string` | No | Push token, email address or phone number of the subscription |
+| `enabled` | `boolean` | No | false marks it unsubscribed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+
+
+
+---
+
+## Templates
+
+### create
+
+`templates.create`
+
+Create a reusable message template
+
+**Risk:** `write`
+
+```ts
+await corsair.onesignal.api.templates.create({
+	app_id: '11111111-1111-1111-1111-111111111111',
+	name: 'Welcome',
+	contents: { en: 'Hello' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | OneSignal app id |
+| `name` | `string` | Yes | — |
+| `contents` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `name` | `string` | No | — |
+
+
+
+---
+
+## Users
+
+### create
+
+`users.create`
+
+Create a user and optional subscriptions
+
+**Risk:** `write`
+
+```ts
+await corsair.onesignal.api.users.create({
+	app_id: '11111111-1111-1111-1111-111111111111',
+	identity: { external_id: 'user-1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | OneSignal app id |
+| `identity` | `Record<string, string>` | No | — |
+| `properties` | `object` | No | — |
+| `subscriptions` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  language?: string,
+  country?: string,
+  timezone_id?: string,
+  tags?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  type: string,
+  token?: string,
+  enabled?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `Record<string, string>` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,436 @@
+---
+title: "Invoice Ninja API: Group Settings"
+sidebarTitle: "Group Settings"
+description: "Invoice Ninja API reference for Group Settings: 7 `invoiceninja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Invoice Ninja API reference](/plugins/invoiceninja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`groupSettings.archive`
+
+Archives settings groups. They leave the lists and keep their data. Their settings no longer apply to the clients in them, which can start or stop reminders and automatic charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.groupSettings.archive({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`groupSettings.create`
+
+Adds a group of clients that share settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.groupSettings.create({ name: 'Retail' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `settings` | `object` | No | Settings for the clients in the group |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  currency_id?: string | number,
+  language_id?: string | number,
+  payment_terms?: string,
+  valid_until?: string,
+  default_task_rate?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  settings?: JsonValue | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`groupSettings.delete`
+
+Deletes settings groups. Their settings no longer apply to the clients in them, which can start or stop reminders and automatic charges. groupSettings.restore brings them back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.groupSettings.delete({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`groupSettings.get`
+
+Gets one settings group.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.groupSettings.get({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  settings?: JsonValue | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groupSettings.list`
+
+Lists settings groups, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.groupSettings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 20 without it |
+| `filter` | `string` | No | Text to look for in its main fields |
+| `status` | `(active \| archived \| deleted)[]` | No | Only active ones without it |
+| `sort` | `string` | No | Column and direction, such as name\|asc |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  settings?: JsonValue | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`groupSettings.restore`
+
+Brings back archived or deleted settings groups. Their settings apply again to the clients in them, which can start or stop reminders and automatic charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.groupSettings.restore({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`groupSettings.update`
+
+Changes a settings group. Fields you leave out keep their value.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.groupSettings.update({
+	id: 'VolejRejNm',
+	settings: { payment_terms: '30' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `name` | `string` | No | — |
+| `settings` | `object` | No | Settings for the clients in the group |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  currency_id?: string | number,
+  language_id?: string | number,
+  payment_terms?: string,
+  valid_until?: string,
+  default_task_rate?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  settings?: JsonValue | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

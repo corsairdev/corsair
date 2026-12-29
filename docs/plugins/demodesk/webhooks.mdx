@@ -1,0 +1,586 @@
+---
+title: "Demodesk webhooks"
+sidebarTitle: "Webhooks"
+description: "Demodesk incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Demodesk plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/demodesk/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `meetingCallNoteUpdated` (`events.meetingCallNoteUpdated`)
+  - `meetingCanceled` (`events.meetingCanceled`)
+  - `meetingEnded` (`events.meetingEnded`)
+  - `meetingEventResponseUpdated` (`events.meetingEventResponseUpdated`)
+  - `meetingHandedOver` (`events.meetingHandedOver`)
+  - `meetingRescheduled` (`events.meetingRescheduled`)
+  - `meetingScheduled` (`events.meetingScheduled`)
+  - `meetingStarted` (`events.meetingStarted`)
+  - `recordingTranscriptionPostprocessed` (`events.recordingTranscriptionPostprocessed`)
+  - `recordingUploaded` (`events.recordingUploaded`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Meeting Call Note Updated
+
+`events.meetingCallNoteUpdated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  meta: {
+    event: {
+      action: demo.call_note_updated,
+      apiVersion: string | null,
+      createdAt: string | null
+    }
+  },
+  data: {
+    id: string,
+    type: demos,
+    attributes: {
+      startDate: string | null,
+      endDate: string | null,
+      duration: number | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+demodesk({
+    webhookHooks: {
+        events: {
+            meetingCallNoteUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Meeting Canceled
+
+`events.meetingCanceled`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  meta: {
+    event: {
+      action: demo.canceled,
+      apiVersion: string | null,
+      createdAt: string | null
+    }
+  },
+  data: {
+    id: string,
+    type: demos,
+    attributes: {
+      startDate: string | null,
+      endDate: string | null,
+      duration: number | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+demodesk({
+    webhookHooks: {
+        events: {
+            meetingCanceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Meeting Ended
+
+`events.meetingEnded`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  meta: {
+    event: {
+      action: demo.ended,
+      apiVersion: string | null,
+      createdAt: string | null
+    }
+  },
+  data: {
+    id: string,
+    type: demos,
+    attributes: {
+      startDate: string | null,
+      endDate: string | null,
+      duration: number | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+demodesk({
+    webhookHooks: {
+        events: {
+            meetingEnded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Meeting Event Response Updated
+
+`events.meetingEventResponseUpdated`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  meta: {
+    event: {
+      action: demo.event_response_updated,
+      apiVersion: string | null,
+      createdAt: string | null
+    }
+  },
+  data: {
+    id: string,
+    type: demos,
+    attributes: {
+      startDate: string | null,
+      endDate: string | null,
+      duration: number | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+demodesk({
+    webhookHooks: {
+        events: {
+            meetingEventResponseUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Meeting Handed Over
+
+`events.meetingHandedOver`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  meta: {
+    event: {
+      action: demo.handovered,
+      apiVersion: string | null,
+      createdAt: string | null
+    }
+  },
+  data: {
+    id: string,
+    type: demos,
+    attributes: {
+      startDate: string | null,
+      endDate: string | null,
+      duration: number | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+demodesk({
+    webhookHooks: {
+        events: {
+            meetingHandedOver: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Meeting Rescheduled
+
+`events.meetingRescheduled`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  meta: {
+    event: {
+      action: demo.rescheduled,
+      apiVersion: string | null,
+      createdAt: string | null
+    }
+  },
+  data: {
+    id: string,
+    type: demos,
+    attributes: {
+      startDate: string | null,
+      endDate: string | null,
+      duration: number | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+demodesk({
+    webhookHooks: {
+        events: {
+            meetingRescheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Meeting Scheduled
+
+`events.meetingScheduled`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  meta: {
+    event: {
+      action: demo.scheduled,
+      apiVersion: string | null,
+      createdAt: string | null
+    }
+  },
+  data: {
+    id: string,
+    type: demos,
+    attributes: {
+      startDate: string | null,
+      endDate: string | null,
+      duration: number | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+demodesk({
+    webhookHooks: {
+        events: {
+            meetingScheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Meeting Started
+
+`events.meetingStarted`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  meta: {
+    event: {
+      action: demo.started,
+      apiVersion: string | null,
+      createdAt: string | null
+    }
+  },
+  data: {
+    id: string,
+    type: demos,
+    attributes: {
+      startDate: string | null,
+      endDate: string | null,
+      duration: number | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+demodesk({
+    webhookHooks: {
+        events: {
+            meetingStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Recording Transcription Postprocessed
+
+`events.recordingTranscriptionPostprocessed`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  meta: {
+    event: {
+      action: recording.transcription_postprocessed,
+      apiVersion: string | null,
+      createdAt: string | null
+    }
+  },
+  data: {
+    id: string,
+    type: recordings,
+    attributes: {
+      demoId: number | null,
+      token: string | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+demodesk({
+    webhookHooks: {
+        events: {
+            recordingTranscriptionPostprocessed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Recording Uploaded
+
+`events.recordingUploaded`
+
+**Payload:** `unknown`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  meta: {
+    event: {
+      action: recording.uploaded,
+      apiVersion: string | null,
+      createdAt: string | null
+    }
+  },
+  data: {
+    id: string,
+    type: recordings,
+    attributes: {
+      demoId: number | null,
+      token: string | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+demodesk({
+    webhookHooks: {
+        events: {
+            recordingUploaded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

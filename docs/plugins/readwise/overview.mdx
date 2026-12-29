@@ -1,0 +1,151 @@
+---
+title: "Readwise plugin"
+sidebarTitle: "Overview"
+description: "Read and write Readwise highlights, books, tags and the daily review, and save, list, update and highlight Reader documents (29 operations)."
+---
+
+Use **Readwise** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Connect with a Readwise **access token** from [readwise.io/access_token](https://readwise.io/access_token). One token reaches both the Readwise highlights API (v2) and the Reader API (v3). Readwise offers no OAuth app registration for other apps.
+
+Readwise (`highlights.*`, `books.*`, the tag groups, `dailyReview.*`) keeps highlights grouped by their source, a "book": a book, article, tweet thread or podcast. `highlights.createMany` saves highlights and creates their books; `highlights.export` pulls everything with a cursor, and `updatedAfter` for what changed since.
+
+Reader (`documents.*`, `documentTags.list`) keeps saved documents. Highlights and notes made in Reader are documents too, with `parent_id` set: `documents.createHighlight` highlights a passage of a saved document.
+
+Limits: 240 requests a minute per token on most routes; 20 a minute on `highlights.list`, `books.list`, `documents.list`, `documents.updateMany`, `documents.delete` and `documentTags.list`; 50 a minute on `documents.create`, `documents.createHighlight` and `documents.update`. Over a limit Readwise answers 429 with `Retry-After` (seconds); the plugin waits that long, up to three times.
+
+Webhooks are made by hand at [readwise.io/webhook](https://readwise.io/webhook) (there is no API for them): a name, the URL and the event types. Readwise puts each webhook's secret in the body of every delivery, not in a header, so store the secret of every webhook you make: as `webhookSecret` for the default tenant, or as the tenant account's `webhook_signature`, several separated by commas. A delivery names no account, so give each tenant its own URL with `?tenantId=`. Readwise creates a webhook only after a passing **Test Endpoint**: an empty POST that must get a 200. It reaches `endpoint.tested` when the route names the plugin (`processWebhook(corsair, headers, body, query, { plugin: 'readwise' })`); with no plugin named, an empty body matches no plugin and the generic handler on the Webhooks page answers 404. In our test on 2026-12-08 Readwise delivered the highlight-created, tags-updated, moved, finished and archived events within a second; it delivered no document-created event for the two documents saved through the API and no `readwise.highlight.tag_added`. This works with processWebhook (self-hosted); Hub delivery needs Hub support.
+
+**What you get:**
+
+- 29 typed API operations
+- 11 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/readwise better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/readwise better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/readwise better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/readwise better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { readwise } from '@corsair-dev/readwise';
+
+export const corsair = createCorsair({
+	plugins: [
+		readwise(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Readwise API key before the first call: `pnpm corsair setup --plugin=readwise --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+readwise()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'readwise',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Highlights from one book**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.readwise.api.highlights.list({ book_id: 1337, highlighted_at__gt: '2020-02-01T21:35:53Z', page_size: 10 });
+```
+
+
+**Save an article to Reader**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.readwise.api.documents.create({
+	url: 'https://example.com/article/',
+	language: 'de',
+	tags: ['tag3', 'tag4'],
+});
+```
+
+
+See the full list on the [API](/plugins/readwise/api) page.
+
+## Webhooks
+
+This plugin registers **11** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/readwise/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/readwise/api">
+    Every `readwise.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/readwise/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

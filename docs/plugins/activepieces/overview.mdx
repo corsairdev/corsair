@@ -1,0 +1,116 @@
+---
+title: "Activepieces plugin"
+sidebarTitle: "Overview"
+description: "Inspect Activepieces Cloud flows, diagnose failed runs and check connection health."
+---
+
+Use **Activepieces** through Corsair: one client, typed API calls.
+
+Use an [admin console API key](https://www.activepieces.com/docs/admin-guide/guides/api-keys) on a plan with API access for your own internal projects. Pass next as cursor to continue a list. Flow versions expose metadata only. Step inputs, outputs, connection values and logs stay out of results. See the [API reference](https://www.activepieces.com/docs/openapi.json) and [provider terms](https://www.activepieces.com/terms).
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+Reads retry temporary HTTP 429 responses up to three times. They honor Retry-After and return waits over 30 seconds or exhausted daily and monthly quotas to the caller.
+
+**What you get:**
+
+- 10 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/activepieces better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/activepieces better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/activepieces better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/activepieces better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { activepieces } from '@corsair-dev/activepieces';
+
+export const corsair = createCorsair({
+	plugins: [
+		activepieces(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `activepieces({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'activepieces',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Page through projects using the next cursor**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.activepieces.api.projects.list({ limit: 10 });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/activepieces/api) reference._
+
+
+See the full list on the [API](/plugins/activepieces/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/activepieces/api">
+    Every `activepieces.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

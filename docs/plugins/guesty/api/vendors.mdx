@@ -1,0 +1,541 @@
+---
+title: "Guesty API: Vendors"
+sidebarTitle: "Vendors"
+description: "Guesty API reference for Vendors: 6 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`vendors.create`
+
+Add a vendor. Needs the paid accounting add-on.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.vendors.create({
+	body: {
+		company: 'Example Inc.',
+		firstName: 'John',
+		lastName: 'Doe',
+		email: ['john.doe@example.com', 'jane.doe@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company: string,
+  firstName: string,
+  lastName: string,
+  phone?: string[],
+  email: string[],
+  address?: string,
+  notes?: string,
+  code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `fullName` | `string \| null` | No | — |
+| `phone` | `string[] \| null` | No | — |
+| `email` | `string[] \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `payoutMethod` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payoutMethod full type">
+
+```text
+{
+  accountHolderName?: string | null,
+  bankName?: string | null,
+  accountNumber?: string | null,
+  routingNumber?: string | null,
+  type?: string | null,
+  accountType?: string | null,
+  accountHolderType?: string | null,
+  bsbCode?: string | null,
+  sortCode?: string | null,
+  businessAddress?: {
+    street?: string | null,
+    country?: string | null,
+    city?: string | null,
+    stateProvince?: string | null,
+    zipCode?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithPayout
+
+`vendors.createWithPayout`
+
+Add a vendor with the bank account it gets paid to. Needs the paid accounting add-on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.vendors.createWithPayout({
+	body: {
+		company: 'Example Inc.',
+		firstName: 'John',
+		lastName: 'Doe',
+		email: ['john.doe@example.com', 'jane.doe@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company: string,
+  firstName: string,
+  lastName: string,
+  phone?: string[],
+  email: string[],
+  address?: string,
+  notes?: string,
+  code?: string,
+  payoutMethod?: {
+    type: string,
+    accountHolderName: string,
+    accountHolderType: string,
+    bankName: string,
+    accountNumber: string,
+    routingNumber?: string,
+    accountType: string,
+    abaRoutingNumber?: string,
+    bsbCode?: string,
+    businessAddress?: {
+      street: string,
+      country: string,
+      city: string,
+      stateProvince: string,
+      zipCode: string
+    },
+    sortCode?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `fullName` | `string \| null` | No | — |
+| `phone` | `string[] \| null` | No | — |
+| `email` | `string[] \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `payoutMethod` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payoutMethod full type">
+
+```text
+{
+  accountHolderName?: string | null,
+  bankName?: string | null,
+  accountNumber?: string | null,
+  routingNumber?: string | null,
+  type?: string | null,
+  accountType?: string | null,
+  accountHolderType?: string | null,
+  bsbCode?: string | null,
+  sortCode?: string | null,
+  businessAddress?: {
+    street?: string | null,
+    country?: string | null,
+    city?: string | null,
+    stateProvince?: string | null,
+    zipCode?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`vendors.get`
+
+Read one vendor. Needs the paid accounting add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.vendors.get({ id: '6092061fdeaae7002f92078e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Vendor id to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `fullName` | `string \| null` | No | — |
+| `phone` | `string[] \| null` | No | — |
+| `email` | `string[] \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `payoutMethod` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payoutMethod full type">
+
+```text
+{
+  accountHolderName?: string | null,
+  bankName?: string | null,
+  accountNumber?: string | null,
+  routingNumber?: string | null,
+  type?: string | null,
+  accountType?: string | null,
+  accountHolderType?: string | null,
+  bsbCode?: string | null,
+  sortCode?: string | null,
+  businessAddress?: {
+    street?: string | null,
+    country?: string | null,
+    city?: string | null,
+    stateProvince?: string | null,
+    zipCode?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`vendors.list`
+
+List vendors, such as cleaning companies. Needs the paid accounting add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.vendors.list({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | 25 if you leave it out, 100 at most. |
+| `skip` | `number` | No | Pagination param. Skip a number of the first results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  company?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  fullName?: string | null,
+  phone?: string[] | null,
+  email?: string[] | null,
+  address?: string | null,
+  code?: string | null,
+  notes?: string | null,
+  payoutMethod?: {
+    accountHolderName?: string | null,
+    bankName?: string | null,
+    accountNumber?: string | null,
+    routingNumber?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountHolderType?: string | null,
+    bsbCode?: string | null,
+    sortCode?: string | null,
+    businessAddress?: {
+      street?: string | null,
+      country?: string | null,
+      city?: string | null,
+      stateProvince?: string | null,
+      zipCode?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`vendors.update`
+
+Change the name, contacts or notes of a vendor. A list you send replaces the old one. Needs the paid accounting add-on.
+
+**Risk:** `write`
+
+```ts
+await corsair.guesty.api.vendors.update({
+	id: '6092061fdeaae7002f92078e',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Vendor id to update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company?: string,
+  firstName?: string,
+  lastName?: string,
+  phone?: string[],
+  email?: string[],
+  address?: string,
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `fullName` | `string \| null` | No | — |
+| `phone` | `string[] \| null` | No | — |
+| `email` | `string[] \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `payoutMethod` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payoutMethod full type">
+
+```text
+{
+  accountHolderName?: string | null,
+  bankName?: string | null,
+  accountNumber?: string | null,
+  routingNumber?: string | null,
+  type?: string | null,
+  accountType?: string | null,
+  accountHolderType?: string | null,
+  bsbCode?: string | null,
+  sortCode?: string | null,
+  businessAddress?: {
+    street?: string | null,
+    country?: string | null,
+    city?: string | null,
+    stateProvince?: string | null,
+    zipCode?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePayout
+
+`vendors.updatePayout`
+
+Change a vendor, including the bank account it gets paid to. Needs the paid accounting add-on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.vendors.updatePayout({
+	id: '6092061fdeaae7002f92078e',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Vendor id to update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company?: string,
+  firstName?: string,
+  lastName?: string,
+  phone?: string[],
+  email?: string[],
+  address?: string,
+  notes?: string,
+  payoutMethod?: {
+    type: string,
+    accountHolderName: string,
+    accountHolderType: string,
+    bankName: string,
+    accountNumber: string,
+    routingNumber?: string,
+    accountType: string,
+    abaRoutingNumber?: string,
+    bsbCode?: string,
+    businessAddress?: {
+      street: string,
+      country: string,
+      city: string,
+      stateProvince: string,
+      zipCode: string
+    },
+    sortCode?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `fullName` | `string \| null` | No | — |
+| `phone` | `string[] \| null` | No | — |
+| `email` | `string[] \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `payoutMethod` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payoutMethod full type">
+
+```text
+{
+  accountHolderName?: string | null,
+  bankName?: string | null,
+  accountNumber?: string | null,
+  routingNumber?: string | null,
+  type?: string | null,
+  accountType?: string | null,
+  accountHolderType?: string | null,
+  bsbCode?: string | null,
+  sortCode?: string | null,
+  businessAddress?: {
+    street?: string | null,
+    country?: string | null,
+    city?: string | null,
+    stateProvince?: string | null,
+    zipCode?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

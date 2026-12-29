@@ -1,0 +1,568 @@
+---
+title: "Layerre API reference"
+sidebarTitle: "API"
+description: "API reference for the Layerre plugin in Corsair: every `layerre.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Layers
+
+### get
+
+`layers.get`
+
+Read a layer by template and layer ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.layerre.api.layers.get({ template_id: '51029694-bf30-45ae-8654-896007029561', layer_id: '34ef8170-9647-4c16-94e7-d4654a62435d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+| `layer_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `template_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `layer_type` | `text \| image` | Yes | — |
+| `x` | `number` | No | — |
+| `y` | `number` | No | — |
+| `page_number` | `number` | No | — |
+| `position` | `number` | No | — |
+| `properties` | `object` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  text?: string | null,
+  color?: string | null,
+  font_name?: string | null,
+  font_size?: number | null,
+  font_style?: {
+    weight?: string | null,
+    italic?: boolean | null,
+    underline?: boolean | null
+  } | null,
+  text_align?: left | center | right | justify | null,
+  text_direction?: rtl | null,
+  letter_spacing?: number | null,
+  line_spacing?: number | null,
+  vertical_align?: string | null,
+  uppercase?: boolean | null,
+  img_url?: string | null,
+  image_fit?: cover | contain | null,
+  image_position?: top-left | top-center | top-right | center-left | center | center-right | bottom-left | bottom-center | bottom-right | null,
+  signed_url_expiry?: string | null,
+  width?: number | null,
+  height?: number | null,
+  rotation?: number | null,
+  opacity?: number | null,
+  flip_horizontal?: boolean | null,
+  flip_vertical?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Templates
+
+### get
+
+`templates.get`
+
+Inspect template dimensions, tags and layers.
+
+**Risk:** `read`
+
+```ts
+await corsair.layerre.api.templates.get({ template_id: '51029694-bf30-45ae-8654-896007029561' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `width` | `number` | Yes | — |
+| `height` | `number` | Yes | — |
+| `background_color` | `string` | Yes | — |
+| `layers` | `object[]` | No | — |
+| `tags` | `string[]` | No | — |
+| `page_count` | `number` | No | — |
+| `variant_count` | `number \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="layers full type">
+
+```text
+{
+  id: string,
+  template_id: string,
+  name: string,
+  layer_type: text | image,
+  x?: number,
+  y?: number,
+  page_number?: number,
+  position?: number,
+  properties: {
+    text?: string | null,
+    color?: string | null,
+    font_name?: string | null,
+    font_size?: number | null,
+    font_style?: {
+      weight?: string | null,
+      italic?: boolean | null,
+      underline?: boolean | null
+    } | null,
+    text_align?: left | center | right | justify | null,
+    text_direction?: rtl | null,
+    letter_spacing?: number | null,
+    line_spacing?: number | null,
+    vertical_align?: string | null,
+    uppercase?: boolean | null,
+    img_url?: string | null,
+    image_fit?: cover | contain | null,
+    image_position?: top-left | top-center | top-right | center-left | center | center-right | bottom-left | bottom-center | bottom-right | null,
+    signed_url_expiry?: string | null,
+    width?: number | null,
+    height?: number | null,
+    rotation?: number | null,
+    opacity?: number | null,
+    flip_horizontal?: boolean | null,
+    flip_vertical?: boolean | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`templates.list`
+
+Find templates by tag or query and optionally include their layers.
+
+**Risk:** `read`
+
+```ts
+await corsair.layerre.api.templates.list({
+	skip: 0,
+	limit: 20,
+	tag: 'Promo',
+	q: 'Banner',
+	include_layers: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `tag` | `string` | No | — |
+| `q` | `string` | No | — |
+| `include_layers` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  width: number,
+  height: number,
+  background_color: string,
+  layers?: {
+    id: string,
+    template_id: string,
+    name: string,
+    layer_type: text | image,
+    x?: number,
+    y?: number,
+    page_number?: number,
+    position?: number,
+    properties: {
+      text?: string | null,
+      color?: string | null,
+      font_name?: string | null,
+      font_size?: number | null,
+      font_style?: {
+        weight?: string | null,
+        italic?: boolean | null,
+        underline?: boolean | null
+      } | null,
+      text_align?: left | center | right | justify | null,
+      text_direction?: rtl | null,
+      letter_spacing?: number | null,
+      line_spacing?: number | null,
+      vertical_align?: string | null,
+      uppercase?: boolean | null,
+      img_url?: string | null,
+      image_fit?: cover | contain | null,
+      image_position?: top-left | top-center | top-right | center-left | center | center-right | bottom-left | bottom-center | bottom-right | null,
+      signed_url_expiry?: string | null,
+      width?: number | null,
+      height?: number | null,
+      rotation?: number | null,
+      opacity?: number | null,
+      flip_horizontal?: boolean | null,
+      flip_vertical?: boolean | null
+    }
+  }[],
+  tags?: string[],
+  page_count?: number,
+  variant_count?: number | null,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### tags
+
+`templates.tags`
+
+List template tags and counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.layerre.api.templates.tags({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Variants
+
+### create
+
+`variants.create`
+
+Render a billable variant with optional layer overrides.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.layerre.api.variants.create({
+	template_id: '51029694-bf30-45ae-8654-896007029561',
+	export_type: 'png',
+	page_number: 0,
+	overrides: [{
+		layer_id: '34ef8170-9647-4c16-94e7-d4654a62435d',
+		properties: { text: 'Autumn' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+| `export_type` | `png \| pdf \| jpeg \| webp` | No | — |
+| `width` | `number` | No | — |
+| `height` | `number` | No | — |
+| `page_number` | `number` | No | — |
+| `overrides` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="overrides full type">
+
+```text
+{
+  layer_id: string,
+  x?: number,
+  y?: number,
+  properties?: {
+    text?: string,
+    color?: string,
+    img_url?: string | string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `template_id` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `width` | `number` | Yes | — |
+| `height` | `number` | Yes | — |
+| `page_number` | `number` | No | — |
+| `signed_url_expiry` | `string \| null` | No | — |
+| `overrides` | `object[]` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="overrides full type">
+
+```text
+{
+  layer_id: string,
+  x?: number | null,
+  y?: number | null,
+  properties?: {
+    text?: string | null,
+    color?: string | null,
+    font_name?: string | null,
+    font_size?: number | null,
+    font_style?: {
+      weight?: string | null,
+      italic?: boolean | null,
+      underline?: boolean | null
+    } | null,
+    text_align?: left | center | right | justify | null,
+    text_direction?: rtl | null,
+    letter_spacing?: number | null,
+    line_spacing?: number | null,
+    vertical_align?: string | null,
+    uppercase?: boolean | null,
+    img_url?: string | null,
+    image_fit?: cover | contain | null,
+    image_position?: top-left | top-center | top-right | center-left | center | center-right | bottom-left | bottom-center | bottom-right | null,
+    signed_url_expiry?: string | null,
+    width?: number | null,
+    height?: number | null,
+    rotation?: number | null,
+    opacity?: number | null,
+    flip_horizontal?: boolean | null,
+    flip_vertical?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`variants.get`
+
+Fetch the current render URL for one variant.
+
+**Risk:** `read`
+
+```ts
+await corsair.layerre.api.variants.get({ template_id: '51029694-bf30-45ae-8654-896007029561', variant_id: '48a5827e-1e48-416b-b7ad-f5707c5592f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+| `variant_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `template_id` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `width` | `number` | Yes | — |
+| `height` | `number` | Yes | — |
+| `page_number` | `number` | No | — |
+| `signed_url_expiry` | `string \| null` | No | — |
+| `overrides` | `object[]` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="overrides full type">
+
+```text
+{
+  layer_id: string,
+  x?: number | null,
+  y?: number | null,
+  properties?: {
+    text?: string | null,
+    color?: string | null,
+    font_name?: string | null,
+    font_size?: number | null,
+    font_style?: {
+      weight?: string | null,
+      italic?: boolean | null,
+      underline?: boolean | null
+    } | null,
+    text_align?: left | center | right | justify | null,
+    text_direction?: rtl | null,
+    letter_spacing?: number | null,
+    line_spacing?: number | null,
+    vertical_align?: string | null,
+    uppercase?: boolean | null,
+    img_url?: string | null,
+    image_fit?: cover | contain | null,
+    image_position?: top-left | top-center | top-right | center-left | center | center-right | bottom-left | bottom-center | bottom-right | null,
+    signed_url_expiry?: string | null,
+    width?: number | null,
+    height?: number | null,
+    rotation?: number | null,
+    opacity?: number | null,
+    flip_horizontal?: boolean | null,
+    flip_vertical?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`variants.list`
+
+Page through previous variants of a template.
+
+**Risk:** `read`
+
+```ts
+await corsair.layerre.api.variants.list({ template_id: '51029694-bf30-45ae-8654-896007029561', skip: 3, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+| `skip` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  template_id: string,
+  url: string,
+  width: number,
+  height: number,
+  page_number?: number,
+  signed_url_expiry?: string | null,
+  overrides: {
+    layer_id: string,
+    x?: number | null,
+    y?: number | null,
+    properties?: {
+      text?: string | null,
+      color?: string | null,
+      font_name?: string | null,
+      font_size?: number | null,
+      font_style?: {
+        weight?: string | null,
+        italic?: boolean | null,
+        underline?: boolean | null
+      } | null,
+      text_align?: left | center | right | justify | null,
+      text_direction?: rtl | null,
+      letter_spacing?: number | null,
+      line_spacing?: number | null,
+      vertical_align?: string | null,
+      uppercase?: boolean | null,
+      img_url?: string | null,
+      image_fit?: cover | contain | null,
+      image_position?: top-left | top-center | top-right | center-left | center | center-right | bottom-left | bottom-center | bottom-right | null,
+      signed_url_expiry?: string | null,
+      width?: number | null,
+      height?: number | null,
+      rotation?: number | null,
+      opacity?: number | null,
+      flip_horizontal?: boolean | null,
+      flip_vertical?: boolean | null
+    } | null
+  }[],
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

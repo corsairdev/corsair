@@ -1,0 +1,532 @@
+---
+title: "Wix API: Bookings"
+sidebarTitle: "Bookings"
+description: "Wix API reference for Bookings: 8 `wix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wix API reference](/plugins/wix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDeleteServices
+
+`bookings.bulkDeleteServices`
+
+Tool to bulk delete services from Wix Bookings. Use when you need to remove multiple services at once by providing their IDs.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.bookings.bulkDeleteServices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `ids` | `string[]` | Yes | IDs of the services to delete |
+| `participantNotification` | `object` | No | — |
+| `preserveFutureSessionsWithParticipants` | `boolean` | No | Whether to preserve future sessions with participants. Default: 'false' |
+
+<AccordionGroup>
+<Accordion title="participantNotification full type">
+
+```text
+{
+  notifyParticipants?: boolean,
+  message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null,
+  item?: {
+    id?: string | number | null,
+    appId?: string | number | null,
+    createdByAppId?: string | number | null,
+    type?: string | number | null,
+    sortOrder?: number | string | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    tagLine?: string | number | null,
+    defaultCapacity?: number | string | null,
+    media?: JsonValue | null,
+    hidden?: boolean | null,
+    category?: JsonValue | null,
+    form?: JsonValue | null,
+    payment?: JsonValue | null,
+    onlineBooking?: JsonValue | null,
+    conferencing?: JsonValue | null,
+    locations?: JsonValue[] | null,
+    bookingPolicy?: JsonValue | null,
+    schedule?: JsonValue | null,
+    staffMemberIds?: (string | number)[] | null,
+    staffMemberDetails?: JsonValue | null,
+    serviceResources?: JsonValue[] | null,
+    supportedSlugs?: JsonValue[] | null,
+    mainSlug?: JsonValue | null,
+    urls?: JsonValue | null,
+    extendedFields?: JsonValue | null,
+    seoData?: JsonValue | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null,
+    revision?: string | number | null,
+    addOnGroups?: JsonValue[] | null,
+    addOnDetails?: JsonValue[] | null,
+    taxableAddress?: JsonValue | null,
+    primaryResourceType?: string | number | null,
+    multipleParticipants?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkDeleteServicesByFilter
+
+`bookings.bulkDeleteServicesByFilter`
+
+Tool to bulk delete booking services by filter criteria. The operation succeeds even if individual services can be deleted, with failure information returned in bulkActionMetadata. Triggers Service Deleted webhook for each successfully deleted service.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.bookings.bulkDeleteServicesByFilter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `filter` | `Record<string, JsonValue>` | Yes | — |
+| `participantNotification` | `object` | No | — |
+| `preserveFutureSessionsWithParticipants` | `boolean` | No | Whether to preserve future sessions with participants. Default: 'false' |
+
+<AccordionGroup>
+<Accordion title="participantNotification full type">
+
+```text
+{
+  notifyParticipants?: boolean,
+  message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## countExtendedBookings
+
+`bookings.countExtendedBookings`
+
+Tool to count extended bookings matching specified filter criteria. Use when you need to get the total number of bookings without retrieving the full booking data. Note: unlike query endpoints, the filter is sent at the top level of the body, not wrapped in a query envelope.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.bookings.countExtendedBookings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `filter` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+
+
+
+---
+
+## deleteAddOnGroup
+
+`bookings.deleteAddOnGroup`
+
+Tool to delete an add-on group from a Wix Bookings service. Use when you need to remove an add-on group from a specific service by providing the service ID and add-on group ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.bookings.deleteAddOnGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `addOnGroupId` | `string` | Yes | GUID of the add-on group to delete |
+| `serviceId` | `string` | Yes | GUID of the service from which to delete the add-on group |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteService
+
+`bookings.deleteService`
+
+Tool to delete a service from Wix Bookings. Use when you need to remove a single service by its ID. Triggers a Service Deleted event upon success.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.bookings.deleteService({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `serviceId` | `string` | Yes | — |
+| `participantNotification` | `object` | No | — |
+| `preserveFutureSessionsWithParticipants` | `boolean` | No | Whether to preserve future sessions with participants. Default: 'false' |
+
+<AccordionGroup>
+<Accordion title="participantNotification full type">
+
+```text
+{
+  notifyParticipants?: boolean,
+  message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## queryCategories
+
+`bookings.queryCategories`
+
+Tool to retrieve bookings service categories with optional filtering, sorting, and pagination. Use when you need to fetch categories that organize booking services in Wix Bookings.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.bookings.queryCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `filter` | `Record<string, JsonValue>` | No | — |
+| `sort` | `object[]` | No | — |
+| `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `fields` | `string[]` | No | — |
+| `fieldsets` | `string[]` | No | — |
+| `search` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  fieldName: string,
+  order?: ASC | DESC
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[] \| null` | No | — |
+| `pagingMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  name?: string | number | null,
+  sortOrder?: number | string | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagingMetadata full type">
+
+```text
+{
+  count?: number | string | null,
+  cursors?: {
+    next?: string | number | null,
+    prev?: string | number | null
+  } | null,
+  hasNext?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryExtendedBookings
+
+`bookings.queryExtendedBookings`
+
+Tool to retrieve up to 100 extended bookings with advanced filtering, sorting, and pagination. Use when you need to search for specific bookings with attendance details and customer action permissions. Default behavior returns 50 bookings sorted by id in ascending order.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.bookings.queryExtendedBookings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `filter` | `Record<string, JsonValue>` | No | — |
+| `sort` | `object[]` | No | — |
+| `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `fields` | `string[]` | No | — |
+| `fieldsets` | `string[]` | No | — |
+| `search` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  fieldName: string,
+  order?: ASC | DESC
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extendedBookings` | `object[]` | No | — |
+| `pagingMetadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="extendedBookings full type">
+
+```text
+{
+  booking?: {
+    id?: string,
+    status?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="pagingMetadata full type">
+
+```text
+{
+  count?: number,
+  offset?: number,
+  total?: number,
+  tooManyToCount?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStaffMemberTagsByFilter
+
+`bookings.updateStaffMemberTagsByFilter`
+
+Tool to bulk update tags on Wix Bookings staff members by filter criteria. Use when you need to add or remove tags from multiple staff members matching specific conditions. If a tag appears in both assign and unassign, it will be assigned.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.bookings.updateStaffMemberTagsByFilter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `assignTags` | `object` | No | Common object for tags |
+| `filter` | `Record<string, JsonValue>` | Yes | — |
+| `unassignTags` | `object` | No | Common object for tags |
+
+<AccordionGroup>
+<Accordion title="assignTags full type">
+
+```text
+{
+  privateTags?: {
+    tagIds?: string[]
+  },
+  tags?: JsonValue
+}
+```
+</Accordion>
+
+<Accordion title="unassignTags full type">
+
+```text
+{
+  privateTags?: JsonValue,
+  tags?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number \| null` | No | — |
+
+
+
+---
+

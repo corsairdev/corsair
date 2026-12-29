@@ -1,0 +1,386 @@
+---
+title: "Cronitor API: Notifications"
+sidebarTitle: "Notifications"
+description: "Cronitor API reference for Notifications: 5 `cronitor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cronitor API reference](/plugins/cronitor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notifications.create`
+
+Create a notification list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cronitor.api.notifications.create({
+	body: {
+		name: 'News',
+		notifications: {
+			slack: ['#alerts'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  environments?: string[],
+  notifications: {
+    emails?: string[],
+    phones?: string[],
+    webhooks?: string[],
+    slack?: (string | string)[],
+    pagerduty?: string[],
+    datadog-on-call?: string[],
+    opsgenie?: string[],
+    jira?: string[],
+    victorops?: string[],
+    microsoft-teams?: string[],
+    discord?: string[],
+    telegram?: string[],
+    gchat?: string[],
+    larksuite?: string[]
+  },
+  key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `created` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `monitors` | `number \| string \| null` | No | — |
+| `monitor_details` | `object[] \| null` | No | — |
+| `notifications` | `object \| null` | No | — |
+| `environments` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor_details full type">
+
+```text
+{
+  key: string,
+  name: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notifications full type">
+
+```text
+{
+  emails?: string[],
+  phones?: string[],
+  webhooks?: string[] | null,
+  slack?: (string | string)[],
+  pagerduty?: string[],
+  datadog-on-call?: string[],
+  opsgenie?: string[],
+  jira?: string[],
+  victorops?: string[],
+  microsoft-teams?: string[],
+  discord?: string[],
+  telegram?: string[],
+  gchat?: string[],
+  larksuite?: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`notifications.get`
+
+Retrieve one notification list by key.
+
+**Risk:** `read`
+
+```ts
+await corsair.cronitor.api.notifications.get({ key: 'weekly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `created` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `monitors` | `number \| string \| null` | No | — |
+| `monitor_details` | `object[] \| null` | No | — |
+| `notifications` | `object \| null` | No | — |
+| `environments` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor_details full type">
+
+```text
+{
+  key: string,
+  name: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notifications full type">
+
+```text
+{
+  emails?: string[],
+  phones?: string[],
+  webhooks?: string[] | null,
+  slack?: (string | string)[],
+  pagerduty?: string[],
+  datadog-on-call?: string[],
+  opsgenie?: string[],
+  jira?: string[],
+  victorops?: string[],
+  microsoft-teams?: string[],
+  discord?: string[],
+  telegram?: string[],
+  gchat?: string[],
+  larksuite?: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notifications.list`
+
+List notification lists with pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.cronitor.api.notifications.list({ page: 1, pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[] \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+| `total_template_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  key: string,
+  name: string,
+  created?: string | null,
+  status?: string | null,
+  monitors?: number | string | null,
+  monitor_details?: {
+    key: string,
+    name: string
+  }[] | null,
+  notifications?: {
+    emails?: string[],
+    phones?: string[],
+    webhooks?: string[] | null,
+    slack?: (string | string)[],
+    pagerduty?: string[],
+    datadog-on-call?: string[],
+    opsgenie?: string[],
+    jira?: string[],
+    victorops?: string[],
+    microsoft-teams?: string[],
+    discord?: string[],
+    telegram?: string[],
+    gchat?: string[],
+    larksuite?: string[]
+  } | null,
+  environments?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`notifications.remove`
+
+Delete a notification list by key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cronitor.api.notifications.remove({ key: 'weekly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`notifications.update`
+
+Update a notification list by key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cronitor.api.notifications.update({
+	key: 'weekly',
+	body: { name: 'News' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  environments?: string[],
+  notifications?: {
+    emails?: string[],
+    phones?: string[],
+    webhooks?: string[],
+    slack?: (string | string)[],
+    pagerduty?: string[],
+    datadog-on-call?: string[],
+    opsgenie?: string[],
+    jira?: string[],
+    victorops?: string[],
+    microsoft-teams?: string[],
+    discord?: string[],
+    telegram?: string[],
+    gchat?: string[],
+    larksuite?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `created` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `monitors` | `number \| string \| null` | No | — |
+| `monitor_details` | `object[] \| null` | No | — |
+| `notifications` | `object \| null` | No | — |
+| `environments` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor_details full type">
+
+```text
+{
+  key: string,
+  name: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notifications full type">
+
+```text
+{
+  emails?: string[],
+  phones?: string[],
+  webhooks?: string[] | null,
+  slack?: (string | string)[],
+  pagerduty?: string[],
+  datadog-on-call?: string[],
+  opsgenie?: string[],
+  jira?: string[],
+  victorops?: string[],
+  microsoft-teams?: string[],
+  discord?: string[],
+  telegram?: string[],
+  gchat?: string[],
+  larksuite?: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

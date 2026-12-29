@@ -1,0 +1,775 @@
+---
+title: "Checkly API: Incidents"
+sidebarTitle: "Incidents"
+description: "Checkly API reference for Incidents: 9 `checkly.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Checkly API reference](/plugins/checkly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## alertGroups
+
+`incidents.alertGroups`
+
+List the alert groups of an incident.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkly.api.incidents.alertGroups({ incidentId: '612f5150-0652-4036-af81-ce72e5a17c10', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incidentId` | `string` | Yes | — |
+| `nextId` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertGroups` | `object[] \| null` | No | — |
+| `length` | `number \| string \| null` | No | — |
+| `nextId` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alertGroups full type">
+
+```text
+{
+  alertGroupId?: string | null,
+  title?: string | null,
+  state?: string | null,
+  priority?: string | null | null,
+  count: number | string,
+  firedAt?: string | null,
+  lastFiredAt?: string | null,
+  snoozedUntil?: string | null | null,
+  updatedAt?: string | null,
+  linkedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`incidents.create`
+
+Declare an incident.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkly.api.incidents.create({
+	body: { name: 'News', severity: 'MINOR' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  severity: MINOR | MEDIUM | MAJOR | CRITICAL,
+  summary?: string | null,
+  status?: INVESTIGATING | IDENTIFIED | MONITORING | RESOLVED,
+  message?: string | null,
+  lead?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  responders?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  }[],
+  alertGroupIds?: string[],
+  slackChannel?: {
+    mode: CREATE
+  } | {
+    mode: LINK,
+    channel: string
+  } | {
+    mode: NONE
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `number` | `number \| string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `severity` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `resolvedAt` | `string \| null \| null` | No | — |
+| `declaredBy` | `object \| null` | No | — |
+| `lead` | `object \| null` | No | — |
+| `alertGroupCount` | `number \| string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `responders` | `object[] \| null` | No | — |
+| `updateCount` | `number \| string \| null` | No | — |
+| `latestUpdate` | `object \| null` | No | — |
+| `statusPageIncident` | `object \| null` | No | — |
+| `slackChannel` | `object \| null` | No | — |
+| `slackChannelError` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="declaredBy full type">
+
+```text
+{
+  id: string,
+  name: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="lead full type">
+
+```text
+{
+  id: string,
+  name: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="responders full type">
+
+```text
+{
+  user?: {
+    id: string,
+    name: string | null,
+    email?: string | null | null
+  } | null,
+  roles?: string[] | null,
+  addedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latestUpdate full type">
+
+```text
+{
+  id: string,
+  status?: string | null,
+  message?: string | null | null,
+  createdBy?: {
+    id: string,
+    name: string | null
+  } | null | null,
+  createdAt?: string | null,
+  editedAt?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="statusPageIncident full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status?: string | null,
+  statusPage?: {
+    id: string,
+    name: string
+  } | null | null,
+  lastUpdate?: {
+    message: string | null,
+    at: string
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="slackChannel full type">
+
+```text
+{
+  channelId?: string | null,
+  channelName?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="slackChannelError full type">
+
+```text
+{
+  message: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`incidents.get`
+
+Retrieve an incident.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkly.api.incidents.get({ incidentId: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incidentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `number` | `number \| string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `severity` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `resolvedAt` | `string \| null \| null` | No | — |
+| `declaredBy` | `object \| null` | No | — |
+| `lead` | `object \| null` | No | — |
+| `alertGroupCount` | `number \| string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `responders` | `object[] \| null` | No | — |
+| `updateCount` | `number \| string \| null` | No | — |
+| `latestUpdate` | `object \| null` | No | — |
+| `statusPageIncident` | `object \| null` | No | — |
+| `slackChannel` | `object \| null` | No | — |
+| `slackChannelError` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="declaredBy full type">
+
+```text
+{
+  id: string,
+  name: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="lead full type">
+
+```text
+{
+  id: string,
+  name: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="responders full type">
+
+```text
+{
+  user?: {
+    id: string,
+    name: string | null,
+    email?: string | null | null
+  } | null,
+  roles?: string[] | null,
+  addedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latestUpdate full type">
+
+```text
+{
+  id: string,
+  status?: string | null,
+  message?: string | null | null,
+  createdBy?: {
+    id: string,
+    name: string | null
+  } | null | null,
+  createdAt?: string | null,
+  editedAt?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="statusPageIncident full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status?: string | null,
+  statusPage?: {
+    id: string,
+    name: string
+  } | null | null,
+  lastUpdate?: {
+    message: string | null,
+    at: string
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="slackChannel full type">
+
+```text
+{
+  channelId?: string | null,
+  channelName?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="slackChannelError full type">
+
+```text
+{
+  message: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`incidents.list`
+
+List incidents.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkly.api.incidents.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `open \| resolved \| all` | No | — |
+| `from` | `string` | No | — |
+| `until` | `string` | No | — |
+| `alertGroupId` | `string` | No | — |
+| `nextId` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incidents` | `object[] \| null` | No | — |
+| `length` | `number \| string \| null` | No | — |
+| `nextId` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incidents full type">
+
+```text
+{
+  id: string,
+  number?: number | string | null,
+  name: string,
+  severity?: string | null,
+  status?: string | null,
+  startedAt?: string | null,
+  resolvedAt?: string | null | null,
+  declaredBy?: {
+    id: string,
+    name: string | null
+  } | null | null,
+  lead?: {
+    id: string,
+    name: string | null
+  } | null | null,
+  alertGroupCount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`incidents.remove`
+
+Delete an incident.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkly.api.incidents.remove({ incidentId: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incidentId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## responders
+
+`incidents.responders`
+
+List the responders of an incident.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkly.api.incidents.responders({ incidentId: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incidentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="responders full type">
+
+```text
+{
+  user?: {
+    id: string,
+    name: string | null,
+    email?: string | null | null
+  } | null,
+  roles?: string[] | null,
+  addedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## statusPage
+
+`incidents.statusPage`
+
+Get the status page incident of an incident.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkly.api.incidents.statusPage({ incidentId: '612f5150-0652-4036-af81-ce72e5a17c10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incidentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusPageIncident` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="statusPageIncident full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status?: string | null,
+  statusPage?: {
+    id: string,
+    name: string
+  } | null | null,
+  lastUpdate?: {
+    message: string | null,
+    at: string
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## timeline
+
+`incidents.timeline`
+
+List the timeline of an incident.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkly.api.incidents.timeline({ incidentId: '612f5150-0652-4036-af81-ce72e5a17c10', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incidentId` | `string` | Yes | — |
+| `nextId` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `length` | `number \| string \| null` | No | — |
+| `nextId` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  id: string,
+  kind?: string | null,
+  actor?: {
+    id: string,
+    name: string | null
+  } | null | null,
+  details?: Record<string, JsonValue> | null | null,
+  occurredAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`incidents.update`
+
+Edit an incident.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkly.api.incidents.update({
+	incidentId: '612f5150-0652-4036-af81-ce72e5a17c10',
+	body: { name: 'News' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incidentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  severity?: MINOR | MEDIUM | MAJOR | CRITICAL,
+  summary?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `number` | `number \| string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `severity` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `resolvedAt` | `string \| null \| null` | No | — |
+| `declaredBy` | `object \| null` | No | — |
+| `lead` | `object \| null` | No | — |
+| `alertGroupCount` | `number \| string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `responders` | `object[] \| null` | No | — |
+| `updateCount` | `number \| string \| null` | No | — |
+| `latestUpdate` | `object \| null` | No | — |
+| `statusPageIncident` | `object \| null` | No | — |
+| `slackChannel` | `object \| null` | No | — |
+| `slackChannelError` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="declaredBy full type">
+
+```text
+{
+  id: string,
+  name: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="lead full type">
+
+```text
+{
+  id: string,
+  name: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="responders full type">
+
+```text
+{
+  user?: {
+    id: string,
+    name: string | null,
+    email?: string | null | null
+  } | null,
+  roles?: string[] | null,
+  addedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latestUpdate full type">
+
+```text
+{
+  id: string,
+  status?: string | null,
+  message?: string | null | null,
+  createdBy?: {
+    id: string,
+    name: string | null
+  } | null | null,
+  createdAt?: string | null,
+  editedAt?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="statusPageIncident full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status?: string | null,
+  statusPage?: {
+    id: string,
+    name: string
+  } | null | null,
+  lastUpdate?: {
+    message: string | null,
+    at: string
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="slackChannel full type">
+
+```text
+{
+  channelId?: string | null,
+  channelName?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="slackChannelError full type">
+
+```text
+{
+  message: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

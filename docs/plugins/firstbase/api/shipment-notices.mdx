@@ -1,0 +1,555 @@
+---
+title: "Firstbase API: Shipment Notices"
+sidebarTitle: "Shipment Notices"
+description: "Firstbase API reference for Shipment Notices: 5 `firstbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`shipmentNotices.cancel`
+
+Cancels a shipment notice. Allowed only when notice status is SUBMITTED. Cascades all package item statuses to CANCELLED.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.shipmentNotices.cancel({ shipmentNoticeId: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentNoticeId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firstbase accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`shipmentNotices.create`
+
+Creates a new shipment notice order. Identify the source as SUPPLIER (with purchase_order_number) or OFFICE. Each shipment contains items identified by sku_id with a quantity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.shipmentNotices.create({
+	condition: 'NEW',
+	shipments: [{
+		items: [{ quantity: 1, sku_id: 'example' }],
+	}],
+	source_type: 'SUPPLIER',
+	warehouse_id: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warehouse_id` | `string` | Yes | ID of the destination Firstbase warehouse where the equipment will be delivered |
+| `source_type` | `SUPPLIER \| OFFICE` | Yes | Origin of the shipment: SUPPLIER (from a vendor/manufacturer) or OFFICE (from one of the organization's offices) |
+| `condition` | `NEW \| USED` | Yes | Physical condition of the items being shipped (NEW or USED) |
+| `purchase_order_number` | `string` | No | Purchase order number from the organization's procurement system. Required when source_type is SUPPLIER. |
+| `shipments` | `object[]` | Yes | List of individual shipment packages, each with tracking info and item details |
+
+<AccordionGroup>
+<Accordion title="shipments full type">
+
+```text
+{
+  shipping_carrier?: string,
+  tracking_code?: string,
+  items: {
+    sku_id: string,
+    quantity: number,
+    region_id?: string,
+    description?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Shipment notice order ID |
+| `source_type` | `string \| null` | No | Source type |
+| `status` | `string \| null` | No | Status |
+| `condition` | `string \| null` | No | Condition |
+| `warehouse_id` | `string \| null` | No | Warehouse ID |
+| `purchase_order_number` | `string \| null` | No | Purchase order number |
+| `shipments` | `object[] \| null` | No | Shipments (packages) |
+| `created_at` | `string \| null` | No | Creation timestamp |
+
+<AccordionGroup>
+<Accordion title="shipments full type">
+
+```text
+{
+  id?: string | null,
+  shipping_carrier?: string | null,
+  tracking_code?: string | null,
+  tracking_url?: string | null,
+  items?: {
+    id?: string | null,
+    sku_id?: string | null,
+    expected_quantity?: number | null,
+    description?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`shipmentNotices.get`
+
+Returns full details for a single shipment notice order belonging to the caller's organization. Each package item includes a full `inventories` list with individual serial numbers and inventory IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.shipmentNotices.get({ id: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Shipment notice order ID |
+| `status` | `string \| null` | No | Order status |
+| `sourceType` | `string \| null` | No | Source type |
+| `condition` | `string \| null` | No | Condition of items |
+| `purchaseOrderNumber` | `string \| null` | No | Purchase order number |
+| `expectedShipDate` | `string \| null` | No | Expected ship date |
+| `createdAt` | `string \| null` | No | Created timestamp |
+| `updatedAt` | `string \| null` | No | Last updated timestamp |
+| `warehouse` | `object \| null` | No | Warehouse reference |
+| `shipmentNoticeOrderItems` | `object[] \| null` | No | Order line items |
+| `shipmentNoticePackages` | `object[] \| null` | No | Packages in this shipment notice |
+| `submittedBy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="warehouse full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipmentNoticeOrderItems full type">
+
+```text
+{
+  id?: string | null,
+  sku?: {
+    id?: string | null,
+    vendorSku?: string | null,
+    vendorCode?: string | null,
+    categoryCode?: string | null,
+    productTitle?: string | null
+  } | null,
+  status?: string | null,
+  quantity?: number | null,
+  description?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipmentNoticePackages full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  trackingCode?: string | null,
+  shippingCarrier?: string | null,
+  trackingUrl?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  shipmentNoticePackageItems?: {
+    id?: string | null,
+    status?: string | null,
+    expectedQuantity?: number | null,
+    receivedQuantity?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    skuId?: string | null,
+    vendorSku?: string | null,
+    inventories?: {
+      id?: string | null,
+      serialNumber?: string | null,
+      deployStatus?: string | null,
+      warehouse?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="submittedBy full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null | null,
+  surname?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shipmentNotices.list`
+
+Returns a paginated list of shipment notice orders. V1 exposes a full `inventories` list per package item, replacing the single serial-number field in the legacy endpoint. Supports filtering by status, warehouse, and date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.shipmentNotices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to request (1 based) |
+| `size` | `number` | No | The number of results to return in a page |
+| `status` | `(SUBMITTED \| PROCESSING \| COMPLETED \| PARTIALLY_COMPLETED \| NOT_COMPLETED \| CANCELLED)[]` | No | Filter by shipment notice order statuses |
+| `condition` | `(NEW \| USED)[]` | No | Filter by shipment notice order conditions |
+| `source` | `(SUPPLIER \| OFFICE)[]` | No | Filter by source types |
+| `shipToWarehouse` | `string[]` | No | Filter by destination warehouse IDs |
+| `brand` | `string[]` | No | Filter by vendor / brand codes |
+| `category` | `string[]` | No | Filter by category codes |
+| `poNumber` | `string[]` | No | Filter by purchase order numbers |
+| `vendorSku` | `string[]` | No | Filter by vendor SKUs |
+| `skuId` | `string[]` | No | Filter by SKU IDs |
+| `serialNumber` | `string[]` | No | Filter by serial numbers of received inventory items |
+| `orderDateFrom` | `string` | No | Order date range start (ISO-8601) |
+| `orderDateTo` | `string` | No | Order date range end (ISO-8601) |
+| `sortBy` | `string` | No | Sort field (createdAt, updatedAt, warehouse, status, submittedBy) |
+| `sortDirection` | `string` | No | Sort direction (ASC, DESC) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  sourceType?: string | null,
+  condition?: string | null,
+  purchaseOrderNumber?: string | null,
+  expectedShipDate?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  warehouse?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  shipmentNoticeOrderItems?: {
+    id?: string | null,
+    sku?: {
+      id?: string | null,
+      vendorSku?: string | null,
+      vendorCode?: string | null,
+      categoryCode?: string | null,
+      productTitle?: string | null
+    } | null,
+    status?: string | null,
+    quantity?: number | null,
+    description?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  shipmentNoticePackages?: {
+    id?: string | null,
+    status?: string | null,
+    trackingCode?: string | null,
+    shippingCarrier?: string | null,
+    trackingUrl?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    shipmentNoticePackageItems?: {
+      id?: string | null,
+      status?: string | null,
+      expectedQuantity?: number | null,
+      receivedQuantity?: number | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      skuId?: string | null,
+      vendorSku?: string | null,
+      inventories?: {
+        id?: string | null,
+        serialNumber?: string | null,
+        deployStatus?: string | null,
+        warehouse?: {
+          id?: string | null,
+          name?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  submittedBy?: {
+    id?: string | null,
+    forename?: string | null | null,
+    surname?: string | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`shipmentNotices.update`
+
+Partially updates a shipment notice and its packages/items. Editability follows the rule: shipment notice editable when SUBMITTED or PROCESSING with at least one PENDING package. Use `{id, delete: true}` on shipmentNoticePackages or items to remove them. Omit elements to preserve them. Add new packages or items by omitting `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.shipmentNotices.update({ shipmentNoticeId: '9c3efafb-101b-4279-a080-74d9ca231598', purchaseOrderNumber: 'PO-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentNoticeId` | `string` | Yes | — |
+| `warehouseId` | `string` | No | New warehouse ID for the shipment notice. Only editable when the shipment notice is editable. |
+| `condition` | `NEW \| USED` | No | New condition. Only editable when shipment notice sourceType is OFFICE; rejected for any other source type. |
+| `purchaseOrderNumber` | `string` | No | New purchase order number. |
+| `shipmentNoticePackages` | `object[]` | No | Per-package instructions. Omit to leave packages unchanged. Send `{id, delete: true}` to remove a package. Send `{...without id...}` to add a new package (only allowed when the shipment notice itself is editable). Send `{id, ...fields...}` to update a package (only allowed when that package is editable). |
+
+<AccordionGroup>
+<Accordion title="shipmentNoticePackages full type">
+
+```text
+(
+  {
+    id: string,
+    delete: true
+  } | {
+    shippingCarrier: string,
+    trackingCode: string,
+    items: (
+      {
+        id: string,
+        delete: true
+      } | {
+        skuId: string,
+        quantity: number,
+        regionId?: string,
+        delete?: false
+      } | {
+        skuId?: string,
+        quantity?: number,
+        regionId?: string,
+        id: string,
+        delete?: false
+      }
+    )[],
+    delete?: false
+  } | {
+    items?: (
+      {
+        id: string,
+        delete: true
+      } | {
+        skuId: string,
+        quantity: number,
+        regionId?: string,
+        delete?: false
+      } | {
+        skuId?: string,
+        quantity?: number,
+        regionId?: string,
+        id: string,
+        delete?: false
+      }
+    )[],
+    id: string,
+    delete?: false
+  } | {
+    shippingCarrier: string,
+    trackingCode: string,
+    items?: (
+      {
+        id: string,
+        delete: true
+      } | {
+        skuId: string,
+        quantity: number,
+        regionId?: string,
+        delete?: false
+      } | {
+        skuId?: string,
+        quantity?: number,
+        regionId?: string,
+        id: string,
+        delete?: false
+      }
+    )[],
+    id: string,
+    delete?: false
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Shipment notice order ID |
+| `status` | `string \| null` | No | Order status |
+| `sourceType` | `string \| null` | No | Source type |
+| `condition` | `string \| null` | No | Condition of items |
+| `purchaseOrderNumber` | `string \| null` | No | Purchase order number |
+| `expectedShipDate` | `string \| null` | No | Expected ship date |
+| `createdAt` | `string \| null` | No | Created timestamp |
+| `updatedAt` | `string \| null` | No | Last updated timestamp |
+| `warehouse` | `object \| null` | No | Warehouse reference |
+| `shipmentNoticeOrderItems` | `object[] \| null` | No | Order line items |
+| `shipmentNoticePackages` | `object[] \| null` | No | Packages in this shipment notice |
+| `submittedBy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="warehouse full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipmentNoticeOrderItems full type">
+
+```text
+{
+  id?: string | null,
+  sku?: {
+    id?: string | null,
+    vendorSku?: string | null,
+    vendorCode?: string | null,
+    categoryCode?: string | null,
+    productTitle?: string | null
+  } | null,
+  status?: string | null,
+  quantity?: number | null,
+  description?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipmentNoticePackages full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  trackingCode?: string | null,
+  shippingCarrier?: string | null,
+  trackingUrl?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  shipmentNoticePackageItems?: {
+    id?: string | null,
+    status?: string | null,
+    expectedQuantity?: number | null,
+    receivedQuantity?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    skuId?: string | null,
+    vendorSku?: string | null,
+    inventories?: {
+      id?: string | null,
+      serialNumber?: string | null,
+      deployStatus?: string | null,
+      warehouse?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="submittedBy full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null | null,
+  surname?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

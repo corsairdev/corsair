@@ -1,0 +1,231 @@
+---
+title: "Recruit CRM API reference"
+sidebarTitle: "API"
+description: "API reference for the Recruit CRM plugin in Corsair: every `recruitcrm.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Candidates
+
+### apply
+
+`candidates.apply`
+
+Move a candidate into the Applied stage for a job. This can trigger recruiting workflows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recruitcrm.api.candidates.apply({ candidate_slug: '010011', job_slug: 'job95', updated_by: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_slug` | `string` | Yes | — |
+| `job_slug` | `string` | Yes | — |
+| `updated_by` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_slug` | `string \| number` | Yes | — |
+| `job_slug` | `string \| number` | Yes | — |
+| `status` | `object` | Yes | — |
+| `stage_date` | `string \| null` | No | — |
+| `visibility` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  status_id: string | number,
+  label: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`candidates.create`
+
+Create a candidate from an authorized submission. Retain the returned slug to apply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recruitcrm.api.candidates.create({
+	first_name: 'Alex',
+	last_name: 'Example',
+	email: 'alex@example.com',
+	skill: 'Design',
+	source: 'Careers Page',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | Yes | — |
+| `last_name` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `contact_number` | `string` | No | — |
+| `specialization` | `string` | No | — |
+| `work_ex_year` | `number` | No | — |
+| `source` | `string` | No | — |
+| `skill` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `slug` | `string` | Yes | — |
+
+
+
+---
+
+## Jobs
+
+### list
+
+`jobs.list`
+
+List jobs including archived and closed positions.
+
+**Risk:** `read`
+
+```ts
+await corsair.recruitcrm.api.jobs.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_page` | `number` | Yes | — |
+| `per_page` | `number` | Yes | — |
+| `from` | `number \| null` | No | — |
+| `to` | `number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `nextPage` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  slug: string,
+  name: string,
+  company_slug?: string | null,
+  job_code?: string | null,
+  job_status?: {
+    id: string | number,
+    label: string
+  } | null,
+  number_of_openings?: number | null,
+  minimum_experience?: number | null,
+  maximum_experience?: number | null,
+  city?: string | null,
+  country?: string | null,
+  job_description_text?: string | null,
+  created_on?: string | null,
+  updated_on?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`jobs.search`
+
+Search by status ID and optional company name. Use 0 for closed jobs and 1 for open jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.recruitcrm.api.jobs.search({ job_status: 1, company_name: 'Example Co' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `job_status` | `number` | Yes | — |
+| `company_name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_page` | `number` | Yes | — |
+| `per_page` | `number` | Yes | — |
+| `from` | `number \| null` | No | — |
+| `to` | `number \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `nextPage` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  slug: string,
+  name: string,
+  company_slug?: string | null,
+  job_code?: string | null,
+  job_status?: {
+    id: string | number,
+    label: string
+  } | null,
+  number_of_openings?: number | null,
+  minimum_experience?: number | null,
+  maximum_experience?: number | null,
+  city?: string | null,
+  country?: string | null,
+  job_description_text?: string | null,
+  created_on?: string | null,
+  updated_on?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -13,6 +13,7 @@ import {
 	lookupPermission,
 	ok,
 	resolveConnect,
+	updateAccount,
 } from './operations';
 import type {
 	ConnectionStatus,
@@ -29,6 +30,8 @@ import type {
 	PluginInfo,
 	ResolvedConnectLink,
 	Tenant,
+	UpdateAccountInput,
+	UpdateAccountResult,
 } from './types';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -61,6 +64,10 @@ export type CorsairManageNamespace = {
 	};
 	/** Remove a tenant's stored connection (credentials) for a plugin. */
 	disconnect: (input: DisconnectInput) => Promise<DisconnectResult>;
+	accounts: {
+		/** Name an account, note it for agents, or make it the default. */
+		update: (input: UpdateAccountInput) => Promise<UpdateAccountResult>;
+	};
 };
 
 export function buildManagementNamespace(
@@ -95,6 +102,7 @@ export function buildManagementNamespace(
 				completeOAuthCallback(corsairShim, internal, input),
 		},
 		disconnect: (input) => disconnectConnection(internal, input),
+		accounts: { update: (input) => updateAccount(internal, input) },
 	};
 }
 

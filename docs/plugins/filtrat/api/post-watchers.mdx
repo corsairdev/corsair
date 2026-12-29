@@ -1,0 +1,282 @@
+---
+title: "Filtrat API: Post Watchers"
+sidebarTitle: "Post Watchers"
+description: "Filtrat API reference for Post Watchers: 7 `filtrat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`postWatchers.cancel`
+
+Stop a post watcher in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.postWatchers.cancel({ watcher_id: 'b825b432-6158-59be-b92d-8b11f712de1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Post watcher ID, from `GET /monitors/watchers`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## create
+
+`postWatchers.create`
+
+Adds the people who engage with a post to a lead list, now (`include_existing`) and on every check. 10 credits per profile, up to `monthly_credit_cap` a month.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.postWatchers.create({ post_url: 'https://www.linkedin.com/feed/update/urn:li:activity:7317810804974686208/', list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `post_url` | `string` | Yes | LinkedIn post URL. Short links work too. |
+| `list_id` | `string` | Yes | Lead list to add the post's likers and commenters to. |
+| `label` | `string` | No | A name for the watcher. |
+| `include_existing` | `boolean` | No | Collect the people who already engaged right away, as a capture job (`capture_job_id`). |
+| `find_emails` | `boolean` | No | Find work emails for the people added (20 credits per email found). |
+| `interval_hours` | `number \| null` | No | Hours between automatic checks, 0.5 to 100. Null uses the default schedule: frequent checks in the first days, then daily. |
+| `monthly_credit_cap` | `number` | No | Most credits the watcher may spend in a calendar month on profiles (10 credits each). It pauses at the cap. Defaults to 4000. |
+| `capture_commenters` | `boolean` | No | Add the people who comment. Defaults to true. |
+| `capture_likers` | `boolean` | No | Add the people who like (react). Defaults to true. At least one of the two. |
+| `icp_only` | `boolean` | No | Only people whose headline matches an ICP (`icp_id`, else the ICP of `monitor_post_id`'s monitor), judged before anyone is charged. |
+| `icp_id` | `string \| null` | No | ICP (`GET /icp`) for `icp_only`. |
+| `monitor_post_id` | `string \| null` | No | A monitor post (`id` from `GET /monitors/{monitor_id}/posts`) the watcher is started from: when it is a signal, the people added carry it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Post watcher ID. |
+| `list_id` | `string \| null` | No | Lead list new engagers are added to. |
+| `list_name` | `string \| null` | No | Name of the lead list. |
+| `capture_job_id` | `string \| null \| null` | No | Capture job collecting the people who already engaged (`GET /capture-jobs/{job_id}`). Only in the create response, with `include_existing`. |
+| `post_url` | `string \| null` | No | The LinkedIn post being watched. |
+| `label` | `string \| null` | No | Your name for this watcher. Empty when you didn't set one. |
+| `status` | `string \| null` | No | `active`, `paused`, `cancelled` or `expired`. |
+| `total_appended` | `number \| null` | No | People this watcher has added to the list. |
+| `interval_hours` | `number \| null \| null` | No | Hours between automatic checks. Null means the default schedule (frequent at first, then daily). |
+| `last_polled_at` | `string \| null \| null` | No | When the watcher last checked, ISO 8601 UTC. Null until the first check. |
+| `expires_at` | `string \| null` | No | When the watcher stops, 7 days after it was created, ISO 8601 UTC. Its status then becomes `expired`. |
+| `created_at` | `string \| null` | No | When the watcher was created, ISO 8601 UTC. |
+| `monthly_credit_cap` | `number \| null` | No | Most credits the watcher may spend in a calendar month. It pauses when it gets there. |
+| `credits_this_month` | `number \| null` | No | Credits this watcher has spent in the current calendar month (UTC). |
+| `pause_reason` | `string \| null \| null` | No | Why the watcher paused itself: `insufficient_credits` (continues once you add credits), `monthly_cap` (continues next month, or when you raise `monthly_credit_cap`), or `pricing_change` (paused when per-person pricing started; resume it to continue). Null otherwise. |
+| `capture_commenters` | `boolean \| null` | No | Whether people who comment are added. |
+| `capture_likers` | `boolean \| null` | No | Whether people who like (react) are added. |
+| `icp_only` | `boolean \| null` | No | Only people whose headline matches the ICP `icp_id` are added. |
+| `icp_id` | `string \| null \| null` | No | ICP (`GET /icp`) that `icp_only` judges headlines against. Null when not set. |
+| `monitor_post_id` | `string \| null \| null` | No | The monitor post (`GET /monitors/{monitor_id}/posts`) the watcher was started from. Null otherwise. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+
+
+
+---
+
+## delete
+
+`postWatchers.delete`
+
+Delete a post watcher in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.postWatchers.delete({ watcher_id: 'b825b432-6158-59be-b92d-8b11f712de1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Post watcher ID, from `GET /monitors/watchers`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Filtrat accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`postWatchers.list`
+
+List post watchers in the selected Filtrat workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.postWatchers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| null` | No | Only watchers that add to this lead list. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watchers` | `object[] \| null` | No | Your post watchers, newest first. |
+| `total` | `number \| null` | No | Number of watchers returned. |
+
+<AccordionGroup>
+<Accordion title="watchers full type">
+
+```text
+{
+  id?: string | null,
+  list_id?: string | null,
+  list_name?: string | null,
+  capture_job_id?: string | null | null,
+  post_url?: string | null,
+  label?: string | null,
+  status?: string | null,
+  total_appended?: number | null,
+  interval_hours?: number | null | null,
+  last_polled_at?: string | null | null,
+  expires_at?: string | null,
+  created_at?: string | null,
+  monthly_credit_cap?: number | null,
+  credits_this_month?: number | null,
+  pause_reason?: string | null | null,
+  capture_commenters?: boolean | null,
+  capture_likers?: boolean | null,
+  icp_only?: boolean | null,
+  icp_id?: string | null | null,
+  monitor_post_id?: string | null | null,
+  workspace_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`postWatchers.pause`
+
+Pause a post watcher in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.postWatchers.pause({ watcher_id: 'b825b432-6158-59be-b92d-8b11f712de1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Post watcher ID, from `GET /monitors/watchers`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## refresh
+
+`postWatchers.refresh`
+
+Check a post watcher now in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.postWatchers.refresh({ watcher_id: 'b825b432-6158-59be-b92d-8b11f712de1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Post watcher ID, from `GET /monitors/watchers`. Must be `active`; checks are at least 10 minutes apart. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## resume
+
+`postWatchers.resume`
+
+Resume a post watcher in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.postWatchers.resume({ watcher_id: 'b825b432-6158-59be-b92d-8b11f712de1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Post watcher ID, from `GET /monitors/watchers`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  monthly_credit_cap?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---

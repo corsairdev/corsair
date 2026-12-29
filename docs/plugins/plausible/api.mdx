@@ -1,0 +1,549 @@
+---
+title: "Plausible API reference"
+sidebarTitle: "API"
+description: "API reference for the Plausible plugin in Corsair: every `plausible.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Events
+
+### record
+
+`events.record`
+
+Record a pageview or custom event
+
+**Risk:** `write`
+
+```ts
+await corsair.plausible.api.events.record({
+	domain: 'example.com',
+	name: 'pageview',
+	url: 'https://example.com/',
+	user_agent: 'Mozilla/5.0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `user_agent` | `string` | Yes | — |
+| `forwarded_for` | `string` | No | — |
+| `referrer` | `string` | No | — |
+| `props` | `Record<string, string>` | No | — |
+| `revenue` | `object` | No | — |
+| `interactive` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="revenue full type">
+
+```text
+{
+  currency: string,
+  amount: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accepted` | `boolean` | Yes | false when Plausible dropped the event (x-plausible-dropped) |
+
+
+
+---
+
+## Goals
+
+### list
+
+`goals.list`
+
+List goals for a site
+
+**Risk:** `read`
+
+```ts
+await corsair.plausible.api.goals.list({ site_id: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goals` | `object[]` | Yes | — |
+| `after` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="goals full type">
+
+```text
+{
+  id?: string,
+  goal_type?: string,
+  display_name?: string,
+  event_name?: string,
+  page_path?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Guests
+
+### list
+
+`guests.list`
+
+List guests invited to a site
+
+**Risk:** `read`
+
+```ts
+await corsair.plausible.api.guests.list({ site_id: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guests` | `object[]` | Yes | — |
+| `after` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="guests full type">
+
+```text
+{
+  email?: string,
+  role?: string,
+  status?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Health
+
+### get
+
+`health.get`
+
+Check that the Plausible API is up
+
+**Risk:** `read`
+
+```ts
+await corsair.plausible.api.health.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## Plugins
+
+### capabilities
+
+`plugins.capabilities`
+
+Read which plugin features a token can use
+
+**Risk:** `read`
+
+```ts
+await corsair.plausible.api.plugins.capabilities({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorized` | `boolean` | Yes | — |
+| `data_domain` | `string` | No | — |
+| `features` | `Record<string, boolean>` | Yes | — |
+
+
+
+---
+
+## Props
+
+### list
+
+`props.list`
+
+List custom property names for a site
+
+**Risk:** `read`
+
+```ts
+await corsair.plausible.api.props.list({ site_id: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `string[]` | Yes | — |
+
+
+
+---
+
+## Sites
+
+### get
+
+`sites.get`
+
+Read a site domain and timezone
+
+**Risk:** `read`
+
+```ts
+await corsair.plausible.api.sites.get({ site_id: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `properties` | `string[]` | Yes | — |
+
+
+
+---
+
+### list
+
+`sites.list`
+
+List site domains
+
+**Risk:** `read`
+
+```ts
+await corsair.plausible.api.sites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `team_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sites` | `object[]` | Yes | — |
+| `after` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="sites full type">
+
+```text
+{
+  domain?: string,
+  timezone?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Stats
+
+### breakdown
+
+`stats.breakdown`
+
+Break a site stats property into rows
+
+**Risk:** `read`
+
+```ts
+await corsair.plausible.api.stats.breakdown({
+	site_id: 'example.com',
+	period: '7d',
+	property: 'visit:source',
+	metrics: 'visitors',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `period` | `string` | Yes | — |
+| `property` | `string` | Yes | — |
+| `metrics` | `string` | No | — |
+| `filters` | `string` | No | — |
+| `date` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `Record<string, string \| number>[]` | Yes | — |
+
+
+
+---
+
+### query
+
+`stats.query`
+
+Query site stats
+
+**Risk:** `read`
+
+```ts
+await corsair.plausible.api.stats.query({
+	site_id: 'example.com',
+	metrics: ['visitors'],
+	date_range: '7d',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `metrics` | `string[]` | Yes | — |
+| `date_range` | `string \| [string, string]` | Yes | — |
+| `dimensions` | `string[]` | No | — |
+| `filters` | `any[]` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  metrics?: (number | null | {
+    value?: number,
+    currency?: string,
+    short?: string,
+    long?: string
+  })[],
+  dimensions?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### realtime
+
+`stats.realtime`
+
+Read how many visitors are on a site now
+
+**Risk:** `read`
+
+```ts
+await corsair.plausible.api.stats.realtime({ site_id: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visitors` | `number` | Yes | — |
+
+
+
+---
+
+### timeseries
+
+`stats.timeseries`
+
+Read site stats over time
+
+**Risk:** `read`
+
+```ts
+await corsair.plausible.api.stats.timeseries({ site_id: 'example.com', period: '7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `period` | `string` | Yes | — |
+| `metrics` | `string` | No | — |
+| `interval` | `string` | No | — |
+| `filters` | `string` | No | — |
+| `date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `Record<string, string \| number>[]` | Yes | — |
+
+
+
+---
+
+## Teams
+
+### list
+
+`teams.list`
+
+List teams the key can access
+
+**Risk:** `read`
+
+```ts
+await corsair.plausible.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teams` | `object[]` | Yes | — |
+| `after` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  api_available?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,225 @@
+---
+title: "Drata API: Risk Tickets"
+sidebarTitle: "Risk Tickets"
+description: "Drata API reference for Risk Tickets: 4 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`riskTickets.create`
+
+Create a new Ticket in a connected ticket management system and link it to a Risk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.riskTickets.create({
+	riskRegisterId: 1,
+	riskId: 1,
+	body: {
+		connectionId: 1,
+		fields: [{ field: 'example', type: 'datetime', value: 'example' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `riskRegisterId` | `number \| string` | Yes | — |
+| `riskId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  connectionId: number,
+  projectId?: string,
+  issueTypeId?: string,
+  listId?: string,
+  teamId?: string,
+  fields: {
+    field: string,
+    type: datetime | date | label | labels | user | priority | string | text | textarea | number | boolean | array | multiple | multiselect | option | dropdown,
+    value: string
+  }[],
+  useRichContent?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `externalTicketId` | `string` | Yes | — |
+| `isDone` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `connectionId` | `number \| string \| null` | Yes | — |
+| `lastSyncedAt` | `string \| null` | Yes | — |
+| `completionDate` | `string \| null` | Yes | — |
+
+
+
+---
+
+## link
+
+`riskTickets.link`
+
+Link an existing Ticket to a Risk by its URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.drata.api.riskTickets.link({
+	riskRegisterId: 1,
+	riskId: 1,
+	body: { ticketUrl: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `riskRegisterId` | `number \| string` | Yes | — |
+| `riskId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ticketUrl: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `externalTicketId` | `string` | Yes | — |
+| `isDone` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `connectionId` | `number \| string \| null` | Yes | — |
+| `lastSyncedAt` | `string \| null` | Yes | — |
+| `completionDate` | `string \| null` | Yes | — |
+
+
+
+---
+
+## list
+
+`riskTickets.list`
+
+List the remediation Tickets linked to a Risk.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.riskTickets.list({ riskRegisterId: 1, riskId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `riskRegisterId` | `number \| string` | Yes | — |
+| `riskId` | `number \| string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `isDone` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  externalTicketId: string,
+  isDone: boolean,
+  createdAt: string,
+  updatedAt: string,
+  connectionId: number | string | null,
+  lastSyncedAt: string | null,
+  completionDate: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlink
+
+`riskTickets.unlink`
+
+Remove the association between a Ticket and a Risk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.riskTickets.unlink({ riskRegisterId: 1, riskId: 1, ticketId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `riskRegisterId` | `number \| string` | Yes | — |
+| `riskId` | `number \| string` | Yes | — |
+| `ticketId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+

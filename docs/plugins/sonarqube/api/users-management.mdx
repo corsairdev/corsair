@@ -1,0 +1,255 @@
+---
+title: "SonarQube API: Users Management"
+sidebarTitle: "Users Management"
+description: "SonarQube API reference for Users Management: 5 `sonarqube.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SonarQube API reference](/plugins/sonarqube/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createUser
+
+`usersManagement.createUser`
+
+Create a user. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.usersManagement.createUser({
+	body: { login: 'sample', name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  local?: boolean,
+  login: string,
+  name: string,
+  password?: string,
+  scmAccounts?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  login?: string | null,
+  name?: string | null,
+  email?: string | null,
+  active?: boolean | null,
+  local?: boolean | null,
+  managed?: boolean | null,
+  externalLogin?: string | null,
+  externalProvider?: string | null,
+  externalId?: string | number | null,
+  avatar?: string | null,
+  sonarQubeLastConnectionDate?: string | null,
+  sonarLintLastConnectionDate?: string | null,
+  scmAccounts?: string[] | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deactivateUser
+
+`usersManagement.deactivateUser`
+
+Deactivates a user. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.usersManagement.deactivateUser({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `anonymize` | `boolean` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## fetchUser
+
+`usersManagement.fetchUser`
+
+Fetch a single user. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.usersManagement.fetchUser({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `login` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `local` | `boolean \| null` | No | — |
+| `managed` | `boolean \| null` | No | — |
+| `externalLogin` | `string \| null` | No | — |
+| `externalProvider` | `string \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `sonarQubeLastConnectionDate` | `string \| null` | No | — |
+| `sonarLintLastConnectionDate` | `string \| null` | No | — |
+| `scmAccounts` | `string[] \| null` | No | — |
+
+
+
+---
+
+## searchUsers
+
+`usersManagement.searchUsers`
+
+Get a list of users. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.usersManagement.searchUsers({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | — |
+| `managed` | `boolean` | No | — |
+| `q` | `string` | No | — |
+| `externalIdentity` | `string` | No | — |
+| `sonarQubeLastConnectionDateFrom` | `string` | No | — |
+| `sonarQubeLastConnectionDateTo` | `string` | No | — |
+| `sonarLintLastConnectionDateFrom` | `string` | No | — |
+| `sonarLintLastConnectionDateTo` | `string` | No | — |
+| `groupId` | `string \| number` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageIndex` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `Record<string, JsonValue>[] \| null` | No | — |
+| `page` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateUser
+
+`usersManagement.updateUser`
+
+Update users attributes. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.usersManagement.updateUser({
+	id: 'sample',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  login?: string,
+  name?: string,
+  email?: string,
+  scmAccounts?: Record<string, JsonValue>,
+  externalProvider?: string,
+  externalLogin?: string,
+  externalId?: string | number,
+  local?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `login` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `local` | `boolean \| null` | No | — |
+| `managed` | `boolean \| null` | No | — |
+| `externalLogin` | `string \| null` | No | — |
+| `externalProvider` | `string \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `sonarQubeLastConnectionDate` | `string \| null` | No | — |
+| `sonarLintLastConnectionDate` | `string \| null` | No | — |
+| `scmAccounts` | `string[] \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,69 @@
+---
+title: "Ninox API: Objects"
+sidebarTitle: "Objects"
+description: "Ninox API reference for Objects: 2 `ninox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninox API reference](/plugins/ninox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## browse
+
+`objects.browse`
+
+Find objects in the workspace (apps, tables, fields, views, reports, pages, components, scripts) by kind, app or part of the name, with their ids.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.objects.browse({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `kind` | `Page \| Component \| DataClass \| DataModelView \| Edge \| Field \| Flow \| FlowVersion \| Module \| ModuleScript \| Report \| Step \| Table \| View \| Workspace` | No | Restrict to one object kind; Page matches dashboard page components |
+| `limit` | `number` | No | Summaries to return, at most 100 |
+| `moduleId` | `string` | No | Restrict to one app, from get_schema |
+| `nameContains` | `string` | No | Case-insensitive name substring |
+| `offset` | `number` | No | Items to skip; pass a previous nextOffset |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`objects.get`
+
+Read one object (app, table, field, view, report, page, component or script) by kind and id, with its parent chain and children.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.objects.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleId` | `string` | Yes | Module id |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `kind` | `string` | Yes | Object kind, for example Table, Field, View or Page, or any to read by id alone |
+| `objectId` | `string` | Yes | Object id |
+
+
+
+**Output:** _empty object_
+
+
+---
+

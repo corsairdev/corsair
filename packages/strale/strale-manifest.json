@@ -1,0 +1,1485 @@
+{
+  "source": "https://api.strale.io/openapi.json",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "account.delete",
+      "method": "DELETE",
+      "path": "/v1/auth/me",
+      "tag": "auth",
+      "summary": "Close and redact your account",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "capabilities.execute",
+      "method": "POST",
+      "path": "/v1/do",
+      "tag": "capabilities",
+      "summary": "Execute a capability",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[!-~]+$",
+            "description": "Caller-generated key to safely replay the same paid synchronous execution.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "capability_slug": {
+            "type": "string",
+            "description": "Direct capability slug to execute.",
+            "enum": [
+              "bank-bic-lookup",
+              "country-tax-rates",
+              "currency-convert",
+              "cz-bank-account-validate",
+              "exchange-rate",
+              "iban-to-bank",
+              "iban-validate",
+              "invoice-extract",
+              "invoice-validate",
+              "lei-lookup",
+              "no-bankruptcy-check",
+              "receipt-categorize",
+              "swift-message-parse",
+              "swift-validate",
+              "tax-id-validate",
+              "vat-validate"
+            ]
+          },
+          "inputs": {
+            "type": "object",
+            "description": "Capability-specific input fields."
+          },
+          "max_price_cents": {
+            "type": "integer",
+            "description": "Maximum price willing to pay (EUR cents). Required for authenticated requests to paid capabilities.",
+            "minimum": 1,
+            "maximum": 2000
+          },
+          "timeout_seconds": {
+            "type": "number",
+            "description": "Execution budget for synchronous paid wallet calls, in seconds (default 30; effective minimum 5 and maximum 60). Positive values below 5, including fractional values from existing clients, are clamped to 5; values above 60 are clamped to 60. Starts immediately before execution, including retries, and also bounds Anthropic SDK calls. On expiry: HTTP 503 timeout_exceeded, no wallet charge, reservation released. Late executor completion cannot charge. Does not change free-tier, async or solution execution. An executing Idempotency-Key returns HTTP 409 request_in_progress with details.retryable=true and details.retry_after_seconds=2; a completed key replays HTTP 200 with meta.idempotency_replay=true; use a new key to attempt execution again."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "If true, returns matched capability without executing.",
+            "default": false
+          },
+          "callback_url": {
+            "type": "string",
+            "description": "Optional public https URL that receives one signed POST when an async execution (HTTP 202) reaches a terminal state. Body: {event: job.completed|job.failed, transaction_id, status, capability_slug, completed_at, poll_url}; no output is sent, read it from poll_url. Headers: Strale-Signature (t=<unix seconds>,v1=<hex HMAC-SHA256 of '<t>.<raw body>'> keyed by the secret from GET /v1/jobs/webhook-secret) and Strale-Event-Id (the transaction id, stable across retries). Up to 6 attempts over about 7 hours on a non-2xx answer; redirects are not followed. Ignored when the capability executes synchronously, since the result is in the response. An invalid or non-public URL is HTTP 400 before any charge."
+          }
+        },
+        "required": ["capability_slug", "inputs", "max_price_cents"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "anyOf": [
+              {
+                "$ref": "DoResponse"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "transaction_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": ["pending"]
+                  },
+                  "capability_used": {
+                    "type": "string"
+                  },
+                  "price_cents": {
+                    "type": "integer"
+                  },
+                  "poll_url": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "transaction_id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["pending"]
+              },
+              "capability_used": {
+                "type": "string"
+              },
+              "price_cents": {
+                "type": "integer"
+              },
+              "poll_url": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "capabilities.executeBatch",
+      "method": "POST",
+      "path": "/v1/do/batch",
+      "tag": "capabilities",
+      "summary": "Run one capability over many inputs",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "capability_slug": {
+            "type": "string",
+            "enum": [
+              "bank-bic-lookup",
+              "country-tax-rates",
+              "currency-convert",
+              "cz-bank-account-validate",
+              "exchange-rate",
+              "iban-to-bank",
+              "iban-validate",
+              "invoice-extract",
+              "invoice-validate",
+              "lei-lookup",
+              "no-bankruptcy-check",
+              "receipt-categorize",
+              "swift-message-parse",
+              "swift-validate",
+              "tax-id-validate",
+              "vat-validate"
+            ]
+          },
+          "inputs": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "One object of the tool's parameters per item, as `inputs` on POST /v1/do.",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "max_total_price_cents": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "description": "The most the whole batch may cost, in EUR cents."
+          },
+          "timeout_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "default": 30,
+            "description": "Time budget per item in seconds; values are clamped to 5–60."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Validate and quote without reserving or running anything."
+          }
+        },
+        "required": ["capability_slug", "inputs", "max_total_price_cents"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "batch_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["completed", "partial", "failed"]
+          },
+          "capability_used": {
+            "type": "string"
+          },
+          "item_count": {
+            "type": "integer"
+          },
+          "succeeded": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "not_run": {
+            "type": "integer"
+          },
+          "unit_price_cents": {
+            "type": "integer"
+          },
+          "quoted_total_cents": {
+            "type": "integer"
+          },
+          "charged_cents": {
+            "type": "integer"
+          },
+          "released_cents": {
+            "type": "integer",
+            "description": "Held but not charged: quoted_total_cents − charged_cents."
+          },
+          "wallet_balance_cents": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["completed", "failed", "not_run"]
+                },
+                "transaction_id": {
+                  "type": ["string", "null"]
+                },
+                "price_cents": {
+                  "type": "integer",
+                  "description": "Charged for this item: the unit price if completed, else 0."
+                },
+                "latency_ms": {
+                  "type": ["integer", "null"]
+                },
+                "output": {
+                  "description": "The tool's output, as on POST /v1/do."
+                },
+                "provenance": {
+                  "description": "Source and fetch time, as on POST /v1/do."
+                },
+                "error": {
+                  "type": "object",
+                  "properties": {
+                    "error_code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "idempotency_replay": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "capabilities.get",
+      "method": "GET",
+      "path": "/v1/capabilities/{slug}",
+      "tag": "capabilities",
+      "summary": "Get a single capability",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["slug"]
+      },
+      "output": {
+        "$ref": "Capability"
+      }
+    },
+    {
+      "id": "capabilities.getHealth",
+      "method": "GET",
+      "path": "/v1/capabilities/health",
+      "tag": "Other",
+      "summary": "Read capability health summary",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "capabilities.getTrust",
+      "method": "GET",
+      "path": "/v1/public/ops/trust/capabilities/batch",
+      "tag": "Other",
+      "summary": "Read trust capabilities batch",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slugs": {
+            "type": "string",
+            "description": "Comma-separated slugs (maximum 100).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["slugs"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "capabilities.list",
+      "method": "GET",
+      "path": "/v1/capabilities",
+      "tag": "capabilities",
+      "summary": "List all capabilities",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "Capability"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "capabilities.listLimitations",
+      "method": "GET",
+      "path": "/v1/public/ops/limitations/capabilities/{slug}",
+      "tag": "Other",
+      "summary": "Read limitations capabilities for a slug",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["slug"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "capabilities.suggest",
+      "method": "GET",
+      "path": "/v1/suggest/typeahead",
+      "tag": "suggest",
+      "summary": "Typeahead search",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 2,
+            "description": "Search query; only the first 200 characters are considered.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 6,
+            "x-corsair-in": "query"
+          },
+          "geo": {
+            "type": "string",
+            "description": "Geography filter",
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["capability", "solution"],
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["q"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "price_cents": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "category": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "capabilityTests.get",
+      "method": "GET",
+      "path": "/v1/public/ops/tests/capabilities/{slug}",
+      "tag": "Other",
+      "summary": "Read tests capabilities for a slug",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["slug"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "capabilityTests.listHistory",
+      "method": "GET",
+      "path": "/v1/public/ops/tests/capabilities/{slug}/history",
+      "tag": "Other",
+      "summary": "Read tests capabilities for a slug history",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["slug"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "capabilityTests.listRuns",
+      "method": "GET",
+      "path": "/v1/public/ops/tests/capabilities/{slug}/runs",
+      "tag": "Other",
+      "summary": "Read tests capabilities for a slug runs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["slug"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "capabilityTests.listSituations",
+      "method": "GET",
+      "path": "/v1/public/ops/tests/situations",
+      "tag": "Other",
+      "summary": "Read tests situations",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "demandSignals.list",
+      "method": "GET",
+      "path": "/v1/demand-signals",
+      "tag": "Other",
+      "summary": "Read unmet demand signals",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "demandSignals.listCategories",
+      "method": "GET",
+      "path": "/v1/demand-signals/categories",
+      "tag": "Other",
+      "summary": "Read demand signal categories",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "dependencies.getHealth",
+      "method": "GET",
+      "path": "/v1/public/ops/tests/dependency-health/summary",
+      "tag": "Other",
+      "summary": "Read tests dependency-health summary",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "dependencies.listHistory",
+      "method": "GET",
+      "path": "/v1/public/ops/tests/dependency-health/history",
+      "tag": "Other",
+      "summary": "Read tests dependency-health history",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "platform.getFacts",
+      "method": "GET",
+      "path": "/v1/platform/facts",
+      "tag": "Other",
+      "summary": "Read current platform facts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "platform.getOnboardingReadiness",
+      "method": "GET",
+      "path": "/v1/public/ops/onboarding/readiness",
+      "tag": "Other",
+      "summary": "Read onboarding readiness",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "platform.listEvents",
+      "method": "GET",
+      "path": "/v1/public/ops/events",
+      "tag": "Other",
+      "summary": "Read events",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "solutionTests.get",
+      "method": "GET",
+      "path": "/v1/public/ops/tests/solutions/{slug}",
+      "tag": "Other",
+      "summary": "Read tests solutions for a slug",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["slug"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "solutionTests.listRuns",
+      "method": "GET",
+      "path": "/v1/public/ops/tests/solutions/{slug}/runs",
+      "tag": "Other",
+      "summary": "Read tests solutions for a slug runs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["slug"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "solutions.get",
+      "method": "GET",
+      "path": "/v1/solutions/{slug}",
+      "tag": "solutions",
+      "summary": "Get a single solution",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["slug"]
+      },
+      "output": {
+        "$ref": "Solution"
+      }
+    },
+    {
+      "id": "solutions.getTrust",
+      "method": "GET",
+      "path": "/v1/public/ops/trust/solutions/batch",
+      "tag": "Other",
+      "summary": "Read trust solutions batch",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slugs": {
+            "type": "string",
+            "description": "Comma-separated slugs (maximum 100).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["slugs"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "solutions.list",
+      "method": "GET",
+      "path": "/v1/solutions",
+      "tag": "solutions",
+      "summary": "List all solutions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "Filter by category slug",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "solutions": {
+            "type": "array",
+            "items": {
+              "$ref": "Solution"
+            }
+          },
+          "total": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "solutions.listLimitations",
+      "method": "GET",
+      "path": "/v1/public/ops/limitations/solutions/{slug}",
+      "tag": "Other",
+      "summary": "Read limitations solutions for a slug",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["slug"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "transactions.delete",
+      "method": "DELETE",
+      "path": "/v1/transactions/{id}",
+      "tag": "transactions",
+      "summary": "Redact a transaction",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "transactions.get",
+      "method": "GET",
+      "path": "/v1/transactions/{id}",
+      "tag": "transactions",
+      "summary": "Get transaction detail",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["completed", "failed", "pending"]
+          },
+          "capability_slug": {
+            "type": "string"
+          },
+          "output": {
+            "type": "object",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "price_cents": {
+            "type": "integer"
+          },
+          "latency_ms": {
+            "type": "integer"
+          },
+          "provenance": {
+            "type": "object",
+            "nullable": true
+          },
+          "transparency_marker": {
+            "type": "string"
+          },
+          "data_jurisdiction": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "completed_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "body_redacted": {
+            "type": "boolean",
+            "description": "Present and true on unauth free-tier lookups; indicates body fields are redacted."
+          },
+          "files": {
+            "type": "array",
+            "description": "Metadata for files produced by an asynchronous execution.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "content_type": {
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "type": "integer"
+                },
+                "sha256": {
+                  "type": "string"
+                },
+                "url_expires_at": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "callback": {
+            "type": "object",
+            "description": "Present when the request set callback_url. state is pending, delivered or failed.",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": ["pending", "delivered", "failed"]
+              },
+              "attempts": {
+                "type": "integer"
+              },
+              "next_attempt_at": {
+                "type": "string",
+                "nullable": true
+              },
+              "last_status_code": {
+                "type": "integer",
+                "nullable": true
+              },
+              "delivered_at": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "body_redacted_reason": {
+            "type": "string",
+            "description": "Human-readable explanation of why the body is redacted."
+          }
+        }
+      }
+    },
+    {
+      "id": "transactions.list",
+      "method": "GET",
+      "path": "/v1/transactions",
+      "tag": "transactions",
+      "summary": "List capability transactions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "transactions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["completed", "failed", "pending"]
+                },
+                "capability_slug": {
+                  "type": "string"
+                },
+                "price_cents": {
+                  "type": "integer"
+                },
+                "latency_ms": {
+                  "type": "integer"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "completed_at": {
+                  "type": "string",
+                  "nullable": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "transactions.verify",
+      "method": "GET",
+      "path": "/v1/verify/{transactionId}",
+      "tag": "trust",
+      "summary": "Verify transaction integrity",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "depth": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20,
+            "description": "Max chain depth to verify (default 20, max 50). F-A-012: values >50 are clamped to 50.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["transactionId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "transaction_id": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean",
+            "description": "True if hash is valid and chain has no broken links"
+          },
+          "hash_valid": {
+            "type": "boolean",
+            "description": "True if recomputed hash matches stored hash"
+          },
+          "chain": {
+            "type": "object",
+            "properties": {
+              "length": {
+                "type": "integer"
+              },
+              "verified_links": {
+                "type": "integer"
+              },
+              "broken_links": {
+                "type": "integer"
+              },
+              "reaches_genesis": {
+                "type": "boolean"
+              },
+              "chain_start_date": {
+                "type": "string",
+                "nullable": true
+              },
+              "chain_end_date": {
+                "type": "string"
+              },
+              "max_depth": {
+                "type": "integer"
+              },
+              "truncated": {
+                "type": "boolean",
+                "description": "F-A-012: true when the chain walk stopped at max_depth before reaching genesis. False when the walk completed (reached genesis, hit a missing link, or the chain was shorter than max_depth)."
+              },
+              "truncated_reason": {
+                "type": "string",
+                "nullable": true,
+                "description": "Human-readable reason string (e.g. 'max_depth_reached (N=50)') when truncated=true, otherwise null."
+              }
+            }
+          },
+          "transaction_metadata": {
+            "type": "object",
+            "properties": {
+              "created_at": {
+                "type": "string"
+              },
+              "capability_slug": {
+                "type": "string",
+                "nullable": true
+              },
+              "transparency_marker": {
+                "type": "string"
+              },
+              "data_jurisdiction": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          },
+          "methodology_url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "transactions.verifyIntegrity",
+      "method": "GET",
+      "path": "/v1/transactions/{id}/verify",
+      "tag": "Other",
+      "summary": "Verify a transaction integrity chain",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "wallet.getBalance",
+      "method": "GET",
+      "path": "/v1/wallet/balance",
+      "tag": "wallet",
+      "summary": "Get wallet balance",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "balance_cents": {
+            "type": "integer",
+            "description": "Balance in EUR cents"
+          },
+          "currency": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "wallet.listTransactions",
+      "method": "GET",
+      "path": "/v1/wallet/transactions",
+      "tag": "wallet",
+      "summary": "List wallet transactions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "transactions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "amount_cents": {
+                  "type": "integer"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "web3Assurance.getBridgeConfig",
+      "method": "GET",
+      "path": "/v1/web3-assurance/bridge-config-index",
+      "tag": "Other",
+      "summary": "Read the bridge configuration index",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "web3Assurance.getMethodology",
+      "method": "GET",
+      "path": "/v1/web3-assurance/methodology",
+      "tag": "Other",
+      "summary": "Read Web3 assurance methodology",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "web3Assurance.getSourceQuality",
+      "method": "GET",
+      "path": "/v1/web3-assurance/source-quality",
+      "tag": "Other",
+      "summary": "Read Web3 source quality",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "web3Assurance.getTrustIndex",
+      "method": "GET",
+      "path": "/v1/web3-assurance/trust-index",
+      "tag": "Other",
+      "summary": "Read the Web3 trust index",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object"
+      }
+    }
+  ],
+  "definitions": {
+    "Capability": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "price_cents": {
+          "type": "integer",
+          "description": "Price in EUR cents (0 = free tier)"
+        },
+        "input_schema": {
+          "type": "object"
+        },
+        "output_schema": {
+          "type": "object"
+        },
+        "transparency_tag": {
+          "type": "string",
+          "nullable": true,
+          "enum": ["algorithmic", "ai_generated", "mixed"]
+        },
+        "geography": {
+          "type": "string",
+          "nullable": true
+        },
+        "data_source": {
+          "type": "string",
+          "nullable": true
+        },
+        "is_free_tier": {
+          "type": "boolean"
+        },
+        "search_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Searchability tags"
+        },
+        "freshness_level": {
+          "type": "string",
+          "description": "Test data freshness",
+          "enum": ["fresh", "aging", "stale", "expired", "unverified"]
+        },
+        "last_tested_at": {
+          "type": "string",
+          "nullable": true,
+          "description": "When this capability was last tested"
+        },
+        "cost_class": {
+          "type": "string",
+          "nullable": true,
+          "enum": [
+            "free_unlimited",
+            "free_quota",
+            "paid_with_free_tier",
+            "paid_prepaid",
+            "paid_subscription"
+          ],
+          "description": "Per-capability cost classification (Phase A0b, DEC-20260512-A). NULL means the capability has not yet been classified."
+        },
+        "last_customer_call_at": {
+          "type": "string",
+          "nullable": true,
+          "description": "Timestamp of the most recent customer-initiated completed invocation. Excludes internal test runs. Used by clients to distinguish 'paid capability awaiting first customer call' from 'capability with genuine quality issues.'"
+        }
+      }
+    },
+    "DoResponse": {
+      "type": "object",
+      "description": "Response from POST /v1/do. Core execution data in `result`, trust metadata in `meta`.",
+      "properties": {
+        "result": {
+          "type": "object",
+          "description": "What the caller asked for — the execution result.",
+          "properties": {
+            "transaction_id": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": ["completed", "executing", "failed"]
+            },
+            "capability_used": {
+              "type": "string"
+            },
+            "price_cents": {
+              "type": "integer"
+            },
+            "latency_ms": {
+              "type": "integer"
+            },
+            "wallet_balance_cents": {
+              "type": "integer",
+              "description": "Remaining wallet balance (authenticated only)."
+            },
+            "output": {
+              "type": "object",
+              "nullable": true
+            },
+            "provenance": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "fetched_at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "meta": {
+          "type": "object",
+          "description": "Per-call audit trail.",
+          "properties": {
+            "audit": {
+              "type": "object",
+              "description": "EU AI Act compliant audit trail."
+            }
+          }
+        },
+        "free_tier": {
+          "type": "boolean",
+          "description": "True for unauthenticated free-tier calls. Anonymous allowance: 300 calls per calendar month (UTC) per IP, with an hourly anti-abuse guard. Authenticated free tools have no wallet debit and retain normal rate limits. Monthly usage is returned as calls_this_month, monthly_limit and resets_at; X-RateLimit-Limit/Remaining/Reset describe the allowance (Reset is Unix seconds)."
+        },
+        "usage": {
+          "type": "object",
+          "description": "Free-tier usage counter (unauthenticated only)."
+        },
+        "upgrade": {
+          "type": "object",
+          "description": "Upgrade prompt with paid capability examples (free-tier only)."
+        }
+      }
+    },
+    "Solution": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "price_cents": {
+          "type": "integer"
+        },
+        "step_count": {
+          "type": "integer"
+        },
+        "geography": {
+          "type": "string"
+        },
+        "transparency_tag": {
+          "type": "string",
+          "nullable": true,
+          "description": "Data transparency category"
+        },
+        "compliance_coverage": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Compliance frameworks covered"
+        },
+        "search_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Searchability tags"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Step capability slugs"
+        },
+        "data_sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Unique data sources across steps"
+        },
+        "freshness_level": {
+          "type": "string",
+          "description": "Worst step freshness",
+          "enum": ["fresh", "aging", "stale", "expired", "unverified"]
+        },
+        "last_tested_at": {
+          "type": "string",
+          "nullable": true,
+          "description": "Oldest step last-tested timestamp"
+        }
+      }
+    }
+  }
+}

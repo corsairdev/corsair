@@ -1,0 +1,76 @@
+---
+title: "Chatwoot webhooks"
+sidebarTitle: "Webhooks"
+description: "Chatwoot incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Chatwoot plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/chatwoot/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `article`
+  - [`created`](/plugins/chatwoot/webhooks/article#created) (`article.created`)
+  - [`deleted`](/plugins/chatwoot/webhooks/article#deleted) (`article.deleted`)
+  - [`updated`](/plugins/chatwoot/webhooks/article#updated) (`article.updated`)
+- `contact`
+  - [`created`](/plugins/chatwoot/webhooks/contact#created) (`contact.created`)
+  - [`updated`](/plugins/chatwoot/webhooks/contact#updated) (`contact.updated`)
+- `conversation`
+  - [`created`](/plugins/chatwoot/webhooks/conversation#created) (`conversation.created`)
+  - [`statusChanged`](/plugins/chatwoot/webhooks/conversation#status-changed) (`conversation.statusChanged`)
+  - [`typingOff`](/plugins/chatwoot/webhooks/conversation#typing-off) (`conversation.typingOff`)
+  - [`typingOn`](/plugins/chatwoot/webhooks/conversation#typing-on) (`conversation.typingOn`)
+  - [`updated`](/plugins/chatwoot/webhooks/conversation#updated) (`conversation.updated`)
+- `inbox`
+  - [`created`](/plugins/chatwoot/webhooks/inbox#created) (`inbox.created`)
+  - [`updated`](/plugins/chatwoot/webhooks/inbox#updated) (`inbox.updated`)
+- `message`
+  - [`created`](/plugins/chatwoot/webhooks/message#created) (`message.created`)
+  - [`updated`](/plugins/chatwoot/webhooks/message#updated) (`message.updated`)
+- `widget`
+  - [`triggered`](/plugins/chatwoot/webhooks/widget#triggered) (`widget.triggered`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Chatwoot has 15 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Article | 3 | [Article](/plugins/chatwoot/webhooks/article) |
+| Contact | 2 | [Contact](/plugins/chatwoot/webhooks/contact) |
+| Conversation | 5 | [Conversation](/plugins/chatwoot/webhooks/conversation) |
+| Inbox | 2 | [Inbox](/plugins/chatwoot/webhooks/inbox) |
+| Message | 2 | [Message](/plugins/chatwoot/webhooks/message) |
+| Widget | 1 | [Widget](/plugins/chatwoot/webhooks/widget) |

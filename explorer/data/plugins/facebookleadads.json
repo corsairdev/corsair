@@ -1,0 +1,816 @@
+{
+  "id": "facebookleadads",
+  "displayName": "Facebook Lead Ads",
+  "description": "Read Facebook Page lead forms, submissions and disclaimer choices, and receive signed lead notifications.",
+  "npmPackageName": "@corsair-dev/facebookleadads",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 16,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Page access token",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "connection.get",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "facebookleadads.api.connection.get",
+      "shortPath": "connection.get",
+      "description": "Check the connected Page or signed-in Facebook user without reading submissions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "facebookleadads.api.forms.create",
+      "shortPath": "forms.create",
+      "description": "Create a Page lead form with a privacy policy, ordered questions and optional unchecked consent boxes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "questions",
+            "optional": false,
+            "type": "({ type: EMAIL | FULL_NAME | FIRST_NAME | LAST_NAME | COMPANY_NAME | PHONE | CITY | ZIP | COUNTRY | JOB_TITLE | WORK_EMAIL | STATE | WEBSITE, key?: string } | { type: CUSTOM, label: string, key: string, options?: { key: string, value: string }[] })[]"
+          },
+          {
+            "key": "privacy_policy",
+            "optional": false,
+            "type": "{ url: string, link_text?: string }"
+          },
+          {
+            "key": "follow_up_action_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_disclaimer",
+            "optional": true,
+            "type": "{ title: string, body: { text: string }, checkboxes: { key: string, text: string, is_required: boolean, is_checked_by_default?: false }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "facebookleadads.api.forms.get",
+      "shortPath": "forms.get",
+      "description": "Inspect a form’s questions, field keys and answer choices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "leads_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_eligible_for_in_thread_forms",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "questions",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null, key?: string | null, label?: string | null, options?: { key?: string | null, value?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "facebookleadads.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "List a Page’s forms. Request Messenger eligibility to restrict the results to eligible forms.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "eligibleForMessenger",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, name?: string | null, status?: string | null, created_time?: string | null, locale?: string | null, leads_count?: number | string | null, is_eligible_for_in_thread_forms?: boolean | null, questions?: { id?: string | number | null, type?: string | null, key?: string | null, label?: string | null, options?: { key?: string | null, value?: string | null }[] | null }[] | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "facebookleadads.api.forms.setStatus",
+      "shortPath": "forms.setStatus",
+      "description": "Archive a form or reactivate an archived form.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ARCHIVED | ACTIVE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true | true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "facebookleadads.api.leads.disclaimers",
+      "shortPath": "leads.disclaimers",
+      "description": "Read the individual checkbox responses without retrieving contact information.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "leadId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "custom_disclaimer_responses",
+            "optional": true,
+            "type": "{ checkbox_key: string, is_checked: boolean | 0 | 1 | \"\" | true | false | 0 | 1 }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "facebookleadads.api.leads.get",
+      "shortPath": "leads.get",
+      "description": "Retrieve a lead by its leadgen_id. Use includeAnswers only for an authorized purpose.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "leadId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "includeAnswers",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "(ad_id | adset_id | campaign_id | is_organic | platform)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "custom_disclaimer_responses",
+            "optional": true,
+            "type": "{ checkbox_key: string, is_checked: boolean | 0 | 1 | \"\" | true | false | 0 | 1 }[] | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ad_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "adset_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_organic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "field_data",
+            "optional": true,
+            "type": "{ name: string, values: string[] }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "facebookleadads.api.leads.list",
+      "shortPath": "leads.list",
+      "description": "List a form’s submissions between inclusive since and exclusive until Unix seconds. Answers and attribution require explicit selection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeAnswers",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "(ad_id | adset_id | campaign_id | is_organic | platform)[]"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, custom_disclaimer_responses?: { checkbox_key: string, is_checked: boolean | 0 | 1 | \"\" | true | false | 0 | 1 }[] | null, created_time?: string | null, form_id?: string | number | null, ad_id?: string | number | null, campaign_id?: string | number | null, adset_id?: string | number | null, is_organic?: boolean | null, platform?: string | null, field_data?: { name: string, values: string[] }[] | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "facebookleadads.api.pages.checkAccess",
+      "shortPath": "pages.checkAccess",
+      "description": "Check Leads Access Manager permission for a user and optionally an app. Requires leads_retrieval.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "appId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "has_lead_access",
+            "optional": false,
+            "type": "{ user_has_leads_permission: boolean, app_has_leads_permission?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "facebookleadads.api.pages.list",
+      "shortPath": "pages.list",
+      "description": "List Pages and assigned tasks for a Facebook Login user. Requires pages_show_list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, name?: string | null, category?: string | null, tasks?: string[] | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "facebookleadads.api.permissions.list",
+      "shortPath": "permissions.list",
+      "description": "Inspect granted and declined Facebook Login permissions for this user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ permission: string, status: string }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "facebookleadads.api.subscriptions.enable",
+      "shortPath": "subscriptions.enable",
+      "description": "Subscribe a dedicated Page app to leadgen. Only use this for a dedicated app because other Page subscriptions can change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true | true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "facebookleadads.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "Inspect the apps installed on a Page. Requires pages_manage_metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, name?: string | null, category?: string | null, subscribed_fields?: string[] | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "facebookleadads.api.testLeads.create",
+      "shortPath": "testLeads.create",
+      "description": "Submit a synthetic lead. It can trigger downstream integrations and only one test lead per form is allowed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field_data",
+            "optional": true,
+            "type": "{ name: string, values: string[] }[]"
+          },
+          {
+            "key": "custom_disclaimer_responses",
+            "optional": true,
+            "type": "{ checkbox_key: string, is_checked: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "facebookleadads.api.testLeads.delete",
+      "shortPath": "testLeads.delete",
+      "description": "Remove a test lead owned by the caller so that the form can be tested again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "testLeadId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true | true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "facebookleadads.api.testLeads.list",
+      "shortPath": "testLeads.list",
+      "description": "List test submissions for a form.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, custom_disclaimer_responses?: { checkbox_key: string, is_checked: boolean | 0 | 1 | \"\" | true | false | 0 | 1 }[] | null, created_time?: string | null, form_id?: string | number | null, ad_id?: string | number | null, campaign_id?: string | number | null, adset_id?: string | number | null, is_organic?: boolean | null, platform?: string | null, field_data?: { name: string, values: string[] }[] | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ cursors?: { before?: string | null, after?: string | null } | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "facebookleadads.webhooks.leads.created",
+      "shortPath": "leads.created",
+      "description": "A Page received lead submissions. Fetch answers separately with permission.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "page"
+          },
+          {
+            "key": "entry",
+            "optional": false,
+            "type": "{ id: string | number, time?: number, changes: { field: leadgen, value: { leadgen_id: string | number, form_id: string | number, page_id: string | number, created_time?: number, ad_id?: string | number | null, adgroup_id?: string | number | null } }[] }[]"
+          }
+        ]
+      },
+      "responseType": "{ object: page, entry: { id: string | number, time?: number, changes: { field: leadgen, value: { leadgen_id: string | number, form_id: string | number, page_id: string | number, created_time?: number, ad_id?: string | number | null, adgroup_id?: string | number | null } }[] }[] }",
+      "usageExample": "facebookleadads({\n    webhookHooks: {\n        leads: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

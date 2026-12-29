@@ -1,0 +1,338 @@
+---
+title: "Heartbeat API: Groups"
+sidebarTitle: "Groups"
+description: "Heartbeat API reference for Groups: 8 `heartbeat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Heartbeat API reference](/plugins/heartbeat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addUsers
+
+`groups.addUsers`
+
+Add members to a group by email, which opens its channels and courses to them. shouldRemoveFromSiblingGroups also takes them out of related groups. The community's workflows may message the member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.groups.addUsers({
+	groupID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+	body: {
+		emails: ['sam@example.org'],
+		shouldRemoveFromSiblingGroups: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emails: string[],
+  shouldRemoveFromSiblingGroups?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`groups.create`
+
+Create an empty group that people cannot join by themselves. groups.update can open it. The reply has no ID, so find it with groups.list, then use groups.addUsers.
+
+**Risk:** `write`
+
+```ts
+await corsair.heartbeat.api.groups.create({
+	body: { name: 'Bakers', description: 'Bread people', isJoinable: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  parentGroupID?: string | number,
+  isIsolated?: boolean,
+  isJoinable: false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`groups.get`
+
+Get one group with its members.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.groups.get({ groupID: '9e455d01-82d8-41a4-a176-fa4d9462e08b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `parentGroupID` | `string \| number \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List groups with their members.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.groups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  color?: string | null,
+  parentGroupID?: string | number | null,
+  users?: {
+    id?: string | number | null,
+    name?: string | null,
+    email?: string | null
+  }[] | null,
+  archived?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`groups.remove`
+
+Delete a group. Members lose what only that group could see.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.groups.remove({ groupID: '9e455d01-82d8-41a4-a176-fa4d9462e08b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupID` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeUsers
+
+`groups.removeUsers`
+
+Take members out of a group by email. They lose what only that group could see. The community's workflows may message the member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.groups.removeUsers({
+	groupID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+	body: {
+		emails: ['sam@example.org'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emails: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`groups.update`
+
+Change a group, including whether members can join it themselves or see people outside it. Only the fields you send change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.groups.update({
+	groupID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+	body: { isJoinable: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupID` | `string \| number` | Yes | The id of the group |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  isIsolated?: boolean,
+  isJoinable?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateDetails
+
+`groups.updateDetails`
+
+Rename a group or edit its description.
+
+**Risk:** `write`
+
+```ts
+await corsair.heartbeat.api.groups.updateDetails({
+	groupID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+	body: { name: 'Home bakers' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupID` | `string \| number` | Yes | The id of the group |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

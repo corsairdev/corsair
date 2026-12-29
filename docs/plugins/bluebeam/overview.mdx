@@ -1,0 +1,117 @@
+---
+title: "Bluebeam plugin"
+sidebarTitle: "Overview"
+description: "Manage Bluebeam Studio projects, sessions, markups, and document jobs."
+---
+
+Use **Bluebeam** through Corsair: one client, typed API calls.
+
+Register an integration in the Bluebeam Developer Portal. Set the Studio region when you create the plugin, before starting OAuth. For example, use `bluebeam({ region: 'de' })` for Germany. The default is `us`. Each plugin instance uses one region for authorization and code exchange. A stored account region only affects API requests and token refresh. Use one client per region (`us`, `au`, `de`, `uk`, or `se`) and isolate each client's credentials. For example, give the US client `new Database('bluebeam-us.db')` and the German client `new Database('bluebeam-de.db')`. Use a separate database for each OAuth application. The Bluebeam integration stores one client ID and secret per database. Tenant IDs isolate account connections only. If regions share the same OAuth application and database, use distinct tenant IDs such as `acme-us` and `acme-de` when creating connection links and calling `withTenant`. Assign the full_user and offline_access OAuth scopes and set your integration client ID for subscription operations. For standalone calls, pass a Studio access token as `key`. Named tenants and explicitly selected accounts must use their own stored credentials. SDKs that lack the account selection flag require stored credentials even for standalone calls. Long document jobs expose an ID that you can poll.
+
+**What you get:**
+
+- 95 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/bluebeam better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/bluebeam better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/bluebeam better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/bluebeam better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { bluebeam } from '@corsair-dev/bluebeam';
+
+export const corsair = createCorsair({
+	plugins: [
+		bluebeam(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `bluebeam({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'bluebeam',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List Studio projects**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bluebeam.api.projects.list({ limit: 1 });
+```
+
+
+**Start a design review session**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bluebeam.api.sessions.create({ Name: 'Design review' });
+```
+
+
+See the full list on the [API](/plugins/bluebeam/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/bluebeam/api">
+    Every `bluebeam.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

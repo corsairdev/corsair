@@ -1,0 +1,505 @@
+---
+title: "Cashfree API: Payment Links"
+sidebarTitle: "Payment Links"
+description: "Cashfree API reference for Payment Links: 4 `cashfree.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cashfree API reference](/plugins/cashfree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## pgcancelLink
+
+`paymentLinks.pgcancelLink`
+
+Cancel Payment Link
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.paymentLinks.pgcancelLink({ 'x-api-version': '2026-01-01', link_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `link_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cf_link_id` | `string \| null` | No | — |
+| `link_id` | `string \| null` | No | — |
+| `link_status` | `string \| null` | No | — |
+| `link_currency` | `string \| null` | No | — |
+| `link_amount` | `number \| null` | No | — |
+| `link_amount_paid` | `number \| null` | No | — |
+| `link_partial_payments` | `boolean \| null` | No | — |
+| `link_minimum_partial_amount` | `number \| null` | No | — |
+| `link_purpose` | `string \| null` | No | — |
+| `link_created_at` | `string \| null` | No | — |
+| `link_meta` | `object \| null` | No | — |
+| `link_expiry_time` | `string \| null` | No | — |
+| `link_notes` | `Record<string, string> \| null` | No | — |
+| `link_auto_reminders` | `boolean \| null` | No | — |
+| `link_notify` | `object \| null` | No | — |
+| `order_splits` | `object[] \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="link_meta full type">
+
+```text
+{
+  notify_url?: string | null,
+  upi_intent?: boolean | string | null,
+  return_url?: string | null,
+  payment_methods?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="link_notify full type">
+
+```text
+{
+  send_sms?: boolean | null,
+  send_email?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order_splits full type">
+
+```text
+{
+  vendor_id?: string | null,
+  amount?: number | null,
+  percentage?: number | null,
+  tags?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  plan_details?: {
+    plan_id?: string | null,
+    plan_name?: string | null,
+    plan_type?: string | null,
+    plan_currency?: string | null,
+    plan_amount?: number | null,
+    plan_max_amount?: number | null,
+    plan_max_cycles?: number | null,
+    plan_intervals?: number | null,
+    plan_interval_type?: string | null,
+    plan_note?: string | null
+  } | null,
+  authorization_amount_refund?: boolean | null,
+  subscription_expiry_time?: string | null,
+  subscription_first_charge_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgcreateLink
+
+`paymentLinks.pgcreateLink`
+
+Create Payment Link
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.paymentLinks.pgcreateLink({
+	'x-api-version': '2026-01-01',
+	body: {
+		link_amount: 1,
+		link_currency: 'sample',
+		customer_details: { customer_phone: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  link_id?: string,
+  link_amount: number,
+  link_currency: string,
+  link_purpose?: string,
+  customer_details: {
+    customer_phone: string,
+    customer_email?: string,
+    customer_name?: string,
+    customer_bank_account_number?: string,
+    customer_bank_ifsc?: string,
+    customer_bank_code?: 3003 | 3005 | 3006 | 3010 | 3012 | 3016 | 3019 | 3020 | 3021 | 3022 | 3023 | 3024 | 3026 | 3027 | 3028 | 3029 | 3030 | 3031 | 3032 | 3033 | 3038 | 3039 | 3040 | 3042 | 3044 | 3054 | 3055 | 3058 | 3086 | 3087 | 3088 | 3089 | 3090 | 3091 | 3092 | 3098 | 3115 | 3117 | 7001,
+    customer_bank_acoount_holder_name?: string
+  },
+  link_partial_payments?: boolean,
+  link_minimum_partial_amount?: number,
+  link_expiry_time?: string,
+  link_notify?: {
+    send_sms?: boolean,
+    send_email?: boolean
+  },
+  link_auto_reminders?: boolean,
+  link_notes?: Record<string, string>,
+  link_meta?: {
+    notify_url?: string,
+    upi_intent?: string,
+    return_url?: string,
+    payment_methods?: string
+  },
+  order_splits?: {
+    vendor_id?: string,
+    amount?: number,
+    percentage?: number,
+    tags?: Record<string, Record<string, JsonValue>>
+  }[],
+  enable_invoice?: boolean,
+  subscription?: {
+    authorization_amount?: number,
+    plan_details?: {
+      plan_id: string,
+      plan_name: string,
+      plan_type: string,
+      plan_currency?: string,
+      plan_amount?: number,
+      plan_max_amount: number,
+      plan_max_cycles?: number,
+      plan_intervals?: number,
+      plan_interval_type?: string,
+      plan_note?: string
+    },
+    authorization_amount_refund?: boolean,
+    subscription_expiry_time?: string,
+    subscription_first_charge_time?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cf_link_id` | `string \| null` | No | — |
+| `link_id` | `string \| null` | No | — |
+| `link_status` | `string \| null` | No | — |
+| `link_currency` | `string \| null` | No | — |
+| `link_amount` | `number \| null` | No | — |
+| `link_amount_paid` | `number \| null` | No | — |
+| `link_partial_payments` | `boolean \| null` | No | — |
+| `link_minimum_partial_amount` | `number \| null` | No | — |
+| `link_purpose` | `string \| null` | No | — |
+| `link_created_at` | `string \| null` | No | — |
+| `link_meta` | `object \| null` | No | — |
+| `link_expiry_time` | `string \| null` | No | — |
+| `link_notes` | `Record<string, string> \| null` | No | — |
+| `link_auto_reminders` | `boolean \| null` | No | — |
+| `link_notify` | `object \| null` | No | — |
+| `order_splits` | `object[] \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="link_meta full type">
+
+```text
+{
+  notify_url?: string | null,
+  upi_intent?: boolean | string | null,
+  return_url?: string | null,
+  payment_methods?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="link_notify full type">
+
+```text
+{
+  send_sms?: boolean | null,
+  send_email?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order_splits full type">
+
+```text
+{
+  vendor_id?: string | null,
+  amount?: number | null,
+  percentage?: number | null,
+  tags?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  plan_details?: {
+    plan_id?: string | null,
+    plan_name?: string | null,
+    plan_type?: string | null,
+    plan_currency?: string | null,
+    plan_amount?: number | null,
+    plan_max_amount?: number | null,
+    plan_max_cycles?: number | null,
+    plan_intervals?: number | null,
+    plan_interval_type?: string | null,
+    plan_note?: string | null
+  } | null,
+  authorization_amount_refund?: boolean | null,
+  subscription_expiry_time?: string | null,
+  subscription_first_charge_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgfetchLink
+
+`paymentLinks.pgfetchLink`
+
+Fetch Payment Link Details
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.paymentLinks.pgfetchLink({ 'x-api-version': '2026-01-01', link_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `link_id` | `string` | Yes | — |
+| `x-idempotency-key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cf_link_id` | `string \| null` | No | — |
+| `link_id` | `string \| null` | No | — |
+| `link_status` | `string \| null` | No | — |
+| `link_currency` | `string \| null` | No | — |
+| `link_amount` | `number \| null` | No | — |
+| `link_amount_paid` | `number \| null` | No | — |
+| `link_partial_payments` | `boolean \| null` | No | — |
+| `link_minimum_partial_amount` | `number \| null` | No | — |
+| `link_purpose` | `string \| null` | No | — |
+| `link_created_at` | `string \| null` | No | — |
+| `link_meta` | `object \| null` | No | — |
+| `link_expiry_time` | `string \| null` | No | — |
+| `link_notes` | `Record<string, string> \| null` | No | — |
+| `link_auto_reminders` | `boolean \| null` | No | — |
+| `link_notify` | `object \| null` | No | — |
+| `order_splits` | `object[] \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="link_meta full type">
+
+```text
+{
+  notify_url?: string | null,
+  upi_intent?: boolean | string | null,
+  return_url?: string | null,
+  payment_methods?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="link_notify full type">
+
+```text
+{
+  send_sms?: boolean | null,
+  send_email?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order_splits full type">
+
+```text
+{
+  vendor_id?: string | null,
+  amount?: number | null,
+  percentage?: number | null,
+  tags?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  plan_details?: {
+    plan_id?: string | null,
+    plan_name?: string | null,
+    plan_type?: string | null,
+    plan_currency?: string | null,
+    plan_amount?: number | null,
+    plan_max_amount?: number | null,
+    plan_max_cycles?: number | null,
+    plan_intervals?: number | null,
+    plan_interval_type?: string | null,
+    plan_note?: string | null
+  } | null,
+  authorization_amount_refund?: boolean | null,
+  subscription_expiry_time?: string | null,
+  subscription_first_charge_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pglinkFetchOrders
+
+`paymentLinks.pglinkFetchOrders`
+
+Get Orders for a Payment Link
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.paymentLinks.pglinkFetchOrders({ 'x-api-version': '2026-01-01', link_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `link_id` | `string` | Yes | — |
+| `x-idempotency-key` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cf_order_id?: string | null,
+  link_id?: string | null,
+  order_id?: string | null,
+  entity?: string | null,
+  order_currency?: string | null,
+  order_amount?: number | null,
+  order_status?: string | null,
+  order_expiry_time?: string | null,
+  order_note?: string | null,
+  created_at?: string | null,
+  order_splits?: {
+    vendor_id?: string | null,
+    amount?: number | null,
+    percentage?: number | null,
+    tags?: Record<string, JsonValue> | null
+  }[] | null,
+  order_meta?: {
+    return_url?: string | null,
+    notify_url?: string | null,
+    payment_methods?: JsonValue | null,
+    payment_methods_filters?: {
+      methods?: {
+        action?: string | null,
+        values?: string[] | null
+      } | null,
+      filters?: {
+        card_emi_tenure?: number | null,
+        card_emi_bins?: number[] | {
+          action: string,
+          values: number[]
+        } | null,
+        card_emi_schemes?: string[] | {
+          action: string,
+          values: string[]
+        } | null,
+        card_emi_suffix?: number[] | {
+          action: string,
+          values: number[]
+        } | null,
+        card_emi_issuing_bank?: string[] | null,
+        card_bins?: number[] | {
+          action: string,
+          values: number[]
+        } | null,
+        card_schemes?: string[] | {
+          action: string,
+          values: string[]
+        } | null,
+        card_suffix?: number[] | {
+          action: string,
+          values: number[]
+        } | null,
+        card_issuing_bank?: string[] | null
+      } | null
+    } | null,
+    offer_filters?: {
+      action?: ALLOW | DENY | null,
+      values?: string[] | null
+    } | null,
+    upi_app_priority?: JsonValue | null
+  } | null,
+  order_tags?: Record<string, string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,182 @@
+---
+title: "Facebook Lead Ads plugin"
+sidebarTitle: "Overview"
+description: "Read Facebook Page lead forms, submissions and disclaimer choices, and receive signed lead notifications."
+---
+
+Use **Facebook Lead Ads** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a Page access token as `api_key` or register a Facebook Login app and connect with `oauth_2`. Facebook Login issues a user token. Use `pages.list` to find the Page and `permissions.list` to check grants. Page operations use the selected Page's access token internally. Facebook Login does not supply an OAuth refresh token. Reconnect when the grant expires or is revoked. The connection check tests token validity only.
+
+Use an advertiser with the Page's ADVERTISE task and the relevant [Leads Access Manager permissions](https://developers.facebook.com/docs/graph-api/reference/has-lead-access/). Meta requires App Review for production lead retrieval. Default OAuth permissions are `pages_show_list`, `pages_read_engagement`, `leads_retrieval`, `pages_manage_ads` and `ads_management` for lead and ad attribution access. Use `scopes` to narrow those grants. For subscriptions add `pages_manage_metadata`. Permission to view a Page does not guarantee lead access.
+
+Use `forms.list` to get a form ID, then `leads.list` to review submissions. Pass `paging.cursors.after` as `after` or `paging.cursors.before` as `before`. The SDK omits pagination URLs because they can contain credentials. Stop on an empty page, absent cursor or repeated cursor. Set `includeAnswers` only when authorized to retrieve personal data. A form submission alone is not marketing permission. Check the actual disclosures and each `custom_disclaimer_responses` choice. Meta can return an empty string for an unchecked box. Never treat a missing choice as consent. Respect Meta's Lead Ad Terms and the purpose disclosed to the person.
+
+For [lead webhooks](https://developers.facebook.com/docs/graph-api/webhooks/getting-started/webhooks-for-leadgen), configure a dedicated app's Page callback and select `leadgen`. Store the account's `webhook_signature` as JSON with three string fields, `pageId`, `appSecret` and a separate random `verifyToken`. The default account can use `webhookSecret` with the same JSON. Enter only the verify token in the dashboard. Use the contract's `handshake` for the GET challenge, preserving the plain response. Forward original POST bytes and `X-Hub-Signature-256`. Use `subscriptions.enable` once for this Page after configuring the callback. App-wide callback registration and removal are manual because other Pages can share the same app.
+
+Each connection accepts deliveries for its configured Page only. Use a separate app for independently routed callbacks. The `leads.created` event includes identifiers and timestamps only. Deduplicate by Page and leadgen ID before calling `leads.get`. A test submission can also trigger this workflow. Use synthetic test data and disable downstream actions first.
+
+**What you get:**
+
+- 16 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/facebookleadads better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/facebookleadads better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/facebookleadads better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/facebookleadads better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { facebookleadads } from '@corsair-dev/facebookleadads';
+
+export const corsair = createCorsair({
+	plugins: [
+		facebookleadads({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Facebook Lead Ads credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+facebookleadads({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Facebook Lead Ads OAuth app.
+
+```ts
+facebookleadads({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'facebookleadads',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find Page form submissions in a time range**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.facebookleadads.api.leads.list({
+	pageId: '153125381133',
+	formId: '12312312312',
+	limit: 20,
+	after: 'cursor_2',
+	since: 1761945743,
+	until: 1762032143,
+});
+```
+
+
+**Create a form with a separate optional consent choice**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.facebookleadads.api.forms.create({
+	pageId: '153125381133',
+	name: 'Product information',
+	questions: [{ type: 'EMAIL', key: 'email' }],
+	privacy_policy: { url: 'https://example.com/privacy' },
+	follow_up_action_url: 'https://example.com/thanks',
+	custom_disclaimer: {
+		title: 'Email preferences',
+		body: { text: 'Choose how we may contact you.' },
+		checkboxes: [{ key: 'updates', text: 'Send me product news', is_required: false }],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/facebookleadads/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/facebookleadads/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/facebookleadads/api">
+    Every `facebookleadads.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/facebookleadads/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

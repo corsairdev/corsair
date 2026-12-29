@@ -1,0 +1,360 @@
+---
+title: "awork API: Task Lists"
+sidebarTitle: "Task Lists"
+description: "awork API reference for Task Lists: 9 `awork.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [awork API reference](/plugins/awork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTasks
+
+`taskLists.addTasks`
+
+Put tasks on a task list of their project. They stay on other lists too. Automations of the project can start, and they can email people or assign the task.
+
+**Risk:** `write`
+
+```ts
+await corsair.awork.api.taskLists.addTasks({
+	projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001',
+	taskListId: '5f0c2f6e-3f0b-4d57-9f0e-000000000004',
+	taskIds: ['5f0c2f6e-3f0b-4d57-9f0e-000000000002', '5f0c2f6e-3f0b-4d57-9f0e-000000000022'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `taskListId` | `string` | Yes | Task list ID, from taskLists.list |
+| `taskIds` | `string[]` | Yes | Task IDs, from tasks.listByProject |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  order?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## archive
+
+`taskLists.archive`
+
+Archive a task list, which can no longer be edited then. openTasks says what happens to its tasks that are not done. delete removes them for good and needs deleteTimeTrackings. taskLists.restore brings the list back, but not deleted tasks. Automations of the project can start, and they can email people or assign tasks.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.awork.api.taskLists.archive({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', taskListId: '5f0c2f6e-3f0b-4d57-9f0e-000000000004', openTasks: 'keep' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `taskListId` | `string` | Yes | Task list ID, from taskLists.list |
+| `openTasks` | `done \| keep \| move \| delete` | Yes | For tasks that are not done. done: set them to done. keep: take them off the list only. move: put them on another list. delete: delete them |
+| `moveToTaskListId` | `string` | No | The other list, for move |
+| `deleteTimeTrackings` | `boolean` | No | Needed for delete, and only there. true deletes the time tracked on those tasks too, false keeps it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `plannedDuration` | `number \| string \| null` | No | — |
+| `totalPlannedDuration` | `number \| string \| null` | No | — |
+| `trackedDuration` | `number \| string \| null` | No | — |
+| `isArchived` | `boolean \| number \| string \| null` | No | — |
+| `isHiddenForConnectUsers` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`taskLists.create`
+
+Add an empty task list to a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.awork.api.taskLists.create({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', name: 'Marketing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `name` | `string` | Yes | Name of the list |
+| `plannedDuration` | `number` | No | Planned time in seconds |
+| `order` | `number` | No | Place among the lists |
+| `isHiddenForConnectUsers` | `boolean` | No | true hides the tasks of the list from people of other workspaces in awork Connect |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `plannedDuration` | `number \| string \| null` | No | — |
+| `totalPlannedDuration` | `number \| string \| null` | No | — |
+| `trackedDuration` | `number \| string \| null` | No | — |
+| `isArchived` | `boolean \| number \| string \| null` | No | — |
+| `isHiddenForConnectUsers` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`taskLists.delete`
+
+Delete a task list. Its tasks stay in the project unless deleteTasks is true, which needs deleteTimes too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.awork.api.taskLists.delete({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', taskListId: '5f0c2f6e-3f0b-4d57-9f0e-000000000004', deleteTasks: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `taskListId` | `string` | Yes | Task list ID, from taskLists.list |
+| `deleteTasks` | `boolean` | Yes | true deletes the tasks on the list too |
+| `deleteTimes` | `boolean` | No | Needed when deleteTasks is true. true deletes the time tracked on them too, false keeps it |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`taskLists.get`
+
+Get one task list.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.taskLists.get({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', taskListId: '5f0c2f6e-3f0b-4d57-9f0e-000000000004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `taskListId` | `string` | Yes | Task list ID, from taskLists.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `plannedDuration` | `number \| string \| null` | No | — |
+| `totalPlannedDuration` | `number \| string \| null` | No | — |
+| `trackedDuration` | `number \| string \| null` | No | — |
+| `isArchived` | `boolean \| number \| string \| null` | No | — |
+| `isHiddenForConnectUsers` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`taskLists.list`
+
+List the task lists of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.taskLists.list({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `showArchived` | `boolean` | No | true adds archived lists |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  order?: number | string | null,
+  plannedDuration?: number | string | null,
+  totalPlannedDuration?: number | string | null,
+  trackedDuration?: number | string | null,
+  isArchived?: boolean | number | string | null,
+  isHiddenForConnectUsers?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeTasks
+
+`taskLists.removeTasks`
+
+Take tasks off a task list. The tasks stay in the project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.taskLists.removeTasks({
+	projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001',
+	taskListId: '5f0c2f6e-3f0b-4d57-9f0e-000000000004',
+	taskIds: ['5f0c2f6e-3f0b-4d57-9f0e-000000000002'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `taskListId` | `string` | Yes | Task list ID, from taskLists.list |
+| `taskIds` | `string[]` | Yes | Task IDs, from tasks.listByProject |
+
+
+
+**Output:** `null`
+
+
+---
+
+## restore
+
+`taskLists.restore`
+
+Bring an archived task list back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.taskLists.restore({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', taskListId: '5f0c2f6e-3f0b-4d57-9f0e-000000000004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `taskListId` | `string` | Yes | Task list ID, from taskLists.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `plannedDuration` | `number \| string \| null` | No | — |
+| `totalPlannedDuration` | `number \| string \| null` | No | — |
+| `trackedDuration` | `number \| string \| null` | No | — |
+| `isArchived` | `boolean \| number \| string \| null` | No | — |
+| `isHiddenForConnectUsers` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`taskLists.update`
+
+Change the name, planned time or visibility of a task list. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.taskLists.update({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', taskListId: '5f0c2f6e-3f0b-4d57-9f0e-000000000004', plannedDuration: 86400 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `taskListId` | `string` | Yes | Task list ID, from taskLists.list |
+| `name` | `string` | No | The new name |
+| `plannedDuration` | `number \| null` | No | Planned time in seconds. null clears it |
+| `isHiddenForConnectUsers` | `boolean` | No | true hides the tasks of the list from people of other workspaces in awork Connect |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `plannedDuration` | `number \| string \| null` | No | — |
+| `totalPlannedDuration` | `number \| string \| null` | No | — |
+| `trackedDuration` | `number \| string \| null` | No | — |
+| `isArchived` | `boolean \| number \| string \| null` | No | — |
+| `isHiddenForConnectUsers` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

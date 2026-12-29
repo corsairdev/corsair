@@ -1,0 +1,164 @@
+---
+title: "HackerOne plugin"
+sidebarTitle: "Overview"
+description: "Manage HackerOne reports, triage, bounties, programs, assets, structured scope and attachments."
+---
+
+Use **HackerOne** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create an API token for your organization and copy its API identifier into Username. The token needs permission to list programs. Use page[number] and page[size] for pagination. The reports list accepts filter[program][] as an array. Configure a different webhook secret per connection and store it as webhook_signature. The events.received notification covers signed report and program events. The event header is unsigned, so fetch current status before acting. Report actions can disclose information, send messages or spend money. Check the program, recipient, amount and visibility before approving. Report filters accept custom field objects with id__eq and value__eq. Campaigns can go live on their start date and multiply bounty payments. Inbox replacement can affect access. Only run trusted automations. Attach files by URL or supply base64, filename and contentType. File inputs accept a public URL, &#123;url, filename, contentType&#125; or &#123;base64, filename, contentType&#125;.
+
+See the [HackerOne API reference](https://api.hackerone.com/customer-resources/).
+
+**What you get:**
+
+- 137 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/hackerone better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/hackerone better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/hackerone better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/hackerone better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { hackerone } from '@corsair-dev/hackerone';
+
+export const corsair = createCorsair({
+	plugins: [
+		hackerone({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the HackerOne credentials for the selected tenant and account. Supply `api_key`, `username`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+hackerone({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'hackerone',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get Your Programs.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hackerone.api.programs.list({ 'page[size]': 1 });
+```
+
+
+**`assets.addToScope`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hackerone.api.assets.addToScope({
+	organization_id: '101',
+	asset_id: '101',
+	body: {
+		data: {
+			type: 'structured-scope',
+			attributes: {
+				eligible_for_submission: true,
+				eligible_for_bounty: true,
+				instruction: 'string',
+				notify_subscribers_on_changes: true,
+			},
+			relationships: {
+				programs: {
+					data: [{ id: 0, type: 'program' }],
+				},
+			},
+		},
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/hackerone/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/hackerone/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/hackerone/api">
+    Every `hackerone.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/hackerone/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

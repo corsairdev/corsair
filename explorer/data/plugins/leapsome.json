@@ -1,0 +1,2325 @@
+{
+  "id": "leapsome",
+  "displayName": "Leapsome",
+  "description": "Access Leapsome people, goals, reviews, time tracking, payroll, and recruiting data.",
+  "npmPackageName": "@corsair-dev/leapsome",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 45,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "hr",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_secret",
+        "webhook_client_id"
+      ]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "goals.list"
+    }
+  },
+  "api": [
+    {
+      "path": "leapsome.api.absences.list",
+      "shortPath": "absences.list",
+      "description": "Get a paginated list of absences in your Leapsome instance. You can filter by date range, status, and user. Requires admin permissions for absence management.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "absenceStartFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Filter absences that start on or after this date"
+          },
+          {
+            "key": "absenceStartUntil",
+            "optional": true,
+            "type": "string",
+            "description": "Filter absences that start on or before this date"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | removed | pendingRemoval",
+            "description": "Filter by absence status"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string",
+            "description": "Filter absences for a specific user"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination (starts at 1)"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | null, createdAt?: string | null, updatedAt?: string | null, userId?: string | null, start?: string | null, startDayTime?: string | null, startDayDuration?: string | null, end?: string | null, endDayTime?: string | null, endDayDuration?: string | null, absenceType?: string | null, activityType?: string | null, status?: string | null, absenceApprovalStatus?: string | null, timeUnit?: string | null, comment?: string | null, actualAbsenceDuration?: number | null | null }[]"
+      }
+    },
+    {
+      "path": "leapsome.api.accessRoles.list",
+      "shortPath": "accessRoles.list",
+      "description": "Get a list of all access roles for the account. Returns role details including name, scope type, and system default information. Requires the standard Super Admin access role; for API tokens, assign that role to the API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, userScopeType?: string | null, isSystemDefault?: boolean | null, systemDefaultType?: string | null, active?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "leapsome.api.api.getInfo",
+      "shortPath": "api.getInfo",
+      "description": "Api info from the connected Leapsome workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.documentCategories.list",
+      "shortPath": "documentCategories.list",
+      "description": "List all active user document categories for the team. Use the returned category IDs when uploading documents via the upload endpoint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "leapsome.api.documents.upload",
+      "shortPath": "documents.upload",
+      "description": "Upload a document to a user's profile in a single request. Send the file as multipart/form-data along with the target category. The backend handles storage and confirmation automatically. Maximum file size: 25 MB.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Leapsome user ID of the document owner"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The document file to upload (max 25 MB)"
+          },
+          {
+            "key": "category",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the user document category (from GET /documents/categories)"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Optional human-readable description for the document"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the uploaded document"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.employees.list",
+      "shortPath": "employees.list",
+      "description": "Get a paginated list of employees with optional filtering by email, Leapsome ID, displayed name, or status. Returns basic employee information including teams, departments, and custom attributes. Field-level visibility follows the read-access configuration of the attribute for the calling token. Access is evaluated from the access roles assigned to the API key (e.g. the Super Admin or Admin system roles, or custom roles) plus the organisation-wide (\"everyone\") read defaults; user-scoped custom roles apply only to the users within their scope. Because an API token is not tied to a specific user, relationship-based roles (e.g. Manager) and self-scoped access never apply.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by employee email address"
+          },
+          {
+            "key": "employeeId",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by Leapsome user ID. Note: despite the parameter name, this filters by the Leapsome user ID (the `id` field in the response), not by the HRIS `employeeId` field returned in the response body."
+          },
+          {
+            "key": "displayedName",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by displayed name (partial match, case-insensitive)"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "created | active | invited | removed | deactivated | preBoardingInvited | preBoardingActive",
+            "description": "Filter by user status"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination (starts at 1)"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, email?: string | null, personalEmail?: string | null | null, firstname?: string | null, lastname?: string | null, middlename?: string | null, fullname?: string | null, displayedName?: string | null, status?: string | null, lifecycleStatus?: string | null, employeeId?: string | null | null, employmentType?: string | null | null, gender?: string | null | null, birthday?: string | null | null, manager?: { id?: string | null, name?: string | null } | null, additionalManagers?: { id?: string | null, name?: string | null }[] | null, indirectManagers?: { id?: string | null, name?: string | null }[] | null, startDate?: string | null, endDate?: string | null, phone?: string | null, address?: { street?: string | null | null, addition?: string | null | null, city?: string | null | null, postcode?: string | null | null, state?: string | null | null, country?: string | null | null } | null | null, teams?: { id?: string | null, name?: string | null }[] | null, departments?: { id?: string | null, name?: string | null }[] | null, businessUnits?: { id?: string | null, name?: string | null }[] | null, costCenters?: { id?: string | null, name?: string | null }[] | null, divisions?: { id?: string | null, name?: string | null }[] | null, otherGroups?: { id?: string | null, name?: string | null }[] | null, level?: string | null, title?: string | null, workLocation?: { id?: string | null, name?: string | null } | null | null, compensation?: { salary?: number | null, currency?: string | null, frequency?: string | null } | null | null, additionalCompensations?: { id?: string | null, name?: string | null, amount?: number | null | null, amountType?: string | null | null, recurrence?: string | null, comment?: string | null | null, effectiveAt?: string | null, validUntil?: string | null | null }[] | null | null, bankDetails?: { nameOnAccount?: string | null | null, differentAccountHolder?: string | null | null } | null | null, customAttributes?: {} | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ page?: number | null, pageSize?: number | null, totalCount?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.employees.updateAccessRoles",
+      "shortPath": "employees.updateAccessRoles",
+      "description": "Update the secondary access roles and user-specific access scope for one employee. Primary access roles cannot be updated through this endpoint. For roles with `userScopeType` set to `userSpecific`, provide a matching `accessRoleCustomConfigurations` entry. The public API only supports `include.users` in user-specific access scope configurations. Requires the standard Super Admin access role; for API tokens, assign that role to the API key.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Employee ID whose secondary access roles are being updated"
+          },
+          {
+            "key": "accessRoleIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "Full desired set of secondary access role IDs for the employee. Primary access role IDs are not allowed."
+          },
+          {
+            "key": "accessRoleCustomConfigurations",
+            "optional": true,
+            "type": "{ accessRole: string, userSpecificAccessScope: { include: { users: string[] } } }[]",
+            "description": "User-specific scope configurations for access roles with `userScopeType` set to `userSpecific`. Only `include.users` is supported."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accessRoleIds",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "accessRoleCustomConfigurations",
+            "optional": true,
+            "type": "{ accessRole?: string | null, userSpecificAccessScope?: { include?: { users?: string[] | null } | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.employments.list",
+      "shortPath": "employments.list",
+      "description": "Get a paginated list of effective-dated employments. An employment is a snapshot of an employee's position; a new record is returned each time that position changes (title, employment type, base salary, currency, salary frequency, or FLSA code), anchored at the employee's start date. Records are reconstructed from the employee's change history. Pagination counts employment records (not employees), so a single employee may span multiple records across pages. Field-level visibility follows the read-access configuration of the underlying attribute for the calling token. Access is evaluated from the access roles assigned to the API key (e.g. the Super Admin or Admin system roles, or unrestricted custom roles) plus the organisation-wide (\"everyone\") read defaults. Relationship-based roles (e.g. Manager) and user-scoped custom roles never apply, because a token is not tied to a user. The compensation object and FLSA code are only populated when one of the applicable roles can read those attributes; segmentation likewise only splits on changes the token is allowed to see. The anchor record's effectiveAt is the employee's hiring date and is returned as null (with an id suffixed \"-start\") when the token cannot read the hiring date attribute.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "employeeId",
+            "optional": true,
+            "type": "string",
+            "description": "Filter to employments for a single Leapsome user ID."
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "effectiveAt | -effectiveAt",
+            "description": "Sort by effective date, ascending or descending."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination (starts at 1)"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, employee?: string | null, title?: string | null | null, employmentType?: string | null | null, flsaCode?: string | null | null, compensation?: { salary?: number | null | null, currency?: string | null | null, frequency?: string | null | null } | null | null, effectiveAt?: string | null | null, effectiveUntil?: string | null | null, createdAt?: string | null | null, updatedAt?: string | null | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ page?: number | null, pageSize?: number | null, totalCount?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.feedback.createInstant",
+      "shortPath": "feedback.createInstant",
+      "description": "Create instant feedback for a user. By default only visible to the receiver. Requires the instant feedback permission.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "senderId",
+            "optional": false,
+            "type": "string",
+            "description": "User ID of the sender"
+          },
+          {
+            "key": "receiverId",
+            "optional": false,
+            "type": "string",
+            "description": "User ID of the feedback receiver"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "The feedback message content"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "public | receiver | manager | senderOnly",
+            "description": "Visibility level of the feedback"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the created feedback item"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.feedback.createPraise",
+      "shortPath": "feedback.createPraise",
+      "description": "Create a new praise item. Requires the instant feedback praise permission. Returns the ID of the created feedback.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "senderId",
+            "optional": false,
+            "type": "string",
+            "description": "User ID of the sender"
+          },
+          {
+            "key": "receiverIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "User IDs of the praise receivers"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "The praise message content"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "public | receiver",
+            "description": "Visibility level of the praise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the created feedback item"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.feedback.createPrivateNote",
+      "shortPath": "feedback.createPrivateNote",
+      "description": "Create a private note about a user. Private notes are only visible to the sender and cannot be seen by the receiver or anyone else.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "senderId",
+            "optional": false,
+            "type": "string",
+            "description": "User ID of the sender"
+          },
+          {
+            "key": "receiverId",
+            "optional": false,
+            "type": "string",
+            "description": "User ID the private note is about"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "The private note content"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the created feedback item"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.feedback.list",
+      "shortPath": "feedback.list",
+      "description": "Get a paginated list of instant feedback and praise items. Supports filtering by type (praise or instantFeedback), sender, and receiver.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "praise | instantFeedback",
+            "description": "Filter by feedback type"
+          },
+          {
+            "key": "receiverId",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by receiver user ID"
+          },
+          {
+            "key": "senderId",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by sender user ID"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to skip"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results to return"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, sender?: { id?: string | null | null, name?: string | null } | null | null, receivers?: { id?: string | null, name?: string | null }[] | null, message?: string | null | null, badge?: { name?: string | null, icon?: string | null } | null | null, visibility?: string | null, createdAt?: string | null, likesCount?: number | null, commentsCount?: number | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ offset?: number | null, limit?: number | null, totalCount?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.goalComments.list",
+      "shortPath": "goalComments.list",
+      "description": "Get list of comments for a goal from the connected Leapsome workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "goalId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the goal"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, content?: string | null, sender?: { id?: string | null, firstname?: string | null, lastname?: string | null, picture?: string | null } | null, createdAt?: string | null, updatedAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.goals.get",
+      "shortPath": "goals.get",
+      "description": "Get goal details from the connected Leapsome workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "goalId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the goal"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null } & (any | null) | null"
+          },
+          {
+            "key": "team",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null } | null | null",
+            "description": "Information about the team, that's assigned to this goal. Will be `null` for User and Company goals."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contributors",
+            "optional": true,
+            "type": "{ id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null }[] | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "managedBy",
+            "optional": true,
+            "type": "{ id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null } | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "deadline",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "keyResults",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, metric?: { type?: string | null, start?: number | null, end?: number | null, current?: number | null } | null, weight?: number | null, ownerUser?: { id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null } | null, ownerTeam?: { id?: string | null, name?: string | null } | null, contributors?: { id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null }[] | null, contributorTeams?: { id?: string | null, name?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "{ _id?: string | null, name?: string | null, status?: string | null } | null | null"
+          },
+          {
+            "key": "progressStatus",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.goals.list",
+      "shortPath": "goals.list",
+      "description": "Setting multiple filters will result in a subset of goals that satisfy *all* constraints. All filters except for `search` accept comma-separated values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string[]",
+            "description": "select goals containing *any* of the userIds."
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string[]",
+            "description": "select goals containing *any* of the teamIds."
+          },
+          {
+            "key": "tagId",
+            "optional": true,
+            "type": "string[]",
+            "description": "select goals containing *all* of the tagIds."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "(company | team | user)[]",
+            "description": "select goals that match by `type` to *any* of the types listed."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "search on title, user name and team name fields. Pass the search value without URL encoding. Search is performed on a whole value of a text field, without splitting it into words (e.g. search for `ark` will match `Marketing`)."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "(live | draft | archived)[]",
+            "description": "only include goals that match provided state"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximal number of results in a response"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Start showing results from this location. Typically, you do not need to set this parameter manually, it is mainly used in \"x-next\" header"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ count?: number | null, cursor?: string | null | null, nextPage?: string | null | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, user?: { id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null } & (any | null) | null, team?: { id?: string | null, name?: string | null } | null | null, name?: string | null, description?: string | null, contributors?: { id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null }[] | null, progress?: number | null, status?: string | null, managedBy?: { id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null } | null, tags?: { id?: string | null, name?: string | null }[] | null, deadline?: string | null | null, keyResults?: { id?: string | null, name?: string | null, metric?: { type?: string | null, start?: number | null, end?: number | null, current?: number | null } | null, weight?: number | null, ownerUser?: { id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null } | null, ownerTeam?: { id?: string | null, name?: string | null } | null, contributors?: { id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null }[] | null, contributorTeams?: { id?: string | null, name?: string | null }[] | null }[] | null, parent?: { _id?: string | null, name?: string | null, status?: string | null } | null | null, progressStatus?: string | null | null, createdAt?: string | null, updatedAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.goalTags.list",
+      "shortPath": "goalTags.list",
+      "description": "Get list of goal tags from the connected Leapsome workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null }[]"
+      }
+    },
+    {
+      "path": "leapsome.api.initiatives.update",
+      "shortPath": "initiatives.update",
+      "description": "Update initiative from the connected Leapsome workspace.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "goalId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the goal"
+          },
+          {
+            "key": "initiativeId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the initiative"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "notStarted | inProgress | completed | blocked"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null } & (any | null) | null"
+          },
+          {
+            "key": "team",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null } | null | null",
+            "description": "Information about the team, that's assigned to this goal. Will be `null` for User and Company goals."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contributors",
+            "optional": true,
+            "type": "{ id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null }[] | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "managedBy",
+            "optional": true,
+            "type": "{ id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null } | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "deadline",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "keyResults",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, metric?: { type?: string | null, start?: number | null, end?: number | null, current?: number | null } | null, weight?: number | null, ownerUser?: { id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null } | null, ownerTeam?: { id?: string | null, name?: string | null } | null, contributors?: { id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null }[] | null, contributorTeams?: { id?: string | null, name?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "{ _id?: string | null, name?: string | null, status?: string | null } | null | null"
+          },
+          {
+            "key": "progressStatus",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.keyResults.update",
+      "shortPath": "keyResults.update",
+      "description": "Update key result from the connected Leapsome workspace.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "goalId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the goal"
+          },
+          {
+            "key": "keyResultId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the key result"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metric",
+            "optional": true,
+            "type": "{ type: none | numerical | percentage | currency, start: number, end: number, current: number }"
+          },
+          {
+            "key": "weight",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null } & (any | null) | null"
+          },
+          {
+            "key": "team",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null } | null | null",
+            "description": "Information about the team, that's assigned to this goal. Will be `null` for User and Company goals."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contributors",
+            "optional": true,
+            "type": "{ id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null }[] | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "managedBy",
+            "optional": true,
+            "type": "{ id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null } | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "deadline",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "keyResults",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, metric?: { type?: string | null, start?: number | null, end?: number | null, current?: number | null } | null, weight?: number | null, ownerUser?: { id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null } | null, ownerTeam?: { id?: string | null, name?: string | null } | null, contributors?: { id?: string | null, email?: string | null, fullName?: string | null, preferredName?: string | null }[] | null, contributorTeams?: { id?: string | null, name?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "{ _id?: string | null, name?: string | null, status?: string | null } | null | null"
+          },
+          {
+            "key": "progressStatus",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.payrollCycles.list",
+      "shortPath": "payrollCycles.list",
+      "description": "Get a paginated list of payroll cycles with optional filtering by name or status. Returns payroll cycle details including dates, status, and compensation configuration. Requires permission to manage payroll policies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by payroll cycle name (partial match, case-insensitive)"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "draft | active | completed | archived",
+            "description": "Filter by payroll cycle status"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to skip"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results to return"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, status?: string | null, startAt?: string | null, endAt?: string | null, customPeriodStartAt?: string | null, customPeriodEndAt?: string | null, reviewStartAt?: string | null, approvalStartAt?: string | null, approvedAt?: string | null, approvedBy?: string | null, prorateType?: string | null, compensations?: { salaryTypeCustomName?: string | null, baseSalaryCustomName?: string | null, salaryPerHourCustomName?: string | null, compensableTimeCustomName?: string | null, hoursWorkedCustomName?: string | null, paidAbsencesCustomName?: string | null, paidBreaksCustomName?: string | null } | null, createdAt?: string | null, updatedAt?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ page?: number | null, pageSize?: number | null, totalCount?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.payrollParticipants.list",
+      "shortPath": "payrollParticipants.list",
+      "description": "Get participants for a specific payroll cycle with optional filtering by username (email) or employee ID. Requires permission to manage payroll policies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payrollCycleId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the payroll cycle"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by employee email address"
+          },
+          {
+            "key": "employeeId",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by Leapsome employee ID"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to skip"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results to return"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, email?: string | null, compensations?: { name?: string | null | null, amount?: number | null | null, amountType?: string | null | null, recurrence?: string | null | null, comment?: string | null | null, effectiveAt?: string | null | null, validUntil?: string | null | null }[] | null, salaryInfoPeriods?: { currency?: string | null | null, salary?: number | null | null, salaryRemunerationPeriod?: string | null | null, compensationType?: string | null | null, baseSalary?: number | null | null }[] | null, isActiveParticipant?: boolean | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ page?: number | null, pageSize?: number | null, totalCount?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.recruitingApplicationNotes.create",
+      "shortPath": "recruitingApplicationNotes.create",
+      "description": "The note is visible to the hiring team. HTML is sanitized. Requires manage all candidates.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applicationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key."
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, createdAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.recruitingApplications.archive",
+      "shortPath": "recruitingApplications.archive",
+      "description": "Archives an application as rejected (`rejectedByOrganization`) or withdrawn (`rejectedByCandidate`), with a reason from `/recruiting/archive-reasons`. Candidate emails from automations, such as rejection emails, are skipped unless `notifyCandidate` is true. Only open applications can be archived. Requires manage all candidates.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applicationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "rejectedByOrganization | rejectedByCandidate"
+          },
+          {
+            "key": "reasonId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string",
+            "description": "Required when the reason has `requiresNotes`."
+          },
+          {
+            "key": "notifyCandidate",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sends the candidate emails of the automations this action triggers. Status updates to the job board an application came from are sent either way."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, candidateId?: string | null, jobId?: string | null, stage?: { id?: string | null, name?: string | null, category?: string | null | null } | null | null, outcome?: string | null, source?: { id?: string | null, name?: string | null } | null | null, archiveReason?: { id?: string | null | null, name?: string | null | null, type?: string | null } | null | null, hasResume?: boolean | null, appliedAt?: string | null | null, hiredAt?: string | null | null, archivedAt?: string | null | null, createdAt?: string | null | null, updatedAt?: string | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.recruitingApplications.create",
+      "shortPath": "recruitingApplications.create",
+      "description": "Adds an application to a published job. The candidate with the same email is reused, otherwise a candidate is created. Send JSON, or multipart/form-data with an optional `resume` file (PDF, DOC or DOCX, max 25 MB). Candidate emails from automations are skipped unless `notifyCandidate` is true. When the email belongs to an existing candidate, the stored name is kept. Without `stageId`, the application starts in the job's first open stage. Requires manage all candidates (\"Add candidates\" alone is not enough, as in the app). The action is recorded as done by the user who created the API key, together with the key's name. A key keeps working after its creator leaves the company; delete the key in the integration settings to stop it. Writes to a candidate who is anonymized or whose erasure is running are refused with 400.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key."
+          },
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sourceId",
+            "optional": false,
+            "type": "string",
+            "description": "A source from `/recruiting/sources`."
+          },
+          {
+            "key": "stageId",
+            "optional": true,
+            "type": "string",
+            "description": "Defaults to the job's first open stage."
+          },
+          {
+            "key": "firstName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lastName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "notifyCandidate",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sends the candidate emails of the automations this action triggers. Status updates to the job board an application came from are sent either way."
+          },
+          {
+            "key": "resume",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "Optional résumé file. When present, the API receives multipart form data."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ applicationId?: string | null, candidateId?: string | null, isExistingCandidate?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.recruitingApplications.get",
+      "shortPath": "recruitingApplications.get",
+      "description": "Get an application from the connected Leapsome workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applicationId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, candidateId?: string | null, jobId?: string | null, stage?: { id?: string | null, name?: string | null, category?: string | null | null } | null | null, outcome?: string | null, source?: { id?: string | null, name?: string | null } | null | null, archiveReason?: { id?: string | null | null, name?: string | null | null, type?: string | null } | null | null, hasResume?: boolean | null, appliedAt?: string | null | null, hiredAt?: string | null | null, archivedAt?: string | null | null, createdAt?: string | null | null, updatedAt?: string | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.recruitingApplications.list",
+      "shortPath": "recruitingApplications.list",
+      "description": "Newest first, including hired and archived applications, and applications on archived jobs (they stay part of the candidate's history). Applications on confidential jobs are never returned. Requires view all candidates or manage all candidates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "candidateId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updatedAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Only records changed at or after this time. ISO 8601 date-time with `Z` or an offset, for example `2026-11-30T09:00:00Z`. To sync, send the time your previous sync started, minus a few minutes: a write that was still saving while the previous sync read can carry an earlier time. Records changed in the overlap are returned again, and repeats are harmless. A candidate counts as changed when its own fields change; a new or moved application changes only the application. Deleted records are not reported."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1, at most 1000. With the default page size of 100, a list reaches up to 100,000 records; use a larger pageSize or narrower filters beyond that."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, candidateId?: string | null, jobId?: string | null, stage?: { id?: string | null, name?: string | null, category?: string | null | null } | null | null, outcome?: string | null, source?: { id?: string | null, name?: string | null } | null | null, archiveReason?: { id?: string | null | null, name?: string | null | null, type?: string | null } | null | null, hasResume?: boolean | null, appliedAt?: string | null | null, hiredAt?: string | null | null, archivedAt?: string | null | null, createdAt?: string | null | null, updatedAt?: string | null | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ totalCount?: number | null, offset?: number | null, limit?: number | null, page?: number | null, pageSize?: number | null, hasMoreResults?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.recruitingApplications.move",
+      "shortPath": "recruitingApplications.move",
+      "description": "Moves an active application to a stage of its job. Moving to the Hired stage marks it as hired; this does not create the employee. Use archive for rejected and withdrawn outcomes. Candidate emails from automations are skipped unless `notifyCandidate` is true. Requires manage all candidates.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applicationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key."
+          },
+          {
+            "key": "stageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "notifyCandidate",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sends the candidate emails of the automations this action triggers. Status updates to the job board an application came from are sent either way."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, candidateId?: string | null, jobId?: string | null, stage?: { id?: string | null, name?: string | null, category?: string | null | null } | null | null, outcome?: string | null, source?: { id?: string | null, name?: string | null } | null | null, archiveReason?: { id?: string | null | null, name?: string | null | null, type?: string | null } | null | null, hasResume?: boolean | null, appliedAt?: string | null | null, hiredAt?: string | null | null, archivedAt?: string | null | null, createdAt?: string | null | null, updatedAt?: string | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.recruitingApplications.uploadResume",
+      "shortPath": "recruitingApplications.uploadResume",
+      "description": "Adds a CV to an application that has none, also an archived one. An existing CV is never replaced. Requires manage all candidates.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applicationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key."
+          },
+          {
+            "key": "resume",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "PDF, DOC or DOCX, max 25 MB"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, candidateId?: string | null, jobId?: string | null, stage?: { id?: string | null, name?: string | null, category?: string | null | null } | null | null, outcome?: string | null, source?: { id?: string | null, name?: string | null } | null | null, archiveReason?: { id?: string | null | null, name?: string | null | null, type?: string | null } | null | null, hasResume?: boolean | null, appliedAt?: string | null | null, hiredAt?: string | null | null, archivedAt?: string | null | null, createdAt?: string | null | null, updatedAt?: string | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.recruitingArchiveReasons.list",
+      "shortPath": "recruitingArchiveReasons.list",
+      "description": "Active rejection reasons (`rejectedByOrganization`) and withdrawal reasons (`rejectedByCandidate`), to use when archiving an application.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, type?: string | null, requiresNotes?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.recruitingCandidates.get",
+      "shortPath": "recruitingCandidates.get",
+      "description": "Get a candidate from the connected Leapsome workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "candidateId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, isAnonymized?: boolean | null, firstName?: string | null | null, lastName?: string | null | null, email?: string | null | null, phone?: string | null | null, linkedInUrl?: string | null | null, preferredName?: string | null | null, currentTitle?: string | null | null, currentCompany?: string | null | null, location?: string | null | null, earliestStartDate?: string | null | null, tags?: { id?: string | null, name?: string | null }[] | null, hasResume?: boolean | null, applicationIds?: string[] | null, createdAt?: string | null | null, updatedAt?: string | null | null } | null",
+            "description": "Anonymized candidates, and candidates whose erasure is running, have `isAnonymized` true and every personal field null."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.recruitingCandidates.list",
+      "shortPath": "recruitingCandidates.list",
+      "description": "Send `email`, `updatedAfter` or both. The email is a case-insensitive exact match and returns the live record only. `updatedAfter` alone returns every changed candidate, newest first, also agency duplicates that applications point to. Only candidates with at least one application on a non-confidential job are returned. Requires view all candidates or manage all candidates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Required unless `updatedAfter` is sent. Pass the original address without URL encoding."
+          },
+          {
+            "key": "updatedAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Only records changed at or after this time. ISO 8601 date-time with `Z` or an offset, for example `2026-11-30T09:00:00Z`. To sync, send the time your previous sync started, minus a few minutes: a write that was still saving while the previous sync read can carry an earlier time. Records changed in the overlap are returned again, and repeats are harmless. A candidate counts as changed when its own fields change; a new or moved application changes only the application. Deleted records are not reported."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1, at most 1000. With the default page size of 100, a list reaches up to 100,000 records; use a larger pageSize or narrower filters beyond that."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, isAnonymized?: boolean | null, firstName?: string | null | null, lastName?: string | null | null, email?: string | null | null, phone?: string | null | null, linkedInUrl?: string | null | null, preferredName?: string | null | null, currentTitle?: string | null | null, currentCompany?: string | null | null, location?: string | null | null, earliestStartDate?: string | null | null, tags?: { id?: string | null, name?: string | null }[] | null, hasResume?: boolean | null, applicationIds?: string[] | null, createdAt?: string | null | null, updatedAt?: string | null | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ totalCount?: number | null, offset?: number | null, limit?: number | null, page?: number | null, pageSize?: number | null, hasMoreResults?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.recruitingCandidates.update",
+      "shortPath": "recruitingCandidates.update",
+      "description": "Omitted fields stay unchanged; send at least one field. An empty string clears any field except first and last name; for the earliest start date, null clears it too. Values equal to the stored ones are accepted and return the unchanged candidate. Other fields, such as email, are ignored. LinkedIn URLs must use http or https. An agency duplicate (a `candidateId` that applications can name) is updated through the candidate it was merged into, and the response is that candidate. Requires manage all candidates.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "candidateId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. One header of 1 to 255 printable ASCII characters without commas; use a new key for every logical request. A repeat of the same request with the same key, from the same API key and to the same endpoint, within 24 hours returns the first response without running the write again, after checking that the key can still reach the record. The same key with a different request (also another record on the same endpoint) returns 400 (`idempotencyKeyReused`); a repeat while the first request still runs returns 409 (`idempotencyKeyInProgress`). A failed request keeps nothing, so it can be retried with the same key; a request that never finished (for example during a deploy) frees the key after 5 minutes. A repeated candidate update returns the candidate as it is now, so no candidate data is stored with the key."
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkedInUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "preferredName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "currentTitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "currentCompany",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "earliestStartDate",
+            "optional": true,
+            "type": "string | null",
+            "description": "YYYY-MM-DD or an ISO 8601 date-time. null clears it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, isAnonymized?: boolean | null, firstName?: string | null | null, lastName?: string | null | null, email?: string | null | null, phone?: string | null | null, linkedInUrl?: string | null | null, preferredName?: string | null | null, currentTitle?: string | null | null, currentCompany?: string | null | null, location?: string | null | null, earliestStartDate?: string | null | null, tags?: { id?: string | null, name?: string | null }[] | null, hasResume?: boolean | null, applicationIds?: string[] | null, createdAt?: string | null | null, updatedAt?: string | null | null } | null",
+            "description": "Anonymized candidates, and candidates whose erasure is running, have `isAnonymized` true and every personal field null."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.recruitingJobs.get",
+      "shortPath": "recruitingJobs.get",
+      "description": "Get a recruiting job from the connected Leapsome workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null, status?: string | null, canReceiveApplications?: boolean | null, employmentType?: string | null | null, department?: { id?: string | null, name?: string | null } | null | null, location?: { id?: string | null, name?: string | null } | null | null, publishedAt?: string | null | null, closedAt?: string | null | null, createdAt?: string | null | null, updatedAt?: string | null | null, description?: string | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.recruitingJobs.list",
+      "shortPath": "recruitingJobs.list",
+      "description": "List recruiting jobs, newest first. Archived jobs are left out unless `status=archived`, or unless `updatedAfter` is sent without a status, so a sync also learns that a job was archived. Confidential jobs are never listed. A key without view all jobs sees only published jobs, as the app's job picker for adding candidates shows. Requires one of these rights on the API key's access roles: view all jobs, view all candidates or manage all candidates. Rights for assigned jobs only do not apply to API keys, because a key is not on any hiring team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "draft | published | closed | archived"
+          },
+          {
+            "key": "updatedAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Only records changed at or after this time. ISO 8601 date-time with `Z` or an offset, for example `2026-11-30T09:00:00Z`. To sync, send the time your previous sync started, minus a few minutes: a write that was still saving while the previous sync read can carry an earlier time. Records changed in the overlap are returned again, and repeats are harmless. A candidate counts as changed when its own fields change; a new or moved application changes only the application. Deleted records are not reported."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1, at most 1000. With the default page size of 100, a list reaches up to 100,000 records; use a larger pageSize or narrower filters beyond that."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null, status?: string | null, canReceiveApplications?: boolean | null, employmentType?: string | null | null, department?: { id?: string | null, name?: string | null } | null | null, location?: { id?: string | null, name?: string | null } | null | null, publishedAt?: string | null | null, closedAt?: string | null | null, createdAt?: string | null | null, updatedAt?: string | null | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ totalCount?: number | null, offset?: number | null, limit?: number | null, page?: number | null, pageSize?: number | null, hasMoreResults?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.recruitingSources.list",
+      "shortPath": "recruitingSources.list",
+      "description": "The active sources to use as `sourceId` when adding a candidate.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.recruitingStages.list",
+      "shortPath": "recruitingStages.list",
+      "description": "Stages in pipeline order. Use the category to find a stage by meaning (for example the first `lead` stage), and the id to move an application.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, category?: string | null | null, order?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.reviewCycles.get",
+      "shortPath": "reviewCycles.get",
+      "description": "Provides details of a specific review cycle.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reviewCycleId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of your review cycle"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ _id?: string | null, name?: string | null, status?: string | null, questions?: { _id?: string | null, name?: string | null }[] | null, timeline?: { start?: string | null, peerNominationsDeadline?: string | null, peerApprovalDeadline?: string | null, peerReviewsDeadline?: string | null, managerReviewsDeadline?: string | null, conversationsDeadline?: string | null } | null, createdAt?: string | null } | null"
+          },
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.reviewCycles.list",
+      "shortPath": "reviewCycles.list",
+      "description": "Get a paginated list of all review cycles or templates in your Leapsome instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "all | draft | upcoming | ongoing | complete",
+            "description": "Use predefined filters to filter the list: \"all\" gives all cycles, \"draft\" all draft cycles, \"upcoming\" all cycles that haven't been launched yet, \"ongoing\" all currently ongoing cycles and \"complete\" all completed cycles."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 0"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Page size for pagination"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the template that the cycle was created from"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Sort by \"creationDate\" or \"kickoffDate\" (descending order)"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by review cycle name (partial match, case-insensitive)"
+          },
+          {
+            "key": "templateName",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by template name (partial match, case-insensitive) - only returns cycles created from templates"
+          },
+          {
+            "key": "conversationDeadlineAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Filter for review cycles with conversation deadline after the specified date (ISO 8601 format)"
+          },
+          {
+            "key": "lastModifiedAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Filter for review cycles where any participant was last modified after the specified date (ISO 8601 format)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ _id?: string | null, name?: string | null, status?: string | null, createdAt?: string | null, kickoffDate?: string | null, template?: string | null, lastModifiedOn?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.reviewParticipants.getOverview",
+      "shortPath": "reviewParticipants.getOverview",
+      "description": "Provides answers of all reviewers for a specific reviewee, if admins have access to these.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reviewCycleId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of your review cycle"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ questions?: { _id?: string | null, name?: string | null, average?: number | null }[] | null, answers?: { authorId?: string | null, receiverId?: string | null, question?: string | null, type?: string | null, rating?: number | null, scale?: number | null, comment?: string | null, multipleChoice?: string | null }[] | null, users?: { _id?: string | null, fullName?: string | null, preferredName?: string | null, email?: string | null, teams?: string | null, location?: string | null }[] | null } | null"
+          },
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.reviewParticipants.list",
+      "shortPath": "reviewParticipants.list",
+      "description": "Provides a paginated list of cycle participants.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reviewCycleId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of your review cycle"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of page, starting at 0"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "string",
+            "description": "Results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ _id?: string | null, reviewee?: { user?: string | null, name?: string | null, status?: string | null, averageRating?: string | null } | null, managers?: { user?: string | null, name?: string | null, status?: string | null, averageRating?: string | null }[] | null, additionalManagers?: { user?: string | null, name?: string | null, status?: string | null, averageRating?: string | null }[] | null, peers?: { user?: string | null, name?: string | null, status?: string | null, averageRating?: string | null }[] | null, directReports?: { user?: string | null, name?: string | null, status?: string | null, averageRating?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.surveyComments.list",
+      "shortPath": "surveyComments.list",
+      "description": "Get the comments of a survey, one item per comment. The data and the anonymity rules are the same as in the Comments export of the survey insights: - Comments marked as hidden are left out. - The anonymity threshold applies to comments only when the survey applies it to comments. - For anonymous surveys, the respondent and the answer time are never returned. `roundDate` follows the same rule as on the responses endpoint. `commenterTeam` shows one team of the respondent only when enough people of that team answered in the round. Otherwise it is null. - `demographics` is only returned when the survey is not anonymous or its raw data export is enabled. Requires the surveys permission \"Access all surveys\" on an access role assigned to the API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "surveyId",
+            "optional": false,
+            "type": "string",
+            "description": "Leapsome ID of the survey"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination (starts at 0)"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ roundDate?: string | null, question?: { id?: string | null, text?: string | null, category?: string | null | null, categoryId?: string | null | null } | null, score?: number | null | null, scaleType?: string | null | null, multipleChoice?: string | null | null, participant?: { id?: string | null, name?: string | null } | null, answeredAt?: string | null | null, demographics?: { teams?: string | null | null, manager?: string | null | null, location?: string | null | null, age?: number | null | null, tenure?: number | null | null, gender?: string | null | null, employmentStartDate?: string | null | null, employmentEndDate?: string | null | null, customAttributes?: { id?: string | null, name?: string | null, value?: string | number | boolean | string[] | null | null }[] | null } | null | null, comment?: string | null | null, commenterTeam?: string | null | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ offset?: number | null, limit?: number | null, page?: number | null, pageSize?: number | null, hasMoreResults?: boolean | null, totalCount?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.surveyResponses.list",
+      "shortPath": "surveyResponses.list",
+      "description": "Get the individual answers of a survey, one item per answer to one question. The data and the anonymity rules are the same as in the List export of the survey insights: - Rounds with fewer respondents than the survey's anonymity threshold are left out. - For anonymous surveys, the respondent and the answer time are never returned. `roundDate` is the start of the round. Only for surveys that run per employee with the raw data export enabled is it the day of the answer, without the time, as in the export. - `demographics` is only returned when the survey is not anonymous or its raw data export is enabled. Custom attributes are limited to single select, multi select and yes/no attributes. - Comment text is not part of this endpoint. Use the comments endpoint. Requires the surveys permission \"Access all surveys\" on an access role assigned to the API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "surveyId",
+            "optional": false,
+            "type": "string",
+            "description": "Leapsome ID of the survey"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination (starts at 0)"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ roundDate?: string | null, question?: { id?: string | null, text?: string | null, category?: string | null | null, categoryId?: string | null | null } | null, score?: number | null | null, scaleType?: string | null | null, multipleChoice?: string | null | null, participant?: { id?: string | null, name?: string | null } | null, answeredAt?: string | null | null, demographics?: { teams?: string | null | null, manager?: string | null | null, location?: string | null | null, age?: number | null | null, tenure?: number | null | null, gender?: string | null | null, employmentStartDate?: string | null | null, employmentEndDate?: string | null | null, customAttributes?: { id?: string | null, name?: string | null, value?: string | number | boolean | string[] | null | null }[] | null } | null | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ offset?: number | null, limit?: number | null, page?: number | null, pageSize?: number | null, hasMoreResults?: boolean | null, totalCount?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.surveys.list",
+      "shortPath": "surveys.list",
+      "description": "Get a paginated list of the account's surveys with their rounds and participation. Removed surveys are not included. Requires the surveys permission \"Access all surveys\" on an access role assigned to the API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "draft | scheduled | live | paused | closed | autorun",
+            "description": "Filter by the survey status as shown in Leapsome"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to skip"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results to return"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, status?: string | null, frequency?: string | null | null, isAnonymous?: boolean | null, anonymityThreshold?: number | null | null, rawDataExportEnabled?: boolean | null, questionCount?: number | null, createdAt?: string | null, rounds?: { id?: string | null, start?: string | null | null, end?: string | null | null, deadline?: string | null | null, participation?: { invited?: number | null, responded?: number | null, rate?: number | null } | null | null }[] | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ offset?: number | null, limit?: number | null, totalCount?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.timePunches.create",
+      "shortPath": "timePunches.create",
+      "description": "Records a physical punch from a terminal that may not know whether the employee is arriving or leaving; the server decides. `direction` (`in` or `out`) is optional: without it the punch toggles, clocking in an employee who is clocked out and clocking out one who is clocked in. Every resolved punch returns 200 with `punch.result` `clockedIn`, `clockedOut` or `ignored`, and is stored even when ignored, so do not resend it as a new punch. `punch.notices` explains the decision with a stable `code`: - `DUPLICATE_PUNCH`: within 60 seconds of the previous punch or clock-in/clock-out, from any source. Nothing is applied; for a punch without `direction`, `details.possibleAction` names what a toggle would have done. - `DIRECTION_CONFLICT`: `in` while already clocked in. - `MISSING_CLOCK_IN`: `out` without a clock-in. - `STALE_SESSION_CLOSED`: see below. - `POLICY_REJECTED`: a clock-in refused by a business rule, such as a locked timesheet, the minimum break, the daily hour limit, or an employee without an assigned policy. - `TIMESHEET_ENTRY_NOT_SAVED`: the clock-out is recorded but its timesheet entry was not saved; `details.retryable` says whether a retry of the same `eventId` can complete the save. An entry overlapping time already recorded for the day is not retryable; correct the day in the timesheet editor. A session open for 16 hours or more counts as stale. Before the punch is resolved, the session is closed at its latest recorded action, its recorded blocks are saved, and the day is marked \"Missing clock-out\" for the employee or an admin to enter the real end in the timesheet editor. The punch then clocks the employee in, or is ignored when its `direction` is `out`. Clock-outs save their blocks as an unsubmitted entry in the applicable open timesheet, rounded to the nearest minute. `punch.timestamp` and every block in the response are rounded the same way, so they match what the timesheet shows. Retrying an `eventId` returns its original result, even after later punches. Use a new `eventId` for each physical punch and reuse it only when retrying that same punch. `clientTimestamp` is any ISO 8601 instant with an offset (UTC with `Z` recommended); `timezone` is the IANA time zone of the punch location and defaults to the team's timezone. `clientTimestamp` may be up to 24 hours old; punches older than the latest recorded action (including ignored punches), or more than 2 minutes ahead of the server, are rejected. The integration server's IP is not evaluated against employee IP restrictions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string",
+            "description": "Leapsome user ID of the employee whose tracking state is changed"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Caller-generated idempotency key, unique per employee, e.g. a UUID or the punch's ID in the source system. Reuse it only to retry the same punch; a retry returns the original result without applying the punch again. Reusing it with a different `direction`, `clientTimestamp` or `timezone` is rejected with 400."
+          },
+          {
+            "key": "clientTimestamp",
+            "optional": true,
+            "type": "string | null",
+            "description": "The instant of the punch as an ISO 8601 timestamp with an offset (`Z` or `±hh:mm`); UTC with `Z` is recommended. The offset only identifies the instant; the employee's local time comes from `timezone`. When omitted, the punch is recorded at receipt."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null",
+            "description": "IANA time zone name of the punch location, e.g. the physical terminal (see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). Decides the employee's local time for the punch. When omitted, the team's timezone is used, or UTC when the team has none. An unknown name is rejected."
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "in | out | null",
+            "description": "What the terminal knows about the punch. Omit it, or pass null, to let the server toggle the employee's state."
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null",
+            "description": "Comments longer than 1000 characters are saved truncated to the first 1000. The saved comment is returned on the time block. null is treated as no comment."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ timeBlocks?: { _id?: string | null, start?: string | null, end?: string | null | null, type?: string | null, project?: { _id?: string | null, title?: string | null | null, client?: string | null | null } | null | null, comment?: string | null | null }[] | null, serverNow?: string | null, punch?: { eventId?: string | null, timestamp?: string | null, direction?: string | null | null, result?: string | null, notices?: { code?: string | null, message?: string | null, details?: { previousPunchAt?: string | null, possibleAction?: string | null, sessionStart?: string | null, closedAt?: string | null, closedAtSource?: string | null, unterminatedBlockStart?: string | null | null, reason?: string | null, retryable?: boolean | null } | null }[] | null } | null } | null"
+          },
+          {
+            "key": "__v2",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.timesheets.list",
+      "shortPath": "timesheets.list",
+      "description": "Get a paginated list of timesheets with optional filtering by username (email) or employee ID. Returns timesheet details including status, dates, and work hour calculations. Requires permission to manage time tracking policies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by employee email address"
+          },
+          {
+            "key": "employeeId",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by Leapsome employee ID"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to skip"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results to return"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, user?: { id?: string | null, name?: string | null, email?: string | null } | null, status?: string | null, startDate?: string | null, endDate?: string | null, hoursWorked?: string | null, compensableHours?: string | null, overtimeHours?: string | null, workDuration?: string | null, projects?: { id?: string | null, title?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ page?: number | null, pageSize?: number | null, totalCount?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leapsome.api.workLocations.list",
+      "shortPath": "workLocations.list",
+      "description": "Get a paginated list of work locations with optional filtering by ID, name, or status. Returns full work location details including address information.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workLocationId",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by specific work location ID"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by work location name (partial match, case-insensitive)"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | inactive",
+            "description": "Filter by work location status"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination (starts at 1)"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, status?: string | null, remote?: boolean | null | null, currency?: string | null | null, street?: string | null | null, zip?: string | null | null, city?: string | null | null, administrativeDivision?: string | null | null, country?: string | null | null, dateFormat?: string | null | null, primary?: boolean | null | null, createdAt?: string | null | null, updatedAt?: string | null | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ page?: number | null, pageSize?: number | null, totalCount?: number | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "leapsome.webhooks.absences.changed",
+      "shortPath": "absences.changed",
+      "description": "Receive an absence payload from a Leapsome Workflow trigger. Creation, update, start and end triggers share the same payload.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ absenceID: string | number, absenceType?: string | null, absenceStart?: string | number | null, absenceEnd?: string | number | null, absenceStartDuration?: string | null, absenceEndDuration?: string | null, absenceDurationCalendarDays?: number | null, absenceActualDurationDays?: number | null, absenceStatus?: active | removed | null, absenceApprovalStatus?: notNeeded | notRequestedYet | pending | approved | autoApproved | rejected | abandonedDueToModifiedReference | abandonedDueToModifiedConfiguration | null }"
+          }
+        ]
+      },
+      "responseType": "{ metadata: { absenceID: string | number, absenceType?: string | null, absenceStart?: string | number | null, absenceEnd?: string | number | null, absenceStartDuration?: string | null, absenceEndDuration?: string | null, absenceDurationCalendarDays?: number | null, absenceActualDurationDays?: number | null, absenceStatus?: active | removed | null, absenceApprovalStatus?: notNeeded | notRequestedYet | pending | approved | autoApproved | rejected | abandonedDueToModifiedReference | abandonedDueToModifiedConfiguration | null } }",
+      "usageExample": "leapsome({\n    webhookHooks: {\n        absences: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

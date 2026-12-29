@@ -1,0 +1,1825 @@
+---
+title: "Hevy API reference"
+sidebarTitle: "API"
+description: "API reference for the Hevy plugin in Corsair: every `hevy.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Body Measurements
+
+### create
+
+`bodyMeasurements.create`
+
+Create a body measurement entry for a given date. Returns 409 if an entry already exists for that date.
+
+**Risk:** `write`
+
+```ts
+await corsair.hevy.api.bodyMeasurements.create({ date: '2024-08-14', weight_kg: 80.5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | — |
+| `weight_kg` | `number \| null` | No | — |
+| `lean_mass_kg` | `number \| null` | No | — |
+| `fat_percent` | `number \| null` | No | — |
+| `neck_cm` | `number \| null` | No | — |
+| `shoulder_cm` | `number \| null` | No | — |
+| `chest_cm` | `number \| null` | No | — |
+| `left_bicep_cm` | `number \| null` | No | — |
+| `right_bicep_cm` | `number \| null` | No | — |
+| `left_forearm_cm` | `number \| null` | No | — |
+| `right_forearm_cm` | `number \| null` | No | — |
+| `abdomen` | `number \| null` | No | — |
+| `waist` | `number \| null` | No | — |
+| `hips` | `number \| null` | No | — |
+| `left_thigh` | `number \| null` | No | — |
+| `right_thigh` | `number \| null` | No | — |
+| `left_calf` | `number \| null` | No | — |
+| `right_calf` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Hevy accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`bodyMeasurements.get`
+
+Get a single body measurement by date.
+
+**Risk:** `read`
+
+```ts
+await corsair.hevy.api.bodyMeasurements.get({ date: '2024-08-14' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | The date of the body measurement (YYYY-MM-DD) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| null` | No | — |
+| `weight_kg` | `number \| null \| null` | No | — |
+| `lean_mass_kg` | `number \| null \| null` | No | — |
+| `fat_percent` | `number \| null \| null` | No | — |
+| `neck_cm` | `number \| null \| null` | No | — |
+| `shoulder_cm` | `number \| null \| null` | No | — |
+| `chest_cm` | `number \| null \| null` | No | — |
+| `left_bicep_cm` | `number \| null \| null` | No | — |
+| `right_bicep_cm` | `number \| null \| null` | No | — |
+| `left_forearm_cm` | `number \| null \| null` | No | — |
+| `right_forearm_cm` | `number \| null \| null` | No | — |
+| `abdomen` | `number \| null \| null` | No | — |
+| `waist` | `number \| null \| null` | No | — |
+| `hips` | `number \| null \| null` | No | — |
+| `left_thigh` | `number \| null \| null` | No | — |
+| `right_thigh` | `number \| null \| null` | No | — |
+| `left_calf` | `number \| null \| null` | No | — |
+| `right_calf` | `number \| null \| null` | No | — |
+| `picture_url` | `string \| null \| null` | No | URL of the progress picture. Upload one with PUT /v1/body_measurements/&#123;date&#125;/image. |
+
+
+
+---
+
+### list
+
+`bodyMeasurements.list`
+
+Get a paginated list of body measurements for the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.hevy.api.bodyMeasurements.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number (Must be 1 or greater) |
+| `pageSize` | `number` | No | Number of items per page (Max 10) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `body_measurements` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="body_measurements full type">
+
+```text
+{
+  date?: string | null,
+  weight_kg?: number | null | null,
+  lean_mass_kg?: number | null | null,
+  fat_percent?: number | null | null,
+  neck_cm?: number | null | null,
+  shoulder_cm?: number | null | null,
+  chest_cm?: number | null | null,
+  left_bicep_cm?: number | null | null,
+  right_bicep_cm?: number | null | null,
+  left_forearm_cm?: number | null | null,
+  right_forearm_cm?: number | null | null,
+  abdomen?: number | null | null,
+  waist?: number | null | null,
+  hips?: number | null | null,
+  left_thigh?: number | null | null,
+  right_thigh?: number | null | null,
+  left_calf?: number | null | null,
+  right_calf?: number | null | null,
+  picture_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replaceImage
+
+`bodyMeasurements.replaceImage`
+
+Replace the progress picture on an existing measurement with a JPEG, PNG, or WebP image up to 10 MB and 50 megapixels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hevy.api.bodyMeasurements.replaceImage({
+	date: '2024-08-14',
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf2sAAAAASUVORK5CYII=', filename: 'progress.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | The date of the body measurement (YYYY-MM-DD) |
+| `file` | `string \| object \| custom` | Yes | The image file as the raw request body, up to 10 MB and 50 megapixels. It is converted to JPEG and resized to fit within 900x1200 pixels. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| null` | No | — |
+| `weight_kg` | `number \| null \| null` | No | — |
+| `lean_mass_kg` | `number \| null \| null` | No | — |
+| `fat_percent` | `number \| null \| null` | No | — |
+| `neck_cm` | `number \| null \| null` | No | — |
+| `shoulder_cm` | `number \| null \| null` | No | — |
+| `chest_cm` | `number \| null \| null` | No | — |
+| `left_bicep_cm` | `number \| null \| null` | No | — |
+| `right_bicep_cm` | `number \| null \| null` | No | — |
+| `left_forearm_cm` | `number \| null \| null` | No | — |
+| `right_forearm_cm` | `number \| null \| null` | No | — |
+| `abdomen` | `number \| null \| null` | No | — |
+| `waist` | `number \| null \| null` | No | — |
+| `hips` | `number \| null \| null` | No | — |
+| `left_thigh` | `number \| null \| null` | No | — |
+| `right_thigh` | `number \| null \| null` | No | — |
+| `left_calf` | `number \| null \| null` | No | — |
+| `right_calf` | `number \| null \| null` | No | — |
+| `picture_url` | `string \| null \| null` | No | URL of the progress picture. Upload one with PUT /v1/body_measurements/&#123;date&#125;/image. |
+
+
+
+---
+
+### update
+
+`bodyMeasurements.update`
+
+Update an existing body measurement entry for a given date. All fields are overwritten; omitted fields are set to null.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hevy.api.bodyMeasurements.update({ date: '2024-08-14', weight_kg: 80.5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | The date of the measurement to update (YYYY-MM-DD) |
+| `weight_kg` | `number \| null` | No | — |
+| `lean_mass_kg` | `number \| null` | No | — |
+| `fat_percent` | `number \| null` | No | — |
+| `neck_cm` | `number \| null` | No | — |
+| `shoulder_cm` | `number \| null` | No | — |
+| `chest_cm` | `number \| null` | No | — |
+| `left_bicep_cm` | `number \| null` | No | — |
+| `right_bicep_cm` | `number \| null` | No | — |
+| `left_forearm_cm` | `number \| null` | No | — |
+| `right_forearm_cm` | `number \| null` | No | — |
+| `abdomen` | `number \| null` | No | — |
+| `waist` | `number \| null` | No | — |
+| `hips` | `number \| null` | No | — |
+| `left_thigh` | `number \| null` | No | — |
+| `right_thigh` | `number \| null` | No | — |
+| `left_calf` | `number \| null` | No | — |
+| `right_calf` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Hevy accepted the call; it answered with no body. |
+
+
+
+---
+
+## Exercise History
+
+### list
+
+`exerciseHistory.list`
+
+Get exercise history for a specific exercise template.
+
+**Risk:** `read`
+
+```ts
+await corsair.hevy.api.exerciseHistory.list({ exerciseTemplateId: 'D04AC939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exerciseTemplateId` | `string` | Yes | The id of the exercise template |
+| `start_date` | `string` | No | Optional start date for filtering exercise history (ISO 8601 format) |
+| `end_date` | `string` | No | Optional end date for filtering exercise history (ISO 8601 format) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exercise_history` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="exercise_history full type">
+
+```text
+{
+  workout_id?: string | null,
+  workout_title?: string | null,
+  workout_start_time?: string | null,
+  workout_end_time?: string | null,
+  exercise_template_id?: string | null,
+  weight_kg?: number | null | null,
+  reps?: number | null | null,
+  distance_meters?: number | null | null,
+  duration_seconds?: number | null | null,
+  rpe?: number | null | null,
+  custom_metric?: number | null | null,
+  set_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Exercise Templates
+
+### create
+
+`exerciseTemplates.create`
+
+Create a new custom exercise template.
+
+**Risk:** `write`
+
+```ts
+await corsair.hevy.api.exerciseTemplates.create({
+	exercise: {
+		title: 'Barbell Bench Press with Pause',
+		exercise_type: 'weight_reps',
+		equipment_category: 'barbell',
+		muscle_group: 'chest',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exercise` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="exercise full type">
+
+```text
+{
+  title?: string,
+  exercise_type?: weight_reps | reps_only | bodyweight_reps | bodyweight_assisted_reps | duration | weight_duration | distance_duration | short_distance_weight,
+  equipment_category?: none | barbell | dumbbell | kettlebell | machine | plate | resistance_band | suspension | other,
+  muscle_group?: abdominals | shoulders | biceps | triceps | forearms | quadriceps | hamstrings | calves | glutes | abductors | adductors | lats | upper_back | traps | lower_back | chest | cardio | neck | full_body | other,
+  other_muscles?: (abdominals | shoulders | biceps | triceps | forearms | quadriceps | hamstrings | calves | glutes | abductors | adductors | lats | upper_back | traps | lower_back | chest | cardio | neck | full_body | other)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the exercise template |
+
+
+
+---
+
+### get
+
+`exerciseTemplates.get`
+
+Get a single exercise template by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.hevy.api.exerciseTemplates.get({ exerciseTemplateId: 'D04AC939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exerciseTemplateId` | `string` | Yes | The id of the exercise template |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The exercise template ID. |
+| `title` | `string \| null` | No | The exercise title. |
+| `type` | `string \| null` | No | The exercise type. |
+| `primary_muscle_group` | `string \| null` | No | The primary muscle group of the exercise. |
+| `secondary_muscle_groups` | `string[] \| null` | No | The secondary muscle groups of the exercise. |
+| `equipment` | `string \| null` | No | — |
+| `is_custom` | `boolean \| null` | No | A boolean indicating whether the exercise is a custom exercise. |
+| `thumbnail_url` | `string \| null \| null` | No | URL of the exercise's thumbnail image, or null if the exercise has none. |
+
+
+
+---
+
+### list
+
+`exerciseTemplates.list`
+
+Get a paginated list of exercise templates available on the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.hevy.api.exerciseTemplates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number (Must be 1 or greater) |
+| `pageSize` | `number` | No | Number of items on the requested page (Max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | Current page number |
+| `page_count` | `number \| null` | No | Total number of pages |
+| `exercise_templates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="exercise_templates full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  type?: string | null,
+  primary_muscle_group?: string | null,
+  secondary_muscle_groups?: string[] | null,
+  equipment?: string | null,
+  is_custom?: boolean | null,
+  thumbnail_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Pinned Notes
+
+### create
+
+`pinnedNotes.create`
+
+Pin a note to an exercise template on the connected account.
+
+**Risk:** `write`
+
+```ts
+await corsair.hevy.api.pinnedNotes.create({
+	pinned_note: { exercise_template_id: '79D0BB3A', content: 'Elbows tucked, pause on the chest.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pinned_note` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pinned_note full type">
+
+```text
+{
+  exercise_template_id: string,
+  content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The pinned note ID. |
+| `exercise_template_id` | `string \| null` | No | The ID of the exercise template the note is pinned to. |
+| `content` | `string \| null` | No | The text of the note. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the note was created. |
+
+
+
+---
+
+### delete
+
+`pinnedNotes.delete`
+
+Delete a pinned note on the connected account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hevy.api.pinnedNotes.delete({ noteId: '7c0e5c8e-4c2f-4a59-9b0e-0f6c2a3b4d5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | The id of the pinned note |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Hevy accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`pinnedNotes.list`
+
+Get a paginated list of the notes the user pinned to exercise templates, oldest first. Notes on workout and routine exercises are returned with their workout or routine.
+
+**Risk:** `read`
+
+```ts
+await corsair.hevy.api.pinnedNotes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number (Must be 1 or greater) |
+| `pageSize` | `number` | No | Number of items on the requested page (Max 100) |
+| `exercise_template_id` | `string` | No | Only return the pinned notes of this exercise template |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | Current page number |
+| `page_count` | `number \| null` | No | Total number of pages |
+| `pinned_notes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pinned_notes full type">
+
+```text
+{
+  id?: string | null,
+  exercise_template_id?: string | null,
+  content?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`pinnedNotes.update`
+
+Update the content of a pinned note.
+
+**Risk:** `write`
+
+```ts
+await corsair.hevy.api.pinnedNotes.update({
+	noteId: '7c0e5c8e-4c2f-4a59-9b0e-0f6c2a3b4d5e',
+	pinned_note: { content: 'Elbows tucked, pause on the chest.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | The id of the pinned note |
+| `pinned_note` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pinned_note full type">
+
+```text
+{
+  content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The pinned note ID. |
+| `exercise_template_id` | `string \| null` | No | The ID of the exercise template the note is pinned to. |
+| `content` | `string \| null` | No | The text of the note. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the note was created. |
+
+
+
+---
+
+## Routine Folders
+
+### create
+
+`routineFolders.create`
+
+Create a new routine folder. The folder will be created at index 0, and all other folders will have their indexes incremented.
+
+**Risk:** `write`
+
+```ts
+await corsair.hevy.api.routineFolders.create({
+	routine_folder: { title: 'Training Block' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routine_folder` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="routine_folder full type">
+
+```text
+{
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The routine folder ID. |
+| `index` | `number \| null` | No | The routine folder index. Describes the order of the folder in the list. |
+| `title` | `string \| null` | No | The routine folder title. |
+| `updated_at` | `string \| null` | No | ISO 8601 timestamp of when the folder was last updated. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the folder was created. |
+
+
+
+---
+
+### get
+
+`routineFolders.get`
+
+Get a single routine folder by id on the connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.hevy.api.routineFolders.get({ folderId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number` | Yes | The id of the routine folder |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The routine folder ID. |
+| `index` | `number \| null` | No | The routine folder index. Describes the order of the folder in the list. |
+| `title` | `string \| null` | No | The routine folder title. |
+| `updated_at` | `string \| null` | No | ISO 8601 timestamp of when the folder was last updated. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the folder was created. |
+
+
+
+---
+
+### list
+
+`routineFolders.list`
+
+Get a paginated list of routine folders available on the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.hevy.api.routineFolders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number (Must be 1 or greater) |
+| `pageSize` | `number` | No | Number of items on the requested page (Max 10) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | Current page number |
+| `page_count` | `number \| null` | No | Total number of pages |
+| `routine_folders` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="routine_folders full type">
+
+```text
+{
+  id?: number | null,
+  index?: number | null,
+  title?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Routines
+
+### create
+
+`routines.create`
+
+Create a new routine on the connected account.
+
+**Risk:** `write`
+
+```ts
+await corsair.hevy.api.routines.create({
+	routine: {
+		title: 'Push Day',
+		exercises: [{
+			exercise_template_id: 'D04AC939',
+			sets: [{ type: 'normal', weight_kg: 100, reps: 8 }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routine` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="routine full type">
+
+```text
+{
+  title?: string,
+  folder_id?: number | null,
+  notes?: string,
+  exercises?: {
+    exercise_template_id?: string,
+    superset_id?: number | null,
+    rest_seconds?: number | null,
+    notes?: string | null,
+    pinned_notes?: {
+      content: string
+    }[],
+    sets?: {
+      type?: warmup | normal | failure | dropset,
+      weight_kg?: number | null,
+      reps?: number | null,
+      distance_meters?: number | null,
+      duration_seconds?: number | null,
+      custom_metric?: number | null,
+      rep_range?: {
+        start?: number,
+        end?: number
+      } | null
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routine` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="routine full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  folder_id?: number | null | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  exercises?: {
+    index?: number | null,
+    title?: string | null,
+    rest_seconds?: number | null | null,
+    notes?: string | null | null,
+    pinned_notes?: {
+      id?: string | null,
+      content?: string | null,
+      created_at?: string | null
+    }[] | null,
+    exercise_template_id?: string | null,
+    superset_id?: number | null | null,
+    sets?: {
+      index?: number | null,
+      type?: string | null,
+      weight_kg?: number | null | null,
+      reps?: number | null | null,
+      rep_range?: {
+        start?: number | null | null,
+        end?: number | null | null
+      } | null | null,
+      distance_meters?: number | null | null,
+      duration_seconds?: number | null | null,
+      custom_metric?: number | null | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`routines.get`
+
+Get a routine by its Id on the connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.hevy.api.routines.get({ routineId: 'a7380ace-d8a0-4061-bbbe-d1a717ee6728' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routineId` | `string` | Yes | The id of the routine |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routine` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="routine full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  folder_id?: number | null | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  exercises?: {
+    index?: number | null,
+    title?: string | null,
+    rest_seconds?: number | null | null,
+    notes?: string | null | null,
+    pinned_notes?: {
+      id?: string | null,
+      content?: string | null,
+      created_at?: string | null
+    }[] | null,
+    exercise_template_id?: string | null,
+    superset_id?: number | null | null,
+    sets?: {
+      index?: number | null,
+      type?: string | null,
+      weight_kg?: number | null | null,
+      reps?: number | null | null,
+      rep_range?: {
+        start?: number | null | null,
+        end?: number | null | null
+      } | null | null,
+      distance_meters?: number | null | null,
+      duration_seconds?: number | null | null,
+      custom_metric?: number | null | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`routines.list`
+
+Get a paginated list of routines on the connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.hevy.api.routines.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number (Must be 1 or greater) |
+| `pageSize` | `number` | No | Number of items on the requested page (Max 10) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | Current page number |
+| `page_count` | `number \| null` | No | Total number of pages |
+| `routines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="routines full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  folder_id?: number | null | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  exercises?: {
+    index?: number | null,
+    title?: string | null,
+    rest_seconds?: number | null | null,
+    notes?: string | null | null,
+    pinned_notes?: {
+      id?: string | null,
+      content?: string | null,
+      created_at?: string | null
+    }[] | null,
+    exercise_template_id?: string | null,
+    superset_id?: number | null | null,
+    sets?: {
+      index?: number | null,
+      type?: string | null,
+      weight_kg?: number | null | null,
+      reps?: number | null | null,
+      rep_range?: {
+        start?: number | null | null,
+        end?: number | null | null
+      } | null | null,
+      distance_meters?: number | null | null,
+      duration_seconds?: number | null | null,
+      custom_metric?: number | null | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`routines.update`
+
+Update an existing routine on the connected account.
+
+**Risk:** `write`
+
+```ts
+await corsair.hevy.api.routines.update({
+	routineId: 'a7380ace-d8a0-4061-bbbe-d1a717ee6728',
+	routine: {
+		title: 'Push Day',
+		exercises: [{
+			exercise_template_id: 'D04AC939',
+			sets: [{ type: 'normal', weight_kg: 100, reps: 8 }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routineId` | `string` | Yes | The id of the routine |
+| `routine` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="routine full type">
+
+```text
+{
+  title?: string,
+  folder_id?: number | null,
+  notes?: string | null,
+  exercises?: {
+    exercise_template_id?: string,
+    superset_id?: number | null,
+    rest_seconds?: number | null,
+    notes?: string | null,
+    pinned_notes?: {
+      content: string
+    }[],
+    sets?: {
+      type?: warmup | normal | failure | dropset,
+      weight_kg?: number | null,
+      reps?: number | null,
+      distance_meters?: number | null,
+      duration_seconds?: number | null,
+      custom_metric?: number | null,
+      rep_range?: {
+        start?: number | null,
+        end?: number | null
+      } | null
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routine` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="routine full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  folder_id?: number | null | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  exercises?: {
+    index?: number | null,
+    title?: string | null,
+    rest_seconds?: number | null | null,
+    notes?: string | null | null,
+    pinned_notes?: {
+      id?: string | null,
+      content?: string | null,
+      created_at?: string | null
+    }[] | null,
+    exercise_template_id?: string | null,
+    superset_id?: number | null | null,
+    sets?: {
+      index?: number | null,
+      type?: string | null,
+      weight_kg?: number | null | null,
+      reps?: number | null | null,
+      rep_range?: {
+        start?: number | null | null,
+        end?: number | null | null
+      } | null | null,
+      distance_meters?: number | null | null,
+      duration_seconds?: number | null | null,
+      custom_metric?: number | null | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## User
+
+### get
+
+`user.get`
+
+Get user info on the connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.hevy.api.user.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  url?: string | null,
+  weight_unit?: string | null,
+  distance_unit?: string | null,
+  is_pro?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workouts
+
+### count
+
+`workouts.count`
+
+Get the total number of workouts on the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.hevy.api.workouts.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workout_count` | `number \| null` | No | The total number of workouts |
+
+
+
+---
+
+### create
+
+`workouts.create`
+
+Create a new workout on the connected account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hevy.api.workouts.create({
+	workout: {
+		title: 'Friday Leg Day 🔥',
+		start_time: '2024-08-14T12:00:00Z',
+		end_time: '2024-08-14T12:30:00Z',
+		is_private: true,
+		exercises: [{
+			exercise_template_id: 'D04AC939',
+			sets: [{ type: 'normal', weight_kg: 100, reps: 8 }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workout` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="workout full type">
+
+```text
+{
+  title: string,
+  description?: string | null,
+  start_time: string,
+  end_time: string,
+  is_private?: boolean,
+  exercises: {
+    exercise_template_id?: string,
+    superset_id?: number | null,
+    notes?: string | null,
+    pinned_notes?: {
+      content: string
+    }[],
+    sets?: {
+      type?: warmup | normal | failure | dropset,
+      weight_kg?: number | null,
+      reps?: number | null,
+      distance_meters?: number | null,
+      duration_seconds?: number | null,
+      custom_metric?: number | null,
+      rpe?: 6 | 7 | 7.5 | 8 | 8.5 | 9 | 9.5 | 10 | null
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workout` | `object[] \| null` | No | The created workout, returned as a single-element array. |
+
+<AccordionGroup>
+<Accordion title="workout full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  routine_id?: string | null | null,
+  description?: string | null | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  media?: {
+    type?: string | null,
+    url?: string | null,
+    thumbnail_url?: string | null
+  }[] | null,
+  exercises?: {
+    index?: number | null,
+    title?: string | null,
+    notes?: string | null | null,
+    pinned_notes?: {
+      id?: string | null,
+      content?: string | null,
+      created_at?: string | null
+    }[] | null,
+    exercise_template_id?: string | null,
+    superset_id?: number | null | null,
+    sets?: {
+      index?: number | null,
+      type?: string | null,
+      weight_kg?: number | null | null,
+      reps?: number | null | null,
+      distance_meters?: number | null | null,
+      duration_seconds?: number | null | null,
+      rpe?: number | null | null,
+      custom_metric?: number | null | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`workouts.get`
+
+Get a single workout’s complete details by the workoutId.
+
+**Risk:** `read`
+
+```ts
+await corsair.hevy.api.workouts.get({ workoutId: 'f1085cdb-32b2-4003-967d-53a3af8eaecb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workoutId` | `string` | Yes | The id of the workout |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The workout ID. |
+| `title` | `string \| null` | No | The workout title. |
+| `routine_id` | `string \| null \| null` | No | The ID of the routine that this workout belongs to. |
+| `description` | `string \| null \| null` | No | The workout description. |
+| `start_time` | `string \| null` | No | ISO 8601 timestamp of when the workout was recorded to have started. |
+| `end_time` | `string \| null` | No | ISO 8601 timestamp of when the workout was recorded to have ended. |
+| `updated_at` | `string \| null` | No | ISO 8601 timestamp of when the workout was last updated. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the workout was created. |
+| `media` | `object[] \| null` | No | Images and videos attached to the workout, in display order. |
+| `exercises` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  type?: string | null,
+  url?: string | null,
+  thumbnail_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="exercises full type">
+
+```text
+{
+  index?: number | null,
+  title?: string | null,
+  notes?: string | null | null,
+  pinned_notes?: {
+    id?: string | null,
+    content?: string | null,
+    created_at?: string | null
+  }[] | null,
+  exercise_template_id?: string | null,
+  superset_id?: number | null | null,
+  sets?: {
+    index?: number | null,
+    type?: string | null,
+    weight_kg?: number | null | null,
+    reps?: number | null | null,
+    distance_meters?: number | null | null,
+    duration_seconds?: number | null | null,
+    rpe?: number | null | null,
+    custom_metric?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`workouts.list`
+
+Get a paginated list of workouts on the connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.hevy.api.workouts.list({ page: 1, pageSize: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number (Must be 1 or greater) |
+| `pageSize` | `number` | No | Number of items on the requested page (Max 10) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | Current page number |
+| `page_count` | `number \| null` | No | Total number of pages |
+| `workouts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workouts full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  routine_id?: string | null | null,
+  description?: string | null | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  media?: {
+    type?: string | null,
+    url?: string | null,
+    thumbnail_url?: string | null
+  }[] | null,
+  exercises?: {
+    index?: number | null,
+    title?: string | null,
+    notes?: string | null | null,
+    pinned_notes?: {
+      id?: string | null,
+      content?: string | null,
+      created_at?: string | null
+    }[] | null,
+    exercise_template_id?: string | null,
+    superset_id?: number | null | null,
+    sets?: {
+      index?: number | null,
+      type?: string | null,
+      weight_kg?: number | null | null,
+      reps?: number | null | null,
+      distance_meters?: number | null | null,
+      duration_seconds?: number | null | null,
+      rpe?: number | null | null,
+      custom_metric?: number | null | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listEvents
+
+`workouts.listEvents`
+
+Returns a paginated array of workout events, indicating updates or deletions.
+
+**Risk:** `read`
+
+```ts
+await corsair.hevy.api.workouts.listEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number (Must be 1 or greater) |
+| `pageSize` | `number` | No | Number of items on the requested page (Max 10) |
+| `since` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | The current page number |
+| `page_count` | `number \| null` | No | The total number of pages available |
+| `events` | `object[] \| null` | No | An array of workout events (either updated or deleted) |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+(
+  {
+    type?: string | null,
+    workout?: {
+      id?: string | null,
+      title?: string | null,
+      routine_id?: string | null | null,
+      description?: string | null | null,
+      start_time?: string | null,
+      end_time?: string | null,
+      updated_at?: string | null,
+      created_at?: string | null,
+      media?: {
+        type?: string | null,
+        url?: string | null,
+        thumbnail_url?: string | null
+      }[] | null,
+      exercises?: {
+        index?: number | null,
+        title?: string | null,
+        notes?: string | null | null,
+        pinned_notes?: {
+          id?: string | null,
+          content?: string | null,
+          created_at?: string | null
+        }[] | null,
+        exercise_template_id?: string | null,
+        superset_id?: number | null | null,
+        sets?: {
+          index?: number | null,
+          type?: string | null,
+          weight_kg?: number | null | null,
+          reps?: number | null | null,
+          distance_meters?: number | null | null,
+          duration_seconds?: number | null | null,
+          rpe?: number | null | null,
+          custom_metric?: number | null | null
+        }[] | null
+      }[] | null
+    } | null
+  } | {
+    type?: string | null,
+    id?: string | null,
+    deleted_at?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`workouts.update`
+
+Update an existing workout on the connected account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hevy.api.workouts.update({
+	workoutId: 'f1085cdb-32b2-4003-967d-53a3af8eaecb',
+	workout: {
+		title: 'Friday Leg Day 🔥',
+		start_time: '2024-08-14T12:00:00Z',
+		end_time: '2024-08-14T12:30:00Z',
+		is_private: true,
+		exercises: [{
+			exercise_template_id: 'D04AC939',
+			sets: [{ type: 'normal', weight_kg: 100, reps: 8 }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workoutId` | `string` | Yes | The id of the workout |
+| `workout` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="workout full type">
+
+```text
+{
+  title: string,
+  description?: string | null,
+  start_time: string,
+  end_time: string,
+  is_private?: boolean,
+  exercises: {
+    exercise_template_id?: string,
+    superset_id?: number | null,
+    notes?: string | null,
+    pinned_notes?: {
+      content: string
+    }[],
+    sets?: {
+      type?: warmup | normal | failure | dropset,
+      weight_kg?: number | null,
+      reps?: number | null,
+      distance_meters?: number | null,
+      duration_seconds?: number | null,
+      custom_metric?: number | null,
+      rpe?: 6 | 7 | 7.5 | 8 | 8.5 | 9 | 9.5 | 10 | null
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The workout ID. |
+| `title` | `string \| null` | No | The workout title. |
+| `routine_id` | `string \| null \| null` | No | The ID of the routine that this workout belongs to. |
+| `description` | `string \| null \| null` | No | The workout description. |
+| `start_time` | `string \| null` | No | ISO 8601 timestamp of when the workout was recorded to have started. |
+| `end_time` | `string \| null` | No | ISO 8601 timestamp of when the workout was recorded to have ended. |
+| `updated_at` | `string \| null` | No | ISO 8601 timestamp of when the workout was last updated. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the workout was created. |
+| `media` | `object[] \| null` | No | Images and videos attached to the workout, in display order. |
+| `exercises` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  type?: string | null,
+  url?: string | null,
+  thumbnail_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="exercises full type">
+
+```text
+{
+  index?: number | null,
+  title?: string | null,
+  notes?: string | null | null,
+  pinned_notes?: {
+    id?: string | null,
+    content?: string | null,
+    created_at?: string | null
+  }[] | null,
+  exercise_template_id?: string | null,
+  superset_id?: number | null | null,
+  sets?: {
+    index?: number | null,
+    type?: string | null,
+    weight_kg?: number | null | null,
+    reps?: number | null | null,
+    distance_meters?: number | null | null,
+    duration_seconds?: number | null | null,
+    rpe?: number | null | null,
+    custom_metric?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### uploadImage
+
+`workouts.uploadImage`
+
+Append a JPEG, PNG, or WebP image up to 10 MB and 50 megapixels. A workout can have up to three images and videos in total.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hevy.api.workouts.uploadImage({
+	workoutId: 'f1085cdb-32b2-4003-967d-53a3af8eaecb',
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf2sAAAAASUVORK5CYII=', filename: 'progress.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workoutId` | `string` | Yes | The id of the workout |
+| `file` | `string \| object \| custom` | Yes | The image file as the raw request body, up to 10 MB and 50 megapixels. It is converted to JPEG and resized to fit within 800x800 pixels. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The workout ID. |
+| `title` | `string \| null` | No | The workout title. |
+| `routine_id` | `string \| null \| null` | No | The ID of the routine that this workout belongs to. |
+| `description` | `string \| null \| null` | No | The workout description. |
+| `start_time` | `string \| null` | No | ISO 8601 timestamp of when the workout was recorded to have started. |
+| `end_time` | `string \| null` | No | ISO 8601 timestamp of when the workout was recorded to have ended. |
+| `updated_at` | `string \| null` | No | ISO 8601 timestamp of when the workout was last updated. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the workout was created. |
+| `media` | `object[] \| null` | No | Images and videos attached to the workout, in display order. |
+| `exercises` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  type?: string | null,
+  url?: string | null,
+  thumbnail_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="exercises full type">
+
+```text
+{
+  index?: number | null,
+  title?: string | null,
+  notes?: string | null | null,
+  pinned_notes?: {
+    id?: string | null,
+    content?: string | null,
+    created_at?: string | null
+  }[] | null,
+  exercise_template_id?: string | null,
+  superset_id?: number | null | null,
+  sets?: {
+    index?: number | null,
+    type?: string | null,
+    weight_kg?: number | null | null,
+    reps?: number | null | null,
+    distance_meters?: number | null | null,
+    duration_seconds?: number | null | null,
+    rpe?: number | null | null,
+    custom_metric?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

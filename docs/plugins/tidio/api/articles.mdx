@@ -1,0 +1,400 @@
+---
+title: "Tidio API: Articles"
+sidebarTitle: "Articles"
+description: "Tidio API reference for Articles: 9 `tidio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tidio API reference](/plugins/tidio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTranslation
+
+`articles.addTranslation`
+
+Add an article in another language, as a draft. The language must be on for the site.
+
+**Risk:** `write`
+
+```ts
+await corsair.tidio.api.articles.addTranslation({
+	articleId: '01JHN0F3M7Q2X8V4N6J9K1H5GT',
+	language: 'en',
+	title: 'Jak zresetować hasło',
+	body_html: '<p>Przejdź do <strong>Ustawień</strong>.</p>',
+	summary: 'Zresetuj hasło w trzech krokach.',
+	visibility: 'public',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `articleId` | `string` | Yes | ID of the Help Center article |
+| `language` | `string` | Yes | Language of the new translation. Must be enabled for the site. |
+| `title` | `string` | Yes | Title of the article in this language |
+| `body_html` | `string` | Yes | Body of the article in this language, as HTML. It is sanitized before it is stored. |
+| `summary` | `string \| null` | No | Plain-text summary of the article in this language |
+| `visibility` | `public \| internal` | No | public translations are shown on the Help Center. internal ones are hidden from visitors but can still be used as knowledge by Lyro and Copilot. Defaults to public. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## create
+
+`articles.create`
+
+Create an article as a draft in one language. articles.updateTranslation publishes it or lets Lyro use it.
+
+**Risk:** `write`
+
+```ts
+await corsair.tidio.api.articles.create({
+	siteId: '01JHMZH0VGQRE89TNXPJXSQ3MY',
+	language: 'en',
+	title: 'How to reset your password',
+	body_html: '<p>Go to <strong>Settings</strong> and click <em>Reset password</em>.</p>',
+	summary: 'Reset your password in three steps.',
+	category_id: '01JHN0A6P2W8K3R9T5Y7B1C4DE',
+	visibility: 'public',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | Yes | ID of the Help Center site |
+| `language` | `string` | Yes | Language of the first translation. Must be enabled for the site. |
+| `title` | `string` | Yes | Title of the article in this language |
+| `body_html` | `string` | Yes | Body of the article in this language, as HTML. It is sanitized before it is stored. |
+| `summary` | `string \| null` | No | Plain-text summary of the article in this language |
+| `category_id` | `string \| null` | No | Category to assign the article to. It must belong to the same site. Omit it to create the article without a category. |
+| `visibility` | `public \| internal` | No | public translations are shown on the Help Center. internal ones are hidden from visitors but can still be used as knowledge by Lyro and Copilot. Defaults to public. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`articles.get`
+
+Read an article in every language, with its HTML and any unpublished draft.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.articles.get({ articleId: '01JHN0F3M7Q2X8V4N6J9K1H5GT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `articleId` | `string` | Yes | ID of the Help Center article |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `site_id` | `string \| null` | No | — |
+| `category_id` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `translations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  language?: string | null,
+  status?: string | null,
+  visibility?: string | null,
+  used_by?: {
+    lyro?: boolean | null,
+    copilot?: boolean | null
+  } | null,
+  title?: string | null,
+  summary?: string | null,
+  slug?: string | null,
+  published_at?: string | null,
+  updated_at?: string | null,
+  draft?: {
+    title?: string | null,
+    summary?: string | null,
+    slug?: string | null,
+    body_html?: string | null
+  } | null,
+  body_html?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`articles.list`
+
+List the articles of a site without their text. Drafts and internal articles are included.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.articles.list({ siteId: '01JHMZH0VGQRE89TNXPJXSQ3MY', category_id: '01JHN0A6P2W8K3R9T5Y7B1C4DE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | Yes | ID of the Help Center site |
+| `cursor` | `string` | No | meta.cursor from the previous page |
+| `category_id` | `string` | No | ID of the Help Center category |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `articles` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="articles full type">
+
+```text
+{
+  id?: string | null,
+  site_id?: string | null,
+  category_id?: string | null,
+  position?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  translations?: {
+    language?: string | null,
+    status?: string | null,
+    visibility?: string | null,
+    used_by?: {
+      lyro?: boolean | null,
+      copilot?: boolean | null
+    } | null,
+    title?: string | null,
+    summary?: string | null,
+    slug?: string | null,
+    published_at?: string | null,
+    updated_at?: string | null,
+    draft?: {
+      title?: string | null,
+      summary?: string | null,
+      slug?: string | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: string | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`articles.move`
+
+Move an article to another category of its site. A null category_id takes it out of any category, which a published article does not allow. Visitors of a published site see the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.articles.move({ articleId: '01JHN0F3M7Q2X8V4N6J9K1H5GT', category_id: '01JHN0A6P2W8K3R9T5Y7B1C4DE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `articleId` | `string` | Yes | ID of the Help Center article |
+| `category_id` | `string \| null` | Yes | Category to move the article to. It must belong to the same site. Null removes the article from its category. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## remove
+
+`articles.remove`
+
+Delete an article in every language. This cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.articles.remove({ articleId: '01JHN0F3M7Q2X8V4N6J9K1H5GT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `articleId` | `string` | Yes | ID of the Help Center article |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## removeTranslation
+
+`articles.removeTranslation`
+
+Delete an article in one language, with its draft. An article keeps at least one language. This cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.articles.removeTranslation({ articleId: '01JHN0F3M7Q2X8V4N6J9K1H5GT', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `articleId` | `string` | Yes | ID of the Help Center article |
+| `language` | `string` | Yes | Language code, for example en, pl or es-419 |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## saveDraft
+
+`articles.saveDraft`
+
+Save a new title, text or summary as a draft. What visitors see stays the same until you publish it.
+
+**Risk:** `write`
+
+```ts
+await corsair.tidio.api.articles.saveDraft({
+	articleId: '01JHN0F3M7Q2X8V4N6J9K1H5GT',
+	language: 'en',
+	title: 'How to reset your password',
+	body_html: '<p>Go to <strong>Settings</strong> and click <em>Reset password</em>.</p>',
+	summary: 'Reset your password in three steps.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `articleId` | `string` | Yes | ID of the Help Center article |
+| `language` | `string` | Yes | Language code, for example en, pl or es-419 |
+| `title` | `string` | No | New title |
+| `body_html` | `string` | No | New body, as HTML. It is sanitized before it is stored. |
+| `summary` | `string \| null` | No | New plain-text summary. Send null to clear it. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## updateTranslation
+
+`articles.updateTranslation`
+
+Change an article in one language, publish it or take it offline. Changes to visibility and used_by apply at once, published or not. With used_by.lyro the Lyro AI agent answers visitors from it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.articles.updateTranslation({
+	articleId: '01JHN0F3M7Q2X8V4N6J9K1H5GT',
+	language: 'en',
+	title: 'How to reset your password',
+	body_html: '<p>Go to <strong>Settings</strong> and click <em>Reset password</em>.</p>',
+	summary: 'Reset your password in three steps.',
+	visibility: 'internal',
+	published: true,
+	used_by: { lyro: true, copilot: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `articleId` | `string` | Yes | ID of the Help Center article |
+| `language` | `string` | Yes | Language code, for example en, pl or es-419 |
+| `title` | `string` | No | New title |
+| `body_html` | `string` | No | New body, as HTML. It is sanitized before it is stored. |
+| `summary` | `string \| null` | No | New plain-text summary. Send null to clear it. |
+| `visibility` | `public \| internal` | No | public translations are shown on the Help Center. internal ones are hidden from visitors but can still be used as knowledge by Lyro and Copilot. |
+| `published` | `boolean` | No | true publishes the draft, false takes the translation offline. |
+| `used_by` | `object` | No | Whether Lyro and Copilot use the translation as a knowledge source. An omitted flag is false on a new translation and unchanged on an existing one. Changing a flag requires a site on the full Help Center plan; |
+
+<AccordionGroup>
+<Accordion title="used_by full type">
+
+```text
+{
+  lyro?: boolean,
+  copilot?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+

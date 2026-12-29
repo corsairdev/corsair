@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for OpenRouter: every `openrouter.api.*` operation with input and output types."
+title: "OpenRouter API reference"
+sidebarTitle: "API"
+description: "API reference for the OpenRouter plugin in Corsair: every `openrouter.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `openrouter.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -38,11 +37,11 @@ await corsair.openrouter.api.chatCompletions.create({});
 | `stop` | `string \| string[]` | No | — |
 | `presencePenalty` | `number` | No | — |
 | `frequencyPenalty` | `number` | No | — |
-| `logitBias` | `object` | No | — |
+| `logitBias` | `Record<string, number>` | No | — |
 | `user` | `string` | No | — |
 | `responseFormat` | `object` | No | — |
 | `tools` | `object[]` | No | — |
-| `toolChoice` | `object` | No | — |
+| `toolChoice` | `string \| object` | No | — |
 | `reasoning` | `object` | No | — |
 | `transforms` | `string[]` | No | — |
 | `models` | `string[]` | No | — |
@@ -53,7 +52,7 @@ await corsair.openrouter.api.chatCompletions.create({});
 <AccordionGroup>
 <Accordion title="messages full type">
 
-```ts
+```text
 (
   {
     role: system,
@@ -132,24 +131,15 @@ await corsair.openrouter.api.chatCompletions.create({});
 ```
 </Accordion>
 
-<Accordion title="logitBias full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="responseFormat full type">
 
-```ts
+```text
 {
   type: text | json_object | json_schema,
   json_schema?: {
     name: string,
     strict?: boolean,
-    schema?: {
-    }
+    schema?: Record<string, any>
   }
 }
 ```
@@ -157,14 +147,13 @@ await corsair.openrouter.api.chatCompletions.create({});
 
 <Accordion title="tools full type">
 
-```ts
+```text
 {
   type: function,
   function: {
     name: string,
     description?: string,
-    parameters?: {
-    }
+    parameters?: Record<string, any>
   }
 }[]
 ```
@@ -172,7 +161,7 @@ await corsair.openrouter.api.chatCompletions.create({});
 
 <Accordion title="toolChoice full type">
 
-```ts
+```text
 string | {
   type: function,
   function: {
@@ -184,7 +173,7 @@ string | {
 
 <Accordion title="reasoning full type">
 
-```ts
+```text
 {
   effort?: none | minimal | low | medium | high | xhigh | max,
   summary?: auto | concise | detailed | null
@@ -194,7 +183,7 @@ string | {
 
 <Accordion title="provider full type">
 
-```ts
+```text
 {
   order?: string[],
   allow_fallbacks?: boolean,
@@ -208,7 +197,7 @@ string | {
 
 <Accordion title="plugins full type">
 
-```ts
+```text
 {
   name: string,
   max_tokens?: number,
@@ -239,12 +228,12 @@ string | {
 <AccordionGroup>
 <Accordion title="choices full type">
 
-```ts
+```text
 {
   index: number,
   message: {
     role: assistant,
-    content?: string | null,
+    content: string | null,
     tool_calls?: {
       id: string,
       type: function,
@@ -254,17 +243,16 @@ string | {
       }
     }[],
     reasoning?: string | null,
-    reasoning_details?: {
-    }[]
+    reasoning_details?: Record<string, any>[]
   },
-  finish_reason?: string | null
+  finish_reason: string | null
 }[]
 ```
 </Accordion>
 
 <Accordion title="usage full type">
 
-```ts
+```text
 {
   prompt_tokens: number,
   completion_tokens: number,
@@ -317,7 +305,7 @@ await corsair.openrouter.api.credits.list({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   total_credits: number,
   total_usage: number,
@@ -354,7 +342,7 @@ await corsair.openrouter.api.embeddings.create({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `model` | `string` | Yes | — |
-| `input` | `object[]` | Yes | — |
+| `input` | `string \| string[] \| number[] \| number[][] \| Record<string, any>[]` | Yes | — |
 | `encodingFormat` | `float \| base64` | No | — |
 | `dimensions` | `number` | No | — |
 | `user` | `string` | No | — |
@@ -362,17 +350,9 @@ await corsair.openrouter.api.embeddings.create({});
 | `provider` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="input full type">
-
-```ts
-string | string[] | number[] | number[][] | {
-}[]
-```
-</Accordion>
-
 <Accordion title="provider full type">
 
-```ts
+```text
 {
   order?: string[],
   allow_fallbacks?: boolean,
@@ -400,7 +380,7 @@ string | string[] | number[] | number[][] | {
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   index?: number,
   object: embedding,
@@ -411,7 +391,7 @@ string | string[] | number[] | number[][] | {
 
 <Accordion title="usage full type">
 
-```ts
+```text
 {
   prompt_tokens: number,
   total_tokens: number
@@ -455,7 +435,7 @@ await corsair.openrouter.api.generations.get({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   model?: string,
@@ -469,13 +449,11 @@ await corsair.openrouter.api.generations.get({});
   prompt_tokens?: number,
   completion_tokens?: number,
   total_tokens?: number,
-  usage?: number | {
-  },
+  usage?: number | Record<string, any>,
   tokens_prompt?: number | null,
   tokens_completion?: number | null,
   provider_responses?: any[] | null,
-  provider_response?: {
-  }
+  provider_response?: Record<string, any>
 }
 ```
 </Accordion>
@@ -511,7 +489,7 @@ await corsair.openrouter.api.key.get({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   label?: string,
   usage: number,
@@ -577,7 +555,7 @@ await corsair.openrouter.api.messages.create({});
 <AccordionGroup>
 <Accordion title="messages full type">
 
-```ts
+```text
 {
   role: user | assistant,
   content: string | (
@@ -638,8 +616,7 @@ await corsair.openrouter.api.messages.create({});
       type: tool_use,
       id: string,
       name: string,
-      input: {
-      }
+      input: Record<string, any>
     } | {
       type: tool_result,
       tool_use_id: string,
@@ -660,19 +637,18 @@ await corsair.openrouter.api.messages.create({});
 
 <Accordion title="tools full type">
 
-```ts
+```text
 {
   name: string,
   description?: string,
-  input_schema: {
-  }
+  input_schema: Record<string, any>
 }[]
 ```
 </Accordion>
 
 <Accordion title="toolChoice full type">
 
-```ts
+```text
 {
   type: tool,
   name: string
@@ -684,7 +660,7 @@ await corsair.openrouter.api.messages.create({});
 
 <Accordion title="thinking full type">
 
-```ts
+```text
 {
   type: enabled,
   budget_tokens: number
@@ -705,7 +681,7 @@ await corsair.openrouter.api.messages.create({});
 | `type` | `message` | Yes | — |
 | `role` | `assistant` | Yes | — |
 | `model` | `string` | Yes | — |
-| `stop_reason` | `string` | No | — |
+| `stop_reason` | `string \| null` | Yes | — |
 | `content` | `object[]` | Yes | — |
 | `usage` | `object` | Yes | — |
 | `provider` | `string` | No | — |
@@ -713,7 +689,7 @@ await corsair.openrouter.api.messages.create({});
 <AccordionGroup>
 <Accordion title="content full type">
 
-```ts
+```text
 (
   {
     type: text,
@@ -730,8 +706,7 @@ await corsair.openrouter.api.messages.create({});
     type: tool_use,
     id: string,
     name: string,
-    input: {
-    }
+    input: Record<string, any>
   }
 )[]
 ```
@@ -739,7 +714,7 @@ await corsair.openrouter.api.messages.create({});
 
 <Accordion title="usage full type">
 
-```ts
+```text
 {
   input_tokens: number,
   output_tokens: number,
@@ -789,14 +764,13 @@ await corsair.openrouter.api.modelEndpoints.list({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   name: string,
   created?: number,
   description?: string,
-  architecture?: {
-  },
+  architecture?: Record<string, any>,
   endpoints: {
     name: string,
     model_id?: string,
@@ -807,8 +781,7 @@ await corsair.openrouter.api.modelEndpoints.list({});
     max_completion_tokens?: number | null,
     max_prompt_tokens?: number | null,
     quantization?: string | null,
-    pricing?: {
-    },
+    pricing?: Record<string, string | number | any[] | Record<string, any>>,
     supported_parameters?: string[],
     status?: number,
     uptime_last_30m?: number | null,
@@ -864,7 +837,7 @@ await corsair.openrouter.api.models.count({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   count: number
 }
@@ -908,15 +881,14 @@ await corsair.openrouter.api.models.list({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   name?: string,
   created?: number,
   description?: string,
   context_length?: number,
-  pricing?: {
-  },
+  pricing?: Record<string, string | number | any[] | Record<string, any>>,
   architecture?: {
     modality?: string,
     input_modalities?: string[],
@@ -940,7 +912,7 @@ await corsair.openrouter.api.models.list({});
 
 <Accordion title="links full type">
 
-```ts
+```text
 {
   next?: string | null
 }
@@ -984,15 +956,14 @@ await corsair.openrouter.api.models.listEmbeddings({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   name?: string,
   created?: number,
   description?: string,
   context_length?: number,
-  pricing?: {
-  },
+  pricing?: Record<string, string | number | any[] | Record<string, any>>,
   architecture?: {
     modality?: string,
     input_modalities?: string[],
@@ -1016,7 +987,7 @@ await corsair.openrouter.api.models.listEmbeddings({});
 
 <Accordion title="links full type">
 
-```ts
+```text
 {
   next?: string | null
 }
@@ -1060,15 +1031,14 @@ await corsair.openrouter.api.models.listUser({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   name?: string,
   created?: number,
   description?: string,
   context_length?: number,
-  pricing?: {
-  },
+  pricing?: Record<string, string | number | any[] | Record<string, any>>,
   architecture?: {
     modality?: string,
     input_modalities?: string[],
@@ -1092,7 +1062,7 @@ await corsair.openrouter.api.models.listUser({});
 
 <Accordion title="links full type">
 
-```ts
+```text
 {
   next?: string | null
 }
@@ -1130,7 +1100,7 @@ await corsair.openrouter.api.providers.list({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   name: string,
   slug: string,
@@ -1174,7 +1144,7 @@ await corsair.openrouter.api.zdr.list({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   name: string,
   model_id?: string,
@@ -1185,8 +1155,7 @@ await corsair.openrouter.api.zdr.list({});
   max_completion_tokens?: number | null,
   max_prompt_tokens?: number | null,
   quantization?: string | null,
-  pricing?: {
-  },
+  pricing?: Record<string, string | number | any[] | Record<string, any>>,
   supported_parameters?: string[],
   status?: number,
   uptime_last_30m?: number | null,

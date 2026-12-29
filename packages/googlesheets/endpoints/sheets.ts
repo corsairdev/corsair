@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeAuthenticatedSheetsRequest } from '../client';
+import { makeAuthenticatedSheetsRequest, valuesPath } from '../client';
 import type { GoogleSheetsEndpoints } from '../index';
 import type {
 	AppendValuesResponse,
@@ -7,7 +7,26 @@ import type {
 	UpdateValuesResponse,
 	ValueRange,
 } from '../types';
+import {
+	areaOf,
+	areaRead,
+	saveArea,
+	saveNewRow,
+	saveWrittenCells,
+} from './saved-rows';
 import type { GoogleSheetsEndpointOutputs, ListSheetsResponse } from './types';
+
+// With no `!` after it, a tab name such as Q1 reads as a cell of the first tab
+// unless it is quoted. A name the caller already quoted stays as it is.
+const quotedTab = (name: string) =>
+	/^'.+'$/.test(name) ? name : `'${name.replace(/'/g, "''")}'`;
+
+// Google makes a sheetId unique within its spreadsheet only (every first tab is 0), so a
+// sheet record is keyed by both.
+export const sheetRecordId = (
+	spreadsheetId: string,
+	sheetId: number | string,
+) => `${spreadsheetId}:${sheetId}`;
 
 export const appendRow: GoogleSheetsEndpoints['sheetsAppendRow'] = async (
 	ctx,
@@ -18,7 +37,7 @@ export const appendRow: GoogleSheetsEndpoints['sheetsAppendRow'] = async (
 
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['sheetsAppendRow']
-	>(`/spreadsheets/${input.spreadsheetId}/values/${range}:append`, ctx, {
+	>(valuesPath(input.spreadsheetId, range, ':append'), ctx, {
 		method: 'POST',
 		query: {
 			valueInputOption: input.valueInputOption || 'USER_ENTERED',
@@ -30,21 +49,23 @@ export const appendRow: GoogleSheetsEndpoints['sheetsAppendRow'] = async (
 		},
 	});
 
-	if (result.responses && result.responses.length > 0 && ctx.db.rows) {
+	if (ctx.db.rows) {
 		try {
-			const response = result.responses[0];
-			if (response) {
-				const updatedRange = response.updatedRange || range;
-				const sheetName = input.sheetName || 'Sheet1';
-				const rowId = `${input.spreadsheetId}_${sheetName}_${updatedRange}`;
-				await ctx.db.rows.upsertByEntityId(rowId, {
-					rowId,
-					spreadsheetId: input.spreadsheetId,
-					sheetName,
-					range: updatedRange,
-					values: input.values,
-					createdAt: new Date(),
-				});
+			// updates.updatedRange is the only thing that says which row was added:
+			// the request range is the table search area. Without it nothing is saved.
+			const updatedRange = result.updates?.updatedRange;
+			if (!updatedRange) {
+				console.warn(
+					'Sheets append returned no updatedRange; skipping row persistence.',
+				);
+			} else {
+				await saveNewRow(
+					ctx.db.rows,
+					input.spreadsheetId,
+					updatedRange,
+					input.sheetName || 'Sheet1',
+					input.values ?? [],
+				);
 			}
 		} catch (error) {
 			console.warn('Failed to save row to database:', error);
@@ -72,7 +93,7 @@ export const appendOrUpdateRow: GoogleSheetsEndpoints['sheetsAppendOrUpdateRow']
 
 		const getRange = `${sheetName}!${keyColumn}:${keyColumn}`;
 		const existingRows = await makeAuthenticatedSheetsRequest<ValueRange>(
-			`/spreadsheets/${input.spreadsheetId}/values/${getRange}`,
+			valuesPath(input.spreadsheetId, getRange),
 			ctx,
 			{
 				method: 'GET',
@@ -97,7 +118,7 @@ export const appendOrUpdateRow: GoogleSheetsEndpoints['sheetsAppendOrUpdateRow']
 
 		if (rowIndex >= 0) {
 			const result = await makeAuthenticatedSheetsRequest<UpdateValuesResponse>(
-				`/spreadsheets/${input.spreadsheetId}/values/${updateRange}`,
+				valuesPath(input.spreadsheetId, updateRange),
 				ctx,
 				{
 					method: 'PUT',
@@ -113,16 +134,13 @@ export const appendOrUpdateRow: GoogleSheetsEndpoints['sheetsAppendOrUpdateRow']
 
 			if (ctx.db.rows) {
 				try {
-					const updatedRange = result.updatedRange || updateRange;
-					const rowId = `${input.spreadsheetId}_${sheetName}_${updatedRange}`;
-					await ctx.db.rows.upsertByEntityId(rowId, {
-						rowId,
-						spreadsheetId: input.spreadsheetId,
+					await saveWrittenCells(
+						ctx.db.rows,
+						input.spreadsheetId,
+						result.updatedRange || updateRange,
 						sheetName,
-						range: updatedRange,
-						values: input.values,
-						createdAt: new Date(),
-					});
+						input.values ?? [],
+					);
 				} catch (error) {
 					console.warn('Failed to update row in database:', error);
 				}
@@ -137,7 +155,7 @@ export const appendOrUpdateRow: GoogleSheetsEndpoints['sheetsAppendOrUpdateRow']
 			return result;
 		} else {
 			const result = await makeAuthenticatedSheetsRequest<AppendValuesResponse>(
-				`/spreadsheets/${input.spreadsheetId}/values/${updateRange}:append`,
+				valuesPath(input.spreadsheetId, updateRange, ':append'),
 				ctx,
 				{
 					method: 'POST',
@@ -152,18 +170,15 @@ export const appendOrUpdateRow: GoogleSheetsEndpoints['sheetsAppendOrUpdateRow']
 				},
 			);
 
-			if (ctx.db.rows) {
+			if (result.updates?.updatedRange && ctx.db.rows) {
 				try {
-					const updatedRange = result.updates?.updatedRange || updateRange;
-					const rowId = `${input.spreadsheetId}_${sheetName}_${updatedRange}`;
-					await ctx.db.rows.upsertByEntityId(rowId, {
-						rowId,
-						spreadsheetId: input.spreadsheetId,
+					await saveNewRow(
+						ctx.db.rows,
+						input.spreadsheetId,
+						result.updates.updatedRange,
 						sheetName,
-						range: updatedRange,
-						values: input.values,
-						createdAt: new Date(),
-					});
+						input.values ?? [],
+					);
 				} catch (error) {
 					console.warn('Failed to save row to database:', error);
 				}
@@ -179,6 +194,25 @@ export const appendOrUpdateRow: GoogleSheetsEndpoints['sheetsAppendOrUpdateRow']
 		}
 	};
 
+async function tabNames(
+	ctx: Parameters<GoogleSheetsEndpoints['sheetsGetRows']>[0],
+	spreadsheetId: string,
+): Promise<string[] | undefined> {
+	try {
+		const { sheets } = await makeAuthenticatedSheetsRequest<{
+			sheets?: { properties?: { title?: string } }[];
+		}>(`/spreadsheets/${spreadsheetId}`, ctx, {
+			method: 'GET',
+			query: { fields: 'sheets.properties.title' },
+		});
+		return sheets
+			?.map((s) => s.properties?.title)
+			.filter((t): t is string => Boolean(t));
+	} catch {
+		return undefined;
+	}
+}
+
 export const getRows: GoogleSheetsEndpoints['sheetsGetRows'] = async (
 	ctx,
 	input,
@@ -187,7 +221,7 @@ export const getRows: GoogleSheetsEndpoints['sheetsGetRows'] = async (
 
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['sheetsGetRows']
-	>(`/spreadsheets/${input.spreadsheetId}/values/${range}`, ctx, {
+	>(valuesPath(input.spreadsheetId, range), ctx, {
 		method: 'GET',
 		query: {
 			valueRenderOption: input.valueRenderOption || 'FORMATTED_VALUE',
@@ -195,25 +229,18 @@ export const getRows: GoogleSheetsEndpoints['sheetsGetRows'] = async (
 		},
 	});
 
-	if (result.values && ctx.db.rows) {
+	// An empty range comes back with no `values`. With no `range` either, the
+	// answer says nothing about the sheet, so no saved row is dropped for it.
+	if ((result.range || result.values) && ctx.db.rows) {
 		try {
-			const sheetName = input.sheetName || 'Sheet1';
-			for (let i = 0; i < result.values.length; i++) {
-				const rowValues = result.values[i];
-				if (rowValues) {
-					const rowIndex = i + 1;
-					const rowRange = `${sheetName}!${rowIndex}:${rowIndex}`;
-					const rowId = `${input.spreadsheetId}_${sheetName}_${rowRange}`;
-					await ctx.db.rows.upsertByEntityId(rowId, {
-						rowId,
-						spreadsheetId: input.spreadsheetId,
-						sheetName,
-						range: rowRange,
-						values: rowValues,
-						createdAt: new Date(),
-					});
-				}
-			}
+			const area = areaRead(range, result.range, input.sheetName || 'Sheet1');
+			if (area)
+				await saveArea(
+					ctx.db.rows,
+					input.spreadsheetId,
+					area,
+					result.values ?? [],
+				);
 		} catch (error) {
 			console.warn('Failed to save rows to database:', error);
 		}
@@ -225,7 +252,10 @@ export const getRows: GoogleSheetsEndpoints['sheetsGetRows'] = async (
 		{ ...input },
 		'completed',
 	);
-	return result;
+	// With no tab or range named only one tab was read; the names tell the caller there are others.
+	if (input.sheetName || input.range) return result;
+	const sheetNames = await tabNames(ctx, input.spreadsheetId);
+	return sheetNames ? { ...result, sheetNames } : result;
 };
 
 export const updateRow: GoogleSheetsEndpoints['sheetsUpdateRow'] = async (
@@ -239,7 +269,7 @@ export const updateRow: GoogleSheetsEndpoints['sheetsUpdateRow'] = async (
 
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['sheetsUpdateRow']
-	>(`/spreadsheets/${input.spreadsheetId}/values/${range}`, ctx, {
+	>(valuesPath(input.spreadsheetId, range), ctx, {
 		method: 'PUT',
 		query: {
 			valueInputOption: input.valueInputOption || 'USER_ENTERED',
@@ -250,22 +280,15 @@ export const updateRow: GoogleSheetsEndpoints['sheetsUpdateRow'] = async (
 		},
 	});
 
-	if (result.responses && result.responses.length > 0 && ctx.db.rows) {
+	if (result.updatedRange && ctx.db.rows) {
 		try {
-			const response = result.responses[0];
-			if (response) {
-				const updatedRange = response.updatedRange || range;
-				const sheetName = input.sheetName || 'Sheet1';
-				const rowId = `${input.spreadsheetId}_${sheetName}_${updatedRange}`;
-				await ctx.db.rows.upsertByEntityId(rowId, {
-					rowId,
-					spreadsheetId: input.spreadsheetId,
-					sheetName,
-					range: updatedRange,
-					values: input.values,
-					createdAt: new Date(),
-				});
-			}
+			await saveWrittenCells(
+				ctx.db.rows,
+				input.spreadsheetId,
+				result.updatedRange,
+				input.sheetName || 'Sheet1',
+				input.values ?? [],
+			);
 		} catch (error) {
 			console.warn('Failed to update row in database:', error);
 		}
@@ -284,20 +307,18 @@ export const clearSheet: GoogleSheetsEndpoints['sheetsClearSheet'] = async (
 	ctx,
 	input,
 ) => {
-	const range = input.range || input.sheetName || 'Sheet1';
+	const range = input.range || quotedTab(input.sheetName || 'Sheet1');
 
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['sheetsClearSheet']
-	>(`/spreadsheets/${input.spreadsheetId}/values/${range}:clear`, ctx, {
+	>(valuesPath(input.spreadsheetId, range, ':clear'), ctx, {
 		method: 'POST',
 	});
 
 	if (result.clearedRange && ctx.db.rows) {
 		try {
-			const sheetName = input.sheetName || 'Sheet1';
-			const clearedRange = result.clearedRange;
-			const rowId = `${input.spreadsheetId}_${sheetName}_${clearedRange}`;
-			await ctx.db.rows.deleteByEntityId(rowId);
+			const area = areaOf(result.clearedRange, input.sheetName || 'Sheet1');
+			if (area) await saveArea(ctx.db.rows, input.spreadsheetId, area, []);
 		} catch (error) {
 			console.warn('Failed to delete rows from database:', error);
 		}
@@ -338,13 +359,16 @@ export const createSheet: GoogleSheetsEndpoints['sheetsCreateSheet'] = async (
 			const reply = result.replies[0];
 			const sheetProperties = reply.addSheet?.properties;
 			if (sheetProperties?.sheetId !== undefined) {
-				await ctx.db.sheets.upsertByEntityId(String(sheetProperties.sheetId), {
-					sheetId: String(sheetProperties.sheetId),
-					spreadsheetId: input.spreadsheetId,
-					title: sheetProperties.title || input.title || 'Sheet1',
-					index: sheetProperties.index,
-					createdAt: new Date(),
-				});
+				await ctx.db.sheets.upsertByEntityId(
+					sheetRecordId(input.spreadsheetId, sheetProperties.sheetId),
+					{
+						sheetId: String(sheetProperties.sheetId),
+						spreadsheetId: input.spreadsheetId,
+						title: sheetProperties.title || input.title || 'Sheet1',
+						index: sheetProperties.index,
+						createdAt: new Date(),
+					},
+				);
 			}
 		} catch (error) {
 			console.warn('Failed to save sheet to database:', error);
@@ -381,6 +405,10 @@ export const deleteSheet: GoogleSheetsEndpoints['sheetsDeleteSheet'] = async (
 
 	if (ctx.db.sheets) {
 		try {
+			await ctx.db.sheets.deleteByEntityId(
+				sheetRecordId(input.spreadsheetId, input.sheetId),
+			);
+			// Records saved before the key named the spreadsheet.
 			await ctx.db.sheets.deleteByEntityId(String(input.sheetId));
 		} catch (error) {
 			console.warn('Failed to delete sheet from database:', error);

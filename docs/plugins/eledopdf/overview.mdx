@@ -1,0 +1,120 @@
+---
+title: "Eledo plugin"
+sidebarTitle: "Overview"
+description: "Find Eledo templates, inspect their fields and generate PDF documents."
+---
+
+Use **Eledo** through Corsair: one client, typed API calls.
+
+The default cautious mode requires approval for PDF generation and file creation. Set permissions.mode to "open" only if you want to allow these operations without approval.
+Get an API key from Eledo. List templates, then request the schema for the selected version before submitting a file. Generate returns PDF bytes as base64 (25 MiB response limit). Create File stores data at Eledo and returns a private download link. Open the link outside Corsair and protect it like the document. Both submissions can use your plan allowance.
+See the [API reference](https://eledo.online/documentation/api) and [terms](https://eledo.online/policies/terms).
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 5 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/eledopdf better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/eledopdf better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/eledopdf better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/eledopdf better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { eledopdf } from '@corsair-dev/eledopdf';
+
+export const corsair = createCorsair({
+	plugins: [
+		eledopdf(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `eledopdf({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'eledopdf',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List private or public templates by page and limit**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.eledopdf.api.templates.list({ scope: 'Mine', page: 1, limit: 10 });
+```
+
+
+**Store a temporary file**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.eledopdf.api.documents.createFile({ templateId: 'invoice', file: null, temporary: true });
+```
+
+
+See the full list on the [API](/plugins/eledopdf/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/eledopdf/api">
+    Every `eledopdf.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

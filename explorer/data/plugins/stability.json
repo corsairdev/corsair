@@ -1,0 +1,1305 @@
+{
+  "id": "stability",
+  "displayName": "Stability AI",
+  "description": "Generate and transform audio and manage the full Stable Audio Signature Model workflow.",
+  "npmPackageName": "@corsair-dev/stability",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 19,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key from the Stability AI developer platform"
+      }
+    },
+    "check": {
+      "op": "user.getBalance",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "stability.api.audio.generate",
+      "shortPath": "audio.generate",
+      "description": "Generate audio from a text prompt. Poll audio.getResult with the returned job ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, model?: stable-audio-3, duration?: number, seed?: number, steps?: number, cfg_scale?: number, output_format?: mp3 | wav, fine_tunes?: { id: string, strength?: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stability.api.audio.getResult",
+      "shortPath": "audio.getResult",
+      "description": "Fetch the result of an audio generation by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string, seed?: number | string | null, finishReason?: string | null } | { id: string, status: in-progress }"
+      }
+    },
+    {
+      "path": "stability.api.audio.inpaint",
+      "shortPath": "audio.inpaint",
+      "description": "Stable Audio transforms existing audio samples into new high-quality compositions up to six minutes long at 44.1kHz stereo using text instructions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, model?: stable-audio-3, duration?: number, seed?: number, steps?: number, cfg_scale?: number, output_format?: mp3 | wav, mask_start?: number, mask_end?: number, fine_tunes?: { id: string, strength?: number }[], audio: string | string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stability.api.audio.transform",
+      "shortPath": "audio.transform",
+      "description": "Stable Audio transforms existing audio samples into new high-quality compositions up to six minutes long at 44.1kHz stereo using text instructions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, model?: stable-audio-3, duration?: number, seed?: number, steps?: number, cfg_scale?: number, output_format?: mp3 | wav, strength?: number, fine_tunes?: { id: string, strength?: number }[], audio: string | string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stability.api.audio2.generate",
+      "shortPath": "audio2.generate",
+      "description": "Generate audio from a text prompt. The default settings cost 20 credits. Stable Audio 2.5 costs 8.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, duration?: number, seed?: number, steps?: number, cfg_scale?: number, model?: stable-audio-2.5 | stable-audio-2, output_format?: mp3 | wav }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "finishReason",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stability.api.audio2.inpaint",
+      "shortPath": "audio2.inpaint",
+      "description": "Replace part of a recording with Stable Audio 2.5. Each successful generation costs 8 credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, duration?: number, seed?: number, steps?: number, output_format?: mp3 | wav, audio: string | string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, mask_start?: number, mask_end?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "finishReason",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stability.api.audio2.transform",
+      "shortPath": "audio2.transform",
+      "description": "Transform a recording using a text prompt. The default settings cost 20 credits. Stable Audio 2.5 costs 8.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, duration?: number, seed?: number, steps?: number, cfg_scale?: number, model?: stable-audio-2.5 | stable-audio-2, output_format?: mp3 | wav, audio: string | string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, strength?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "finishReason",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stability.api.models.cancel",
+      "shortPath": "models.cancel",
+      "description": "Stops the Signature Model's training run and moves it to cancelled.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "profile_status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": false,
+            "type": "{ checkpoints_completed: number | string, checkpoints_total: number | string } | null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "{ code: string, message: string } | null"
+          },
+          {
+            "key": "base_model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "selected_checkpoint_id",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sample_prompts",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "profile",
+            "optional": false,
+            "type": "{ status: string, profiled_at: string | null, summary: { file_count: number | string, total_duration_seconds: number | string } | null, issues: { code: string, message: string }[], warnings: { code: string, message: string }[] } | null"
+          },
+          {
+            "key": "training_run",
+            "optional": false,
+            "type": "{ queued_at: string, started_at: string | null, ended_at: string | null } | null"
+          },
+          {
+            "key": "checkpoints",
+            "optional": false,
+            "type": "{ id: string, number: number | string, created_at: string, samples: { prompt: string, url: string, content_type: string, url_expires_at: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stability.api.models.create",
+      "shortPath": "models.create",
+      "description": "Create a free draft Signature Model after accepting Stability’s training terms.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, base_model: stable-audio-3, sample_prompts: string[], accept_terms: true, metadata?: Record<string, any> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "profile_status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": false,
+            "type": "{ checkpoints_completed: number | string, checkpoints_total: number | string } | null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "{ code: string, message: string } | null"
+          },
+          {
+            "key": "base_model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "selected_checkpoint_id",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sample_prompts",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "profile",
+            "optional": false,
+            "type": "{ status: string, profiled_at: string | null, summary: { file_count: number | string, total_duration_seconds: number | string } | null, issues: { code: string, message: string }[], warnings: { code: string, message: string }[] } | null"
+          },
+          {
+            "key": "training_run",
+            "optional": false,
+            "type": "{ queued_at: string, started_at: string | null, ended_at: string | null } | null"
+          },
+          {
+            "key": "checkpoints",
+            "optional": false,
+            "type": "{ id: string, number: number | string, created_at: string, samples: { prompt: string, url: string, content_type: string, url_expires_at: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stability.api.models.finalize",
+      "shortPath": "models.finalize",
+      "description": "Keeps one checkpoint as the Signature Model's result and makes it finalized, ready to generate with.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ checkpoint_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "profile_status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": false,
+            "type": "{ checkpoints_completed: number | string, checkpoints_total: number | string } | null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "{ code: string, message: string } | null"
+          },
+          {
+            "key": "base_model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "selected_checkpoint_id",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sample_prompts",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "profile",
+            "optional": false,
+            "type": "{ status: string, profiled_at: string | null, summary: { file_count: number | string, total_duration_seconds: number | string } | null, issues: { code: string, message: string }[], warnings: { code: string, message: string }[] } | null"
+          },
+          {
+            "key": "training_run",
+            "optional": false,
+            "type": "{ queued_at: string, started_at: string | null, ended_at: string | null } | null"
+          },
+          {
+            "key": "checkpoints",
+            "optional": false,
+            "type": "{ id: string, number: number | string, created_at: string, samples: { prompt: string, url: string, content_type: string, url_expires_at: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stability.api.models.get",
+      "shortPath": "models.get",
+      "description": "Returns the Signature Model, with its latest profile and the checkpoints of its latest training run.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "profile_status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": false,
+            "type": "{ checkpoints_completed: number | string, checkpoints_total: number | string } | null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "{ code: string, message: string } | null"
+          },
+          {
+            "key": "base_model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "selected_checkpoint_id",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sample_prompts",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "profile",
+            "optional": false,
+            "type": "{ status: string, profiled_at: string | null, summary: { file_count: number | string, total_duration_seconds: number | string } | null, issues: { code: string, message: string }[], warnings: { code: string, message: string }[] } | null"
+          },
+          {
+            "key": "training_run",
+            "optional": false,
+            "type": "{ queued_at: string, started_at: string | null, ended_at: string | null } | null"
+          },
+          {
+            "key": "checkpoints",
+            "optional": false,
+            "type": "{ id: string, number: number | string, created_at: string, samples: { prompt: string, url: string, content_type: string, url_expires_at: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stability.api.models.list",
+      "shortPath": "models.list",
+      "description": "Lists your Signature Models, newest first, one page at a time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "profile_status",
+            "optional": true,
+            "type": "running | passed | blocked | failed | stale"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, description: string | null, status: string, profile_status: string | null, progress: { checkpoints_completed: number | string, checkpoints_total: number | string } | null, error: { code: string, message: string } | null, base_model: string, metadata: Record<string, any>, selected_checkpoint_id: string | null, expires_at: string | null, created_at: string, updated_at: string }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stability.api.models.profile",
+      "shortPath": "models.profile",
+      "description": "Sets the dataset to exactly the files listed, then checks it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ files: { filename: string, caption?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "profile_status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": false,
+            "type": "{ checkpoints_completed: number | string, checkpoints_total: number | string } | null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "{ code: string, message: string } | null"
+          },
+          {
+            "key": "base_model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "selected_checkpoint_id",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sample_prompts",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "profile",
+            "optional": false,
+            "type": "{ status: string, profiled_at: string | null, summary: { file_count: number | string, total_duration_seconds: number | string } | null, issues: { code: string, message: string }[], warnings: { code: string, message: string }[] } | null"
+          },
+          {
+            "key": "training_run",
+            "optional": false,
+            "type": "{ queued_at: string, started_at: string | null, ended_at: string | null } | null"
+          },
+          {
+            "key": "checkpoints",
+            "optional": false,
+            "type": "{ id: string, number: number | string, created_at: string, samples: { prompt: string, url: string, content_type: string, url_expires_at: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stability.api.models.remove",
+      "shortPath": "models.remove",
+      "description": "Permanently deletes the Signature Model, with its training runs and checkpoints.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "stability.api.models.requestUploadUrls",
+      "shortPath": "models.requestUploadUrls",
+      "description": "Returns an upload URL for each file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ files: { filename: string, size_bytes: number }[] }"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uploads",
+            "optional": false,
+            "type": "{ filename: string, method: string, url: string, headers?: Record<string, string>, url_expires_at: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stability.api.models.train",
+      "shortPath": "models.train",
+      "description": "Starts training on the dataset from the Signature Model's latest profile.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "profile_status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": false,
+            "type": "{ checkpoints_completed: number | string, checkpoints_total: number | string } | null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "{ code: string, message: string } | null"
+          },
+          {
+            "key": "base_model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "selected_checkpoint_id",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sample_prompts",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "profile",
+            "optional": false,
+            "type": "{ status: string, profiled_at: string | null, summary: { file_count: number | string, total_duration_seconds: number | string } | null, issues: { code: string, message: string }[], warnings: { code: string, message: string }[] } | null"
+          },
+          {
+            "key": "training_run",
+            "optional": false,
+            "type": "{ queued_at: string, started_at: string | null, ended_at: string | null } | null"
+          },
+          {
+            "key": "checkpoints",
+            "optional": false,
+            "type": "{ id: string, number: number | string, created_at: string, samples: { prompt: string, url: string, content_type: string, url_expires_at: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stability.api.models.update",
+      "shortPath": "models.update",
+      "description": "Changes a Signature Model's name, description, metadata or sample_prompts.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string | null, metadata?: Record<string, any>, sample_prompts?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "profile_status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": false,
+            "type": "{ checkpoints_completed: number | string, checkpoints_total: number | string } | null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "{ code: string, message: string } | null"
+          },
+          {
+            "key": "base_model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "selected_checkpoint_id",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sample_prompts",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "profile",
+            "optional": false,
+            "type": "{ status: string, profiled_at: string | null, summary: { file_count: number | string, total_duration_seconds: number | string } | null, issues: { code: string, message: string }[], warnings: { code: string, message: string }[] } | null"
+          },
+          {
+            "key": "training_run",
+            "optional": false,
+            "type": "{ queued_at: string, started_at: string | null, ended_at: string | null } | null"
+          },
+          {
+            "key": "checkpoints",
+            "optional": false,
+            "type": "{ id: string, number: number | string, created_at: string, samples: { prompt: string, url: string, content_type: string, url_expires_at: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stability.api.user.getAccount",
+      "shortPath": "user.getAccount",
+      "description": "Get information about the account associated with the provided API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organizations",
+            "optional": false,
+            "type": "{ id: string, is_default: boolean, name: string, role: string }[]"
+          },
+          {
+            "key": "profile_picture",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "stability.api.user.getBalance",
+      "shortPath": "user.getBalance",
+      "description": "Get the credit balance of the account/organization associated with the API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

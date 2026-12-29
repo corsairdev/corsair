@@ -1,0 +1,328 @@
+{
+  "id": "formcrafts",
+  "displayName": "Formcrafts",
+  "description": "Inspect forms and submission metadata, list workspaces and download form files.",
+  "npmPackageName": "@corsair-dev/formcrafts",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 6,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "forms",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_secret"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "forms.list"
+    }
+  },
+  "api": [
+    {
+      "path": "formcrafts.api.files.content",
+      "shortPath": "files.content",
+      "description": "Download a file as base64. The file can contain personal data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base64",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcrafts.api.files.list",
+      "shortPath": "files.list",
+      "description": "List files in creation order with date filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, type: string, size: number, created_at: string, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcrafts.api.forms.get",
+      "shortPath": "forms.get",
+      "description": "Inspect pages, fields and the response count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "responses",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ id: string, type: string, page: string, label?: string | null, description?: string | null, required?: boolean }[]"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "{ id: string, label?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcrafts.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "List forms in creation order with date filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, created_at: string, workspace_id: string, enabled: boolean, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcrafts.api.forms.responses",
+      "shortPath": "forms.responses",
+      "description": "List submission times and field types without visitor details or answer values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "partial",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, test: boolean, response: { field_id: string, field_type: string, value_type: string }[], created_at: string, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formcrafts.api.workspaces.list",
+      "shortPath": "workspaces.list",
+      "description": "List workspaces in creation order with date filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, created_at: string }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "formcrafts.webhooks.events.responseReceived",
+      "shortPath": "events.responseReceived",
+      "description": "Receive response, form and workspace IDs and the test flag for standard JSON response webhooks.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "test",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "usageExample": "formcrafts({\n    webhookHooks: {\n        events: {\n            responseReceived: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

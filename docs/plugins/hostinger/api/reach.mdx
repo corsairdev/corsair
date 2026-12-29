@@ -1,0 +1,275 @@
+---
+title: "Hostinger API: Reach"
+sidebarTitle: "Reach"
+description: "Hostinger API reference for Reach: 6 `hostinger.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hostinger API reference](/plugins/hostinger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTemplate
+
+`reach.createTemplate`
+
+Save a reusable HTML email template. The service sanitizes HTML. Use the returned uuid as template_uuid in campaigns.create or campaigns.update.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.reach.createTemplate({
+	profileUuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { template_content: '<html><body><h1>Email Template</h1><p>Hello, traveler!</p></body></html>', title: 'Summer Sale Draft' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  template_content: string,
+  title?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number \| null` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getSenderDomain
+
+`reach.getSenderDomain`
+
+Check the connected sending domain and any suspended senders. A profile needs an active domain before campaigns.send. Null fields mean no domain is connected.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.reach.getSenderDomain({ profileUuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `suspended_sender_emails` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getTemplate
+
+`reach.getTemplate`
+
+Read template HTML and unrendered personalization tags. Use the template_uuid from campaigns.get or reach.listTemplates.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.reach.getTemplate({ profileUuid: '01234567-89ab-4cde-8123-456789abcdef', templateUuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `templateUuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `template_content` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## listDomainVerifications
+
+`reach.listDomainVerifications`
+
+List pending and verified sender domains. Ownership verification alone does not connect a domain. Check reach.getSenderDomain before sending.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.reach.listDomainVerifications({ profileUuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pending` | `object[]` | Yes | — |
+| `verified` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pending full type">
+
+```text
+{
+  domain: string,
+  verifications?: {
+    type: string,
+    records?: string[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="verified full type">
+
+```text
+{
+  domain: string,
+  verifications?: {
+    type: string,
+    records?: string[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProfiles
+
+`reach.listProfiles`
+
+Find the Reach profile UUID for your mailing audience.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.reach.listProfiles({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  limits?: {
+    ai_messages_limit?: number | string | null,
+    subscribers_limit?: number | string | null,
+    emails_monthly_limit?: number | string | null,
+    ai_messages_additional?: number | string | null,
+    profiles_limit?: number | string | null
+  } | null,
+  is_trial?: boolean | null,
+  expires_at?: string | null,
+  resource_id?: string | number | null,
+  status?: string | null,
+  profiles?: {
+    uuid?: JsonValue | null,
+    name?: JsonValue | null,
+    domain?: JsonValue | null,
+    created_at?: JsonValue | null,
+    updated_at?: JsonValue | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTemplates
+
+`reach.listTemplates`
+
+Find email template UUIDs for campaign drafts.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.reach.listTemplates({ profileUuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | number | null,
+  title?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

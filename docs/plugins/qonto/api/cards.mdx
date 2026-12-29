@@ -1,0 +1,1707 @@
+---
+title: "Qonto API: Cards"
+sidebarTitle: "Cards"
+description: "Qonto API reference for Cards: 13 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cards.create`
+
+Order a card. Limits are in whole EUR. card_level says which kind: standard, plus or metal are plastic or metal cards that are shipped and can cost money. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key does it again, so look at cards.list first. The plugin compares what that reply shows with your request, but not the address and the switch of the monthly limit, which it does not show. Qonto calls this a beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.cards.create({
+	body: {
+		card: {
+			ship_to_business: false,
+			atm_option: true,
+			nfc_option: true,
+			foreign_option: false,
+			online_option: true,
+			payment_monthly_limit: 500,
+			holder_id: '1e5b8c2a-7d3f-4b6e-9a1c-5f2d8e7b4c10',
+			initiator_id: '1e5b8c2a-7d3f-4b6e-9a1c-5f2d8e7b4c10',
+			organization_id: '3f9a6d1b-2c4e-4d7f-8b5a-6e1c9d2f7a30',
+			bank_account_id: '420e13ac-9d3e-4c11-93a1-0c3c8304f2df',
+			card_level: 'standard',
+			atm_monthly_limit: 100,
+			atm_daily_limit_option: true,
+			atm_daily_limit: 50,
+		},
+	},
+	idempotency_key: 'example-cards-create-put-your-own-here',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `idempotency_key` | `string` | Yes | A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first. |
+| `sca_session_token` | `string` | No | Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again, with the same idempotency_key when it has one, and the token of that reply. |
+| `sca_method` | `paired-device \| passkey` | No | How the person confirms: in the Qonto app on their phone (paired-device, the default) or with a passkey. Send the same value both times. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  card: {
+    ship_to_business: boolean,
+    atm_option: boolean,
+    nfc_option: boolean,
+    foreign_option: boolean,
+    online_option: boolean,
+    atm_monthly_limit?: number,
+    atm_daily_limit_option?: boolean,
+    atm_daily_limit?: number,
+    payment_monthly_limit_option?: boolean,
+    payment_monthly_limit: number,
+    payment_daily_limit_option?: boolean,
+    payment_daily_limit?: number,
+    payment_transaction_limit_option?: boolean,
+    payment_transaction_limit?: number,
+    active_days?: (1 | 2 | 3 | 4 | 5 | 6 | 7)[],
+    holder_id: number | string,
+    initiator_id: number | string,
+    organization_id: number | string,
+    bank_account_id: number | string,
+    address?: {
+      contact_name?: string | null,
+      first_line?: string,
+      second_line?: string,
+      third_line?: string,
+      zipcode?: string,
+      city?: string,
+      country?: string
+    },
+    card_level: standard | plus | metal,
+    categories?: string[],
+    card_design?: standard.recycled.plastic.2023 | plus.recycled.plastic.silver.2023 | plus.recycled.plastic.black.2023 | plus.recycled.plastic.lilac.2023 | metal.graphite.black.2019 | metal.mineral.gray.2024 | metal.sand.gold.2024 | virtual.default.2017 | virtual.blueberry.2025 | virtual.sakura.2025 | virtual.plum.2025 | virtual.dawn.2025 | virtual.together.or.nothing.2025 | virtual.gus.gus.2025 | virtual.forever.bound.2025 | virtual.puzzle.2025 | flash.default.2021 | advertising.default.2023,
+    type_of_print?: print | embossed | null
+  }
+} | {
+  card: {
+    payment_monthly_limit: number,
+    payment_daily_limit?: number,
+    payment_daily_limit_option?: boolean,
+    payment_transaction_limit?: number,
+    payment_transaction_limit_option?: boolean,
+    active_days?: (1 | 2 | 3 | 4 | 5 | 6 | 7)[],
+    holder_id: number | string,
+    initiator_id: number | string,
+    organization_id: number | string,
+    bank_account_id: number | string,
+    card_level: virtual | virtual_partner,
+    categories?: string[]
+  }
+} | {
+  card: {
+    payment_lifespan_limit: number,
+    pre_expires_at: string | null,
+    holder_id: number | string,
+    initiator_id: number | string,
+    organization_id: number | string,
+    bank_account_id: number | string,
+    card_level: string
+  }
+} | {
+  card: {
+    payment_monthly_limit?: number,
+    payment_daily_limit?: number,
+    payment_daily_limit_option?: boolean,
+    holder_id: number | string,
+    initiator_id?: number | string,
+    organization_id: number | string,
+    bank_account_id: number | string,
+    card_level: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sca_required: true,
+  sca_session_token: string,
+  next: string
+} | {
+  card?: {
+    id?: number | string | null,
+    nickname?: string | null,
+    embossed_name?: string | null,
+    status?: string | null,
+    pin_set?: boolean | null,
+    mask_pan?: string | null,
+    exp_month?: string | null,
+    exp_year?: string | null,
+    last_activity_at?: string | null,
+    last_digits?: string | null,
+    ship_to_business?: boolean | null,
+    atm_option?: boolean | null,
+    nfc_option?: boolean | null,
+    online_option?: boolean | null,
+    foreign_option?: boolean | null,
+    atm_monthly_limit?: number | string | null,
+    atm_monthly_spent?: number | string | null,
+    atm_daily_limit?: number | string | null,
+    atm_daily_spent?: number | string | null,
+    atm_daily_limit_option?: boolean | null,
+    payment_monthly_limit?: number | string | null,
+    payment_monthly_spent?: number | string | null,
+    payment_daily_limit?: number | string | null,
+    payment_daily_spent?: number | string | null,
+    payment_daily_limit_option?: boolean | null,
+    payment_transaction_limit?: number | string | null,
+    payment_transaction_limit_option?: boolean | null,
+    active_days?: (number | string)[] | null,
+    holder_id?: number | string | null,
+    initiator_id?: number | string | null,
+    bank_account_id?: number | string | null,
+    organization_id?: number | string | null,
+    updated_at?: string | null,
+    created_at?: string | null,
+    shipped_at?: string | null,
+    card_type?: string | null,
+    card_level?: string | null,
+    payment_lifespan_limit?: number | string | null,
+    payment_lifespan_spent?: number | string | null,
+    pre_expires_at?: string | null,
+    categories?: string[] | null,
+    renewed?: boolean | null,
+    renewal?: boolean | null,
+    parent_card_summary?: {
+      id?: number | string | null,
+      last_digits?: string | null
+    } | null,
+    had_operation?: boolean | null,
+    had_pin_operation?: boolean | null,
+    card_design?: string | null,
+    type_of_print?: string | null,
+    upsold?: boolean | null,
+    upsell?: boolean | null,
+    discard_on?: string | null,
+    reordered?: boolean | null,
+    appearance?: {
+      assets?: {
+        front_large?: string | null,
+        front_small?: string | null,
+        front_small_wallet?: string | null
+      } | null,
+      theme?: string | null,
+      gradient_hex_color?: string | null
+    } | null,
+    has_only_user_liftable_locks?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMany
+
+`cards.createMany`
+
+Order up to 50 cards in one go. The reply has a card or an error for each, in the same order. There is no idempotency_key here: sending it again orders every card again, so look at cards.list first. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. Qonto calls this a beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.cards.createMany({
+	body: {
+		cards: [{
+			card: {
+				ship_to_business: false,
+				atm_option: false,
+				nfc_option: true,
+				foreign_option: false,
+				online_option: true,
+				payment_monthly_limit: 500,
+				holder_id: '1e5b8c2a-7d3f-4b6e-9a1c-5f2d8e7b4c10',
+				initiator_id: '1e5b8c2a-7d3f-4b6e-9a1c-5f2d8e7b4c10',
+				organization_id: '3f9a6d1b-2c4e-4d7f-8b5a-6e1c9d2f7a30',
+				bank_account_id: '420e13ac-9d3e-4c11-93a1-0c3c8304f2df',
+				card_level: 'standard',
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `sca_session_token` | `string` | No | Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again, with the same idempotency_key when it has one, and the token of that reply. |
+| `sca_method` | `paired-device \| passkey` | No | How the person confirms: in the Qonto app on their phone (paired-device, the default) or with a passkey. Send the same value both times. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cards: (
+    {
+      card: {
+        ship_to_business: boolean,
+        atm_option: boolean,
+        nfc_option: boolean,
+        foreign_option: boolean,
+        online_option: boolean,
+        atm_monthly_limit?: number,
+        atm_daily_limit_option?: boolean,
+        atm_daily_limit?: number,
+        payment_monthly_limit_option?: boolean,
+        payment_monthly_limit: number,
+        payment_daily_limit_option?: boolean,
+        payment_daily_limit?: number,
+        payment_transaction_limit_option?: boolean,
+        payment_transaction_limit?: number,
+        active_days?: (1 | 2 | 3 | 4 | 5 | 6 | 7)[],
+        holder_id: number | string,
+        initiator_id: number | string,
+        organization_id: number | string,
+        bank_account_id: number | string,
+        address?: {
+          contact_name?: string | null,
+          first_line?: string,
+          second_line?: string,
+          third_line?: string,
+          zipcode?: string,
+          city?: string,
+          country?: string
+        },
+        card_level: standard | plus | metal,
+        categories?: string[],
+        card_design?: standard.recycled.plastic.2023 | plus.recycled.plastic.silver.2023 | plus.recycled.plastic.black.2023 | plus.recycled.plastic.lilac.2023 | metal.graphite.black.2019 | metal.mineral.gray.2024 | metal.sand.gold.2024 | virtual.default.2017 | virtual.blueberry.2025 | virtual.sakura.2025 | virtual.plum.2025 | virtual.dawn.2025 | virtual.together.or.nothing.2025 | virtual.gus.gus.2025 | virtual.forever.bound.2025 | virtual.puzzle.2025 | flash.default.2021 | advertising.default.2023,
+        type_of_print?: print | embossed | null
+      }
+    } | {
+      card: {
+        payment_monthly_limit: number,
+        payment_daily_limit?: number,
+        payment_daily_limit_option?: boolean,
+        payment_transaction_limit?: number,
+        payment_transaction_limit_option?: boolean,
+        active_days?: (1 | 2 | 3 | 4 | 5 | 6 | 7)[],
+        holder_id: number | string,
+        initiator_id: number | string,
+        organization_id: number | string,
+        bank_account_id: number | string,
+        card_level: virtual | virtual_partner,
+        categories?: string[]
+      }
+    } | {
+      card: {
+        payment_lifespan_limit: number,
+        pre_expires_at: string | null,
+        holder_id: number | string,
+        initiator_id: number | string,
+        organization_id: number | string,
+        bank_account_id: number | string,
+        card_level: string
+      }
+    } | {
+      card: {
+        payment_monthly_limit?: number,
+        payment_daily_limit?: number,
+        payment_daily_limit_option?: boolean,
+        holder_id: number | string,
+        initiator_id?: number | string,
+        organization_id: number | string,
+        bank_account_id: number | string,
+        card_level: string
+      }
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sca_required: true,
+  sca_session_token: string,
+  next: string
+} | {
+  cards?: (
+    {
+      card?: {
+        id?: number | string | null,
+        nickname?: string | null,
+        embossed_name?: string | null,
+        status?: string | null,
+        pin_set?: boolean | null,
+        mask_pan?: string | null,
+        exp_month?: string | null,
+        exp_year?: string | null,
+        last_activity_at?: string | null,
+        last_digits?: string | null,
+        ship_to_business?: boolean | null,
+        atm_option?: boolean | null,
+        nfc_option?: boolean | null,
+        online_option?: boolean | null,
+        foreign_option?: boolean | null,
+        atm_monthly_limit?: number | string | null,
+        atm_monthly_spent?: number | string | null,
+        atm_daily_limit?: number | string | null,
+        atm_daily_spent?: number | string | null,
+        atm_daily_limit_option?: boolean | null,
+        payment_monthly_limit?: number | string | null,
+        payment_monthly_spent?: number | string | null,
+        payment_daily_limit?: number | string | null,
+        payment_daily_spent?: number | string | null,
+        payment_daily_limit_option?: boolean | null,
+        payment_transaction_limit?: number | string | null,
+        payment_transaction_limit_option?: boolean | null,
+        active_days?: (number | string)[] | null,
+        holder_id?: number | string | null,
+        initiator_id?: number | string | null,
+        bank_account_id?: number | string | null,
+        organization_id?: number | string | null,
+        updated_at?: string | null,
+        created_at?: string | null,
+        shipped_at?: string | null,
+        card_type?: string | null,
+        card_level?: string | null,
+        payment_lifespan_limit?: number | string | null,
+        payment_lifespan_spent?: number | string | null,
+        pre_expires_at?: string | null,
+        categories?: string[] | null,
+        renewed?: boolean | null,
+        renewal?: boolean | null,
+        parent_card_summary?: {
+          id?: number | string | null,
+          last_digits?: string | null
+        } | null,
+        had_operation?: boolean | null,
+        had_pin_operation?: boolean | null,
+        card_design?: string | null,
+        type_of_print?: string | null,
+        upsold?: boolean | null,
+        upsell?: boolean | null,
+        discard_on?: string | null,
+        reordered?: boolean | null,
+        appearance?: {
+          assets?: {
+            front_large?: string | null,
+            front_small?: string | null,
+            front_small_wallet?: string | null
+          } | null,
+          theme?: string | null,
+          gradient_hex_color?: string | null
+        } | null,
+        has_only_user_liftable_locks?: boolean | null
+      } | null
+    } | {
+      errors?: (
+        {
+          code?: string | null,
+          detail?: string | null
+        } | {
+          code?: string | null,
+          detail?: string | null,
+          source?: {
+            pointer?: string | null,
+            parameter?: string | null
+          } | null
+        } | {
+          code?: string | null,
+          detail?: string | null,
+          source?: {
+            parameter?: string | null
+          } | null
+        } | {
+          status?: string | null,
+          code?: string | null,
+          detail?: string | null,
+          message?: string | null,
+          source?: {
+            pointer?: string | null,
+            parameter?: string | null
+          } | null
+        }
+      )[] | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## discard
+
+`cards.discard`
+
+Block a card for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.cards.discard({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Unique card identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  id?: number | string | null,
+  nickname?: string | null,
+  embossed_name?: string | null,
+  status?: string | null,
+  pin_set?: boolean | null,
+  mask_pan?: string | null,
+  exp_month?: string | null,
+  exp_year?: string | null,
+  last_activity_at?: string | null,
+  last_digits?: string | null,
+  ship_to_business?: boolean | null,
+  atm_option?: boolean | null,
+  nfc_option?: boolean | null,
+  online_option?: boolean | null,
+  foreign_option?: boolean | null,
+  atm_monthly_limit?: number | string | null,
+  atm_monthly_spent?: number | string | null,
+  atm_daily_limit?: number | string | null,
+  atm_daily_spent?: number | string | null,
+  atm_daily_limit_option?: boolean | null,
+  payment_monthly_limit?: number | string | null,
+  payment_monthly_spent?: number | string | null,
+  payment_daily_limit?: number | string | null,
+  payment_daily_spent?: number | string | null,
+  payment_daily_limit_option?: boolean | null,
+  payment_transaction_limit?: number | string | null,
+  payment_transaction_limit_option?: boolean | null,
+  active_days?: (number | string)[] | null,
+  holder_id?: number | string | null,
+  initiator_id?: number | string | null,
+  bank_account_id?: number | string | null,
+  organization_id?: number | string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  shipped_at?: string | null,
+  card_type?: string | null,
+  card_level?: string | null,
+  payment_lifespan_limit?: number | string | null,
+  payment_lifespan_spent?: number | string | null,
+  pre_expires_at?: string | null,
+  categories?: string[] | null,
+  renewed?: boolean | null,
+  renewal?: boolean | null,
+  parent_card_summary?: {
+    id?: number | string | null,
+    last_digits?: string | null
+  } | null,
+  had_operation?: boolean | null,
+  had_pin_operation?: boolean | null,
+  card_design?: string | null,
+  type_of_print?: string | null,
+  upsold?: boolean | null,
+  upsell?: boolean | null,
+  discard_on?: string | null,
+  reordered?: boolean | null,
+  appearance?: {
+    assets?: {
+      front_large?: string | null,
+      front_small?: string | null,
+      front_small_wallet?: string | null
+    } | null,
+    theme?: string | null,
+    gradient_hex_color?: string | null
+  } | null,
+  has_only_user_liftable_locks?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cards.list`
+
+List the cards the signed-in person may see, with their limits and what was spent. Only the last digits show. Qonto calls this a beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.cards.list({ page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Text search can be performed on the following fields: - memberships.first_name - memberships.last_name - cards.id - cards.nickname - cards.last_digits - cards.status - cards.pre_expires_at - cards.exp_year - cards.exp_month |
+| `page` | `number` | No | Returned page (cf. Pagination). The default is 1. |
+| `per_page` | `number` | No | Number of cards per page (cf. Pagination). The default is 100. |
+| `sort_by` | `string` | No | Cards can be sorted by a specific property and order. Property: `status`, `nickname`, `last_activity_at` or `created_at` Order: `asc` (Ascending) / `desc` (Descending). The default is status:asc. |
+| `holder_ids` | `(number \| string)[]` | No | Cards can be filtered by their `holder_id`. |
+| `statuses` | `(pending \| live \| paused \| stolen \| lost \| pin_blocked \| discarded \| expired \| shipped_lost \| onhold \| order_canceled \| pre_expired \| abusive)[]` | No | Cards can be filtered by their `status`. |
+| `bank_account_ids` | `(number \| string)[]` | No | Cards can be filtered by their `bank_account_id`. |
+| `card_levels` | `(standard \| plus \| metal \| mirror \| ultra \| virtual \| virtual_partner \| flash \| advertising)[]` | No | Cards can be filtered by their `card_level`. |
+| `ids` | `(number \| string)[]` | No | Cards can be filtered by their `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `cards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cards full type">
+
+```text
+{
+  id?: number | string | null,
+  nickname?: string | null,
+  embossed_name?: string | null,
+  status?: string | null,
+  pin_set?: boolean | null,
+  mask_pan?: string | null,
+  exp_month?: string | null,
+  exp_year?: string | null,
+  last_activity_at?: string | null,
+  last_digits?: string | null,
+  ship_to_business?: boolean | null,
+  atm_option?: boolean | null,
+  nfc_option?: boolean | null,
+  online_option?: boolean | null,
+  foreign_option?: boolean | null,
+  atm_monthly_limit?: number | string | null,
+  atm_monthly_spent?: number | string | null,
+  atm_daily_limit?: number | string | null,
+  atm_daily_spent?: number | string | null,
+  atm_daily_limit_option?: boolean | null,
+  payment_monthly_limit?: number | string | null,
+  payment_monthly_spent?: number | string | null,
+  payment_daily_limit?: number | string | null,
+  payment_daily_spent?: number | string | null,
+  payment_daily_limit_option?: boolean | null,
+  payment_transaction_limit?: number | string | null,
+  payment_transaction_limit_option?: boolean | null,
+  active_days?: (number | string)[] | null,
+  holder_id?: number | string | null,
+  initiator_id?: number | string | null,
+  bank_account_id?: number | string | null,
+  organization_id?: number | string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  shipped_at?: string | null,
+  card_type?: string | null,
+  card_level?: string | null,
+  payment_lifespan_limit?: number | string | null,
+  payment_lifespan_spent?: number | string | null,
+  pre_expires_at?: string | null,
+  categories?: string[] | null,
+  renewed?: boolean | null,
+  renewal?: boolean | null,
+  parent_card_summary?: {
+    id?: number | string | null,
+    last_digits?: string | null
+  } | null,
+  had_operation?: boolean | null,
+  had_pin_operation?: boolean | null,
+  card_design?: string | null,
+  type_of_print?: string | null,
+  upsold?: boolean | null,
+  upsell?: boolean | null,
+  discard_on?: string | null,
+  reordered?: boolean | null,
+  appearance?: {
+    assets?: {
+      front_large?: string | null,
+      front_small?: string | null,
+      front_small_wallet?: string | null
+    } | null,
+    theme?: string | null,
+    gradient_hex_color?: string | null
+  } | null,
+  has_only_user_liftable_locks?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAppearances
+
+`cards.listAppearances`
+
+List the card designs. Qonto calls this a beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.cards.listAppearances({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_type_appearances` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="card_type_appearances full type">
+
+```text
+{
+  card_type?: string | null,
+  card_level_appearances?: {
+    card_level?: string | null,
+    appearances?: {
+      design?: string | null,
+      assets?: {
+        front_large?: string | null,
+        front_small?: string | null,
+        front_small_wallet?: string | null
+      } | null,
+      theme?: string | null,
+      gradient_hex_color?: string | null,
+      is_active?: boolean | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lock
+
+`cards.lock`
+
+Lock a card. It stops working until cards.unlock.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.cards.lock({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Unique card identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  id?: number | string | null,
+  nickname?: string | null,
+  embossed_name?: string | null,
+  status?: string | null,
+  pin_set?: boolean | null,
+  mask_pan?: string | null,
+  exp_month?: string | null,
+  exp_year?: string | null,
+  last_activity_at?: string | null,
+  last_digits?: string | null,
+  ship_to_business?: boolean | null,
+  atm_option?: boolean | null,
+  nfc_option?: boolean | null,
+  online_option?: boolean | null,
+  foreign_option?: boolean | null,
+  atm_monthly_limit?: number | string | null,
+  atm_monthly_spent?: number | string | null,
+  atm_daily_limit?: number | string | null,
+  atm_daily_spent?: number | string | null,
+  atm_daily_limit_option?: boolean | null,
+  payment_monthly_limit?: number | string | null,
+  payment_monthly_spent?: number | string | null,
+  payment_daily_limit?: number | string | null,
+  payment_daily_spent?: number | string | null,
+  payment_daily_limit_option?: boolean | null,
+  payment_transaction_limit?: number | string | null,
+  payment_transaction_limit_option?: boolean | null,
+  active_days?: (number | string)[] | null,
+  holder_id?: number | string | null,
+  initiator_id?: number | string | null,
+  bank_account_id?: number | string | null,
+  organization_id?: number | string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  shipped_at?: string | null,
+  card_type?: string | null,
+  card_level?: string | null,
+  payment_lifespan_limit?: number | string | null,
+  payment_lifespan_spent?: number | string | null,
+  pre_expires_at?: string | null,
+  categories?: string[] | null,
+  renewed?: boolean | null,
+  renewal?: boolean | null,
+  parent_card_summary?: {
+    id?: number | string | null,
+    last_digits?: string | null
+  } | null,
+  had_operation?: boolean | null,
+  had_pin_operation?: boolean | null,
+  card_design?: string | null,
+  type_of_print?: string | null,
+  upsold?: boolean | null,
+  upsell?: boolean | null,
+  discard_on?: string | null,
+  reordered?: boolean | null,
+  appearance?: {
+    assets?: {
+      front_large?: string | null,
+      front_small?: string | null,
+      front_small_wallet?: string | null
+    } | null,
+    theme?: string | null,
+    gradient_hex_color?: string | null
+  } | null,
+  has_only_user_liftable_locks?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`cards.rename`
+
+Change the nickname of a card. Only for owners and admins.
+
+**Risk:** `write`
+
+```ts
+await corsair.qonto.api.cards.rename({
+	id: 'a1b2c3',
+	body: {
+		card: { nickname: '💳 for 🍗' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Unique card identifier |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  card: {
+    nickname: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  id?: number | string | null,
+  nickname?: string | null,
+  embossed_name?: string | null,
+  status?: string | null,
+  pin_set?: boolean | null,
+  mask_pan?: string | null,
+  exp_month?: string | null,
+  exp_year?: string | null,
+  last_activity_at?: string | null,
+  last_digits?: string | null,
+  ship_to_business?: boolean | null,
+  atm_option?: boolean | null,
+  nfc_option?: boolean | null,
+  online_option?: boolean | null,
+  foreign_option?: boolean | null,
+  atm_monthly_limit?: number | string | null,
+  atm_monthly_spent?: number | string | null,
+  atm_daily_limit?: number | string | null,
+  atm_daily_spent?: number | string | null,
+  atm_daily_limit_option?: boolean | null,
+  payment_monthly_limit?: number | string | null,
+  payment_monthly_spent?: number | string | null,
+  payment_daily_limit?: number | string | null,
+  payment_daily_spent?: number | string | null,
+  payment_daily_limit_option?: boolean | null,
+  payment_transaction_limit?: number | string | null,
+  payment_transaction_limit_option?: boolean | null,
+  active_days?: (number | string)[] | null,
+  holder_id?: number | string | null,
+  initiator_id?: number | string | null,
+  bank_account_id?: number | string | null,
+  organization_id?: number | string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  shipped_at?: string | null,
+  card_type?: string | null,
+  card_level?: string | null,
+  payment_lifespan_limit?: number | string | null,
+  payment_lifespan_spent?: number | string | null,
+  pre_expires_at?: string | null,
+  categories?: string[] | null,
+  renewed?: boolean | null,
+  renewal?: boolean | null,
+  parent_card_summary?: {
+    id?: number | string | null,
+    last_digits?: string | null
+  } | null,
+  had_operation?: boolean | null,
+  had_pin_operation?: boolean | null,
+  card_design?: string | null,
+  type_of_print?: string | null,
+  upsold?: boolean | null,
+  upsell?: boolean | null,
+  discard_on?: string | null,
+  reordered?: boolean | null,
+  appearance?: {
+    assets?: {
+      front_large?: string | null,
+      front_small?: string | null,
+      front_small_wallet?: string | null
+    } | null,
+    theme?: string | null,
+    gradient_hex_color?: string | null
+  } | null,
+  has_only_user_liftable_locks?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportLost
+
+`cards.reportLost`
+
+Report a plastic or metal card as lost. It is blocked for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.cards.reportLost({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Unique card identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  id?: number | string | null,
+  nickname?: string | null,
+  embossed_name?: string | null,
+  status?: string | null,
+  pin_set?: boolean | null,
+  mask_pan?: string | null,
+  exp_month?: string | null,
+  exp_year?: string | null,
+  last_activity_at?: string | null,
+  last_digits?: string | null,
+  ship_to_business?: boolean | null,
+  atm_option?: boolean | null,
+  nfc_option?: boolean | null,
+  online_option?: boolean | null,
+  foreign_option?: boolean | null,
+  atm_monthly_limit?: number | string | null,
+  atm_monthly_spent?: number | string | null,
+  atm_daily_limit?: number | string | null,
+  atm_daily_spent?: number | string | null,
+  atm_daily_limit_option?: boolean | null,
+  payment_monthly_limit?: number | string | null,
+  payment_monthly_spent?: number | string | null,
+  payment_daily_limit?: number | string | null,
+  payment_daily_spent?: number | string | null,
+  payment_daily_limit_option?: boolean | null,
+  payment_transaction_limit?: number | string | null,
+  payment_transaction_limit_option?: boolean | null,
+  active_days?: (number | string)[] | null,
+  holder_id?: number | string | null,
+  initiator_id?: number | string | null,
+  bank_account_id?: number | string | null,
+  organization_id?: number | string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  shipped_at?: string | null,
+  card_type?: string | null,
+  card_level?: string | null,
+  payment_lifespan_limit?: number | string | null,
+  payment_lifespan_spent?: number | string | null,
+  pre_expires_at?: string | null,
+  categories?: string[] | null,
+  renewed?: boolean | null,
+  renewal?: boolean | null,
+  parent_card_summary?: {
+    id?: number | string | null,
+    last_digits?: string | null
+  } | null,
+  had_operation?: boolean | null,
+  had_pin_operation?: boolean | null,
+  card_design?: string | null,
+  type_of_print?: string | null,
+  upsold?: boolean | null,
+  upsell?: boolean | null,
+  discard_on?: string | null,
+  reordered?: boolean | null,
+  appearance?: {
+    assets?: {
+      front_large?: string | null,
+      front_small?: string | null,
+      front_small_wallet?: string | null
+    } | null,
+    theme?: string | null,
+    gradient_hex_color?: string | null
+  } | null,
+  has_only_user_liftable_locks?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportStolen
+
+`cards.reportStolen`
+
+Report a plastic or metal card as stolen. It is blocked for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.cards.reportStolen({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Unique card identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  id?: number | string | null,
+  nickname?: string | null,
+  embossed_name?: string | null,
+  status?: string | null,
+  pin_set?: boolean | null,
+  mask_pan?: string | null,
+  exp_month?: string | null,
+  exp_year?: string | null,
+  last_activity_at?: string | null,
+  last_digits?: string | null,
+  ship_to_business?: boolean | null,
+  atm_option?: boolean | null,
+  nfc_option?: boolean | null,
+  online_option?: boolean | null,
+  foreign_option?: boolean | null,
+  atm_monthly_limit?: number | string | null,
+  atm_monthly_spent?: number | string | null,
+  atm_daily_limit?: number | string | null,
+  atm_daily_spent?: number | string | null,
+  atm_daily_limit_option?: boolean | null,
+  payment_monthly_limit?: number | string | null,
+  payment_monthly_spent?: number | string | null,
+  payment_daily_limit?: number | string | null,
+  payment_daily_spent?: number | string | null,
+  payment_daily_limit_option?: boolean | null,
+  payment_transaction_limit?: number | string | null,
+  payment_transaction_limit_option?: boolean | null,
+  active_days?: (number | string)[] | null,
+  holder_id?: number | string | null,
+  initiator_id?: number | string | null,
+  bank_account_id?: number | string | null,
+  organization_id?: number | string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  shipped_at?: string | null,
+  card_type?: string | null,
+  card_level?: string | null,
+  payment_lifespan_limit?: number | string | null,
+  payment_lifespan_spent?: number | string | null,
+  pre_expires_at?: string | null,
+  categories?: string[] | null,
+  renewed?: boolean | null,
+  renewal?: boolean | null,
+  parent_card_summary?: {
+    id?: number | string | null,
+    last_digits?: string | null
+  } | null,
+  had_operation?: boolean | null,
+  had_pin_operation?: boolean | null,
+  card_design?: string | null,
+  type_of_print?: string | null,
+  upsold?: boolean | null,
+  upsell?: boolean | null,
+  discard_on?: string | null,
+  reordered?: boolean | null,
+  appearance?: {
+    assets?: {
+      front_large?: string | null,
+      front_small?: string | null,
+      front_small_wallet?: string | null
+    } | null,
+    theme?: string | null,
+    gradient_hex_color?: string | null
+  } | null,
+  has_only_user_liftable_locks?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlock
+
+`cards.unlock`
+
+Unlock a card, so it works again. Only for owners and admins.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.cards.unlock({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Unique card identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  id?: number | string | null,
+  nickname?: string | null,
+  embossed_name?: string | null,
+  status?: string | null,
+  pin_set?: boolean | null,
+  mask_pan?: string | null,
+  exp_month?: string | null,
+  exp_year?: string | null,
+  last_activity_at?: string | null,
+  last_digits?: string | null,
+  ship_to_business?: boolean | null,
+  atm_option?: boolean | null,
+  nfc_option?: boolean | null,
+  online_option?: boolean | null,
+  foreign_option?: boolean | null,
+  atm_monthly_limit?: number | string | null,
+  atm_monthly_spent?: number | string | null,
+  atm_daily_limit?: number | string | null,
+  atm_daily_spent?: number | string | null,
+  atm_daily_limit_option?: boolean | null,
+  payment_monthly_limit?: number | string | null,
+  payment_monthly_spent?: number | string | null,
+  payment_daily_limit?: number | string | null,
+  payment_daily_spent?: number | string | null,
+  payment_daily_limit_option?: boolean | null,
+  payment_transaction_limit?: number | string | null,
+  payment_transaction_limit_option?: boolean | null,
+  active_days?: (number | string)[] | null,
+  holder_id?: number | string | null,
+  initiator_id?: number | string | null,
+  bank_account_id?: number | string | null,
+  organization_id?: number | string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  shipped_at?: string | null,
+  card_type?: string | null,
+  card_level?: string | null,
+  payment_lifespan_limit?: number | string | null,
+  payment_lifespan_spent?: number | string | null,
+  pre_expires_at?: string | null,
+  categories?: string[] | null,
+  renewed?: boolean | null,
+  renewal?: boolean | null,
+  parent_card_summary?: {
+    id?: number | string | null,
+    last_digits?: string | null
+  } | null,
+  had_operation?: boolean | null,
+  had_pin_operation?: boolean | null,
+  card_design?: string | null,
+  type_of_print?: string | null,
+  upsold?: boolean | null,
+  upsell?: boolean | null,
+  discard_on?: string | null,
+  reordered?: boolean | null,
+  appearance?: {
+    assets?: {
+      front_large?: string | null,
+      front_small?: string | null,
+      front_small_wallet?: string | null
+    } | null,
+    theme?: string | null,
+    gradient_hex_color?: string | null
+  } | null,
+  has_only_user_liftable_locks?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLimits
+
+`cards.updateLimits`
+
+Change how much a card can spend, in whole EUR. The card changes at once. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.cards.updateLimits({
+	id: 'a1b2c3',
+	body: {
+		card: { payment_monthly_limit: 500, payment_daily_limit_option: true, payment_daily_limit: 100 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Unique card identifier |
+| `body` | `object` | Yes | — |
+| `sca_session_token` | `string` | No | Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again, with the same idempotency_key when it has one, and the token of that reply. |
+| `sca_method` | `paired-device \| passkey` | No | How the person confirms: in the Qonto app on their phone (paired-device, the default) or with a passkey. Send the same value both times. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  card: {
+    atm_monthly_limit?: number,
+    atm_daily_limit_option?: boolean,
+    atm_daily_limit?: number,
+    payment_monthly_limit_option?: boolean,
+    payment_monthly_limit?: number,
+    payment_daily_limit_option?: boolean,
+    payment_daily_limit?: number,
+    payment_transaction_limit_option?: boolean,
+    payment_transaction_limit?: number
+  }
+} | {
+  card: {
+    payment_monthly_limit?: number,
+    payment_daily_limit_option?: boolean,
+    payment_daily_limit?: number,
+    payment_transaction_limit_option?: boolean,
+    payment_transaction_limit?: number
+  }
+} | {
+  card: {
+    payment_monthly_limit?: number,
+    payment_daily_limit_option?: boolean,
+    payment_daily_limit?: number
+  }
+} | {
+  card: {
+    payment_lifespan_limit?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sca_required: true,
+  sca_session_token: string,
+  next: string
+} | {
+  card?: {
+    id?: number | string | null,
+    nickname?: string | null,
+    embossed_name?: string | null,
+    status?: string | null,
+    pin_set?: boolean | null,
+    mask_pan?: string | null,
+    exp_month?: string | null,
+    exp_year?: string | null,
+    last_activity_at?: string | null,
+    last_digits?: string | null,
+    ship_to_business?: boolean | null,
+    atm_option?: boolean | null,
+    nfc_option?: boolean | null,
+    online_option?: boolean | null,
+    foreign_option?: boolean | null,
+    atm_monthly_limit?: number | string | null,
+    atm_monthly_spent?: number | string | null,
+    atm_daily_limit?: number | string | null,
+    atm_daily_spent?: number | string | null,
+    atm_daily_limit_option?: boolean | null,
+    payment_monthly_limit?: number | string | null,
+    payment_monthly_spent?: number | string | null,
+    payment_daily_limit?: number | string | null,
+    payment_daily_spent?: number | string | null,
+    payment_daily_limit_option?: boolean | null,
+    payment_transaction_limit?: number | string | null,
+    payment_transaction_limit_option?: boolean | null,
+    active_days?: (number | string)[] | null,
+    holder_id?: number | string | null,
+    initiator_id?: number | string | null,
+    bank_account_id?: number | string | null,
+    organization_id?: number | string | null,
+    updated_at?: string | null,
+    created_at?: string | null,
+    shipped_at?: string | null,
+    card_type?: string | null,
+    card_level?: string | null,
+    payment_lifespan_limit?: number | string | null,
+    payment_lifespan_spent?: number | string | null,
+    pre_expires_at?: string | null,
+    categories?: string[] | null,
+    renewed?: boolean | null,
+    renewal?: boolean | null,
+    parent_card_summary?: {
+      id?: number | string | null,
+      last_digits?: string | null
+    } | null,
+    had_operation?: boolean | null,
+    had_pin_operation?: boolean | null,
+    card_design?: string | null,
+    type_of_print?: string | null,
+    upsold?: boolean | null,
+    upsell?: boolean | null,
+    discard_on?: string | null,
+    reordered?: boolean | null,
+    appearance?: {
+      assets?: {
+        front_large?: string | null,
+        front_small?: string | null,
+        front_small_wallet?: string | null
+      } | null,
+      theme?: string | null,
+      gradient_hex_color?: string | null
+    } | null,
+    has_only_user_liftable_locks?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateOptions
+
+`cards.updateOptions`
+
+Say whether a card can take out cash, pay contactless, pay online and pay outside France. Send all four. The card changes at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.cards.updateOptions({
+	id: 'a1b2c3',
+	body: {
+		card: {
+			atm_option: true,
+			nfc_option: true,
+			online_option: true,
+			foreign_option: true,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Unique card identifier |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  card: {
+    atm_option: boolean,
+    nfc_option: boolean,
+    online_option: boolean,
+    foreign_option: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  id?: number | string | null,
+  nickname?: string | null,
+  embossed_name?: string | null,
+  status?: string | null,
+  pin_set?: boolean | null,
+  mask_pan?: string | null,
+  exp_month?: string | null,
+  exp_year?: string | null,
+  last_activity_at?: string | null,
+  last_digits?: string | null,
+  ship_to_business?: boolean | null,
+  atm_option?: boolean | null,
+  nfc_option?: boolean | null,
+  online_option?: boolean | null,
+  foreign_option?: boolean | null,
+  atm_monthly_limit?: number | string | null,
+  atm_monthly_spent?: number | string | null,
+  atm_daily_limit?: number | string | null,
+  atm_daily_spent?: number | string | null,
+  atm_daily_limit_option?: boolean | null,
+  payment_monthly_limit?: number | string | null,
+  payment_monthly_spent?: number | string | null,
+  payment_daily_limit?: number | string | null,
+  payment_daily_spent?: number | string | null,
+  payment_daily_limit_option?: boolean | null,
+  payment_transaction_limit?: number | string | null,
+  payment_transaction_limit_option?: boolean | null,
+  active_days?: (number | string)[] | null,
+  holder_id?: number | string | null,
+  initiator_id?: number | string | null,
+  bank_account_id?: number | string | null,
+  organization_id?: number | string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  shipped_at?: string | null,
+  card_type?: string | null,
+  card_level?: string | null,
+  payment_lifespan_limit?: number | string | null,
+  payment_lifespan_spent?: number | string | null,
+  pre_expires_at?: string | null,
+  categories?: string[] | null,
+  renewed?: boolean | null,
+  renewal?: boolean | null,
+  parent_card_summary?: {
+    id?: number | string | null,
+    last_digits?: string | null
+  } | null,
+  had_operation?: boolean | null,
+  had_pin_operation?: boolean | null,
+  card_design?: string | null,
+  type_of_print?: string | null,
+  upsold?: boolean | null,
+  upsell?: boolean | null,
+  discard_on?: string | null,
+  reordered?: boolean | null,
+  appearance?: {
+    assets?: {
+      front_large?: string | null,
+      front_small?: string | null,
+      front_small_wallet?: string | null
+    } | null,
+    theme?: string | null,
+    gradient_hex_color?: string | null
+  } | null,
+  has_only_user_liftable_locks?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRestrictions
+
+`cards.updateRestrictions`
+
+Say on which days and in which kinds of shops a card works. An empty categories list allows every kind. The card changes at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.cards.updateRestrictions({
+	id: 'a1b2c3',
+	body: {
+		card: {
+			active_days: [1, 2, 3, 4, 5],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Unique card identifier |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  card: {
+    active_days?: (1 | 2 | 3 | 4 | 5 | 6 | 7)[],
+    categories?: string[]
+  }
+} | {
+  card: {
+    active_days?: (1 | 2 | 3 | 4 | 5 | 6 | 7)[],
+    categories?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  id?: number | string | null,
+  nickname?: string | null,
+  embossed_name?: string | null,
+  status?: string | null,
+  pin_set?: boolean | null,
+  mask_pan?: string | null,
+  exp_month?: string | null,
+  exp_year?: string | null,
+  last_activity_at?: string | null,
+  last_digits?: string | null,
+  ship_to_business?: boolean | null,
+  atm_option?: boolean | null,
+  nfc_option?: boolean | null,
+  online_option?: boolean | null,
+  foreign_option?: boolean | null,
+  atm_monthly_limit?: number | string | null,
+  atm_monthly_spent?: number | string | null,
+  atm_daily_limit?: number | string | null,
+  atm_daily_spent?: number | string | null,
+  atm_daily_limit_option?: boolean | null,
+  payment_monthly_limit?: number | string | null,
+  payment_monthly_spent?: number | string | null,
+  payment_daily_limit?: number | string | null,
+  payment_daily_spent?: number | string | null,
+  payment_daily_limit_option?: boolean | null,
+  payment_transaction_limit?: number | string | null,
+  payment_transaction_limit_option?: boolean | null,
+  active_days?: (number | string)[] | null,
+  holder_id?: number | string | null,
+  initiator_id?: number | string | null,
+  bank_account_id?: number | string | null,
+  organization_id?: number | string | null,
+  updated_at?: string | null,
+  created_at?: string | null,
+  shipped_at?: string | null,
+  card_type?: string | null,
+  card_level?: string | null,
+  payment_lifespan_limit?: number | string | null,
+  payment_lifespan_spent?: number | string | null,
+  pre_expires_at?: string | null,
+  categories?: string[] | null,
+  renewed?: boolean | null,
+  renewal?: boolean | null,
+  parent_card_summary?: {
+    id?: number | string | null,
+    last_digits?: string | null
+  } | null,
+  had_operation?: boolean | null,
+  had_pin_operation?: boolean | null,
+  card_design?: string | null,
+  type_of_print?: string | null,
+  upsold?: boolean | null,
+  upsell?: boolean | null,
+  discard_on?: string | null,
+  reordered?: boolean | null,
+  appearance?: {
+    assets?: {
+      front_large?: string | null,
+      front_small?: string | null,
+      front_small_wallet?: string | null
+    } | null,
+    theme?: string | null,
+    gradient_hex_color?: string | null
+  } | null,
+  has_only_user_liftable_locks?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

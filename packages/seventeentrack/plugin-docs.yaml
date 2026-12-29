@@ -1,0 +1,62 @@
+displayName: 17TRACK
+domain: 17track.net
+category: commerce
+description: "Track parcels and air waybills, check remaining credits, and receive signed delivery updates."
+recommendedAuth: api_key
+readmeAuthLine: "Copy your API Security Key from the 17TRACK dashboard under Settings."
+connect:
+  fields:
+    api_key: {required: true, label: API Security Key, placeholder: Copy the security key in the 17TRACK API dashboard under Settings}
+  check: {op: account.getQuota, args: {}}
+overviewNote: |
+  Use this plugin on your server for your own shipments with your own 17TRACK plan. Copy the API Security Key from [Settings](https://api.17track.net/admin/settings). Connect checks the remaining quota. The [license](https://www.17track.net/en/about/licensing) restricts resale, hosting for third parties and competing services. Air cargo access is separate.
+
+  Register up to 40 shipments at a time. Check data.accepted and data.rejected before retrying any numbers. Parcel registration costs one credit per number. Email can notify the recipient and third-party translation can add a credit per language. Use tracking.get for stored history. A real-time lookup uses one credit at cacheLevel 0 or ten at cacheLevel 1 and can send an update. Keep the carrier with the number to target one registration. For lists, increase page_no until it reaches page.page_total.
+
+  Set an HTTPS webhook URL in the same dashboard. The API Security Key also verifies the sign header against the original request bytes. Use the number and carrier or airline to fetch details. Deliveries can repeat. Deduplicate identical signed bodies while allowing new updates for the same number.
+
+  See the [tracking guide](https://plus.17track.net/docs/guides/authentication) and [air cargo guide](https://plus.17track.net/docs/guides/air-cargo/overview).
+examples:
+  read:
+    path: account.getQuota
+    title: Check remaining tracking credits
+    args: {}
+apiExamples:
+  account.getQuota:
+    args: {}
+  tracking.register:
+    args: {"items": [{"number": "RR123456789CN", "carrier": 3011, "tag": "ORDER-2026-001", "order_no": "SHP10029384", "lang": "en", "translation_mode": "UseDefaultLang"}]}
+  tracking.get:
+    args: {"items": [{"number": "RR123456789CN", "carrier": 3011}]}
+  tracking.getRealTime:
+    args: {"items": [{"number": "RR123456789CN", "carrier": 3011, "cacheLevel": 0}]}
+  tracking.list:
+    args: {"package_status": "InTransit", "tracking_status": "Tracking", "sync_status": true, "page_no": 1, "order_by": "PushTimeAsc"}
+  tracking.push:
+    args: {"items": [{"number": "RR123456789CN", "carrier": 3011}]}
+  tracking.changeCarrier:
+    args: {"items": [{"number": "RR123456789CN", "carrier_old": 3013, "carrier_new": 3011}]}
+  tracking.edit:
+    args: {"items": [{"number": "RR123456789CN", "carrier": 3011, "items": {"tag": "This is my order id."}}]}
+  tracking.updateTranslation:
+    args: {"items": [{"number": "RR123456789CN", "carrier": 3011, "items": {"lang": "en", "tag": "This is my order id."}}]}
+  tracking.stop:
+    args: {"items": [{"number": "RR123456789CN", "carrier": 3011}]}
+  tracking.restart:
+    args: {"items": [{"number": "RR123456789CN", "carrier": 3011}]}
+  tracking.delete:
+    args: {"items": [{"number": "RR123456789CN", "carrier": 3011}]}
+  airCargo.register:
+    args: {"items": [{"number": "172-56846414", "tag": "MyOrderId"}]}
+  airCargo.get:
+    args: {"items": [{"number": "172-56846414"}]}
+  airCargo.list:
+    args: {"icao": "QTR", "package_status": "InTransit", "tracking_status": "Tracking", "order_by": "PushTimeAsc", "page_no": 1}
+  airCargo.push:
+    args: {"items": [{"number": "172-56846414"}]}
+  airCargo.stop:
+    args: {"items": [{"number": "172-56846414"}]}
+  airCargo.restart:
+    args: {"items": [{"number": "172-56846414"}]}
+  airCargo.delete:
+    args: {"items": [{"number": "172-56846414"}]}

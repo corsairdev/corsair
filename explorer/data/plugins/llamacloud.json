@@ -1,0 +1,3222 @@
+{
+  "id": "llamacloud",
+  "displayName": "LlamaCloud",
+  "description": "Manage documents, directories, parsing, extraction and classification jobs, inspect batches, and receive signed LlamaCloud events.",
+  "npmPackageName": "@corsair-dev/llamacloud",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 31,
+    "webhooks": 32,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "region"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true
+      },
+      "region": {
+        "optional": true
+      },
+      "webhook_signature": {
+        "optional": true
+      }
+    },
+    "check": {
+      "op": "projects.list"
+    }
+  },
+  "api": [
+    {
+      "path": "llamacloud.api.batches.cancel",
+      "shortPath": "batches.cancel",
+      "description": "Request cancellation of a batch processing job",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source_directory_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ source_directory_file_id: string, job_reference?: { id: string, type: string } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.batches.get",
+      "shortPath": "batches.get",
+      "description": "Get batch processing status and available results",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "results[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source_directory_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ source_directory_file_id: string, job_reference?: { id: string, type: string } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.batches.list",
+      "shortPath": "batches.list",
+      "description": "List batch processing jobs",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | THROTTLED"
+          },
+          {
+            "key": "created_at_on_or_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at_on_or_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source_directory_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, created_at?: string | null, updated_at?: string | null, project_id: string, status: string, source_directory_id: string, results?: { source_directory_file_id: string, job_reference?: { id: string, type: string } | null }[] | null }[]"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_size",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.classify.cancel",
+      "shortPath": "classify.cancel",
+      "description": "Request cancellation of a classification job",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "configuration_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parse_job_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ type: string | null, confidence: number, reasoning?: string, truncated?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.classify.create",
+      "shortPath": "classify.create",
+      "description": "Start a billable classification job",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "webhook_configuration_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "file_input",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "configuration_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "configuration_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parse_job_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ type: string | null, confidence: number, reasoning?: string, truncated?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.classify.get",
+      "shortPath": "classify.get",
+      "description": "Get classification status and available results",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "configuration_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parse_job_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ type: string | null, confidence: number, reasoning?: string, truncated?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.classify.list",
+      "shortPath": "classify.list",
+      "description": "List classification jobs",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "PENDING | RUNNING | COMPLETED | FAILED | CANCELLED"
+          },
+          {
+            "key": "created_at_on_or_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at_on_or_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "job_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "configuration_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, created_at?: string | null, updated_at?: string | null, project_id: string, status: string, configuration_id?: string | null, parse_job_id?: string | null, result?: { type: string | null, confidence: number, reasoning?: string, truncated?: boolean | null } | null }[]"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_size",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.directories.create",
+      "shortPath": "directories.create",
+      "description": "Create a directory for project files",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "user | ephemeral"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.directories.get",
+      "shortPath": "directories.get",
+      "description": "Get a directory by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "directory_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.directories.getFile",
+      "shortPath": "directories.getFile",
+      "description": "Get metadata for one directory entry",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "directory_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "directory_file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "directory_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "unique_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "display_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.directories.list",
+      "shortPath": "directories.list",
+      "description": "List project directories",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "user | index | ephemeral"
+          },
+          {
+            "key": "include_deleted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, created_at?: string | null, updated_at?: string | null, project_id: string, name: string, description?: string | null, type?: string | null, expires_at?: string | null, deleted_at?: string | null }[]"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_size",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.directories.listFiles",
+      "shortPath": "directories.listFiles",
+      "description": "Page through directory entries",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "directory_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "display_name_contains",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "unique_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_deleted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, created_at?: string | null, updated_at?: string | null, project_id: string, directory_id: string, unique_id: string, display_name: string, file_id?: string | null, deleted_at?: string | null }[]"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_size",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.directories.rename",
+      "shortPath": "directories.rename",
+      "description": "Rename a directory",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "directory_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.extract.cancel",
+      "shortPath": "extract.cancel",
+      "description": "Request cancellation of a extraction job",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "configuration_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "extract_result",
+            "optional": true,
+            "type": "Record<string, JsonValue> | Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.extract.create",
+      "shortPath": "extract.create",
+      "description": "Start a billable extraction job",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "webhook_configuration_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "file_input",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "configuration_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "configuration_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "extract_result",
+            "optional": true,
+            "type": "Record<string, JsonValue> | Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.extract.get",
+      "shortPath": "extract.get",
+      "description": "Get extraction status and available results",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "configuration_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "extract_result",
+            "optional": true,
+            "type": "Record<string, JsonValue> | Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.extract.list",
+      "shortPath": "extract.list",
+      "description": "List extraction jobs",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | THROTTLED"
+          },
+          {
+            "key": "created_at_on_or_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at_on_or_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "job_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "configuration_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "review_status",
+            "optional": true,
+            "type": "pending | approved | rejected | none"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, created_at?: string | null, updated_at?: string | null, project_id: string, status: string, configuration_id?: string | null, extract_result?: Record<string, JsonValue> | Record<string, JsonValue>[] | null }[]"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_size",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.files.get",
+      "shortPath": "files.get",
+      "description": "Read file metadata without a signed download link",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_file_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "file_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.files.list",
+      "shortPath": "files.list",
+      "description": "List uploaded files",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_file_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, project_id: string, name: string, external_file_id?: string | null, file_size?: number | string | null, file_type?: string | null, last_modified_at?: string | null, expires_at?: string | null, purpose?: string | null }[]"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_size",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a base64 document for processing",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "base64",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "purpose",
+            "optional": false,
+            "type": "user_data | parse | extract | split | classify | sheet | agent_app"
+          },
+          {
+            "key": "external_file_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_file_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "file_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_modified_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Read organization metadata",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "List organizations visible to the key",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, created_at?: string | null, updated_at?: string | null, name: string }[]"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_size",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.parse.cancel",
+      "shortPath": "parse.cancel",
+      "description": "Request cancellation of a parsing job",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error_code",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.parse.create",
+      "shortPath": "parse.create",
+      "description": "Start a billable parsing job",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "webhook_configuration_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tier",
+            "optional": false,
+            "type": "fast | cost_effective | agentic | agentic_plus"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error_code",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.parse.delete",
+      "shortPath": "parse.delete",
+      "description": "Delete a parse job and its results",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.parse.get",
+      "shortPath": "parse.get",
+      "description": "Get parsing status and available results",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "(markdown | text)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ id: string, created_at?: string | null, updated_at?: string | null, project_id: string, status: string, tier?: string | null, name?: string | null, error_code?: string | null }"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "{ pages: { page_number: number, text: string }[] } | null"
+          },
+          {
+            "key": "markdown",
+            "optional": true,
+            "type": "{ pages: ({ page_number: number, markdown: string, success: true } | { page_number: number, success: false })[] } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.parse.list",
+      "shortPath": "parse.list",
+      "description": "List parsing jobs",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "PENDING | RUNNING | COMPLETED | FAILED | CANCELLED"
+          },
+          {
+            "key": "created_at_on_or_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at_on_or_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "job_ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, created_at?: string | null, updated_at?: string | null, project_id: string, status: string, tier?: string | null, name?: string | null, error_code?: string | null }[]"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_size",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Get project details",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_default",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List available projects",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, created_at?: string | null, updated_at?: string | null, name: string, organization_id: string, external_id?: string | null, is_default?: boolean }[]"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_size",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.webhookConfigs.get",
+      "shortPath": "webhookConfigs.get",
+      "description": "Inspect a saved configuration without credentials",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tenant_type",
+            "optional": true,
+            "type": "project | project_default"
+          },
+          {
+            "key": "config_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tenant_type",
+            "optional": false,
+            "type": "project | project_default"
+          },
+          {
+            "key": "tenant_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "has_secret",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "webhook_events",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "webhook_output_format",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "llamacloud.api.webhookConfigs.list",
+      "shortPath": "webhookConfigs.list",
+      "description": "List webhook configuration metadata",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tenant_type",
+            "optional": true,
+            "type": "project | project_default"
+          },
+          {
+            "key": "include_total",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, created_at?: string | null, updated_at?: string | null, tenant_type: project | project_default, tenant_id: string, has_secret: boolean, webhook_events?: string[] | null, webhook_output_format?: string | null }[]"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_size",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "llamacloud.webhooks.batch.error",
+      "shortPath": "batch.error",
+      "description": "LlamaCloud batch.error event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "batch.error"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: batch.error, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        batch: {\n            error: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.batch.pending",
+      "shortPath": "batch.pending",
+      "description": "LlamaCloud batch.pending event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "batch.pending"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: batch.pending, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        batch: {\n            pending: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.batch.running",
+      "shortPath": "batch.running",
+      "description": "LlamaCloud batch.running event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "batch.running"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: batch.running, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        batch: {\n            running: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.batch.success",
+      "shortPath": "batch.success",
+      "description": "LlamaCloud batch.success event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "batch.success"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: batch.success, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        batch: {\n            success: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.classify.cancelled",
+      "shortPath": "classify.cancelled",
+      "description": "LlamaCloud classify.cancelled event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "classify.cancelled"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: classify.cancelled, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        classify: {\n            cancelled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.classify.error",
+      "shortPath": "classify.error",
+      "description": "LlamaCloud classify.error event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "classify.error"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: classify.error, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        classify: {\n            error: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.classify.partialSuccess",
+      "shortPath": "classify.partialSuccess",
+      "description": "LlamaCloud classify.partial_success event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "classify.partial_success"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: classify.partial_success, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        classify: {\n            partialSuccess: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.classify.pending",
+      "shortPath": "classify.pending",
+      "description": "LlamaCloud classify.pending event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "classify.pending"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: classify.pending, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        classify: {\n            pending: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.classify.running",
+      "shortPath": "classify.running",
+      "description": "LlamaCloud classify.running event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "classify.running"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: classify.running, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        classify: {\n            running: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.classify.success",
+      "shortPath": "classify.success",
+      "description": "LlamaCloud classify.success event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "classify.success"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: classify.success, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        classify: {\n            success: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.extract.cancelled",
+      "shortPath": "extract.cancelled",
+      "description": "LlamaCloud extract.cancelled event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "extract.cancelled"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: extract.cancelled, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        extract: {\n            cancelled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.extract.error",
+      "shortPath": "extract.error",
+      "description": "LlamaCloud extract.error event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "extract.error"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: extract.error, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        extract: {\n            error: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.extract.partialSuccess",
+      "shortPath": "extract.partialSuccess",
+      "description": "LlamaCloud extract.partial_success event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "extract.partial_success"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: extract.partial_success, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        extract: {\n            partialSuccess: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.extract.pending",
+      "shortPath": "extract.pending",
+      "description": "LlamaCloud extract.pending event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "extract.pending"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: extract.pending, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        extract: {\n            pending: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.extract.running",
+      "shortPath": "extract.running",
+      "description": "LlamaCloud extract.running event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "extract.running"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: extract.running, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        extract: {\n            running: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.extract.success",
+      "shortPath": "extract.success",
+      "description": "LlamaCloud extract.success event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "extract.success"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: extract.success, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        extract: {\n            success: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.parse.cancelled",
+      "shortPath": "parse.cancelled",
+      "description": "LlamaCloud parse.cancelled event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "parse.cancelled"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: parse.cancelled, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        parse: {\n            cancelled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.parse.error",
+      "shortPath": "parse.error",
+      "description": "LlamaCloud parse.error event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "parse.error"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: parse.error, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        parse: {\n            error: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.parse.partialSuccess",
+      "shortPath": "parse.partialSuccess",
+      "description": "LlamaCloud parse.partial_success event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "parse.partial_success"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: parse.partial_success, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        parse: {\n            partialSuccess: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.parse.pending",
+      "shortPath": "parse.pending",
+      "description": "LlamaCloud parse.pending event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "parse.pending"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: parse.pending, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        parse: {\n            pending: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.parse.running",
+      "shortPath": "parse.running",
+      "description": "LlamaCloud parse.running event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "parse.running"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: parse.running, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        parse: {\n            running: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.parse.success",
+      "shortPath": "parse.success",
+      "description": "LlamaCloud parse.success event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "parse.success"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: parse.success, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        parse: {\n            success: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.split.cancelled",
+      "shortPath": "split.cancelled",
+      "description": "LlamaCloud split.cancelled event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "split.cancelled"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: split.cancelled, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        split: {\n            cancelled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.split.error",
+      "shortPath": "split.error",
+      "description": "LlamaCloud split.error event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "split.error"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: split.error, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        split: {\n            error: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.split.pending",
+      "shortPath": "split.pending",
+      "description": "LlamaCloud split.pending event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "split.pending"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: split.pending, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        split: {\n            pending: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.split.processing",
+      "shortPath": "split.processing",
+      "description": "LlamaCloud split.processing event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "split.processing"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: split.processing, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        split: {\n            processing: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.split.success",
+      "shortPath": "split.success",
+      "description": "LlamaCloud split.success event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "split.success"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: split.success, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        split: {\n            success: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.verify.cancelled",
+      "shortPath": "verify.cancelled",
+      "description": "LlamaCloud verify.cancelled event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "verify.cancelled"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: verify.cancelled, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        verify: {\n            cancelled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.verify.error",
+      "shortPath": "verify.error",
+      "description": "LlamaCloud verify.error event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "verify.error"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: verify.error, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        verify: {\n            error: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.verify.pending",
+      "shortPath": "verify.pending",
+      "description": "LlamaCloud verify.pending event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "verify.pending"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: verify.pending, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        verify: {\n            pending: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.verify.running",
+      "shortPath": "verify.running",
+      "description": "LlamaCloud verify.running event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "verify.running"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: verify.running, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        verify: {\n            running: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "llamacloud.webhooks.verify.success",
+      "shortPath": "verify.success",
+      "description": "LlamaCloud verify.success event identifiers.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "verify.success"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, job_id?: string, batch_id?: string }"
+          }
+        ]
+      },
+      "responseType": "{ event_id: string, event_type: verify.success, timestamp: number, data: { id?: string, job_id?: string, batch_id?: string } }",
+      "usageExample": "llamacloud({\n    webhookHooks: {\n        verify: {\n            success: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

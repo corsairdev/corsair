@@ -1,0 +1,134 @@
+---
+title: "Data Legion plugin"
+sidebarTitle: "Overview"
+description: "Enrich, search, and discover people and companies with Data Legion."
+---
+
+Use **Data Legion** through Corsair: one client, typed API calls.
+
+Use a Data Legion dashboard API key. Named tenants and explicitly selected accounts need their own stored API credentials. The factory key works only when the SDK confirms that no account was selected for the default tenant. On older SDKs, store the key on the account. Bulk enrichment and multi-result production lookups can spend credits. These operations are marked destructive, and the host permission mode determines whether approval is required. Use the sandbox operations to make scoped test calls with sample data and no credit charges. Search and discover access depends on your contract.
+
+**What you get:**
+
+- 28 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/datalegion better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/datalegion better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/datalegion better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/datalegion better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { datalegion } from '@corsair-dev/datalegion';
+
+export const corsair = createCorsair({
+	plugins: [
+		datalegion(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Data Legion API key before the first call: `pnpm corsair setup --plugin=datalegion --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+datalegion()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'datalegion',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check remaining contract credits**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.datalegion.api.credits.getBalance({});
+```
+
+
+**Report a data quality issue**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.datalegion.api.people.reportIssue({
+	legion_id: 'sandbox_person_001',
+	issue_type: 'incorrect',
+	issue_level: 'record',
+	comment: 'Review this sample record.',
+});
+```
+
+
+See the full list on the [API](/plugins/datalegion/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/datalegion/api">
+    Every `datalegion.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

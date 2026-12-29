@@ -2,6 +2,10 @@ import { execSync } from 'child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
 import {
+	PLUGIN_DOCS_FILE,
+	starterPluginDocsYaml,
+} from './plugin-docs-requirements.ts';
+import {
 	buildAuthConfigTs,
 	buildOAuthTenantLinkTs,
 	buildTenantMatcherTs,
@@ -457,10 +461,15 @@ function buildEndpointsIndex(
 	return lines.join('\n');
 }
 
-function buildWebhooksTypes(pascal: string, lower: string): string {
+function buildWebhooksTypes(
+	pascal: string,
+	camel: string,
+	lower: string,
+): string {
 	return `import { z } from 'zod';
 import type {
 \tCorsairWebhookMatcher,
+\tPluginWebhookContract,
 \tRawWebhookRequest,
 \tWebhookRequest,
 } from 'corsair/core';
@@ -499,7 +508,7 @@ export function create${pascal}EventMatch(eventType: string): CorsairWebhookMatc
 }
 
 export function verify${pascal}WebhookSignature(
-\trequest: WebhookRequest<${pascal}WebhookPayload>,
+\trequest: Pick<WebhookRequest, 'headers' | 'rawBody'>,
 \tsecret: string,
 ): { valid: boolean; error?: string } {
 \t// TODO: Implement actual webhook signature verification.
@@ -508,8 +517,16 @@ export function verify${pascal}WebhookSignature(
 \t//   HMAC-SHA256: verifyHmacSignature(rawBody, secret, signature)
 \t//   Svix: verifyHmacSignatureWithPrefix(rawBody, secret, signature, 'sha256=')
 \tif (!secret) return { valid: false, error: 'No webhook secret configured' };
-\treturn { valid: true };
+\treturn { valid: false, error: 'Signature check not implemented' };
 }
+
+/** What Hub runs on a delivery. A test has to show it accepting one signed the way the vendor signs. */
+export const ${camel}WebhookContract: PluginWebhookContract = {
+\tverify: (request, secret) =>
+\t\tverify${pascal}WebhookSignature(request, secret).valid,
+\t// TODO: The path of the event in this plugin's webhooks (\`orders.created\`), or null for one it doesn't know
+\teventName: () => null,
+};
 `;
 }
 
@@ -593,6 +610,7 @@ import type { AuthTypes } from 'corsair/core';
 import type { ${pascal}EndpointInputs, ${pascal}EndpointOutputs } from './endpoints/types';
 import { ${pascal}EndpointInputSchemas, ${pascal}EndpointOutputSchemas } from './endpoints/types';
 import type { ${pascal}WebhookOutputs } from './webhooks/types';
+import { ${camel}WebhookContract } from './webhooks/types';
 import { ${groupImports} } from './endpoints';
 import { ${pascal}Schema } from './schema';
 import { errorHandlers } from './error-handlers';
@@ -676,6 +694,7 @@ export function ${lower}<const T extends ${pascal}PluginOptions>(
 \t\twebhooks: ${camel}WebhooksNested,
 \t\tendpointMeta: ${camel}EndpointMeta,
 \t\tendpointSchemas: ${camel}EndpointSchemas,
+\t\twebhookContract: ${camel}WebhookContract,
 \t\tpluginWebhookMatcher: (request) => {
 \t\t\t// TODO: Update to match ${pascal} webhook signature headers
 \t\t\treturn 'x-${lower}-signature' in request.headers;
@@ -712,7 +731,7 @@ export type { ${pascal}EndpointInputs, ${pascal}EndpointOutputs } from './endpoi
 
 function buildClientTs(pascal: string, lower: string): string {
 	return `import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
-import { request } from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
 
 export class ${pascal}APIError extends Error {
 \tconstructor(
@@ -767,6 +786,8 @@ export async function make${pascal}Request<T>(
 \ttry {
 \t\treturn await request<T>(config, requestOptions);
 \t} catch (error) {
+\t\t// Keep core's ApiError: its status drives 429 retries and the OAuth refresh after a 401.
+\t\tif (error instanceof ApiError) throw error;
 \t\tif (error instanceof Error) throw new ${pascal}APIError(error.message);
 \t\tthrow new ${pascal}APIError('Unknown error');
 \t}
@@ -1055,6 +1076,11 @@ function generatePluginFromJson(input: string) {
 		join(pluginDir, 'package.json'),
 		JSON.stringify(packageJson, null, 2) + '\n',
 	);
+	// Fails validate:plugins until its TODO description is replaced.
+	writeFileSync(
+		join(pluginDir, PLUGIN_DOCS_FILE),
+		starterPluginDocsYaml(def.name),
+	);
 
 	// ── tsconfig.json ──
 	const tsconfig = {
@@ -1122,13 +1148,10 @@ export const errorHandlers = {
 \t\t\tconst msg = error.message.toLowerCase();
 \t\t\treturn msg.includes('rate_limited') || msg.includes('429');
 \t\t},
-\t\thandler: async (error: Error) => {
-\t\t\tlet retryAfterMs: number | undefined;
-\t\t\tif (error instanceof ApiError && error.retryAfter !== undefined) {
-\t\t\t\tretryAfterMs = error.retryAfter;
-\t\t\t}
-\t\t\treturn { maxRetries: 5, headersRetryAfterMs: retryAfterMs };
-\t\t},
+\t\t// Core's request() has already retried this 429 (three times, honouring
+\t\t// Retry-After) before it reaches a handler. Retrying the endpoint again
+\t\t// here would multiply the attempts and the wait.
+\t\thandler: async () => ({ maxRetries: 0 }),
 \t},
 \tAUTH_ERROR: {
 \t\tmatch: (error: Error) => {
@@ -1192,7 +1215,7 @@ export const errorHandlers = {
 	// ── webhooks/types.ts ──
 	writeFileSync(
 		join(pluginDir, 'webhooks', 'types.ts'),
-		buildWebhooksTypes(pascalName, lowerName),
+		buildWebhooksTypes(pascalName, camelName, lowerName),
 	);
 
 	writeFileSync(

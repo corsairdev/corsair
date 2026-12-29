@@ -1,0 +1,887 @@
+---
+title: "Cashfree API: Orders"
+sidebarTitle: "Orders"
+description: "Cashfree API reference for Orders: 5 `cashfree.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cashfree API reference](/plugins/cashfree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## pgcreateOrder
+
+`orders.pgcreateOrder`
+
+Create Order
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.orders.pgcreateOrder({
+	'x-api-version': '2026-01-01',
+	body: { order_amount: 1, order_currency: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_id?: string,
+  order_amount: number,
+  order_currency: string,
+  cart_details?: {
+    customer_note?: string,
+    shipping_charge?: number,
+    cart_name?: string,
+    customer_shipping_address?: {
+      full_name?: string,
+      country?: string,
+      city?: string,
+      state?: string,
+      pincode?: string,
+      address_1?: string,
+      address_2?: string
+    },
+    customer_billing_address?: {
+      full_name?: string,
+      country?: string,
+      city?: string,
+      state?: string,
+      pincode?: string,
+      address_1?: string,
+      address_2?: string
+    },
+    cart_items?: {
+      item_id?: string,
+      item_name?: string,
+      item_description?: string,
+      item_tags?: string[],
+      item_details_url?: string,
+      item_image_url?: string,
+      item_original_unit_price?: number,
+      item_discounted_unit_price?: number,
+      item_currency?: string,
+      item_quantity?: number,
+      item_variant_id?: string
+    }[]
+  },
+  customer_details?: {
+    customer_id: string,
+    customer_email?: string,
+    customer_phone: string,
+    customer_name?: string,
+    customer_bank_account_number?: string,
+    customer_bank_ifsc?: string,
+    customer_bank_code?: number,
+    customer_uid?: string
+  },
+  terminal?: {
+    added_on?: string,
+    cf_terminal_id?: number,
+    last_updated_on?: string,
+    terminal_address?: string,
+    terminal_id?: string,
+    terminal_name?: string,
+    terminal_note?: string,
+    terminal_phone_no?: string,
+    terminal_status?: string,
+    terminal_type: string
+  },
+  order_meta?: {
+    return_url?: string,
+    notify_url?: string,
+    payment_methods?: JsonValue,
+    payment_methods_filters?: {
+      methods?: {
+        action?: string,
+        values?: string[]
+      },
+      filters?: {
+        card_emi_tenure?: number,
+        card_emi_bins?: number[],
+        card_emi_schemes?: string[],
+        card_emi_suffix?: number[],
+        card_emi_issuing_bank?: string[],
+        card_bins?: number[],
+        card_schemes?: string[],
+        card_suffix?: number[],
+        card_issuing_bank?: string[]
+      }
+    },
+    offer_filters?: {
+      action?: ALLOW | DENY,
+      values?: string[]
+    },
+    upi_app_priority?: JsonValue
+  },
+  order_expiry_time?: string,
+  order_note?: string,
+  order_tags?: Record<string, string>,
+  order_splits?: {
+    vendor_id?: string,
+    amount?: number,
+    percentage?: number,
+    tags?: Record<string, Record<string, JsonValue>>
+  }[],
+  products?: {
+    one_click_checkout?: {
+      enabled?: boolean,
+      conditions?: {
+        action?: string,
+        key?: string,
+        values?: string[]
+      }[]
+    },
+    verify_pay?: {
+      enabled?: boolean,
+      conditions?: {
+        action?: string,
+        key?: string,
+        values?: string[]
+      }[]
+    }
+  },
+  bbps?: {
+    bill_fetch_ref_id?: string,
+    biller_id?: string,
+    agent_id?: string,
+    bills?: {
+      bill_fetch_ref_id?: string,
+      biller_id: string,
+      agent_id: string,
+      amount_to_be_paid: number,
+      shortfall_amount?: number,
+      vendor_splits?: {
+        vendor_id: string,
+        amount: number
+      }[]
+    }[]
+  },
+  recharge?: {
+    items: {
+      recharge_ref: string,
+      recharge_number: string,
+      operator: string,
+      circle?: string,
+      service_type: MOBILE | DTH,
+      recharge_amount: number,
+      shortfall_amount?: number,
+      vendor_splits?: {
+        vendor_id: string,
+        amount: number
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cf_order_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `entity` | `string \| null` | No | — |
+| `order_currency` | `string \| null` | No | — |
+| `order_amount` | `number \| null` | No | — |
+| `order_status` | `string \| null` | No | — |
+| `order_expiry_time` | `string \| null` | No | — |
+| `order_note` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `order_splits` | `object[] \| null` | No | — |
+| `order_meta` | `object \| null` | No | — |
+| `order_tags` | `Record<string, string> \| null` | No | — |
+| `cart_details` | `object \| null` | No | — |
+| `terminal_data` | `object \| null` | No | — |
+| `products` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order_splits full type">
+
+```text
+{
+  vendor_id?: string | null,
+  amount?: number | null,
+  percentage?: number | null,
+  tags?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="order_meta full type">
+
+```text
+{
+  return_url?: string | null,
+  notify_url?: string | null,
+  payment_methods?: JsonValue | null,
+  payment_methods_filters?: {
+    methods?: {
+      action?: string | null,
+      values?: string[] | null
+    } | null,
+    filters?: {
+      card_emi_tenure?: number | null,
+      card_emi_bins?: number[] | {
+        action: string,
+        values: number[]
+      } | null,
+      card_emi_schemes?: string[] | {
+        action: string,
+        values: string[]
+      } | null,
+      card_emi_suffix?: number[] | {
+        action: string,
+        values: number[]
+      } | null,
+      card_emi_issuing_bank?: string[] | null,
+      card_bins?: number[] | {
+        action: string,
+        values: number[]
+      } | null,
+      card_schemes?: string[] | {
+        action: string,
+        values: string[]
+      } | null,
+      card_suffix?: number[] | {
+        action: string,
+        values: number[]
+      } | null,
+      card_issuing_bank?: string[] | null
+    } | null
+  } | null,
+  offer_filters?: {
+    action?: ALLOW | DENY | null,
+    values?: string[] | null
+  } | null,
+  upi_app_priority?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cart_details full type">
+
+```text
+{
+  cart_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terminal_data full type">
+
+```text
+{
+  agent_mobile_number?: string | null,
+  cf_terminal_id?: number | null,
+  merchant_terminal_id?: string | null,
+  terminal_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  one_click_checkout?: {
+    enabled?: boolean | null,
+    conditions?: {
+      action?: string | null,
+      key?: string | null,
+      values?: string[] | null
+    }[] | null
+  } | null,
+  verify_pay?: {
+    enabled?: boolean | null,
+    conditions?: {
+      action?: string | null,
+      key?: string | null,
+      values?: string[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgfetchOrder
+
+`orders.pgfetchOrder`
+
+Get Order
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.orders.pgfetchOrder({ 'x-api-version': '2026-01-01', order_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `order_id` | `string` | Yes | — |
+| `x-idempotency-key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cf_order_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `entity` | `string \| null` | No | — |
+| `order_currency` | `string \| null` | No | — |
+| `order_amount` | `number \| null` | No | — |
+| `order_status` | `string \| null` | No | — |
+| `order_expiry_time` | `string \| null` | No | — |
+| `order_note` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `order_splits` | `object[] \| null` | No | — |
+| `order_meta` | `object \| null` | No | — |
+| `order_tags` | `Record<string, string> \| null` | No | — |
+| `cart_details` | `object \| null` | No | — |
+| `terminal_data` | `object \| null` | No | — |
+| `products` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order_splits full type">
+
+```text
+{
+  vendor_id?: string | null,
+  amount?: number | null,
+  percentage?: number | null,
+  tags?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="order_meta full type">
+
+```text
+{
+  return_url?: string | null,
+  notify_url?: string | null,
+  payment_methods?: JsonValue | null,
+  payment_methods_filters?: {
+    methods?: {
+      action?: string | null,
+      values?: string[] | null
+    } | null,
+    filters?: {
+      card_emi_tenure?: number | null,
+      card_emi_bins?: number[] | {
+        action: string,
+        values: number[]
+      } | null,
+      card_emi_schemes?: string[] | {
+        action: string,
+        values: string[]
+      } | null,
+      card_emi_suffix?: number[] | {
+        action: string,
+        values: number[]
+      } | null,
+      card_emi_issuing_bank?: string[] | null,
+      card_bins?: number[] | {
+        action: string,
+        values: number[]
+      } | null,
+      card_schemes?: string[] | {
+        action: string,
+        values: string[]
+      } | null,
+      card_suffix?: number[] | {
+        action: string,
+        values: number[]
+      } | null,
+      card_issuing_bank?: string[] | null
+    } | null
+  } | null,
+  offer_filters?: {
+    action?: ALLOW | DENY | null,
+    values?: string[] | null
+  } | null,
+  upi_app_priority?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cart_details full type">
+
+```text
+{
+  cart_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terminal_data full type">
+
+```text
+{
+  agent_mobile_number?: string | null,
+  cf_terminal_id?: number | null,
+  merchant_terminal_id?: string | null,
+  terminal_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  one_click_checkout?: {
+    enabled?: boolean | null,
+    conditions?: {
+      action?: string | null,
+      key?: string | null,
+      values?: string[] | null
+    }[] | null
+  } | null,
+  verify_pay?: {
+    enabled?: boolean | null,
+    conditions?: {
+      action?: string | null,
+      key?: string | null,
+      values?: string[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgfetchOrderExtendedData
+
+`orders.pgfetchOrderExtendedData`
+
+Get Order Extended
+
+**Risk:** `read`
+
+```ts
+await corsair.cashfree.api.orders.pgfetchOrderExtendedData({ 'x-api-version': '2026-01-01', order_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `order_id` | `string` | Yes | — |
+| `x-idempotency-key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cf_order_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `order_amount` | `number \| null` | No | — |
+| `order_currency` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `charges` | `object \| null` | No | — |
+| `shipping_address` | `object \| null` | No | — |
+| `billing_address` | `object \| null` | No | — |
+| `cart` | `object \| null` | No | — |
+| `offers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="charges full type">
+
+```text
+{
+  shipping_charges?: number | null,
+  cod_handling_charges?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  name?: string | null,
+  address_line_one?: string | null,
+  address_line_two?: string | null,
+  country?: string | null,
+  country_code?: string | null,
+  state?: string | null,
+  state_code?: string | null,
+  city?: string | null,
+  pin_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  name?: string | null,
+  address_line_one?: string | null,
+  address_line_two?: string | null,
+  country?: string | null,
+  country_code?: string | null,
+  state?: string | null,
+  state_code?: string | null,
+  city?: string | null,
+  pin_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cart full type">
+
+```text
+{
+  name?: string | null,
+  items?: {
+    item_id?: string | null,
+    item_name?: string | null,
+    item_description?: string | null,
+    item_tags?: string[] | null,
+    item_details_url?: string | null,
+    item_image_url?: string | null,
+    item_original_unit_price?: number | string | null,
+    item_discounted_unit_price?: number | string | null,
+    item_currency?: string | null,
+    item_quantity?: number | null,
+    item_variant_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offers full type">
+
+```text
+{
+  offer_id?: string | null,
+  offer_status?: string | null,
+  offer_meta?: {
+    offer_title: string,
+    offer_description: string,
+    offer_code: string,
+    offer_start_time: string,
+    offer_end_time: string
+  } | null,
+  offer_tnc?: {
+    offer_tnc_type: text | link,
+    offer_tnc_value: string
+  } | null,
+  offer_details?: {
+    offer_type: DISCOUNT | CASHBACK | DISCOUNT_AND_CASHBACK | NO_COST_EMI,
+    discount_details?: {
+      discount_type: flat | percentage,
+      discount_value: number,
+      max_discount_amount: number
+    } | null,
+    cashback_details?: {
+      cashback_type: flat | percentage,
+      cashback_value: number,
+      max_cashback_amount: number
+    } | null
+  } | null,
+  offer_validations?: {
+    min_amount?: number | null,
+    max_allowed: number
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgterminateOrder
+
+`orders.pgterminateOrder`
+
+Terminate Order
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cashfree.api.orders.pgterminateOrder({
+	'x-api-version': '2026-01-01',
+	order_id: 'sample',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `order_id` | `string` | Yes | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cf_order_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `entity` | `string \| null` | No | — |
+| `order_currency` | `string \| null` | No | — |
+| `order_amount` | `number \| null` | No | — |
+| `order_status` | `string \| null` | No | — |
+| `order_expiry_time` | `string \| null` | No | — |
+| `order_note` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `order_splits` | `object[] \| null` | No | — |
+| `order_meta` | `object \| null` | No | — |
+| `order_tags` | `Record<string, string> \| null` | No | — |
+| `cart_details` | `object \| null` | No | — |
+| `terminal_data` | `object \| null` | No | — |
+| `products` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order_splits full type">
+
+```text
+{
+  vendor_id?: string | null,
+  amount?: number | null,
+  percentage?: number | null,
+  tags?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="order_meta full type">
+
+```text
+{
+  return_url?: string | null,
+  notify_url?: string | null,
+  payment_methods?: JsonValue | null,
+  payment_methods_filters?: {
+    methods?: {
+      action?: string | null,
+      values?: string[] | null
+    } | null,
+    filters?: {
+      card_emi_tenure?: number | null,
+      card_emi_bins?: number[] | {
+        action: string,
+        values: number[]
+      } | null,
+      card_emi_schemes?: string[] | {
+        action: string,
+        values: string[]
+      } | null,
+      card_emi_suffix?: number[] | {
+        action: string,
+        values: number[]
+      } | null,
+      card_emi_issuing_bank?: string[] | null,
+      card_bins?: number[] | {
+        action: string,
+        values: number[]
+      } | null,
+      card_schemes?: string[] | {
+        action: string,
+        values: string[]
+      } | null,
+      card_suffix?: number[] | {
+        action: string,
+        values: number[]
+      } | null,
+      card_issuing_bank?: string[] | null
+    } | null
+  } | null,
+  offer_filters?: {
+    action?: ALLOW | DENY | null,
+    values?: string[] | null
+  } | null,
+  upi_app_priority?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cart_details full type">
+
+```text
+{
+  cart_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terminal_data full type">
+
+```text
+{
+  agent_mobile_number?: string | null,
+  cf_terminal_id?: number | null,
+  merchant_terminal_id?: string | null,
+  terminal_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  one_click_checkout?: {
+    enabled?: boolean | null,
+    conditions?: {
+      action?: string | null,
+      key?: string | null,
+      values?: string[] | null
+    }[] | null
+  } | null,
+  verify_pay?: {
+    enabled?: boolean | null,
+    conditions?: {
+      action?: string | null,
+      key?: string | null,
+      values?: string[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pgupdateOrderExtendedData
+
+`orders.pgupdateOrderExtendedData`
+
+Update Order Extended
+
+**Risk:** `write`
+
+```ts
+await corsair.cashfree.api.orders.pgupdateOrderExtendedData({
+	'x-api-version': '2026-01-01',
+	order_id: 'sample',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-api-version` | `2026-01-01` | Yes | — |
+| `x-request-id` | `string` | No | — |
+| `order_id` | `string` | Yes | — |
+| `x-idempotency-key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  shipment_details?: {
+    tracking_company: string,
+    tracking_urls: string[],
+    tracking_numbers?: string[]
+  }[],
+  order_delivery_status?: {
+    status?: AWAITING_PICKUP | CANCELLED | SELF_FULFILLED | PICKED_UP | SHIPPED | IN_TRANSIT | DELAY_COURIER_COMPANY_ISSUES | DELAY_INCORRECT_ADDRESS | DELAY_SELLER_ISSUES | REACHED_DESTINATION_HUB | OUT_FOR_DELIVERY | DELIVERED | POTENTIAL_RTO_DELIVERY_ATTEMPTED | RTO | LOST | DAMAGED | UNTRACKABLE_404 | MANUAL_INTERVENTION_BROKEN_URL | ASSOCIATED_WITH_RETURN_PICKUP | UNSERVICEABLE,
+    reason?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cf_order_id` | `string \| null` | No | — |
+| `order_id` | `string \| null` | No | — |
+| `shipment_details` | `object[] \| null` | No | — |
+| `order_delivery_status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipment_details full type">
+
+```text
+{
+  tracking_company: string,
+  tracking_urls: string[],
+  tracking_numbers?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="order_delivery_status full type">
+
+```text
+{
+  status?: AWAITING_PICKUP | CANCELLED | SELF_FULFILLED | PICKED_UP | SHIPPED | IN_TRANSIT | DELAY_COURIER_COMPANY_ISSUES | DELAY_INCORRECT_ADDRESS | DELAY_SELLER_ISSUES | REACHED_DESTINATION_HUB | OUT_FOR_DELIVERY | DELIVERED | POTENTIAL_RTO_DELIVERY_ATTEMPTED | RTO | LOST | DAMAGED | UNTRACKABLE_404 | MANUAL_INTERVENTION_BROKEN_URL | ASSOCIATED_WITH_RETURN_PICKUP | UNSERVICEABLE | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

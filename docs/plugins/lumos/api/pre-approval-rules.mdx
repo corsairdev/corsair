@@ -1,0 +1,278 @@
+---
+title: "Lumos API: Pre Approval Rules"
+sidebarTitle: "Pre Approval Rules"
+description: "Lumos API reference for Pre Approval Rules: 5 `lumos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPreApprovalRule
+
+`preApprovalRules.createPreApprovalRule`
+
+Create a pre-approval rule. If the app has been merged into another app, the rule is created on the app it was merged into, and the response's `app_id` is that app's ID. Returns 400 with `Entitlement ID invalid` if an entitlement ID doesn't exist, belongs to another app, or can't be requested.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.preApprovalRules.createPreApprovalRule({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', justification: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `justification` | `string` | Yes | Justification shown to requesters and reviewers for why this rule exists. |
+| `condition` | `object \| null` | No | Who this rule pre-approves, and for how long they can have access. A condition is either a single check or several checks combined. A single check looks like `{"attribute": {"label": "<name>", "value": "<path>"}, "<operator>": <value>}` and uses exactly one operator. To require every check to match, wrap them in `{"and": [...]}`. To require at least one to match, wrap them in `{"or": [...]}`. To match the opposite of a check, wrap it in `{"not": {...}}`. Only the attributes below are accepted, and each one accepts only the operators listed for it. Any other attribute or operator returns 400. - `identity.groups[*].external_id` accepts `contains_any`. The value is a list of `{"label": "<group name>", "value": "<group ID>"}`, where the group ID is the ID the group has in the app it comes from. The check matches a person who belongs to any of the listed groups. - `identity.email`, `identity.team`, `identity.title`, and `identity.status` accept `equals`, `!=`, `in`, `exists`, `contains`, `starts_with`, and `ends_with`. - `identity.start_date` and `identity.end_date` accept `equals`, `!=`, `>`, `>=`, `<`, `<=`, `in`, and `exists`. - `identity.source_app.id` accepts `equals`, `!=`, `in`, and `exists`. - `identity.custom_attributes["<Key>"]` checks a custom attribute your organization has defined. For an attribute whose value is a person, use `identity.custom_attributes["<Key>"].id`. For an attribute whose value is a group, use `identity.custom_attributes["<Key>"].external_id`. It accepts the same operators as the attributes above that have the same value type. To match any of several values, use `in` with a list of `{"label": "<display name>", "value": "<value>"}`. - `webhook.responses["<webhook ID>"]` checks the response of one of your organization's pre-approval webhooks, which is called when the request is evaluated. It accepts only `equals` with the value `"PREAPPROVED"`, and can't be inside a `not`. The check matches when the webhook pre-approves the request. - `identity.oncall["<schedule ID>"].on_call` checks whether the person is on call for an on-call schedule when the request is evaluated. The schedule ID is the schedule's entitlement ID. It accepts only `equals` with the value `true`, and can't be inside a `not`. - `access_request.access_length` accepts `equals`, `!=`, `>`, `>=`, `<`, `<=`, and `in`. Values are in seconds, for example `{"label": "<display name>", "value": <seconds>}`. To match unlimited access, use the value `2147483647` (2**31 - 1). Leaving this attribute out allows any duration, unlimited included. Required. Every rule must limit who it applies to, so leaving `condition` out returns 400. |
+| `request_includes_entitlements` | `string[] \| null` | No | IDs of the entitlements this rule covers. The rule does not cover a request for any other entitlement. Exactly one of `request_includes_entitlements`, `request_does_not_include_entitlements`, and `request_has_entitlements` decides which requested entitlements this rule pre-approves. Responses include only that field. In requests, leave the other two out or set them to `null`. When a request asks for several entitlements, the rule checks each one separately. |
+| `request_does_not_include_entitlements` | `string[] \| null` | No | IDs of the entitlements this rule does not cover. The rule covers every other entitlement, and also a request for the app itself with no entitlement attached. Exactly one of `request_includes_entitlements`, `request_does_not_include_entitlements`, and `request_has_entitlements` decides which requested entitlements this rule pre-approves. Responses include only that field. In requests, leave the other two out or set them to `null`. When a request asks for several entitlements, the rule checks each one separately. |
+| `request_has_entitlements` | `boolean \| null` | No | `true` covers a request for any entitlement of this app, so you don't need to keep a list of IDs up to date. `false` covers only a request for the app itself with no entitlement attached. Exactly one of `request_includes_entitlements`, `request_does_not_include_entitlements`, and `request_has_entitlements` decides which requested entitlements this rule pre-approves. Responses include only that field. In requests, leave the other two out or set them to `null`. When a request asks for several entitlements, the rule checks each one separately. |
+
+<AccordionGroup>
+<Accordion title="condition full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  app_id?: string | null,
+  justification?: string | null,
+  condition?: {
+  } | null | null,
+  request_includes_entitlements?: string[] | null | null,
+  request_does_not_include_entitlements?: string[] | null | null,
+  request_has_entitlements?: boolean | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deletePreApprovalRule
+
+`preApprovalRules.deletePreApprovalRule`
+
+Delete a pre-approval rule by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.preApprovalRules.deletePreApprovalRule({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', pre_approval_rule_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `pre_approval_rule_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPreApprovalRule
+
+`preApprovalRules.getPreApprovalRule`
+
+Get a pre-approval rule by ID. `condition` is `null` when the rule is limited by an access policy, because this API can't show that limit. Every rule is returned with exactly one entitlements field. For a rule linked to an access policy, that field is `request_includes_entitlements` with the policy's entitlements for this app, or `request_has_entitlements: false` when the policy lists none. Returns 409 if this API can't represent the access the rule covers.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.preApprovalRules.getPreApprovalRule({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', pre_approval_rule_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `pre_approval_rule_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | UUID of this pre-approval rule. |
+| `app_id` | `string \| null` | No | UUID of the app this pre-approval rule applies to. |
+| `justification` | `string \| null` | No | Justification shown to requesters and reviewers for why this rule exists. |
+| `condition` | `object \| null` | No | Who this rule pre-approves, and for how long they can have access. A condition is either a single check or several checks combined. A single check looks like `{"attribute": {"label": "<name>", "value": "<path>"}, "<operator>": <value>}` and uses exactly one operator. To require every check to match, wrap them in `{"and": [...]}`. To require at least one to match, wrap them in `{"or": [...]}`. To match the opposite of a check, wrap it in `{"not": {...}}`. Only the attributes below are accepted, and each one accepts only the operators listed for it. Any other attribute or operator returns 400. - `identity.groups[*].external_id` accepts `contains_any`. The value is a list of `{"label": "<group name>", "value": "<group ID>"}`, where the group ID is the ID the group has in the app it comes from. The check matches a person who belongs to any of the listed groups. - `identity.email`, `identity.team`, `identity.title`, and `identity.status` accept `equals`, `!=`, `in`, `exists`, `contains`, `starts_with`, and `ends_with`. - `identity.start_date` and `identity.end_date` accept `equals`, `!=`, `>`, `>=`, `<`, `<=`, `in`, and `exists`. - `identity.source_app.id` accepts `equals`, `!=`, `in`, and `exists`. - `identity.custom_attributes["<Key>"]` checks a custom attribute your organization has defined. For an attribute whose value is a person, use `identity.custom_attributes["<Key>"].id`. For an attribute whose value is a group, use `identity.custom_attributes["<Key>"].external_id`. It accepts the same operators as the attributes above that have the same value type. To match any of several values, use `in` with a list of `{"label": "<display name>", "value": "<value>"}`. - `webhook.responses["<webhook ID>"]` checks the response of one of your organization's pre-approval webhooks, which is called when the request is evaluated. It accepts only `equals` with the value `"PREAPPROVED"`, and can't be inside a `not`. The check matches when the webhook pre-approves the request. - `identity.oncall["<schedule ID>"].on_call` checks whether the person is on call for an on-call schedule when the request is evaluated. The schedule ID is the schedule's entitlement ID. It accepts only `equals` with the value `true`, and can't be inside a `not`. - `access_request.access_length` accepts `equals`, `!=`, `>`, `>=`, `<`, `<=`, and `in`. Values are in seconds, for example `{"label": "<display name>", "value": <seconds>}`. To match unlimited access, use the value `2147483647` (2**31 - 1). Leaving this attribute out allows any duration, unlimited included. `null` when the rule is limited by a webhook, an on-call schedule, or an access policy instead. This API can't show those limits. |
+| `request_includes_entitlements` | `string[] \| null \| null` | No | IDs of the entitlements this rule covers. The rule does not cover a request for any other entitlement. Exactly one of `request_includes_entitlements`, `request_does_not_include_entitlements`, and `request_has_entitlements` decides which requested entitlements this rule pre-approves. Responses include only that field. In requests, leave the other two out or set them to `null`. When a request asks for several entitlements, the rule checks each one separately. |
+| `request_does_not_include_entitlements` | `string[] \| null \| null` | No | IDs of the entitlements this rule does not cover. The rule covers every other entitlement, and also a request for the app itself with no entitlement attached. Exactly one of `request_includes_entitlements`, `request_does_not_include_entitlements`, and `request_has_entitlements` decides which requested entitlements this rule pre-approves. Responses include only that field. In requests, leave the other two out or set them to `null`. When a request asks for several entitlements, the rule checks each one separately. |
+| `request_has_entitlements` | `boolean \| null \| null` | No | `true` covers a request for any entitlement of this app, so you don't need to keep a list of IDs up to date. `false` covers only a request for the app itself with no entitlement attached. Exactly one of `request_includes_entitlements`, `request_does_not_include_entitlements`, and `request_has_entitlements` decides which requested entitlements this rule pre-approves. Responses include only that field. In requests, leave the other two out or set them to `null`. When a request asks for several entitlements, the rule checks each one separately. |
+
+<AccordionGroup>
+<Accordion title="condition full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPreApprovalRules
+
+`preApprovalRules.listPreApprovalRules`
+
+List the pre-approval rules for an app. If the app has been merged into another app, this lists the rules of the app it was merged into, and each rule's `app_id` is that app's ID. Results come in pages. To get the next page, pass the `next_page_token` from the previous response as the `page_token` query parameter. When `next_page_token` is `null`, there are no more pages. `condition` is `null` when the rule is limited by an access policy, because this API can't show that limit. Every rule is returned with exactly one entitlements field. For a rule linked to an access policy, that field is `request_includes_entitlements` with the policy's entitlements for this app, or `request_has_entitlements: false` when the policy lists none. Rules whose access this API can't represent are left out of the page.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.preApprovalRules.listPreApprovalRules({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pre_approval_rules` | `object[] \| null` | No | Pre-approval rules in this page. |
+| `next_page_token` | `string \| null \| null` | No | Opaque cursor for the next page. Pass back as `page_token` to continue; `null` means this is the last page. |
+
+<AccordionGroup>
+<Accordion title="pre_approval_rules full type">
+
+```text
+{
+  id?: string | null,
+  app_id?: string | null,
+  justification?: string | null,
+  condition?: {
+  } | null | null,
+  request_includes_entitlements?: string[] | null | null,
+  request_does_not_include_entitlements?: string[] | null | null,
+  request_has_entitlements?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePreApprovalRule
+
+`preApprovalRules.updatePreApprovalRule`
+
+Update a pre-approval rule by ID. A field you leave out keeps the rule's current value, and a field you set to `null` is cleared. The three entitlements fields are replaced together. Send the one that applies, or send only `null` values to make the rule cover only a request for the app itself. Returns 400 with `Entitlement ID invalid` if an entitlement ID doesn't exist, belongs to another app, or can't be requested. Returns 409 if the rule is limited by an access policy. Also returns 409 if this API can't represent the access the rule covers, unless the request replaces the rule's entitlements fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.preApprovalRules.updatePreApprovalRule({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', pre_approval_rule_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `pre_approval_rule_id` | `string` | Yes | — |
+| `justification` | `string \| null` | No | Justification shown to requesters and reviewers for why this rule exists. Leave it out to keep the current value. It cannot be `null`. |
+| `condition` | `object \| null` | No | Who this rule pre-approves, and for how long they can have access. A condition is either a single check or several checks combined. A single check looks like `{"attribute": {"label": "<name>", "value": "<path>"}, "<operator>": <value>}` and uses exactly one operator. To require every check to match, wrap them in `{"and": [...]}`. To require at least one to match, wrap them in `{"or": [...]}`. To match the opposite of a check, wrap it in `{"not": {...}}`. Only the attributes below are accepted, and each one accepts only the operators listed for it. Any other attribute or operator returns 400. - `identity.groups[*].external_id` accepts `contains_any`. The value is a list of `{"label": "<group name>", "value": "<group ID>"}`, where the group ID is the ID the group has in the app it comes from. The check matches a person who belongs to any of the listed groups. - `identity.email`, `identity.team`, `identity.title`, and `identity.status` accept `equals`, `!=`, `in`, `exists`, `contains`, `starts_with`, and `ends_with`. - `identity.start_date` and `identity.end_date` accept `equals`, `!=`, `>`, `>=`, `<`, `<=`, `in`, and `exists`. - `identity.source_app.id` accepts `equals`, `!=`, `in`, and `exists`. - `identity.custom_attributes["<Key>"]` checks a custom attribute your organization has defined. For an attribute whose value is a person, use `identity.custom_attributes["<Key>"].id`. For an attribute whose value is a group, use `identity.custom_attributes["<Key>"].external_id`. It accepts the same operators as the attributes above that have the same value type. To match any of several values, use `in` with a list of `{"label": "<display name>", "value": "<value>"}`. - `webhook.responses["<webhook ID>"]` checks the response of one of your organization's pre-approval webhooks, which is called when the request is evaluated. It accepts only `equals` with the value `"PREAPPROVED"`, and can't be inside a `not`. The check matches when the webhook pre-approves the request. - `identity.oncall["<schedule ID>"].on_call` checks whether the person is on call for an on-call schedule when the request is evaluated. The schedule ID is the schedule's entitlement ID. It accepts only `equals` with the value `true`, and can't be inside a `not`. - `access_request.access_length` accepts `equals`, `!=`, `>`, `>=`, `<`, `<=`, and `in`. Values are in seconds, for example `{"label": "<display name>", "value": <seconds>}`. To match unlimited access, use the value `2147483647` (2**31 - 1). Leaving this attribute out allows any duration, unlimited included. Leave it out to keep the current value. It cannot be `null`, because every rule must limit who it applies to. |
+| `request_includes_entitlements` | `string[] \| null` | No | IDs of the entitlements this rule covers. The rule does not cover a request for any other entitlement. Exactly one of `request_includes_entitlements`, `request_does_not_include_entitlements`, and `request_has_entitlements` decides which requested entitlements this rule pre-approves. Responses include only that field. In requests, leave the other two out or set them to `null`. When a request asks for several entitlements, the rule checks each one separately. |
+| `request_does_not_include_entitlements` | `string[] \| null` | No | IDs of the entitlements this rule does not cover. The rule covers every other entitlement, and also a request for the app itself with no entitlement attached. Exactly one of `request_includes_entitlements`, `request_does_not_include_entitlements`, and `request_has_entitlements` decides which requested entitlements this rule pre-approves. Responses include only that field. In requests, leave the other two out or set them to `null`. When a request asks for several entitlements, the rule checks each one separately. |
+| `request_has_entitlements` | `boolean \| null` | No | `true` covers a request for any entitlement of this app, so you don't need to keep a list of IDs up to date. `false` covers only a request for the app itself with no entitlement attached. Exactly one of `request_includes_entitlements`, `request_does_not_include_entitlements`, and `request_has_entitlements` decides which requested entitlements this rule pre-approves. Responses include only that field. In requests, leave the other two out or set them to `null`. When a request asks for several entitlements, the rule checks each one separately. |
+
+<AccordionGroup>
+<Accordion title="condition full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  app_id?: string | null,
+  justification?: string | null,
+  condition?: {
+  } | null | null,
+  request_includes_entitlements?: string[] | null | null,
+  request_does_not_include_entitlements?: string[] | null | null,
+  request_has_entitlements?: boolean | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

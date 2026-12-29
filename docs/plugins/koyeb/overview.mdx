@@ -1,0 +1,137 @@
+---
+title: "Koyeb plugin"
+sidebarTitle: "Overview"
+description: "Manage Koyeb apps, services, deployments, domains, projects, instances and persistent volumes."
+---
+
+Use **Koyeb** through Corsair: one client, typed API calls.
+
+Create an API token in the Koyeb control panel under account settings. Connect lists apps available to the token. Use limit and offset to request another page. Deployments and service changes are destructive. Configure a restrictive permissions mode to require approval. Environment and config file values appear as [Koyeb value hidden]. Keep hidden markers only when updating the same definition. For a new service or pool supply the actual values or secret names. For routes with multiple API keys, supply the full desired key list. Run setImage and setEnv sequentially because they each replace the whole definition. Use services.setImage or services.setEnv for a targeted redeploy. Use secrets.list to find references.
+
+See the [Koyeb API reference](https://www.koyeb.com/docs/reference/api).
+
+**What you get:**
+
+- 121 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/koyeb better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/koyeb better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/koyeb better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/koyeb better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { koyeb } from '@corsair-dev/koyeb';
+
+export const corsair = createCorsair({
+	plugins: [
+		koyeb({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Koyeb credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+koyeb({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'koyeb',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List App.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.koyeb.api.apps.list({ limit: '1', offset: '0' });
+```
+
+
+**`account.updateProfile`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.koyeb.api.account.updateProfile({
+	body: {},
+});
+```
+
+
+See the full list on the [API](/plugins/koyeb/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/koyeb/api">
+    Every `koyeb.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,658 @@
+---
+title: "Bento API: Agents"
+sidebarTitle: "Agents"
+description: "Bento API reference for Agents: 7 `bento.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bento API reference](/plugins/bento/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`agents.get`
+
+Get one AI agent with its settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.agents.get({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `inbox_ids` | `(string \| number)[] \| null` | No | — |
+| `ai_config` | `object \| null` | No | — |
+| `agent_settings` | `object \| null` | No | — |
+| `escalation_rules` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ai_config full type">
+
+```text
+{
+  model?: string | number | null,
+  temperature?: number | string | null,
+  max_tokens?: number | string | null,
+  external_data?: {
+    docsbot?: {
+      team_id?: string | number | null,
+      bot_id?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="agent_settings full type">
+
+```text
+{
+  personality?: string | number | null,
+  tone?: string | number | null,
+  language?: string | number | null,
+  custom_instructions?: string | number | null,
+  greeting_message?: string | number | null,
+  escalation_message?: string | number | null,
+  signature?: string | number | null,
+  auto_resolution?: {
+    enabled?: boolean | number | string | null,
+    mode?: string | number | null,
+    timeout_minutes?: number | string | null,
+    require_confirmation?: boolean | number | string | null,
+    ai_analysis_enabled?: boolean | number | string | null,
+    ai_closing_messages_enabled?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="escalation_rules full type">
+
+```text
+{
+  max_conversation_length?: number | string | null,
+  confidence_threshold?: number | string | null,
+  business_hours_only?: boolean | number | string | null,
+  escalate_after_minutes?: number | string | null,
+  fallback_team_id?: string | number | null,
+  fallback_agent_id?: string | number | null,
+  keywords?: (string | number)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agents.list`
+
+List the AI agents of the chat.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.agents.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  inbox_ids?: (string | number)[] | null,
+  ai_config?: {
+    model?: string | number | null,
+    temperature?: number | string | null,
+    max_tokens?: number | string | null,
+    external_data?: {
+      docsbot?: {
+        team_id?: string | number | null,
+        bot_id?: string | number | null
+      } | null
+    } | null
+  } | null,
+  agent_settings?: {
+    personality?: string | number | null,
+    tone?: string | number | null,
+    language?: string | number | null,
+    custom_instructions?: string | number | null,
+    greeting_message?: string | number | null,
+    escalation_message?: string | number | null,
+    signature?: string | number | null,
+    auto_resolution?: {
+      enabled?: boolean | number | string | null,
+      mode?: string | number | null,
+      timeout_minutes?: number | string | null,
+      require_confirmation?: boolean | number | string | null,
+      ai_analysis_enabled?: boolean | number | string | null,
+      ai_closing_messages_enabled?: boolean | number | string | null
+    } | null
+  } | null,
+  escalation_rules?: {
+    max_conversation_length?: number | string | null,
+    confidence_threshold?: number | string | null,
+    business_hours_only?: boolean | number | string | null,
+    escalate_after_minutes?: number | string | null,
+    fallback_team_id?: string | number | null,
+    fallback_agent_id?: string | number | null,
+    keywords?: (string | number)[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listToolCalls
+
+`agents.listToolCalls`
+
+List what an AI agent did with its tools.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.agents.listToolCalls({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `page` | `number` | No | Page number, from 1. |
+| `kind` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_calls` | `object[]` | Yes | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tool_calls full type">
+
+```text
+{
+  id?: string | number | null,
+  kind?: string | number | null,
+  status?: string | number | null,
+  conversation_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTools
+
+`agents.listTools`
+
+List what an AI agent may do. Of the addresses that get its messages only the host is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.agents.listTools({ id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tools` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  instructions?: string | number | null,
+  procedure_only?: boolean | number | string | null,
+  config?: {
+    assignee_type?: string | number | null,
+    channel?: string | number | null,
+    webhook_url?: string | number | null,
+    url?: string | number | null,
+    label?: string | number | null,
+    description?: string | number | null,
+    button_text?: string | number | null,
+    card_title?: string | number | null,
+    card_description?: string | number | null,
+    card_enabled?: boolean | number | string | null,
+    assignee_id?: string | number | null,
+    due_in_hours?: number | string | null,
+    team_id?: string | number | null,
+    user_ids?: (string | number)[] | null,
+    allowed_labels?: (string | number)[] | null,
+    tags?: (string | number)[] | null,
+    events?: (string | number)[] | null,
+    priorities?: (string | number)[] | null,
+    fields?: (string | number | {
+      key?: string | number | null,
+      description?: string | number | null
+    })[] | null,
+    links?: {
+      key?: string | number | null,
+      title?: string | number | null,
+      description?: string | number | null,
+      url?: string | number | null,
+      button_text?: string | number | null
+    }[] | null
+  } | null,
+  kind?: string | number | null,
+  label?: string | number | null,
+  available?: boolean | number | string | null,
+  unavailable_reason?: string | number | null,
+  group?: string | number | null,
+  procedures?: Record<string, JsonValue>[] | null,
+  signing_secret_hint?: string | number | null,
+  signing_secret_created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## simulateReply
+
+`agents.simulateReply`
+
+See what an AI agent would answer. No customer gets a message, and no tool runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.agents.simulateReply({ id: 25, test_message: 'Where is my order?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `test_message` | `string` | Yes | — |
+| `history` | `object[] \| null` | No | — |
+| `state` | `Record<string, JsonValue> \| null` | No | State returned by the previous test, up to 16 KiB. |
+| `contact` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="history full type">
+
+```text
+{
+  role: customer | agent,
+  content: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  name?: string,
+  email?: string,
+  phone_number?: string,
+  company_name?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `response` | `string \| number \| null` | No | — |
+| `trace` | `Record<string, JsonValue>[] \| null` | No | — |
+| `summary` | `Record<string, JsonValue> \| null` | No | — |
+| `state` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## update
+
+`agents.update`
+
+Change an AI agent that answers customers: its text, model, inboxes, handover rules or status. What you leave out stays. It needs the key of a chat administrator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bento.api.agents.update({ id: 25, instructions: 'Answer in two sentences.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `active \| paused` | No | — |
+| `inbox_ids` | `(string \| number)[]` | No | — |
+| `ai_config` | `object` | No | — |
+| `agent_settings` | `object` | No | — |
+| `escalation_rules` | `object` | No | — |
+| `instructions` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="ai_config full type">
+
+```text
+{
+  model?: string,
+  temperature?: number,
+  max_tokens?: number,
+  external_data?: {
+    docsbot?: {
+      team_id?: string | number,
+      bot_id?: string | number
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="agent_settings full type">
+
+```text
+{
+  personality?: string,
+  tone?: string,
+  language?: string,
+  custom_instructions?: string,
+  greeting_message?: string,
+  escalation_message?: string,
+  signature?: string,
+  auto_resolution?: {
+    enabled?: boolean,
+    mode?: string,
+    timeout_minutes?: number,
+    require_confirmation?: boolean,
+    ai_analysis_enabled?: boolean,
+    ai_closing_messages_enabled?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="escalation_rules full type">
+
+```text
+{
+  max_conversation_length?: number,
+  confidence_threshold?: number,
+  business_hours_only?: boolean,
+  escalate_after_minutes?: number,
+  fallback_team_id?: string | number | null,
+  fallback_agent_id?: string | number | null,
+  keywords?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `inbox_ids` | `(string \| number)[] \| null` | No | — |
+| `ai_config` | `object \| null` | No | — |
+| `agent_settings` | `object \| null` | No | — |
+| `escalation_rules` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ai_config full type">
+
+```text
+{
+  model?: string | number | null,
+  temperature?: number | string | null,
+  max_tokens?: number | string | null,
+  external_data?: {
+    docsbot?: {
+      team_id?: string | number | null,
+      bot_id?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="agent_settings full type">
+
+```text
+{
+  personality?: string | number | null,
+  tone?: string | number | null,
+  language?: string | number | null,
+  custom_instructions?: string | number | null,
+  greeting_message?: string | number | null,
+  escalation_message?: string | number | null,
+  signature?: string | number | null,
+  auto_resolution?: {
+    enabled?: boolean | number | string | null,
+    mode?: string | number | null,
+    timeout_minutes?: number | string | null,
+    require_confirmation?: boolean | number | string | null,
+    ai_analysis_enabled?: boolean | number | string | null,
+    ai_closing_messages_enabled?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="escalation_rules full type">
+
+```text
+{
+  max_conversation_length?: number | string | null,
+  confidence_threshold?: number | string | null,
+  business_hours_only?: boolean | number | string | null,
+  escalate_after_minutes?: number | string | null,
+  fallback_team_id?: string | number | null,
+  fallback_agent_id?: string | number | null,
+  keywords?: (string | number)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTool
+
+`agents.updateTool`
+
+Switch a tool of an AI agent on or off, or change its settings. Settings you leave out stay, and a list you send takes the place of the one there. The first time send_webhook is saved, the reply has its signing secret, once. It needs the key of a chat administrator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bento.api.agents.updateTool({
+	id: 25,
+	kind: 'add_label',
+	enabled: true,
+	config: {
+		allowed_labels: ['refund'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `kind` | `string \| number` | Yes | — |
+| `enabled` | `boolean` | No | — |
+| `instructions` | `string` | No | — |
+| `procedure_only` | `boolean` | No | — |
+| `config` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  assignee_type?: string | null,
+  channel?: string | null,
+  webhook_url?: string | null,
+  url?: string | null,
+  label?: string | null,
+  description?: string | null,
+  button_text?: string | null,
+  card_title?: string | null,
+  card_description?: string | null,
+  card_enabled?: boolean | null,
+  assignee_id?: string | number | null,
+  due_in_hours?: number | null,
+  team_id?: string | number | null,
+  user_ids?: (string | number)[] | null,
+  allowed_labels?: string[] | null,
+  tags?: string[] | null,
+  events?: string[] | null,
+  priorities?: string[] | null,
+  fields?: (string | {
+    key?: string,
+    description?: string
+  })[] | null,
+  links?: {
+    key?: string,
+    title?: string,
+    description?: string,
+    url?: string,
+    button_text?: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `instructions` | `string \| number \| null` | No | — |
+| `procedure_only` | `boolean \| number \| string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `kind` | `string \| number` | Yes | — |
+| `label` | `string \| number \| null` | No | — |
+| `available` | `boolean \| number \| string \| null` | No | — |
+| `unavailable_reason` | `string \| number \| null` | No | — |
+| `group` | `string \| number \| null` | No | — |
+| `procedures` | `Record<string, JsonValue>[] \| null` | No | — |
+| `signing_secret_hint` | `string \| number \| null` | No | — |
+| `signing_secret_created_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  assignee_type?: string | number | null,
+  channel?: string | number | null,
+  webhook_url?: string | number | null,
+  url?: string | number | null,
+  label?: string | number | null,
+  description?: string | number | null,
+  button_text?: string | number | null,
+  card_title?: string | number | null,
+  card_description?: string | number | null,
+  card_enabled?: boolean | number | string | null,
+  assignee_id?: string | number | null,
+  due_in_hours?: number | string | null,
+  team_id?: string | number | null,
+  user_ids?: (string | number)[] | null,
+  allowed_labels?: (string | number)[] | null,
+  tags?: (string | number)[] | null,
+  events?: (string | number)[] | null,
+  priorities?: (string | number)[] | null,
+  fields?: (string | number | {
+    key?: string | number | null,
+    description?: string | number | null
+  })[] | null,
+  links?: {
+    key?: string | number | null,
+    title?: string | number | null,
+    description?: string | number | null,
+    url?: string | number | null,
+    button_text?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

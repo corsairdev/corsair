@@ -1,0 +1,392 @@
+---
+title: "Apache Superset API: Sql Lab"
+sidebarTitle: "Sql Lab"
+description: "Apache Superset API reference for Sql Lab: 9 `superset.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Apache Superset API reference](/plugins/superset/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPermalink
+
+`sqlLab.createPermalink`
+
+Create a new permanent link
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.sqlLab.createPermalink({
+	body: {
+		formData: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  chartState?: Record<string, JsonValue> | null,
+  formData: Record<string, JsonValue>,
+  urlParams?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## estimate
+
+`sqlLab.estimate`
+
+Estimate the SQL query execution cost
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.sqlLab.estimate({
+	body: { database_id: 1, sql: 'SELECT 1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  catalog?: string | null,
+  database_id: number | string,
+  schema?: string | null,
+  sql: string,
+  template_params?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## execute
+
+`sqlLab.execute`
+
+Execute SQL, including DDL or writes if allowed by the database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.sqlLab.execute({
+	body: { database_id: 1, sql: 'SELECT 1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  catalog?: string | null,
+  client_id?: number | string | null,
+  ctas_method?: string | null,
+  database_id: number | string,
+  expand_data?: boolean | null,
+  queryLimit?: number | null,
+  runAsync?: boolean | null,
+  schema?: string | null,
+  select_as_cta?: boolean | null,
+  sql: string,
+  sql_editor_id?: number | string | null,
+  tab?: string | null,
+  templateParams?: string | null,
+  tmp_table_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## export
+
+`sqlLab.export`
+
+Export only a query that reads data. Superset 6.0 and 6.1 may execute the original SQL again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.sqlLab.export({ client_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `number \| string` | Yes | — |
+| `download_reason` | `string` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | Record<string, JsonValue>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportStreaming
+
+`sqlLab.exportStreaming`
+
+Export SQL query results to CSV with streaming
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.sqlLab.exportStreaming({
+	body: { client_id: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `download_reason` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  client_id: number | string,
+  expected_rows?: number,
+  filename?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | Record<string, JsonValue>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## format
+
+`sqlLab.format`
+
+Format SQL code
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.sqlLab.format({
+	body: { sql: 'SELECT 1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  database_id?: number | string | null,
+  engine?: string | null,
+  sql: string,
+  template_params?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+
+
+
+---
+
+## permalink
+
+`sqlLab.permalink`
+
+Get permanent link state for SQLLab editor.
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.sqlLab.permalink({ key: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## results
+
+`sqlLab.results`
+
+Get the result of a SQL query execution
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.sqlLab.results({
+	q: { key: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  key: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue[]` | Yes | — |
+| `columns` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## state
+
+`sqlLab.state`
+
+Get the bootstrap data for SqlLab page
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.sqlLab.state({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

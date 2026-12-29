@@ -1,0 +1,235 @@
+---
+title: "Social Fetch API: Telegram"
+sidebarTitle: "Telegram"
+description: "Social Fetch API reference for Telegram: 3 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getChannel
+
+`telegram.getChannel`
+
+Get metadata for a public Telegram channel or group by username. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.telegram.getChannel({ handle: 'durov' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Telegram public username (channel or group), with or without leading @. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  entity?: {
+    entityType?: string | null,
+    title?: string | null,
+    description?: string | null,
+    subscriberCount?: number | null,
+    memberCount?: number | null,
+    onlineCount?: number | null,
+    avatarUrl?: string | null,
+    isVerified?: boolean | null,
+    handle?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChannelPost
+
+`telegram.getChannelPost`
+
+Get a single public post from a Telegram channel by handle and post ID. Groups are not supported. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.telegram.getChannelPost({ handle: 'durov', postId: '515' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Telegram public username (channel or group), with or without leading @. |
+| `postId` | `string \| number` | Yes | Numeric Telegram channel post ID from the public URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  post?: {
+    postId?: string | null,
+    text?: string | null,
+    date?: string | null,
+    views?: number | null,
+    forwardedFrom?: string | null,
+    replyTo?: {
+      postId?: string | null,
+      authorName?: string | null,
+      text?: string | null
+    } | null,
+    photoUrls?: string[] | null,
+    videoUrl?: string | null,
+    reactions?: {
+      emoji?: string | null,
+      customEmojiId?: string | null,
+      emojiImageUrl?: string | null,
+      isPaid?: boolean | null,
+      count?: number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChannelPosts
+
+`telegram.getChannelPosts`
+
+List recent posts from a public Telegram channel. Groups are not supported. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.telegram.getChannelPosts({ handle: 'durov' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Telegram public username (channel or group), with or without leading @. |
+| `cursor` | `string` | No | Opaque pagination cursor from a previous response. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  posts?: {
+    postId?: string | null,
+    text?: string | null,
+    date?: string | null,
+    views?: number | null,
+    forwardedFrom?: string | null,
+    replyTo?: {
+      postId?: string | null,
+      authorName?: string | null,
+      text?: string | null
+    } | null,
+    photoUrls?: string[] | null,
+    videoUrl?: string | null,
+    reactions?: {
+      emoji?: string | null,
+      customEmojiId?: string | null,
+      emojiImageUrl?: string | null,
+      isPaid?: boolean | null,
+      count?: number | null
+    }[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

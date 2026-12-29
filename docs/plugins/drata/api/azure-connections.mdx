@@ -1,0 +1,316 @@
+---
+title: "Drata API: Azure Connections"
+sidebarTitle: "Azure Connections"
+description: "Drata API reference for Azure Connections: 5 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`azureConnections.create`
+
+Create a new Azure Connection using an Azure App Registration (Service Principal) and its client secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.azureConnections.create({
+	body: {
+		name: 'example',
+		tenantId: 'example',
+		applicationId: 'example',
+		applicationSecret: 'example',
+		subscriptionId: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  tenantId: string,
+  applicationId: string,
+  applicationSecret: string,
+  subscriptionId: string,
+  useMicrosoftPrimaryEmail?: boolean,
+  workspaceIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `clientAlias` | `string \| null` | Yes | — |
+| `tenantId` | `string` | Yes | — |
+| `applicationId` | `string` | Yes | — |
+| `subscriptionId` | `string` | Yes | — |
+| `useMicrosoftPrimaryEmail` | `boolean \| null` | Yes | — |
+| `state` | `string` | Yes | — |
+| `createdById` | `number \| string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `workspaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspaces full type">
+
+```text
+{
+  id: number | string,
+  primary: boolean,
+  name: string,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`azureConnections.delete`
+
+Delete Azure Connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.azureConnections.delete({ connectionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`azureConnections.get`
+
+Get Azure Connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.azureConnections.get({ connectionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand[]` | `workspaces[]` | No | — |
+| `connectionId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `clientAlias` | `string \| null` | Yes | — |
+| `tenantId` | `string` | Yes | — |
+| `applicationId` | `string` | Yes | — |
+| `subscriptionId` | `string` | Yes | — |
+| `useMicrosoftPrimaryEmail` | `boolean \| null` | Yes | — |
+| `state` | `string` | Yes | — |
+| `createdById` | `number \| string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `workspaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspaces full type">
+
+```text
+{
+  id: number | string,
+  primary: boolean,
+  name: string,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`azureConnections.list`
+
+Find Azure Connections matching the provided filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.azureConnections.list({ size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `workspaces[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  clientAlias: string | null,
+  tenantId: string,
+  applicationId: string,
+  subscriptionId: string,
+  useMicrosoftPrimaryEmail: boolean | null,
+  state: string,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`azureConnections.update`
+
+Update an Azure Connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.azureConnections.update({
+	connectionId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  tenantId?: string,
+  applicationId?: string,
+  applicationSecret?: string,
+  subscriptionId?: string,
+  useMicrosoftPrimaryEmail?: boolean,
+  workspaceIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `clientAlias` | `string \| null` | Yes | — |
+| `tenantId` | `string` | Yes | — |
+| `applicationId` | `string` | Yes | — |
+| `subscriptionId` | `string` | Yes | — |
+| `useMicrosoftPrimaryEmail` | `boolean \| null` | Yes | — |
+| `state` | `string` | Yes | — |
+| `createdById` | `number \| string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `workspaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspaces full type">
+
+```text
+{
+  id: number | string,
+  primary: boolean,
+  name: string,
+  description: string | null,
+  createdAt: string,
+  updatedAt: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

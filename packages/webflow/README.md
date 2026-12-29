@@ -7,7 +7,7 @@ API v2.
 
 ## Authentication
 
-The plugin supports two auth types:
+The plugin supports three auth types:
 
 ### API key (default, `api_key`)
 
@@ -25,6 +25,12 @@ registered). The flow requests these scopes: `authorized_user:read`,
 `assets:read`, `assets:write`, `cms:read`, `cms:write`, `comments:read`,
 `components:read`, `ecommerce:read`, `ecommerce:write`, `forms:read`,
 `pages:read`, `pages:write`, `sites:read`, `sites:write`.
+
+### Managed OAuth (`managed`)
+
+The same sign-in through Corsair's Webflow app, with the same scopes, so you
+don't register an app. Webflow tokens don't expire and come without a refresh
+token.
 
 ## Endpoints
 

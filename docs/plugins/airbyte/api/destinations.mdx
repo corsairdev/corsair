@@ -1,0 +1,270 @@
+---
+title: "Airbyte API: Destinations"
+sidebarTitle: "Destinations"
+description: "Airbyte API reference for Destinations: 5 `airbyte.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airbyte API reference](/plugins/airbyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`destinations.create`
+
+Create a connector with its real settings. A masked secret cannot be saved.
+
+**Risk:** `write`
+
+```ts
+await corsair.airbyte.api.destinations.create({
+	body: {
+		name: 'sample',
+		workspaceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
+		configuration: {
+			host: 'warehouse.example.org',
+			port: 5432,
+			database: 'warehouse',
+			schema: 'public',
+			username: 'reporting',
+			ssl: true,
+			ssl_mode: { mode: 'require' },
+		},
+		definitionId: '25c5221d-dce2-4163-ade9-739ef790f503',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  definitionId?: string | number,
+  workspaceId: string | number,
+  configuration: Record<string, JsonValue>,
+  resourceAllocation?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `destinationType` | `string \| null` | No | — |
+| `definitionId` | `string \| number \| null` | No | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `resourceAllocation` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`destinations.delete`
+
+Delete a Destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.destinations.delete({ destinationId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`destinations.get`
+
+Read the connector and its settings. Airbyte masks secrets. The plugin also removes known credential fields from configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.airbyte.api.destinations.get({ destinationId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `destinationType` | `string \| null` | No | — |
+| `definitionId` | `string \| number \| null` | No | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `resourceAllocation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resourceAllocation full type">
+
+```text
+{
+  default?: {
+    cpu_request?: string | null,
+    cpu_limit?: string | null,
+    memory_request?: string | null,
+    memory_limit?: string | null,
+    ephemeral_storage_request?: string | null,
+    ephemeral_storage_limit?: string | null
+  } | null,
+  jobSpecific?: {
+    jobType?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`destinations.list`
+
+List destinations.
+
+**Risk:** `read`
+
+```ts
+await corsair.airbyte.api.destinations.list({ limit: 1, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceIds` | `string \| string[]` | No | — |
+| `includeDeleted` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `previous` | `string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `data` | `object[] \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  destinationId?: string | number | null,
+  name?: string | null,
+  destinationType?: string | null,
+  definitionId?: string | number | null,
+  workspaceId?: string | number | null,
+  createdAt?: number | string | null
+}[] | {
+  destinationId?: string | number | null,
+  name?: string | null,
+  destinationType?: string | null,
+  definitionId?: string | number | null,
+  workspaceId?: string | number | null,
+  createdAt?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`destinations.update`
+
+Send only the settings to change. Leave secrets out to keep them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.destinations.update({
+	destinationId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  configuration?: Record<string, JsonValue>,
+  resourceAllocation?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `destinationType` | `string \| null` | No | — |
+| `definitionId` | `string \| number \| null` | No | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `resourceAllocation` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

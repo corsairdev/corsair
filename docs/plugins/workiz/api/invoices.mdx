@@ -1,0 +1,731 @@
+---
+title: "Workiz API: Invoices"
+sidebarTitle: "Invoices"
+description: "Workiz API reference for Invoices: 9 `workiz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Workiz API reference](/plugins/workiz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addItems
+
+`invoices.addItems`
+
+Adds line items, created from inventory items, after the existing line items of an Invoice and returns the line items added, in the order sent. An invoice shares its line items with its job. The totals are recalculated; get the Invoice to read them.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.invoices.addItems({
+	invoiceId: 'IV-LwqGJnRwvZPaNe5E',
+	body: {
+		items: [{ itemId: 'ITM-4a7d0e91c3b85f26' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string \| number` | Yes | The invoice ID (prefix IV-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: {
+    itemId: string | number,
+    quantity?: number,
+    price?: number,
+    cost?: number,
+    name?: string,
+    description?: string,
+    taxable?: boolean,
+    soldBy?: string,
+    customFields?: {
+      id: string | number,
+      value: string
+    }[],
+    inventoryId?: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  productId?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  total?: number | string | null,
+  cost?: number | string | null,
+  taxable?: boolean | null,
+  discountable?: boolean | null,
+  inventoryManaged?: boolean | null,
+  inventorySync?: boolean | null,
+  inventoryId?: number | string | null,
+  optionalConverted?: boolean | null,
+  soldBy?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  customFields?: {
+    id?: number | string | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addPayment
+
+`invoices.addPayment`
+
+Records a payment on an invoice. No money moves. The amount due changes. Automations set up in Workiz can run and may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workiz.api.invoices.addPayment({
+	id: 'IV-LwqGJnRwvZPaNe5E',
+	body: { type: 'cash', amount: 100 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The invoice ID (prefix IV-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: cash | credit | check,
+  amount: number,
+  confirmationCode?: string,
+  date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `tipAmount` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `estimateId` | `number \| string \| null` | No | — |
+| `confirmationCode` | `string \| null` | No | — |
+| `collectedById` | `number \| string \| null` | No | — |
+| `invoiceId` | `number \| string \| null` | No | — |
+| `jobId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## attachFile
+
+`invoices.attachFile`
+
+Uploads a file of up to 24 MB and attaches it to an invoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.invoices.attachFile({ id: 'INV-BA5r7o4bqzR9MONa', file: 'https://example.com/photo.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  fileUrl?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## attachFromLinks
+
+`invoices.attachFromLinks`
+
+Attaches up to 5 files from public links. If one can't be downloaded, none are added. Use invoices.attachFile for a file you have.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.invoices.attachFromLinks({
+	id: 'IV-LwqGJnRwvZPaNe5E',
+	body: {
+		attachments: [{ fileUrl: 'https://example.com/files/site-photo.jpg' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Invoice ID (prefix IV-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attachments?: {
+    fileUrl: string,
+    type?: pdf | jpeg | jpg | jpe | png | gif | webp | doc | docx | xls | xlsx | csv,
+    name?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  fileUrl?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`invoices.create`
+
+Creates an invoice for a job, or a separate one for a client. A job has only one invoice. Automations set up in Workiz can run and may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.invoices.create({
+	body: { clientId: 'CL-OvmDp2yvv1yqMwRl' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  clientId?: string | number,
+  jobId?: string | number,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `serialId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `jobId` | `number \| string \| null` | No | — |
+| `discountAmount` | `number \| string \| null` | No | — |
+| `subTotal` | `number \| string \| null` | No | — |
+| `taxableAmount` | `number \| string \| null` | No | — |
+| `taxPercent` | `number \| string \| null` | No | — |
+| `taxAmount` | `number \| string \| null` | No | — |
+| `costing` | `number \| string \| null` | No | — |
+| `techExpenses` | `number \| string \| null` | No | — |
+| `tipAmount` | `number \| string \| null` | No | — |
+| `totalPrice` | `number \| string \| null` | No | — |
+| `amountDue` | `number \| string \| null` | No | — |
+| `amountDueDate` | `string \| null` | No | — |
+| `lineItems` | `object[] \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `signatureImage` | `object \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  id?: number | string | null,
+  productId?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  total?: number | string | null,
+  cost?: number | string | null,
+  taxable?: boolean | null,
+  discountable?: boolean | null,
+  inventoryManaged?: boolean | null,
+  inventorySync?: boolean | null,
+  inventoryId?: number | string | null,
+  optionalConverted?: boolean | null,
+  soldBy?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  customFields?: {
+    id?: number | string | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  amount?: number | string | null,
+  tipAmount?: number | string | null,
+  type?: string | null,
+  status?: string | null,
+  estimateId?: number | string | null,
+  confirmationCode?: string | null,
+  collectedById?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  fileUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signatureImage full type">
+
+```text
+{
+  id?: number | string | null,
+  signedByName?: string | null,
+  imageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Retrieves a single Invoice by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.invoices.get({ id: 'IV-LwqGJnRwvZPaNe5E' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The invoice ID (prefix IV-). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `serialId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `jobId` | `number \| string \| null` | No | — |
+| `discountAmount` | `number \| string \| null` | No | — |
+| `subTotal` | `number \| string \| null` | No | — |
+| `taxableAmount` | `number \| string \| null` | No | — |
+| `taxPercent` | `number \| string \| null` | No | — |
+| `taxAmount` | `number \| string \| null` | No | — |
+| `costing` | `number \| string \| null` | No | — |
+| `techExpenses` | `number \| string \| null` | No | — |
+| `tipAmount` | `number \| string \| null` | No | — |
+| `totalPrice` | `number \| string \| null` | No | — |
+| `amountDue` | `number \| string \| null` | No | — |
+| `amountDueDate` | `string \| null` | No | — |
+| `lineItems` | `object[] \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `signatureImage` | `object \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  id?: number | string | null,
+  productId?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  total?: number | string | null,
+  cost?: number | string | null,
+  taxable?: boolean | null,
+  discountable?: boolean | null,
+  inventoryManaged?: boolean | null,
+  inventorySync?: boolean | null,
+  inventoryId?: number | string | null,
+  optionalConverted?: boolean | null,
+  soldBy?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  customFields?: {
+    id?: number | string | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  amount?: number | string | null,
+  tipAmount?: number | string | null,
+  type?: string | null,
+  status?: string | null,
+  estimateId?: number | string | null,
+  confirmationCode?: string | null,
+  collectedById?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  fileUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signatureImage full type">
+
+```text
+{
+  id?: number | string | null,
+  signedByName?: string | null,
+  imageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+Retrieves a paginated list of Invoices, optionally filtered by date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Number of records to return per page. |
+| `page` | `number` | No | The page index. |
+| `field` | `created` | No | The field to sort results by. |
+| `order` | `ASC \| DESC` | No | The sort direction. |
+| `isDue` | `Due \| PastDue` | No | Filter invoices by outstanding balance status. |
+| `dateProperty` | `updated \| created` | No | The invoice date field to apply the date filter to. |
+| `dateOperator` | `prev \| next \| between` | No | Comparison operator for the date filter. |
+| `date` | `string` | No | Date value(s) for the filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `totalResults` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  uuid?: string | null,
+  serialId?: number | string | null,
+  name?: string | null,
+  notes?: string | null,
+  jobId?: number | string | null,
+  subTotal?: number | string | null,
+  taxableAmount?: number | string | null,
+  taxPercent?: number | string | null,
+  taxAmount?: number | string | null,
+  costing?: number | string | null,
+  techExpenses?: number | string | null,
+  tipAmount?: number | string | null,
+  totalPrice?: number | string | null,
+  amountDue?: number | string | null,
+  amountDueDate?: string | null,
+  updated?: string | null,
+  created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeItem
+
+`invoices.removeItem`
+
+Deletes the line item. Stock it took from an inventory goes back to that inventory, or to the primary inventory when it no longer exists.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workiz.api.invoices.removeItem({ invoiceId: 'IV-LwqGJnRwvZPaNe5E', lineItemId: 'ILI-BA5r7o4bqzR9MONa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string \| number` | Yes | The invoice ID (prefix IV-). |
+| `lineItemId` | `string \| number` | Yes | The line item ID (prefix ILI-). |
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateItem
+
+`invoices.updateItem`
+
+Changes the fields sent and returns the updated line item. The totals are recalculated; get the Invoice to read them.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.invoices.updateItem({
+	invoiceId: 'IV-LwqGJnRwvZPaNe5E',
+	lineItemId: 'ILI-BA5r7o4bqzR9MONa',
+	body: { quantity: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string \| number` | Yes | The invoice ID (prefix IV-). |
+| `lineItemId` | `string \| number` | Yes | The line item ID (prefix ILI-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  quantity?: number,
+  price?: number,
+  cost?: number,
+  name?: string,
+  description?: string,
+  taxable?: boolean,
+  soldBy?: string,
+  customFields?: {
+    id: string | number,
+    value: string
+  }[],
+  inventoryId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `productId` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `cost` | `number \| string \| null` | No | — |
+| `taxable` | `boolean \| null` | No | — |
+| `discountable` | `boolean \| null` | No | — |
+| `inventoryManaged` | `boolean \| null` | No | — |
+| `inventorySync` | `boolean \| null` | No | — |
+| `inventoryId` | `number \| string \| null` | No | — |
+| `optionalConverted` | `boolean \| null` | No | — |
+| `soldBy` | `object \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="soldBy full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

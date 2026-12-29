@@ -1,0 +1,336 @@
+---
+title: "Social Fetch API: Lnk Bio"
+sidebarTitle: "Lnk Bio"
+description: "Social Fetch API reference for Lnk Bio: 4 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getProfile
+
+`lnkBio.getProfile`
+
+Get a Lnk.Bio profile's identity, bio, avatar, social icons, page tabs and main-page links. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.lnkBio.getProfile({ handle: 'sportsillustrated' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | lnk.bio handle, case preserved, e.g. `sportsillustrated`, `Curate.in`, `S&S` or `@brastel.thai`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  profile?: {
+    platform?: string | null,
+    handle?: string | null,
+    displayName?: string | null,
+    bio?: string | null,
+    avatarUrl?: string | null,
+    profileUrl?: string | null,
+    verified?: boolean | null,
+    id?: string | null,
+    connectedUsername?: string | null,
+    timezone?: string | null,
+    customDomainUrl?: string | null,
+    shareImageUrl?: string | null,
+    welcomePlaceholder?: boolean | null,
+    pages?: {
+      id?: string | null,
+      title?: string | null,
+      heading?: string | null,
+      text?: string | null
+    }[] | null
+  } | null,
+  links?: {
+    id?: string | null,
+    title?: string | null,
+    url?: string | null,
+    type?: string | null,
+    thumbnailUrl?: string | null,
+    position?: number | null,
+    group?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    badge?: string | null,
+    blockType?: string | null
+  }[] | null,
+  socials?: {
+    platform?: string | null,
+    url?: string | null,
+    title?: string | null,
+    networkCode?: string | null
+  }[] | null,
+  linksTotal?: number | null,
+  linksTruncated?: boolean | null,
+  embeds?: {
+    provider?: string | null,
+    url?: string | null,
+    title?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLinks
+
+`lnkBio.listLinks`
+
+List a Lnk.Bio profile's links, paged with a cursor. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.lnkBio.listLinks({ handle: 'sportsillustrated', limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | lnk.bio handle, case preserved, e.g. `sportsillustrated`, `Curate.in`, `S&S` or `@brastel.thai`. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. Start without one; it only works for the same handle. |
+| `limit` | `number` | No | Links per page, 1 to 200. Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  handle?: string | null,
+  links?: {
+    id?: string | null,
+    title?: string | null,
+    url?: string | null,
+    type?: string | null,
+    thumbnailUrl?: string | null,
+    position?: number | null,
+    group?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    badge?: string | null,
+    blockType?: string | null
+  }[] | null,
+  linksTotal?: number | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProfiles
+
+`lnkBio.listProfiles`
+
+List public Lnk.Bio profiles with last-modified time and priority; an empty page can still have more. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.lnkBio.listProfiles({ limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. Start without one; a page can be empty while `page.hasMore` is true, so keep following it. It only works for the same `modifiedSince` filter. |
+| `limit` | `number` | No | Profiles per page, 1 to 500. Default: 100. |
+| `modifiedSince` | `string` | No | Only profiles last modified at or after this time, as an ISO 8601 date or time (such as `2026-01-31`) or epoch seconds; no zone means UTC. A page can be empty while `page.hasMore` is true; follow `page.nextCursor`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  profiles?: {
+    handle?: string | null,
+    profileUrl?: string | null,
+    lastModified?: string | null,
+    changeFrequency?: string | null,
+    priority?: number | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchLinks
+
+`lnkBio.searchLinks`
+
+Search inside one Lnk.Bio profile's links, up to 30 matches, with a visible cap flag and no paging. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.lnkBio.searchLinks({ handle: 'sportsillustrated', query: 'draft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | lnk.bio handle, case preserved, e.g. `sportsillustrated`, `Curate.in`, `S&S` or `@brastel.thai`. |
+| `query` | `string` | Yes | Text to search for inside one profile's links, 1 to 100 characters, e.g. `draft`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  handle?: string | null,
+  query?: string | null,
+  links?: {
+    id?: string | null,
+    title?: string | null,
+    url?: string | null,
+    type?: string | null,
+    thumbnailUrl?: string | null,
+    position?: number | null,
+    group?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    badge?: string | null,
+    blockType?: string | null
+  }[] | null,
+  truncatedAtLimit?: boolean | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -4,7 +4,7 @@ import { CORSAIR_HOME_NAV, CORSAIR_INSTANCE_NAV } from '../data/companies-data';
 import { TABLE } from './table-theme';
 
 function NavIcon({ type }: { type: string }) {
-	const color = '#737373';
+	const color = 'var(--mock-text-2)';
 	const s = 14;
 	const icons: Record<string, React.ReactNode> = {
 		home: (
@@ -76,7 +76,7 @@ function NavIcon({ type }: { type: string }) {
 
 function CorsairLogo() {
 	return (
-		<span className="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-[#0d0f1a] text-[11px] font-bold text-white">
+		<span className="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-[var(--board)] text-[11px] font-bold text-[var(--flap-ink)]">
 			C
 		</span>
 	);
@@ -96,7 +96,7 @@ function NavSection({
 }) {
 	return (
 		<div className="flex flex-col gap-0.5">
-			<p className="px-2 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#a3a3a3]">
+			<p className="px-2 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
 				{title}
 			</p>
 			{items.map((item) => (
@@ -105,8 +105,8 @@ function NavSection({
 					type="button"
 					className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12px] ${
 						item.active
-							? 'bg-[#f4f4f5] font-medium text-[#1c1c1c]'
-							: 'text-[#525252] hover:bg-[#fafafa]'
+							? 'bg-muted/50 font-medium text-foreground'
+							: 'text-muted-foreground hover:bg-muted'
 					}`}
 				>
 					<span className="flex h-4 w-4 shrink-0 items-center justify-center">
@@ -122,16 +122,16 @@ function NavSection({
 export function PreviewSidebar() {
 	return (
 		<aside
-			className="hidden w-[210px] shrink-0 grid-rows-[auto_1fr] gap-3 border-r border-[#ebebeb] bg-[#fafafa] p-3 md:grid"
+			className="hidden w-[210px] shrink-0 grid-rows-[auto_1fr] gap-3 border-r border-border bg-muted/50 p-3 md:grid"
 			style={{ fontFamily: TABLE.font }}
 		>
 			<div className="flex min-h-8 items-center gap-2 px-1">
 				<CorsairLogo />
 				<div className="min-w-0">
-					<p className="truncate text-[13px] font-semibold text-[#1c1c1c]">
+					<p className="truncate text-[13px] font-semibold text-foreground">
 						Corsair
 					</p>
-					<p className="truncate text-[11px] text-[#737373]">Personal</p>
+					<p className="truncate text-[11px] text-muted-foreground">Personal</p>
 				</div>
 			</div>
 

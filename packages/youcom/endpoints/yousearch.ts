@@ -3,6 +3,9 @@ import { makeYoucomSearchRequest } from '../client';
 import type { YoucomEndpoints } from '../index';
 import { YouSearchRequestSchema, YouSearchResponseSchema } from './types';
 
+export const LIVECRAWL_REFUSED =
+	"youcom: `livecrawl` isn't available on authType 'managed_pricing': You.com bills live-crawled pages on top of the search, and Corsair's key is priced per search. Leave `livecrawl` out, or use authType 'api_key' with your own You.com key.";
+
 function searchResultEntityId(
 	query: string,
 	resultType: 'web' | 'news',
@@ -13,6 +16,12 @@ function searchResultEntityId(
 
 export const youSearch: YoucomEndpoints['youSearch'] = async (ctx, input) => {
 	const request = YouSearchRequestSchema.parse(input);
+	// You.com bills each live-crawled page on top of the call ($1 per 1,000
+	// pages), and its answer doesn't say how many it crawled. Corsair's key is
+	// priced per call, so live crawling needs the customer's own key.
+	if (ctx.options?.authType === 'managed_pricing' && request.livecrawl) {
+		throw new Error(LIVECRAWL_REFUSED);
+	}
 	const response = YouSearchResponseSchema.parse(
 		await makeYoucomSearchRequest<unknown>(ctx.key, request),
 	);

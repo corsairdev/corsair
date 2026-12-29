@@ -1,0 +1,236 @@
+---
+title: "Little Green Light API: Relationships"
+sidebarTitle: "Relationships"
+description: "Little Green Light API reference for Relationships: 5 `littlegreenlight.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Little Green Light API reference](/plugins/littlegreenlight/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`relationships.create`
+
+Add a relationship to a constituent. It links them to another constituent, such as a spouse or an employer.
+
+**Risk:** `write`
+
+```ts
+await corsair.littlegreenlight.api.relationships.create({ constituent_id: 959480, related_constituent_id: '959463', name: 'Friend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `constituent_id` | `string \| number` | Yes | Id of the constituent, from constituents.search. |
+| `related_constituent_id` | `string \| number` | Yes | Id from constituents.search. |
+| `relationship_type_id` | `string \| number` | No | Id from relationshipTypes.list. |
+| `name` | `string` | No | Relationship name. |
+| `description` | `string` | No | Relationship description. |
+| `reciprocal_id` | `string \| number` | No | Relationship type as the other person sees it: an id from relationshipTypes.list. |
+| `rec_name` | `string` | No | Relationship as the other person sees it, such as Employer. |
+| `reciprocal_description` | `string` | No | Note on the relationship for the other person. |
+| `share_address` | `number \| string` | No | 1 when both share an address, 0 when not. |
+| `share_phone` | `number \| string` | No | 1 when both share a phone number, 0 when not. |
+| `auto_soft_credit` | `boolean` | No | true to credit the other person for coming gifts of this one. |
+| `also_acknowledge` | `boolean` | No | true to have memorial acknowledgments made for the other person too. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `relationship_type_id` | `string \| number \| null` | No | — |
+| `constituent_id` | `string \| number \| null` | No | — |
+| `related_constituent_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `auto_soft_credit` | `boolean \| number \| string \| null` | No | — |
+| `also_acknowledge` | `boolean \| number \| string \| null` | No | — |
+| `share_address` | `number \| string \| null` | No | — |
+| `share_phone` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`relationships.delete`
+
+Delete a relationship for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.littlegreenlight.api.relationships.delete({ id: 214668 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `success` | Yes | — |
+
+
+
+---
+
+## get
+
+`relationships.get`
+
+Get one relationship.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.relationships.get({ id: 214668 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `relationship_type_id` | `string \| number \| null` | No | — |
+| `constituent_id` | `string \| number \| null` | No | — |
+| `related_constituent_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `auto_soft_credit` | `boolean \| number \| string \| null` | No | — |
+| `also_acknowledge` | `boolean \| number \| string \| null` | No | — |
+| `share_address` | `number \| string \| null` | No | — |
+| `share_phone` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`relationships.list`
+
+List the relationships of one constituent.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.relationships.list({ constituent_id: 959480 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `constituent_id` | `string \| number` | Yes | Id of the constituent, from constituents.search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `items_count` | `number \| string \| null` | No | — |
+| `item_type` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  relationship_type_id?: string | number | null,
+  constituent_id?: string | number | null,
+  related_constituent_id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  auto_soft_credit?: boolean | number | string | null,
+  also_acknowledge?: boolean | number | string | null,
+  share_address?: number | string | null,
+  share_phone?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`relationships.update`
+
+Change a relationship. What you leave out stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.littlegreenlight.api.relationships.update({ id: 214668, name: 'Family' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+| `related_constituent_id` | `string \| number` | No | Id from constituents.search. |
+| `relationship_type_id` | `string \| number` | No | Id from relationshipTypes.list. |
+| `name` | `string` | No | Relationship name. |
+| `description` | `string` | No | Relationship description. |
+| `reciprocal_id` | `string \| number` | No | Relationship type as the other person sees it: an id from relationshipTypes.list. |
+| `rec_name` | `string` | No | Relationship as the other person sees it, such as Employer. |
+| `reciprocal_description` | `string` | No | Note on the relationship for the other person. |
+| `share_address` | `number \| string` | No | 1 when both share an address, 0 when not. |
+| `share_phone` | `number \| string` | No | 1 when both share a phone number, 0 when not. |
+| `auto_soft_credit` | `boolean` | No | true to credit the other person for coming gifts of this one. |
+| `also_acknowledge` | `boolean` | No | true to have memorial acknowledgments made for the other person too. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `relationship_type_id` | `string \| number \| null` | No | — |
+| `constituent_id` | `string \| number \| null` | No | — |
+| `related_constituent_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `auto_soft_credit` | `boolean \| number \| string \| null` | No | — |
+| `also_acknowledge` | `boolean \| number \| string \| null` | No | — |
+| `share_address` | `number \| string \| null` | No | — |
+| `share_phone` | `number \| string \| null` | No | — |
+
+
+
+---
+

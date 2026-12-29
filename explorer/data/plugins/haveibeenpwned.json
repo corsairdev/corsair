@@ -1,0 +1,707 @@
+{
+  "id": "haveibeenpwned",
+  "displayName": "Have I Been Pwned",
+  "description": "Look up authorized accounts, review breaches and verify or remove monitored domains with Have I Been Pwned.",
+  "npmPackageName": "@corsair-dev/haveibeenpwned",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 20,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Subscription key from Have I Been Pwned → API Key"
+      }
+    },
+    "check": {
+      "op": "subscription.getStatus",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "haveibeenpwned.api.accounts.listBreaches",
+      "shortPath": "accounts.listBreaches",
+      "description": "Find breaches affecting an email address. Available on Core, Pro and High RPM subscriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "truncateResponse",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeUnverified",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "v1Api",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ Name: string }[] | { Name: string, Title: string, Domain: string, BreachDate: string, AddedDate: string, ModifiedDate: string, PwnCount: number | string, Description: string, DataClasses: string[], IsVerified: boolean, IsFabricated: boolean, IsSensitive: boolean, IsRetired: boolean, IsSpamList: boolean, IsMalware: boolean, IsSubscriptionFree: boolean, IsStealerLog: boolean, LogoPath: string, Attribution: string | null, DisclosureUrl: string | null }[] | string[]"
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.accounts.listPastes",
+      "shortPath": "accounts.listPastes",
+      "description": "List pastes containing an email address. Available on Core, Pro, and High RPM subscriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ Source: string, Id: string, Title: string | null, Date: string | null, EmailCount: number | string }[]"
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.accounts.searchRange",
+      "shortPath": "accounts.searchRange",
+      "description": "Look up breaches using the first six characters of an account hash. Available on Pro and High RPM subscriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prefix",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ hashSuffix: string, websites: string[] }[]"
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.breaches.get",
+      "shortPath": "breaches.get",
+      "description": "Returns the full breach model for a single breach identified by its stable Name value.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "BreachDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "AddedDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ModifiedDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "PwnCount",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "Description",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "DataClasses",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "IsVerified",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IsFabricated",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IsSensitive",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IsRetired",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IsSpamList",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IsMalware",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IsSubscriptionFree",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IsStealerLog",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "LogoPath",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Attribution",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "DisclosureUrl",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.breaches.getLatest",
+      "shortPath": "breaches.getLatest",
+      "description": "Returns the most recently added breach based on AddedDate.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "BreachDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "AddedDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ModifiedDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "PwnCount",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "Description",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "DataClasses",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "IsVerified",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IsFabricated",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IsSensitive",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IsRetired",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IsSpamList",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IsMalware",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IsSubscriptionFree",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IsStealerLog",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "LogoPath",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Attribution",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "DisclosureUrl",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.breaches.list",
+      "shortPath": "breaches.list",
+      "description": "Returns the full breach catalogue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "isSpamList",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeUnverified",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ Name: string, Title: string, Domain: string, BreachDate: string, AddedDate: string, ModifiedDate: string, PwnCount: number | string, Description: string, DataClasses: string[], IsVerified: boolean, IsFabricated: boolean, IsSensitive: boolean, IsRetired: boolean, IsSpamList: boolean, IsMalware: boolean, IsSubscriptionFree: boolean, IsStealerLog: boolean, LogoPath: string, Attribution: string | null, DisclosureUrl: string | null }[]"
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.dataClasses.list",
+      "shortPath": "dataClasses.list",
+      "description": "Returns the names of data classes seen across breaches in the system.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.dataClasses.listDescriptions",
+      "shortPath": "dataClasses.listDescriptions",
+      "description": "Returns the data classes seen across breaches in the system, including a description and two Iconify identifiers for each class.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, description: string, icons: { bi: string, mdi: string } }[]"
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.domains.generateDnsToken",
+      "shortPath": "domains.generateDnsToken",
+      "description": "Generate a DNS verification token for a domain",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ DomainName: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "txtRecordValue",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.domains.generateMetaTag",
+      "shortPath": "domains.generateMetaTag",
+      "description": "Generate a home page verification meta tag",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ DomainName: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metaTag",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.domains.list",
+      "shortPath": "domains.list",
+      "description": "List the domains monitored by this subscription. Available on Core and Pro subscriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ DomainName: string, PwnCount: number | string | null, PwnCountExcludingSpamLists: number | string | null, PwnCountExcludingSpamListsAtLastSubscriptionRenewal: number | string | null, NextSubscriptionRenewal: string | null }[]"
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.domains.listBreaches",
+      "shortPath": "domains.listBreaches",
+      "description": "Find breached accounts on a verified domain. Available on Core and Pro subscriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, string[]>"
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.domains.remove",
+      "shortPath": "domains.remove",
+      "description": "Stop monitoring a domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.domains.sendEmail",
+      "shortPath": "domains.sendEmail",
+      "description": "Send a domain verification email to an approved mailbox. Available on Pro subscriptions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ DomainName: string, EmailAlias: admin | hostmaster | info | security | webmaster }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.domains.verifyDns",
+      "shortPath": "domains.verifyDns",
+      "description": "Verify domain control using the published DNS record. Available on Pro subscriptions.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ DomainName: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.domains.verifyMeta",
+      "shortPath": "domains.verifyMeta",
+      "description": "Checks the public HTTPS home page for a matching tag in its HTML head.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ DomainName: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.exposures.byEmail",
+      "shortPath": "exposures.byEmail",
+      "description": "Get all stealer log domains for an email address on a verified domain with an eligible subscription.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.exposures.byEmailDomain",
+      "shortPath": "exposures.byEmailDomain",
+      "description": "Get all stealer log email aliases for an email domain on a verified domain with an eligible subscription.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, string[]>"
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.exposures.byWebsiteDomain",
+      "shortPath": "exposures.byWebsiteDomain",
+      "description": "Get all stealer log email addresses for a website domain on a verified domain with an eligible subscription.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "haveibeenpwned.api.subscription.getStatus",
+      "shortPath": "subscription.getStatus",
+      "description": "Check the current subscription and its usage limits. Available on Core, Pro, and High RPM subscriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SubscriptionName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Description",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "SubscribedUntil",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Rpm",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "DomainSearchMaxBreachedAccounts",
+            "optional": false,
+            "type": "number | string | null"
+          },
+          {
+            "key": "MaxBreachedDomains",
+            "optional": false,
+            "type": "number | string | null"
+          },
+          {
+            "key": "IncludesStealerLogs",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IncludesBulkDomainAdd",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IncludesAutoSubdomainVerification",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IncludesCustomerDomains",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "IncludesKAnon",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

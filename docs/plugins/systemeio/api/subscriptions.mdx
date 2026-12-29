@@ -1,0 +1,117 @@
+---
+title: "systeme.io API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "systeme.io API reference for Subscriptions: 2 `systemeio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [systeme.io API reference](/plugins/systemeio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`subscriptions.cancel`
+
+Cancel a subscription now or at the end of the billing period. Use the item id from subscriptions.list, never the parent subscriptionId. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.systemeio.api.subscriptions.cancel({
+	id: '12',
+	body: { cancel: 'Now' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cancel: Now | WhenBillingPeriodEnds
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List subscription items for a contact. Use each item id for cancellation.
+
+**Risk:** `read`
+
+```ts
+await corsair.systemeio.api.subscriptions.list({ contact: 1, limit: 10, startingAfter: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `number` | Yes | — |
+| `limit` | `number` | No | — |
+| `startingAfter` | `number \| string` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `hasMore` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  createdAt?: string | null,
+  status?: string | null,
+  completedAt?: string | null,
+  cancelledAt?: string | null,
+  pricePlan?: {
+    id?: number | string | null,
+    name?: string | null,
+    innerName?: string | null,
+    statementDescriptor?: string | null,
+    amount?: number | string | null,
+    currency?: string | null,
+    type?: string | null,
+    recurringOptions?: {
+      id?: number | string | null,
+      trialPeriod?: number | string | null,
+      trialInterval?: string | null,
+      interval?: string | null,
+      intervalCount?: number | string | null,
+      limitOfPayments?: number | string | null
+    } | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

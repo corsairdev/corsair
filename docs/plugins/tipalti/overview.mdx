@@ -1,0 +1,143 @@
+---
+title: "Tipalti plugin"
+sidebarTitle: "Overview"
+description: "Pay payees in batches, create invoices and payees, and read payments, payment terms, tax codes, GL accounts and custom fields through the Tipalti REST API (36 operations)."
+---
+
+Use **Tipalti** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create an app in the Tipalti Developer Hub (developer.tipalti.com, or developer.sandbox.tipalti.com) with the **Client credentials** flow and the scopes the routes need. Store its client ID as `client_id` and its client secret as the API key, with `environment` set to `sandbox` or `production` (production when left out). The plugin exchanges them at Tipalti's OAuth server for an access token (one hour) that carries only the scope of the route being called (`tipalti.api.payee.read` for `payees.list`), keeps it per tenant and scope, and mints a new one before it expires. A scope the app doesn't hold is refused at the token request, with the scope named.
+
+Lists take `page-size` (up to 200, Tipalti's default 100), `page-cursor` and a `filter` query (documentation.tipalti.com/reference/filtering-1), and return `totalCount` and `pageInfo.nextPageCursor` (pass it back as `page-cursor`). Bank account, routing, IBAN and VAT numbers, tax IDs (an SSN, EIN, foreign TIN or VAT ID, which Tipalti sends whole to a user with the View Secure Details role) and beneficiary IDs come back masked to their last 4 characters, in answers and events, and a payee's date of birth is masked whole; a masked value sent back in a write is refused, so it can't replace the real one. Payment batches, invoice batches, payee creation, payee status and payment method changes, payee invitations, payment term changes and tax code updates need approval.
+
+Webhook events are signed with the account's webhook secret (Tipalti Hub &gt; **Administration** &gt; **API integration** &gt; **Webhook setup**): `Tipalti-Signature: t=<unix time>,v1=<hex HMAC-SHA256 of "t-body">`. Store the secret as `webhook_signature`, one secret used whole (Tipalti signs with both the new and the previous secret during the 24-hour rotation, so storing the new one is enough). Events signed more than 5 minutes away from now are refused. Tipalti's events don't name the payer, so each account gets its own webhook URL (`?tenantId=`). An event type this plugin has no schema for (one Tipalti adds later) is checked the same way and answered 200 through `other.event`, which hands over its type, id and date only. Tipalti retries any answer but a 200 twice, 10 minutes apart, then emails the payer: an event that arrives before a secret is stored gets a 500 and comes back, and one whose signature doesn't match gets a 401.
+
+**What you get:**
+
+- 36 typed API operations
+- 16 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/tipalti better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/tipalti better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/tipalti better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/tipalti better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { tipalti } from '@corsair-dev/tipalti';
+
+export const corsair = createCorsair({
+	plugins: [
+		tipalti(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Tipalti API key before the first call: `pnpm corsair setup --plugin=tipalti --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+tipalti()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'tipalti',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List payees**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.tipalti.api.payees.list({ 'page-size': 100 });
+```
+
+
+**Add a value option to a custom field**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.tipalti.api.customFields.createValueOption({ id: '1234555550001234567890000', externalId: 'ExternalId1234', value: 'Value1234' });
+```
+
+
+See the full list on the [API](/plugins/tipalti/api) page.
+
+## Webhooks
+
+This plugin registers **16** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/tipalti/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/tipalti/api">
+    Every `tipalti.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/tipalti/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,31 @@
+displayName: MailValid
+description: "Verify email addresses with MailValid, run bulk jobs and receive signed job notifications."
+category: email
+domain: mailvalid.io
+recommendedAuth: api_key
+connect:
+  check:
+    op: account.credits
+overviewNote: |
+  The default `cautious` mode allows reads and requires approval for `jobs.submit` and `jobs.cancel`. Set `permissions.mode` on the plugin to choose a different policy. Use `open` only for preauthorized operations.
+  Create an account key under Dashboard → API Keys and verify only authorized data. [MailValid](https://mailvalid.io/docs) reserves one credit per unique address and releases unused credits when the job ends. Free accounts can submit 100 addresses per job, paid accounts up to 100,000. Poll every 5 to 10 seconds and use limit and offset for large result sets.
+  For self-hosted processWebhook, store the dashboard webhook secret as webhook_signature. Submit a distinct HTTPS webhook_url per tenant and account. Bind that route to the account server-side. Pass the original JSON string, reject duplicate signature headers and use only verified after-hook data. Deduplicate deliveries by job ID and event. Fetch results with jobs.get using the signed job ID.
+  Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+examples:
+  read:
+    path: account.credits
+    title: Read remaining and lifetime credits for free
+    args: {}
+apiExamples:
+  account.credits:
+    args: {}
+  emails.verify:
+    args: {"email": "john@example.com"}
+  jobs.submit:
+    args: {"emails": ["john@example.com", "jane@example.org"], "filename": "leads.csv", "webhook_url": "https://example.com/hooks/account-a"}
+  jobs.list:
+    args: {"page": 1, "page_size": 20, "status": "completed", "sort": "created_at"}
+  jobs.get:
+    args: {"job_id": "03fb2d9c-39c7-4ac0-9081-8778faf5c05c", "limit": 1, "offset": 0}
+  jobs.cancel:
+    args: {"job_id": "03fb2d9c-39c7-4ac0-9081-8778faf5c05c"}

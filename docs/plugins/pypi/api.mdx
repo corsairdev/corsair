@@ -1,0 +1,669 @@
+---
+title: "PyPI API reference"
+sidebarTitle: "API"
+description: "API reference for the PyPI plugin in Corsair: every `pypi.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Feeds
+
+### latestReleases
+
+`feeds.latestReleases`
+
+Read the RSS feed of recent releases across PyPI.
+
+**Risk:** `read`
+
+```ts
+await corsair.pypi.api.feeds.latestReleases({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  title: string,
+  link: string,
+  pubDate: string,
+  description?: string | null,
+  guid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### newProjects
+
+`feeds.newProjects`
+
+Read the RSS feed of newly created PyPI projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.pypi.api.feeds.newProjects({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  title: string,
+  link: string,
+  pubDate: string,
+  description?: string | null,
+  guid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### projectReleases
+
+`feeds.projectReleases`
+
+Read recent releases for a single project from its PyPI RSS feed.
+
+**Risk:** `read`
+
+```ts
+await corsair.pypi.api.feeds.projectReleases({ project: 'requests' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | A PyPI distribution name, such as beautifulsoup4. Dots, underscores and hyphens normalize to a single hyphen. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  title: string,
+  link: string,
+  pubDate: string,
+  description?: string | null,
+  guid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Files
+
+### get
+
+`files.get`
+
+Find one distribution by exact filename in the Simple index. Returns metadata without downloading the file.
+
+**Risk:** `read`
+
+```ts
+await corsair.pypi.api.files.get({ project: 'sampleproject', filename: 'sampleproject-4.0.0.tar.gz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | A PyPI distribution name, such as beautifulsoup4. Dots, underscores and hyphens normalize to a single hyphen. |
+| `filename` | `string` | Yes | Exact filename returned by files.list or releases.get. |
+
+Returns a single record from the project index. The `url` field identifies the distribution. The plugin does not follow it.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `hashes` | `Record<string, string>` | Yes | — |
+| `size` | `number \| null` | No | — |
+| `requires-python` | `string \| null` | No | — |
+| `core-metadata` | `boolean \| Record<string, string> \| null` | No | — |
+| `data-dist-info-metadata` | `boolean \| Record<string, string> \| null` | No | — |
+| `upload-time` | `string \| null` | No | — |
+| `provenance` | `string \| null` | No | — |
+| `yanked` | `boolean \| string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`files.list`
+
+List distribution metadata and hashes across releases. Filter by wheel or source archive and optionally exclude yanked files before paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.pypi.api.files.list({
+	project: 'sampleproject',
+	kind: 'wheel',
+	includeYanked: false,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | A PyPI distribution name, such as beautifulsoup4. Dots, underscores and hyphens normalize to a single hyphen. |
+| `offset` | `number` | No | Zero-based offset within the filtered project index. |
+| `limit` | `number` | No | Maximum items to return, default 100. |
+| `includeYanked` | `boolean` | No | Include files withdrawn by the publisher. Defaults to true. |
+| `kind` | `wheel \| source` | No | — |
+
+Set `kind` to wheel or source to filter by file extension. A yanked field containing a reason, including an empty string, counts as withdrawn.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `project-status` | `object \| null` | No | — |
+| `files` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `nextOffset` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  api-version: string,
+  _last-serial?: number
+}
+```
+</Accordion>
+
+<Accordion title="project-status full type">
+
+```text
+{
+  status: string,
+  reason?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  filename: string,
+  url: string,
+  hashes: Record<string, string>,
+  size?: number | null,
+  requires-python?: string | null,
+  core-metadata?: boolean | Record<string, string> | null,
+  data-dist-info-metadata?: boolean | Record<string, string> | null,
+  upload-time?: string | null,
+  provenance?: string | null,
+  yanked?: boolean | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Index
+
+### check
+
+`index.check`
+
+Check a single project or the global Simple index for changes using a header-only request. Pass the previous ETag to detect changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.pypi.api.index.check({ project: 'sampleproject' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | No | Omit for a header-only check of the global index. |
+| `etag` | `string` | No | Quoted ETag returned by the previous check of this same index. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modified` | `boolean` | Yes | — |
+| `etag` | `string` | Yes | — |
+| `serial` | `number` | No | — |
+
+
+
+---
+
+## Integrity
+
+### getProvenance
+
+`integrity.getProvenance`
+
+Read the publisher and attestation bundles for one distribution that has provenance. Fetching an attestation does not verify it.
+
+**Risk:** `read`
+
+```ts
+await corsair.pypi.api.integrity.getProvenance({ project: 'sampleproject', version: '4.0.0', filename: 'sampleproject-4.0.0.tar.gz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | A PyPI distribution name, such as beautifulsoup4. Dots, underscores and hyphens normalize to a single hyphen. |
+| `version` | `string` | Yes | A specific release version from releases.list. |
+| `filename` | `string` | Yes | Exact filename returned by files.list or releases.get. |
+
+Use a filename with a provenance URL in `files.list`. [PyPI's Integrity API](https://docs.pypi.org/api/integrity/) returns an attestation bundle. Verify the signature and publisher independently before trusting it. A distribution without provenance can return 404.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number` | Yes | — |
+| `attestation_bundles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attestation_bundles full type">
+
+```text
+{
+  publisher: {
+    kind: string,
+    repository?: string | null,
+    workflow?: string | null,
+    environment?: string | null,
+    claims?: Record<string, any> | null
+  },
+  attestations: {
+    version: number,
+    envelope: {
+      signature: string,
+      statement: string
+    },
+    verification_material: {
+      certificate: string,
+      transparency_entries: Record<string, any>[]
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### get
+
+`projects.get`
+
+Get a PyPI project’s latest release metadata, README, dependencies, links, ownership and distribution files.
+
+**Risk:** `read`
+
+```ts
+await corsair.pypi.api.projects.get({ project: 'requests' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | A PyPI distribution name, such as beautifulsoup4. Dots, underscores and hyphens normalize to a single hyphen. |
+
+Returns the latest [JSON metadata](https://docs.pypi.org/api/json/) and its files. Use `releases.list` for the version history in place of PyPI's deprecated releases field.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `info` | `object` | Yes | — |
+| `urls` | `object[]` | Yes | — |
+| `last_serial` | `number \| null` | No | — |
+| `ownership` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```text
+{
+  name: string,
+  version: string,
+  summary?: string | null,
+  description?: string | null,
+  description_content_type?: string | null,
+  keywords?: string | null,
+  license?: string | null,
+  license_expression?: string | null,
+  license_files?: string[] | null,
+  classifiers?: string[] | null,
+  dynamic?: string[] | null,
+  platform?: string | null,
+  project_urls?: Record<string, string> | null,
+  home_page?: string | null,
+  package_url?: string | null,
+  project_url?: string | null,
+  release_url?: string | null,
+  requires_dist?: string[] | null,
+  requires_python?: string | null,
+  provides_extra?: string[] | null,
+  yanked?: boolean | null,
+  yanked_reason?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="urls full type">
+
+```text
+{
+  filename: string,
+  url: string,
+  packagetype: string,
+  digests: Record<string, string>,
+  size: number,
+  python_version?: string | null,
+  requires_python?: string | null,
+  upload_time?: string | null,
+  upload_time_iso_8601?: string | null,
+  core-metadata?: boolean | Record<string, string> | null,
+  yanked?: boolean | null,
+  yanked_reason?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="ownership full type">
+
+```text
+{
+  organization?: string | null,
+  roles?: {
+    role: string,
+    user: string
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Releases
+
+### get
+
+`releases.get`
+
+Inspect one Python release by version, including file digests, dependencies and yanked status.
+
+**Risk:** `read`
+
+```ts
+await corsair.pypi.api.releases.get({ project: 'sampleproject', version: '4.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | A PyPI distribution name, such as beautifulsoup4. Dots, underscores and hyphens normalize to a single hyphen. |
+| `version` | `string` | Yes | A specific release version from releases.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `info` | `object` | Yes | — |
+| `urls` | `object[]` | Yes | — |
+| `last_serial` | `number \| null` | No | — |
+| `ownership` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```text
+{
+  name: string,
+  version: string,
+  summary?: string | null,
+  description?: string | null,
+  description_content_type?: string | null,
+  keywords?: string | null,
+  license?: string | null,
+  license_expression?: string | null,
+  license_files?: string[] | null,
+  classifiers?: string[] | null,
+  dynamic?: string[] | null,
+  platform?: string | null,
+  project_urls?: Record<string, string> | null,
+  home_page?: string | null,
+  package_url?: string | null,
+  project_url?: string | null,
+  release_url?: string | null,
+  requires_dist?: string[] | null,
+  requires_python?: string | null,
+  provides_extra?: string[] | null,
+  yanked?: boolean | null,
+  yanked_reason?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="urls full type">
+
+```text
+{
+  filename: string,
+  url: string,
+  packagetype: string,
+  digests: Record<string, string>,
+  size: number,
+  python_version?: string | null,
+  requires_python?: string | null,
+  upload_time?: string | null,
+  upload_time_iso_8601?: string | null,
+  core-metadata?: boolean | Record<string, string> | null,
+  yanked?: boolean | null,
+  yanked_reason?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="ownership full type">
+
+```text
+{
+  organization?: string | null,
+  roles?: {
+    role: string,
+    user: string
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`releases.list`
+
+Page through the versions published for a project in PyPI Simple index order. Use nextOffset for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.pypi.api.releases.list({ project: 'requests', offset: 0, limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | A PyPI distribution name, such as beautifulsoup4. Dots, underscores and hyphens normalize to a single hyphen. |
+| `offset` | `number` | No | Zero-based offset within the filtered project index. |
+| `limit` | `number` | No | Maximum items to return, default 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `project-status` | `object \| null` | No | — |
+| `versions` | `string[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `nextOffset` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  api-version: string,
+  _last-serial?: number
+}
+```
+</Accordion>
+
+<Accordion title="project-status full type">
+
+```text
+{
+  status: string,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Stats
+
+### get
+
+`stats.get`
+
+Get PyPI storage use and the largest projects by size in bytes. These are storage figures, not download counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.pypi.api.stats.get({});
+```
+
+**Input:** _empty object_
+
+[PyPI statistics](https://docs.pypi.org/api/stats/) describe storage in bytes. They do not include per-package download statistics.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_packages_size` | `number` | Yes | — |
+| `top_packages` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="top_packages full type">
+
+```text
+Record<string, {
+  size: number
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,353 @@
+---
+title: "Argo CD API: Application Sets"
+sidebarTitle: "Application Sets"
+description: "Argo CD API reference for Application Sets: 7 `argocd.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Argo CD API reference](/plugins/argocd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`applicationSets.create`
+
+Creates an applicationset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.applicationSets.create({
+	body: {
+		metadata: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upsert` | `boolean` | No | — |
+| `dryRun` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata?: Record<string, JsonValue>,
+  spec?: Record<string, JsonValue>,
+  status?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  metadata?: Record<string, JsonValue> | null,
+  spec?: Record<string, JsonValue> | null,
+  status?: Record<string, JsonValue> | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`applicationSets.delete`
+
+Deletes an application set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.argocd.api.applicationSets.delete({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `appsetNamespace` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationset` | `Record<string, JsonValue> \| null` | No | — |
+| `project` | `string \| null` | No | — |
+
+
+
+---
+
+## events
+
+`applicationSets.events`
+
+Returns a list of event resources.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applicationSets.events({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `appsetNamespace` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  reason?: string | null,
+  type?: string | null,
+  count?: number | null,
+  lastTimestamp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generate
+
+`applicationSets.generate`
+
+Generate generates.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applicationSets.generate({
+	body: {
+		applicationSet: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  applicationSet?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applications` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`applicationSets.get`
+
+Returns an applicationset by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applicationSets.get({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `appsetNamespace` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  name: string,
+  namespace?: string | null,
+  uid?: string | null,
+  creationTimestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`applicationSets.list`
+
+Returns list of applicationset.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applicationSets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `string[]` | No | — |
+| `selector` | `string` | No | — |
+| `appsetNamespace` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  metadata: {
+    name: string,
+    namespace?: string | null,
+    uid?: string | null,
+    creationTimestamp?: string | null
+  }
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resources
+
+`applicationSets.resources`
+
+Returns resource tree.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applicationSets.resources({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `appsetNamespace` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | — |
+| `orphanedNodes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  name?: string | null,
+  kind?: string | null,
+  namespace?: string | null,
+  group?: string | null,
+  version?: string | null,
+  health?: {
+    status?: string | null
+  } | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="orphanedNodes full type">
+
+```text
+{
+  name?: string | null,
+  kind?: string | null,
+  namespace?: string | null,
+  group?: string | null,
+  version?: string | null,
+  health?: {
+    status?: string | null
+  } | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

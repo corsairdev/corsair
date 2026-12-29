@@ -1,0 +1,102 @@
+---
+title: "Numverify API reference"
+sidebarTitle: "API"
+description: "API reference for the Numverify plugin in Corsair: every `numverify.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Countries
+
+### list
+
+`countries.list`
+
+List country names and calling prefixes by ISO code.
+
+**Risk:** `read`
+
+```ts
+await corsair.numverify.api.countries.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  country_name: string,
+  dialling_code: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Numbers
+
+### validate
+
+`numbers.validate`
+
+Check the number format and read available location, carrier and line type details.
+
+**Risk:** `read`
+
+```ts
+await corsair.numverify.api.numbers.validate({ number: '02079460000', country_code: 'GB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | — |
+| `country_code` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  number: string,
+  local_format?: string | null,
+  international_format?: string | null,
+  country_prefix?: string | null,
+  country_code?: string | null,
+  country_name?: string | null,
+  location?: string | null,
+  carrier?: string | null,
+  line_type?: string | null,
+  valid: true
+} | {
+  number?: string | null,
+  local_format?: string | null,
+  international_format?: string | null,
+  country_prefix?: string | null,
+  country_code?: string | null,
+  country_name?: string | null,
+  location?: string | null,
+  carrier?: string | null,
+  line_type?: string | null,
+  valid: false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

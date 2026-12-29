@@ -1,0 +1,590 @@
+---
+title: "Copernicus Data Space API: Own Data"
+sidebarTitle: "Own Data"
+description: "Copernicus Data Space API reference for Own Data: 12 `copernicus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Copernicus Data Space API reference](/plugins/copernicus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copyTiles
+
+`ownData.copyTiles`
+
+Copy every tile record from one of your collections to another.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.ownData.copyTiles({ collectionId: '4be60c5f-7687-4a1b-a392-d53685717047', toCollectionId: '91822f33-b15c-5b60-aa39-6d9f6f5c773b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+| `toCollectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## createCollection
+
+`ownData.createCollection`
+
+Register your own GeoTIFFs in an S3 bucket as a collection that imagery.render can use.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.ownData.createCollection({ name: 'Drone survey', s3Bucket: 'my-bucket' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `s3Bucket` | `string` | Yes | A bucket name. Copernicus needs read access to it. |
+| `noData` | `number` | No | — |
+| `additionalData` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="additionalData full type">
+
+```text
+{
+  bands?: Record<string, {
+    source?: string,
+    bandIndex?: number,
+    bitDepth: 8 | 16 | 32,
+    sampleFormat: UINT | INT | FLOAT,
+    noData?: number
+  }>,
+  storageIdentifier?: waw3-1 | waw3-2 | waw4-1
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  s3Bucket?: string | null,
+  created?: string | null,
+  additionalData?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTile
+
+`ownData.createTile`
+
+Add a tile to one of your collections and start importing it.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.ownData.createTile({ collectionId: '4be60c5f-7687-4a1b-a392-d53685717047', path: '2026/06/(BAND).tif', sensingTime: '2026-06-10T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+| `path` | `string` | Yes | Path in the bucket. Use (BAND) where the band name goes, for example 2026/06/(BAND).tif. |
+| `coverGeometry` | `object` | No | — |
+| `sensingTime` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coverGeometry full type">
+
+```text
+{
+  type: Polygon,
+  coordinates: number[][][]
+} | {
+  type: MultiPolygon,
+  coordinates: number[][][][]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  path?: string | null,
+  status?: string | null,
+  sensingTime?: string | null,
+  created?: string | null,
+  coverGeometry?: {
+  } | null,
+  additionalData?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCollection
+
+`ownData.deleteCollection`
+
+Delete one of your collections. The files in your bucket stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.copernicus.api.ownData.deleteCollection({ collectionId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## deleteTile
+
+`ownData.deleteTile`
+
+Remove a tile from your collection. The file in your bucket stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.copernicus.api.ownData.deleteTile({ collectionId: '4be60c5f-7687-4a1b-a392-d53685717047', tileId: '91822f33-b15c-5b60-aa39-6d9f6f5c773b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+| `tileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## getCollection
+
+`ownData.getCollection`
+
+Get one of your collections.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.ownData.getCollection({ collectionId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  s3Bucket?: string | null,
+  created?: string | null,
+  additionalData?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTile
+
+`ownData.getTile`
+
+Get one tile.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.ownData.getTile({ collectionId: '4be60c5f-7687-4a1b-a392-d53685717047', tileId: '91822f33-b15c-5b60-aa39-6d9f6f5c773b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+| `tileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  path?: string | null,
+  status?: string | null,
+  sensingTime?: string | null,
+  created?: string | null,
+  coverGeometry?: {
+  } | null,
+  additionalData?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCollections
+
+`ownData.listCollections`
+
+List the collections you made from your own GeoTIFFs.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.ownData.listCollections({ count: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `viewtoken` | `string` | No | links.nextToken from the previous page. |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  s3Bucket?: string | null,
+  created?: string | null,
+  additionalData?: {
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  currentToken?: string | null,
+  nextToken?: string | null,
+  previousToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTiles
+
+`ownData.listTiles`
+
+List the tiles in one of your collections with their import status.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.ownData.listTiles({ collectionId: '4be60c5f-7687-4a1b-a392-d53685717047', status: 'FAILED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `viewtoken` | `string` | No | links.nextToken from the previous page. |
+| `sort` | `string` | No | — |
+| `path` | `string` | No | — |
+| `status` | `WAITING \| QUEUED \| INGESTING \| INGESTED \| FAILED` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  path?: string | null,
+  status?: string | null,
+  sensingTime?: string | null,
+  created?: string | null,
+  coverGeometry?: {
+  } | null,
+  additionalData?: {
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  currentToken?: string | null,
+  nextToken?: string | null,
+  previousToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reingestTile
+
+`ownData.reingestTile`
+
+Import a tile again after its file changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.ownData.reingestTile({ collectionId: '4be60c5f-7687-4a1b-a392-d53685717047', tileId: '91822f33-b15c-5b60-aa39-6d9f6f5c773b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+| `tileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## updateCollection
+
+`ownData.updateCollection`
+
+Update one of your collections. Send the full set of fields, since missing ones are cleared.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.ownData.updateCollection({ collectionId: '4be60c5f-7687-4a1b-a392-d53685717047', name: 'Drone survey 2026', s3Bucket: 'my-bucket' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `s3Bucket` | `string` | Yes | A bucket name. Copernicus needs read access to it. |
+| `noData` | `number` | No | — |
+| `additionalData` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="additionalData full type">
+
+```text
+{
+  bands?: Record<string, {
+    source?: string,
+    bandIndex?: number,
+    bitDepth: 8 | 16 | 32,
+    sampleFormat: UINT | INT | FLOAT,
+    noData?: number
+  }>,
+  storageIdentifier?: waw3-1 | waw3-2 | waw4-1
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## updateTile
+
+`ownData.updateTile`
+
+Change a tile's cover geometry or sensing time.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.ownData.updateTile({ collectionId: '4be60c5f-7687-4a1b-a392-d53685717047', tileId: '91822f33-b15c-5b60-aa39-6d9f6f5c773b', sensingTime: '2026-06-10T10:30:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+| `tileId` | `string` | Yes | — |
+| `coverGeometry` | `object` | No | — |
+| `sensingTime` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coverGeometry full type">
+
+```text
+{
+  type: Polygon,
+  coordinates: number[][][]
+} | {
+  type: MultiPolygon,
+  coordinates: number[][][][]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+

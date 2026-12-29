@@ -1,0 +1,337 @@
+---
+title: "Humaans API: Working Pattern Allocations"
+sidebarTitle: "Working Pattern Allocations"
+description: "Humaans API reference for Working Pattern Allocations: 5 `humaans.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Humaans API reference](/plugins/humaans/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workingPatternAllocations.create`
+
+Create a working pattern allocation. Uses the connected company and the permissions of the access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.humaans.api.workingPatternAllocations.create({ personId: 'IL3vneCYhIx0xrR6um2sy2nW', workingPatternId: 'xzZJYmdPHDFSxfpWaamgVR7U', effectiveDate: '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | No | The ID of the person this working pattern allocation is for. |
+| `effectiveDate` | `string \| null` | No | The date from which this working pattern allocation takes effect. If null , the allocation is effective from the employee’s start date. When multiple allocations exist, the most recent effective date determines the current working pattern. |
+| `workingPatternId` | `string` | No | The ID of the working pattern being assigned. Must reference a company-wide working pattern (where personId is null ). Either workingPatternId or workingPattern must be provided when creating an allocation. |
+| `workingPattern` | `object` | No | The full working pattern object associated with this allocation. When creating an allocation, you can provide an inline workingPattern object instead of a workingPatternId to create a custom pattern specific to this person. |
+
+<AccordionGroup>
+<Accordion title="workingPattern full type">
+
+```text
+{
+  name?: string,
+  fullTimeHours: number,
+  standardDayHours: number,
+  periodType?: string,
+  workingHours?: number,
+  workingPattern: (boolean | number)[],
+  personId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `personId` | `string \| null` | No | — |
+| `workingPatternId` | `string \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `effectiveEndDate` | `string \| null` | No | — |
+| `workingPattern` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workingPattern full type">
+
+```text
+{
+  fullTimeHours?: number | null,
+  standardDayHours?: number | null,
+  workingPattern?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workingPatternAllocations.delete`
+
+Permanently deletes a working pattern allocation. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.humaans.api.workingPatternAllocations.delete({ id: 'wiyjmFuX79AGNiROhmIJFxHC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`workingPatternAllocations.get`
+
+Retrieves the working pattern allocation with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.humaans.api.workingPatternAllocations.get({ id: 'wiyjmFuX79AGNiROhmIJFxHC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `personId` | `string \| null` | No | — |
+| `workingPatternId` | `string \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `effectiveEndDate` | `string \| null` | No | — |
+| `workingPattern` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workingPattern full type">
+
+```text
+{
+  fullTimeHours?: number | null,
+  standardDayHours?: number | null,
+  workingPattern?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workingPatternAllocations.list`
+
+Returns a list of working pattern allocations.
+
+**Risk:** `read`
+
+```ts
+await corsair.humaans.api.workingPatternAllocations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string \| object` | No | Filter by people ids |
+| `updatedAt` | `string \| object` | No | Filter by update time. With $includeDeleted=true, deleted records are matched at their deletion time. |
+| `deletedAt` | `string \| null \| object` | No | Filter records by deletion status. Use with $includeDeleted . |
+| `$asOf` | `string` | No | Filter the list of working pattern allocations to the current one per employee in effect at the provided date. Cannot be combined with $includeDeleted . |
+| `$includeDeleted` | `boolean` | No | Include records deleted in the last 30 days as minimal tombstones. |
+| `$sort` | `object` | No | — |
+| `$limit` | `number` | No | Limit number of results. |
+| `$skip` | `number` | No | Skip the specified number of results. |
+
+<AccordionGroup>
+<Accordion title="personId full type">
+
+```text
+string | {
+  $eq?: string,
+  $ne?: string,
+  $in?: string[],
+  $nin?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="updatedAt full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="deletedAt full type">
+
+```text
+string | null | {
+  $ne?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="$sort full type">
+
+```text
+{
+  updatedAt?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `skip` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  personId?: string | null,
+  workingPatternId?: string | null,
+  effectiveDate?: string | null,
+  effectiveEndDate?: string | null,
+  workingPattern?: {
+    fullTimeHours?: number | null,
+    standardDayHours?: number | null,
+    workingPattern?: number[] | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workingPatternAllocations.update`
+
+Update a working pattern allocation. Uses the connected company and the permissions of the access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.humaans.api.workingPatternAllocations.update({ id: 'wiyjmFuX79AGNiROhmIJFxHC', effectiveDate: '2024-06-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `workingPatternId` | `string` | No | The ID of the working pattern being assigned. Must reference a company-wide working pattern (where personId is null ). Either workingPatternId or workingPattern must be provided when creating an allocation. |
+| `effectiveDate` | `string \| null` | No | The date from which this working pattern allocation takes effect. If null , the allocation is effective from the employee’s start date. When multiple allocations exist, the most recent effective date determines the current working pattern. |
+| `workingPattern` | `object` | No | The full working pattern object associated with this allocation. When creating an allocation, you can provide an inline workingPattern object instead of a workingPatternId to create a custom pattern specific to this person. |
+
+<AccordionGroup>
+<Accordion title="workingPattern full type">
+
+```text
+{
+  name?: string,
+  fullTimeHours: number,
+  standardDayHours: number,
+  periodType?: string,
+  workingHours?: number,
+  workingPattern: (boolean | number)[],
+  personId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `personId` | `string \| null` | No | — |
+| `workingPatternId` | `string \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `effectiveEndDate` | `string \| null` | No | — |
+| `workingPattern` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workingPattern full type">
+
+```text
+{
+  fullTimeHours?: number | null,
+  standardDayHours?: number | null,
+  workingPattern?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

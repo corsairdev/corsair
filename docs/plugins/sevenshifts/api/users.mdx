@@ -1,0 +1,715 @@
+---
+title: "7shifts API: Users"
+sidebarTitle: "Users"
+description: "7shifts API reference for Users: 7 `sevenshifts.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [7shifts API reference](/plugins/sevenshifts/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Create User for the specified company. Minimum plan: Entrée.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.users.create({
+	company_id: 1,
+	first_name: 'Jane',
+	last_name: 'Dane',
+	location_ids: [1],
+	department_ids: [1],
+	type: 'employee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `first_name` | `string` | Yes | The user's first name |
+| `last_name` | `string` | Yes | The user's last name |
+| `preferred_first_name` | `string \| null` | No | An optional alternate first name |
+| `preferred_last_name` | `string \| null` | No | An optional alternate last name |
+| `location_ids` | `number[]` | Yes | An array of location IDs this user will be assigned to |
+| `department_ids` | `number[] \| null` | Yes | An array of department IDs this user will be assigned to. Department ID is required if this user's location has at least one department |
+| `role_ids` | `number[] \| null` | No | An array of role IDs this user will be assigned to. |
+| `email` | `string` | No | the user's email |
+| `mobile_number` | `string \| null` | No | The user's mobile phone number. Format with no spaces and include area code |
+| `home_number` | `string \| null` | No | The user's home phone number. Format with no spaces and include area code |
+| `address` | `string \| null` | No | The user's address |
+| `postal_zip` | `string \| null` | No | The user's postal code or zip code |
+| `city` | `string \| null` | No | The user's city |
+| `prov_state` | `string \| null` | No | The user's province or state |
+| `invite_user` | `boolean \| null` | No | If true Invite the user to 7shifts |
+| `notes` | `string \| null` | No | Notes associated with this user |
+| `hire_date` | `string \| null` | No | The hire date of this user. Format YYYY-MM-DD |
+| `type` | `employee \| asst_manager \| manager \| employer` | Yes | The type of this user |
+| `employee_id` | `string \| null` | No | Either an employee ID or an ID assigned by your payroll provider that is used in your payroll export |
+| `punch_id` | `number \| null` | No | The punch ID they punch in/out with. If no value is provided a new one will be created |
+| `birth_date` | `string \| null` | No | The user's birthdate. Format YYYY-MM-DD |
+| `language` | `en \| es \| fr` | No | The user's preferred language. Default value is en |
+| `appear_as_employee` | `boolean \| null` | No | User should appear in the system as an employee. Applies to admin users only |
+| `subscribe_to_updates` | `boolean \| null` | No | Subscribe this user to updates from 7shifts. This includes announcing new features for 7shifts |
+| `max_weekly_hours` | `number \| null` | No | The maximum weekly hours this user is set to work |
+| `skill_level` | `1 \| 2 \| 3 \| null` | No | — |
+| `wage_cents` | `number \| null` | No | — |
+| `wage_type` | `hourly \| weekly_salary \| null` | No | The wage type |
+| `wages` | `object[] \| null` | No | An array of Wages that will be set to the assigned User's roles |
+| `permissions_template_id` | `number \| null` | No | Id of a permissions template the user will be assigned to and granted permissions from. |
+
+<AccordionGroup>
+<Accordion title="wages full type">
+
+```text
+{
+  role_id?: number,
+  wage_cents?: number,
+  effective_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  identity_id?: number | null | null,
+  company_id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  preferred_first_name?: string | null | null,
+  preferred_last_name?: string | null | null,
+  pronouns?: string | null | null,
+  email?: string | null,
+  mobile_number?: string | null | null,
+  home_number?: string | null | null,
+  birth_date?: string | null | null,
+  address?: string | null | null,
+  postal_zip?: string | null | null,
+  city?: string | null | null,
+  prov_state?: string | null | null,
+  invite_status?: string | null,
+  active?: boolean | null,
+  photo?: string | null | null,
+  notes?: string | null | null,
+  timezone?: string | null | null,
+  type?: string | null,
+  employee_id?: string | null | null,
+  max_weekly_hours?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  invited?: string | null | null,
+  invite_accepted?: string | null | null,
+  is_new?: boolean | null,
+  appear_as_employee?: boolean | null,
+  subscribe_to_updates?: boolean | null,
+  language?: string | null,
+  push?: boolean | null,
+  skill_level?: number | null | null,
+  hourly_wage?: number | null | null,
+  wage_type?: string | null | null,
+  sms_me_schedules?: boolean | null | null,
+  notify_ot_risk?: boolean | null | null,
+  permissions_template_id?: number | null | null,
+  reactivation_status?: string | null | null,
+  meta?: {
+    readonly_fields?: string[] | null,
+    identity_status?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`users.createMany`
+
+Create Many Users for the specified company. Minimum plan: Entrée.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.users.createMany({
+	company_id: 1,
+	users: [{
+		first_name: 'Morgan',
+		last_name: 'Reed',
+		location_ids: [1],
+		department_ids: [1],
+		type: 'employee',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  preferred_first_name?: string | null,
+  preferred_last_name?: string | null,
+  location_ids: number[],
+  department_ids: number[] | null,
+  role_ids?: number[] | null,
+  email?: string,
+  mobile_number?: string | null,
+  home_number?: string | null,
+  address?: string | null,
+  postal_zip?: string | null,
+  city?: string | null,
+  prov_state?: string | null,
+  invite_user?: boolean | null,
+  notes?: string | null,
+  hire_date?: string | null,
+  type: employee | asst_manager | manager | employer,
+  employee_id?: string | null,
+  punch_id?: number | null,
+  birth_date?: string | null,
+  language?: en | es | fr,
+  appear_as_employee?: boolean | null,
+  subscribe_to_updates?: boolean | null,
+  max_weekly_hours?: number | null,
+  skill_level?: 1 | 2 | 3 | null,
+  wage_cents?: number | null,
+  wage_type?: hourly | weekly_salary | null,
+  wages?: {
+    role_id?: number,
+    wage_cents?: number,
+    effective_date?: string | null
+  }[] | null,
+  permissions_template_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  identity_id?: number | null | null,
+  company_id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  preferred_first_name?: string | null | null,
+  preferred_last_name?: string | null | null,
+  pronouns?: string | null | null,
+  email?: string | null,
+  mobile_number?: string | null | null,
+  home_number?: string | null | null,
+  birth_date?: string | null | null,
+  address?: string | null | null,
+  postal_zip?: string | null | null,
+  city?: string | null | null,
+  prov_state?: string | null | null,
+  invite_status?: string | null,
+  active?: boolean | null,
+  photo?: string | null | null,
+  notes?: string | null | null,
+  timezone?: string | null | null,
+  type?: string | null,
+  employee_id?: string | null | null,
+  max_weekly_hours?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  invited?: string | null | null,
+  invite_accepted?: string | null | null,
+  is_new?: boolean | null,
+  appear_as_employee?: boolean | null,
+  subscribe_to_updates?: boolean | null,
+  language?: string | null,
+  push?: boolean | null,
+  skill_level?: number | null | null,
+  hourly_wage?: number | null | null,
+  wage_type?: string | null | null,
+  sms_me_schedules?: boolean | null | null,
+  notify_ot_risk?: boolean | null | null,
+  permissions_template_id?: number | null | null,
+  reactivation_status?: string | null | null,
+  meta?: {
+    readonly_fields?: string[] | null,
+    identity_status?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`users.deactivate`
+
+Deactivate User for the specified company. Minimum plan: Entrée.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.users.deactivate({ company_id: 1, identifier: 1, inactive_reason: 'Other' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `identifier` | `number` | Yes | User ID |
+| `inactive_reason` | `string \| null` | Yes | Enum value. See inactive_reasons endpoint for list of values. |
+| `inactive_comments` | `string \| null` | No | Comments related to this user deletion. |
+| `would_rehire` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sevenshifts accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Retrieve User for the specified company. Minimum plan: Entrée.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.users.get({ company_id: 1, identifier: '555' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `identifier` | `string` | Yes | User ID. Accepted values are 7shifts user id or punch id. Use prefix punch: for punch id |
+| `include_inactive` | `boolean` | No | include inactive users |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  identity_id?: number | null | null,
+  company_id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  preferred_first_name?: string | null | null,
+  preferred_last_name?: string | null | null,
+  pronouns?: string | null | null,
+  email?: string | null,
+  mobile_number?: string | null | null,
+  home_number?: string | null | null,
+  birth_date?: string | null | null,
+  address?: string | null | null,
+  postal_zip?: string | null | null,
+  city?: string | null | null,
+  prov_state?: string | null | null,
+  invite_status?: string | null,
+  active?: boolean | null,
+  photo?: string | null | null,
+  notes?: string | null | null,
+  timezone?: string | null | null,
+  type?: string | null,
+  employee_id?: string | null | null,
+  max_weekly_hours?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  invited?: string | null | null,
+  invite_accepted?: string | null | null,
+  is_new?: boolean | null,
+  appear_as_employee?: boolean | null,
+  subscribe_to_updates?: boolean | null,
+  language?: string | null,
+  push?: boolean | null,
+  skill_level?: number | null | null,
+  hourly_wage?: number | null | null,
+  wage_type?: string | null | null,
+  sms_me_schedules?: boolean | null | null,
+  notify_ot_risk?: boolean | null | null,
+  permissions_template_id?: number | null | null,
+  reactivation_status?: string | null | null,
+  meta?: {
+    readonly_fields?: string[] | null,
+    identity_status?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List Users for the specified company. Minimum plan: Entrée.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.users.list({ company_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `modified_since` | `string` | No | Return users that have been modified since the specified date. Format YYYY-MM-DD |
+| `location_id` | `number` | No | Location ID (cannot be used in conjunction with Department ID and Role ID) |
+| `department_id` | `number` | No | Department ID (cannot be used in conjunction with Location ID and Role ID) |
+| `role_id` | `number` | No | Role ID (cannot be used in conjunction with Location ID and Department ID) |
+| `status` | `active \| inactive` | No | The user status |
+| `name` | `string` | No | Filter by partial or full employee name |
+| `sort_by` | `string` | No | Sort the paginated result by the given field and direction. |
+| `cursor` | `string` | No | Cursor for the next or previous page of results. |
+| `limit` | `number` | No | The number of results desired per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  identity_id?: number | null | null,
+  company_id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  preferred_first_name?: string | null | null,
+  preferred_last_name?: string | null | null,
+  pronouns?: string | null | null,
+  email?: string | null,
+  mobile_number?: string | null | null,
+  home_number?: string | null | null,
+  birth_date?: string | null | null,
+  address?: string | null | null,
+  postal_zip?: string | null | null,
+  city?: string | null | null,
+  prov_state?: string | null | null,
+  invite_status?: string | null,
+  active?: boolean | null,
+  photo?: string | null | null,
+  notes?: string | null | null,
+  timezone?: string | null | null,
+  type?: string | null,
+  employee_id?: string | null | null,
+  max_weekly_hours?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  invited?: string | null | null,
+  invite_accepted?: string | null | null,
+  is_new?: boolean | null,
+  appear_as_employee?: boolean | null,
+  subscribe_to_updates?: boolean | null,
+  language?: string | null,
+  push?: boolean | null,
+  skill_level?: number | null | null,
+  hourly_wage?: number | null | null,
+  wage_type?: string | null | null,
+  sms_me_schedules?: boolean | null | null,
+  notify_ot_risk?: boolean | null | null,
+  permissions_template_id?: number | null | null,
+  reactivation_status?: string | null | null,
+  meta?: {
+    readonly_fields?: string[] | null,
+    identity_status?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: {
+    current?: string | null | null,
+    prev?: string | null | null,
+    next?: string | null | null,
+    count?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAuthorizedLocations
+
+`users.listAuthorizedLocations`
+
+List User Authorized Locations for the specified company. Minimum plan: Entrée.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.users.listAuthorizedLocations({ company_id: 1, user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `user_id` | `number` | Yes | User ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  company_id?: number | null,
+  name?: string | null,
+  country?: string | null,
+  state?: string | null | null,
+  city?: string | null | null,
+  formatted_address?: string | null | null,
+  lat?: number | null | null,
+  lng?: number | null | null,
+  place_id?: string | null | null,
+  timezone?: string | null,
+  timezone_updated?: boolean | null | null,
+  hash?: string | null,
+  mapping_id?: string | null | null,
+  department_based_budget?: boolean | null | null,
+  holiday_pay?: boolean | null,
+  auto_send_log_book_time?: string | null | null,
+  sun_hours_close?: string | null,
+  mon_hours_close?: string | null,
+  tue_hours_close?: string | null,
+  wed_hours_close?: string | null,
+  thu_hours_close?: string | null,
+  fri_hours_close?: string | null,
+  sat_hours_close?: string | null,
+  sun_hours_open?: string | null | null,
+  mon_hours_open?: string | null | null,
+  tue_hours_open?: string | null | null,
+  wed_hours_open?: string | null | null,
+  thu_hours_open?: string | null | null,
+  fri_hours_open?: string | null | null,
+  sat_hours_open?: string | null | null,
+  sun_is_closed?: boolean | null | null,
+  mon_is_closed?: boolean | null | null,
+  tue_is_closed?: boolean | null | null,
+  wed_is_closed?: boolean | null | null,
+  thu_is_closed?: boolean | null | null,
+  fri_is_closed?: boolean | null | null,
+  sat_is_closed?: boolean | null | null,
+  shift_feedback?: boolean | null,
+  message?: string | null | null,
+  deleted?: boolean | null,
+  created?: string | null,
+  modified?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update User for the specified company. Minimum plan: Entrée.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sevenshifts.api.users.update({ company_id: 1, identifier: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `identifier` | `number` | Yes | User ID |
+| `first_name` | `string` | No | The user's first name |
+| `last_name` | `string` | No | The user's last name |
+| `preferred_first_name` | `string \| null` | No | An optional alternate first name |
+| `preferred_last_name` | `string \| null` | No | An optional alternate last name |
+| `email` | `string` | No | the user's email |
+| `mobile_number` | `string \| null` | No | The user's mobile phone number. Format with no spaces and include area code |
+| `home_number` | `string \| null` | No | The user's home phone number. Format with no spaces and include area code |
+| `address` | `string \| null` | No | The user's address |
+| `postal_zip` | `string \| null` | No | The user's postal code or zip code |
+| `city` | `string \| null` | No | The user's city |
+| `prov_state` | `string \| null` | No | The user's province or state |
+| `notes` | `string \| null` | No | Notes associated with this user |
+| `hire_date` | `string \| null` | No | The hire date of this user. Format YYYY-MM-DD |
+| `type` | `employee \| asst_manager \| manager` | No | The type of this user |
+| `employee_id` | `string \| null` | No | Either an employee ID or an ID assigned by your payroll provider that is used in your payroll export |
+| `punch_id` | `string \| null` | No | The punch ID they punch in/out with. |
+| `birth_date` | `string \| null` | No | The user's birthdate. Format YYYY-MM-DD |
+| `language` | `en \| es \| fr` | No | The user's preferred language. Default value is en |
+| `appear_as_employee` | `boolean` | No | User should appear in the system as an employee. Applies to admin users only |
+| `subscribe_to_updates` | `boolean` | No | Subscribe this user to updates from 7shifts. This includes announcing new features for 7shifts |
+| `max_weekly_hours` | `number \| null` | No | The maximum weekly hours this user is set to work |
+| `active` | `boolean` | No | User status. If false the user is unable to login |
+| `pronouns` | `string \| null` | No | The user's pronouns |
+| `permissions_template_id` | `number \| null` | No | Permission Template ID the user is assigned to |
+| `skill_level` | `1 \| 2 \| 3 \| null` | No | — |
+| `invite` | `boolean` | No | If true, an invite will be sent to the user |
+| `wage_type` | `hourly \| weekly_salary` | No | Whether the user is paid hourly or weekly |
+| `show_copy_previous_dialog` | `boolean` | No | This setting enables or disables the modal that appears when copying a schedule |
+| `push` | `boolean` | No | If the user should receive mobile push notifications. Must have the 7shifts mobile app installed and logged in. |
+| `sms_notifications` | `boolean` | No | If the user should receive SMS notifications |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  identity_id?: number | null | null,
+  company_id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  preferred_first_name?: string | null | null,
+  preferred_last_name?: string | null | null,
+  pronouns?: string | null | null,
+  email?: string | null,
+  mobile_number?: string | null | null,
+  home_number?: string | null | null,
+  birth_date?: string | null | null,
+  address?: string | null | null,
+  postal_zip?: string | null | null,
+  city?: string | null | null,
+  prov_state?: string | null | null,
+  invite_status?: string | null,
+  active?: boolean | null,
+  photo?: string | null | null,
+  notes?: string | null | null,
+  timezone?: string | null | null,
+  type?: string | null,
+  employee_id?: string | null | null,
+  max_weekly_hours?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  invited?: string | null | null,
+  invite_accepted?: string | null | null,
+  is_new?: boolean | null,
+  appear_as_employee?: boolean | null,
+  subscribe_to_updates?: boolean | null,
+  language?: string | null,
+  push?: boolean | null,
+  skill_level?: number | null | null,
+  hourly_wage?: number | null | null,
+  wage_type?: string | null | null,
+  sms_me_schedules?: boolean | null | null,
+  notify_ot_risk?: boolean | null | null,
+  permissions_template_id?: number | null | null,
+  reactivation_status?: string | null | null,
+  meta?: {
+    readonly_fields?: string[] | null,
+    identity_status?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

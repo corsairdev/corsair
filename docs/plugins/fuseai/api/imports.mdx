@@ -1,0 +1,279 @@
+---
+title: "Fuse AI API: Imports"
+sidebarTitle: "Imports"
+description: "Fuse AI API reference for Imports: 4 `fuseai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## commitImport
+
+`imports.commitImport`
+
+Commit an import into a list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.imports.commitImport({
+	importId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {
+		mapping: { fname: 'First Name', notes: null },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  listId?: string,
+  listName?: string,
+  mapping?: Record<string, string | null>,
+  enrich?: none | email | phone | phone_and_email | demographics,
+  onDuplicate?: merge | skip | replace
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  import?: {
+    importId?: string | null,
+    listId?: string | null,
+    jobId?: string | null,
+    mapping?: Record<string, any> | null,
+    ignoredHeaders?: string[] | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`imports.create`
+
+Start an import (parse + suggested mapping).
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.imports.create({
+	body: { importId: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  importId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  import?: {
+    importId?: string | null,
+    filename?: string | null | null,
+    rowCount?: number | null,
+    headers?: string[] | null,
+    sampleRows?: Record<string, JsonValue>[] | null,
+    suggestedMapping?: Record<string, any> | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## parseFile
+
+`imports.parseFile`
+
+Upload and parse a spreadsheet up to 10 MB.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.imports.parseFile({
+	body: {
+		file: { base64: 'YSxiCjEsMgo=', filename: 'leads.csv', contentType: 'text/csv' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  import?: {
+    importId?: string | null,
+    filename?: string | null | null,
+    rowCount?: number | null,
+    headers?: string[] | null,
+    sampleRows?: Record<string, JsonValue>[] | null,
+    suggestedMapping?: Record<string, any> | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadLarge
+
+`imports.uploadLarge`
+
+Upload a spreadsheet to the vendor’s temporary import storage and return its import ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.imports.uploadLarge({
+	body: {
+		filename: 'leads.csv',
+		contentType: 'text/csv',
+		file: { base64: 'YSxiCjEsMgo=', filename: 'leads.csv', contentType: 'text/csv' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filename: string,
+  contentType: text/csv | application/vnd.ms-excel | application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  importId: string,
+  uploaded: true
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

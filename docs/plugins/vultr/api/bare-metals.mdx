@@ -1,0 +1,1170 @@
+---
+title: "Vultr API: Bare Metals"
+sidebarTitle: "Bare Metals"
+description: "Vultr API reference for Bare Metals: 24 `vultr.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vultr API reference](/plugins/vultr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachVpc
+
+`bareMetals.attachVpc`
+
+Attach a VPC Network to a Bare Metal Instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.bareMetals.attachVpc({
+	'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  vpc_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`bareMetals.create`
+
+Provision a billable bare metal server. Pass sshkey_id for access because reads hide the temporary password. HTTP 202 means accepted, not finished. Check bareMetals.get for the resulting state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.bareMetals.create({
+	body: { region: 'fr-par-1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  region: string,
+  plan?: string,
+  template_id?: string | number,
+  script_id?: string | number,
+  enable_ipv6?: boolean,
+  sshkey_id?: string[],
+  user_data?: string,
+  label?: string,
+  activation_email?: boolean,
+  hostname?: string,
+  tag?: string,
+  reserved_ipv4?: string,
+  os_id?: number | string,
+  snapshot_id?: string | number,
+  app_id?: number | string,
+  image_id?: string | number,
+  ipxe_chain_url?: string,
+  persistent_pxe?: boolean,
+  attach_vpc?: string[],
+  enable_vpc?: boolean,
+  user_scheme?: string,
+  mdisk_mode?: string,
+  app_variables?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  baremetal: {
+    default_password?: string | null,
+    id?: string | number | null,
+    os?: string | null,
+    ram?: string | null,
+    disk?: string | null,
+    main_ip?: string | null,
+    cpu_count?: number | string | null,
+    region?: string | null,
+    date_created?: string | null,
+    status?: string | null,
+    power_status?: string | null,
+    netmask_v4?: string | null,
+    gateway_v4?: string | null,
+    plan?: string | null,
+    label?: string | null,
+    tag?: string | null,
+    os_id?: string | number | null,
+    app_id?: string | number | null,
+    image_id?: string | number | null,
+    snapshot_id?: string | number | null,
+    v6_network?: string | null,
+    v6_main_ip?: string | null,
+    v6_network_size?: number | string | null,
+    mac_address?: number | string | null,
+    tags?: string[] | null,
+    user_scheme?: string | null,
+    hostname?: string | null,
+    vserial?: string | null
+  }
+} | {
+  bare_metal: {
+    default_password?: string | null,
+    id?: string | number | null,
+    os?: string | null,
+    ram?: string | null,
+    disk?: string | null,
+    main_ip?: string | null,
+    cpu_count?: number | string | null,
+    region?: string | null,
+    date_created?: string | null,
+    status?: string | null,
+    power_status?: string | null,
+    netmask_v4?: string | null,
+    gateway_v4?: string | null,
+    plan?: string | null,
+    label?: string | null,
+    tag?: string | null,
+    os_id?: string | number | null,
+    app_id?: string | number | null,
+    image_id?: string | number | null,
+    snapshot_id?: string | number | null,
+    v6_network?: string | null,
+    v6_main_ip?: string | null,
+    v6_network_size?: number | string | null,
+    mac_address?: number | string | null,
+    tags?: string[] | null,
+    user_scheme?: string | null,
+    hostname?: string | null,
+    vserial?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`bareMetals.delete`
+
+Destroy the bare metal server and permanently erase its data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.bareMetals.delete({ 'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteReverseIpv6
+
+`bareMetals.deleteReverseIpv6`
+
+Delete the reverse IPv6 for a Bare metal instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.bareMetals.deleteReverseIpv6({ 'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef', ipv6: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+| `ipv6` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## detachVpc
+
+`bareMetals.detachVpc`
+
+Detach a VPC Network from an Bare Metal Instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.bareMetals.detachVpc({
+	'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  vpc_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`bareMetals.get`
+
+Get information for a Bare Metal instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.bareMetals.get({ 'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bare_metal` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bare_metal full type">
+
+```text
+{
+  id?: string | number | null,
+  os?: string | null,
+  ram?: string | null,
+  disk?: string | null,
+  main_ip?: string | null,
+  cpu_count?: number | string | null,
+  gpu_model_label?: string | null,
+  region?: string | null,
+  date_created?: string | null,
+  status?: string | null,
+  power_status?: string | null,
+  netmask_v4?: string | null,
+  gateway_v4?: string | null,
+  plan?: string | null,
+  label?: string | null,
+  internal_ip?: string | null,
+  vpcs?: JsonValue[] | null,
+  tag?: string | null,
+  os_id?: string | number | null,
+  app_id?: string | number | null,
+  image_id?: string | number | null,
+  snapshot_id?: string | number | null,
+  v6_network?: string | null,
+  v6_main_ip?: string | null,
+  v6_network_size?: number | string | null,
+  mac_address?: number | string | null,
+  tags?: string[] | null,
+  user_scheme?: string | null,
+  hostname?: string | null,
+  vserial?: string | null,
+  rescue_mode?: boolean | null,
+  preemptible?: boolean | null,
+  preempted?: boolean | null,
+  preemptible_sec_terminate?: number | string | null,
+  preemptible_date_terminate?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBandwidth
+
+`bareMetals.getBandwidth`
+
+Get bandwidth information for the Bare Metal instance.The `bandwidth` object in a successful response contains objects representing a day in the month.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.bareMetals.getBandwidth({ 'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bandwidth` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bandwidth full type">
+
+```text
+{
+  2020-10-10?: {
+  } | null,
+  2020-10-11?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIpv4
+
+`bareMetals.getIpv4`
+
+Get the IPv4 information for the Bare Metal instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.bareMetals.getIpv4({ 'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ipv4s` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ipv4s full type">
+
+```text
+{
+  ip?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  links?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIpv6
+
+`bareMetals.getIpv6`
+
+Get the IPv6 information for the Bare Metal instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.bareMetals.getIpv6({ 'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ipv6s` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ipv6s full type">
+
+```text
+{
+  ip?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  links?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## halt
+
+`bareMetals.halt`
+
+Halt the Bare Metal instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.bareMetals.halt({ 'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## haltMany
+
+`bareMetals.haltMany`
+
+Halt Bare Metals.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.bareMetals.haltMany({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  baremetal_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`bareMetals.list`
+
+List all Bare Metal instances in your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.bareMetals.list({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `label` | `string` | No | — |
+| `main_ip` | `string` | No | — |
+| `region` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bare_metals` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bare_metals full type">
+
+```text
+{
+  id?: string | number | null,
+  region?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  links?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReverseIpv6
+
+`bareMetals.listReverseIpv6`
+
+List the reverse IPv6 information for a Bare Metal Instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.bareMetals.listReverseIpv6({ 'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reverse_ipv6s` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reverse_ipv6s full type">
+
+```text
+{
+  ip?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUpgrades
+
+`bareMetals.listUpgrades`
+
+Get available upgrades for a Bare Metal.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.bareMetals.listUpgrades({ 'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+| `type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upgrades` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="upgrades full type">
+
+```text
+{
+  applications?: JsonValue[] | null,
+  os?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVpcs
+
+`bareMetals.listVpcs`
+
+List the VPC networks for a Bare Metal Instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.bareMetals.listVpcs({ 'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vpcs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="vpcs full type">
+
+```text
+{
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reboot
+
+`bareMetals.reboot`
+
+Reboot the Bare Metal instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.bareMetals.reboot({ 'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## rebootMany
+
+`bareMetals.rebootMany`
+
+Reboot Bare Metals.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.bareMetals.rebootMany({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  baremetal_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## reinstall
+
+`bareMetals.reinstall`
+
+Erase the bare metal server disk and reinstall its OS. Save any generated password now. HTTP 202 means accepted, not finished. Check bareMetals.get for the resulting state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.bareMetals.reinstall({
+	'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  hostname?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bare_metal` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bare_metal full type">
+
+```text
+{
+  default_password?: string | null,
+  id?: string | number | null,
+  os?: string | null,
+  ram?: string | null,
+  disk?: string | null,
+  main_ip?: string | null,
+  cpu_count?: number | string | null,
+  region?: string | null,
+  date_created?: string | null,
+  status?: string | null,
+  power_status?: string | null,
+  netmask_v4?: string | null,
+  gateway_v4?: string | null,
+  plan?: string | null,
+  label?: string | null,
+  tag?: string | null,
+  os_id?: string | number | null,
+  app_id?: string | number | null,
+  image_id?: string | number | null,
+  snapshot_id?: string | number | null,
+  v6_network?: string | null,
+  v6_main_ip?: string | null,
+  v6_network_size?: number | string | null,
+  mac_address?: number | string | null,
+  tags?: string[] | null,
+  user_scheme?: string | null,
+  hostname?: string | null,
+  vserial?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetReverseIpv4
+
+`bareMetals.resetReverseIpv4`
+
+Set a reverse DNS entry for an IPv4 address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.bareMetals.resetReverseIpv4({
+	'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: { ip: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ip: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setReverseIpv4
+
+`bareMetals.setReverseIpv4`
+
+Create a reverse IPv4 entry for a Bare Metal Instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.bareMetals.setReverseIpv4({
+	'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: { ip: 'example', reverse: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ip: string,
+  reverse: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setReverseIpv6
+
+`bareMetals.setReverseIpv6`
+
+Create a reverse IPv6 entry for a Bare Metal Instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.bareMetals.setReverseIpv6({
+	'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: { ip: 'example', reverse: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ip: string,
+  reverse: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## start
+
+`bareMetals.start`
+
+Start the Bare Metal instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.bareMetals.start({ 'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## startMany
+
+`bareMetals.startMany`
+
+Start Bare Metals.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.bareMetals.startMany({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  baremetal_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`bareMetals.update`
+
+Update the bare metal server. Changing its OS or image can reinstall the server and erase the disk. HTTP 202 means accepted, not finished. Check bareMetals.get for the resulting state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.bareMetals.update({
+	'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: { label: 'worker' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baremetal-id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user_data?: string,
+  label?: string,
+  tag?: string,
+  tags?: string[],
+  os_id?: number | string,
+  app_id?: number | string,
+  image_id?: string | number,
+  enable_ipv6?: boolean,
+  user_scheme?: string,
+  mdisk_mode?: string,
+  ipxe_chain_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bare_metal` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bare_metal full type">
+
+```text
+{
+  id?: string | number | null,
+  os?: string | null,
+  ram?: string | null,
+  disk?: string | null,
+  main_ip?: string | null,
+  cpu_count?: number | string | null,
+  region?: string | null,
+  date_created?: string | null,
+  status?: string | null,
+  power_status?: string | null,
+  netmask_v4?: string | null,
+  gateway_v4?: string | null,
+  plan?: string | null,
+  label?: string | null,
+  tag?: string | null,
+  os_id?: string | number | null,
+  app_id?: string | number | null,
+  image_id?: string | number | null,
+  snapshot_id?: string | number | null,
+  v6_network?: string | null,
+  v6_main_ip?: string | null,
+  v6_network_size?: number | string | null,
+  mac_address?: number | string | null,
+  tags?: string[] | null,
+  user_scheme?: string | null,
+  hostname?: string | null,
+  vserial?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

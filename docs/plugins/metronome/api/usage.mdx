@@ -1,0 +1,300 @@
+---
+title: "Metronome API: Usage"
+sidebarTitle: "Usage"
+description: "Metronome API reference for Usage: 4 `metronome.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metronome API reference](/plugins/metronome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPagedUsageV1
+
+`usage.getPagedUsageV1`
+
+Get usage data with paginated groupings
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.usage.getPagedUsageV1({
+	limit: 1,
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', billable_metric_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', window_size: 'hour' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `next_page` | `string` | No | — |
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  billable_metric_id: string,
+  window_size: hour | day | none | HOUR | DAY | NONE | Hour | Day | None,
+  starting_on?: string,
+  ending_before?: string,
+  group_by?: {
+    key: string,
+    values?: string[]
+  },
+  group_key?: string[],
+  group_filters?: Record<string, string[]>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  starting_on: string,
+  ending_before: string,
+  group_key: string | null,
+  group_value: string | null,
+  group?: Record<string, string> | null,
+  value: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsageBatchV1
+
+`usage.getUsageBatchV1`
+
+Get batched usage data
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.usage.getUsageBatchV1({
+	'Idempotency-Key': 'sample',
+	body: { window_size: 'hour', starting_on: '2026-01-01T00:00:00Z', ending_before: '2026-01-01T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page` | `string` | No | — |
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_ids?: string[],
+  billable_metrics?: {
+    id: string,
+    group_by?: {
+      key: string,
+      values?: string[]
+    }
+  }[],
+  window_size: hour | day | none | HOUR | DAY | NONE | Hour | Day | None,
+  starting_on: string,
+  ending_before: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customer_id: string,
+  billable_metric_id: string,
+  billable_metric_name: string,
+  start_timestamp: string,
+  end_timestamp: string,
+  value: number | null,
+  groups?: Record<string, number | null> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ingestV1
+
+`usage.ingestV1`
+
+Ingest events
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.usage.ingestV1({
+	'Idempotency-Key': 'sample',
+	body: [{
+		transaction_id: 'sample',
+		customer_id: 'sample',
+		event_type: 'sample',
+		timestamp: 'sample',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  transaction_id: string,
+  customer_id: string,
+  event_type: string,
+  timestamp: string,
+  properties?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## searchEventsV1
+
+`usage.searchEventsV1`
+
+Search events
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.usage.searchEventsV1({
+	'Idempotency-Key': 'sample',
+	body: {
+		transactionIds: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  transactionIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  customer_id: string,
+  event_type: string,
+  properties?: Record<string, JsonValue> | null,
+  timestamp: string,
+  transaction_id: string,
+  is_duplicate?: boolean | null,
+  processed_at?: string | null,
+  matched_customer?: {
+    id: string,
+    name?: string | null
+  } | null,
+  matched_billable_metrics?: {
+    group_by?: string[] | null,
+    group_keys?: string[][] | null,
+    name: string,
+    id: string,
+    aggregate?: string | null,
+    aggregate_keys?: string[] | null,
+    filter?: Record<string, JsonValue> | null,
+    aggregation_key?: string | null,
+    event_type_filter?: {
+      in_values?: string[] | null,
+      not_in_values?: string[] | null
+    } | null,
+    property_filters?: {
+      name: string,
+      exists?: boolean | null,
+      in_values?: string[] | null,
+      not_in_values?: string[] | null
+    }[] | null,
+    sql?: string | null,
+    archived_at?: string | null,
+    aggregation_type?: count | Count | COUNT | latest | Latest | LATEST | max | Max | MAX | sum | Sum | SUM | unique | Unique | UNIQUE | custom_sql | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,637 @@
+---
+title: "Streak API: Teams"
+sidebarTitle: "Teams"
+description: "Streak API reference for Teams: 4 `streak.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Streak API reference](/plugins/streak/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTeam
+
+`teams.createTeam`
+
+Create team.
+
+**Risk:** `write`
+
+```ts
+await corsair.streak.api.teams.createTeam({
+	body: {
+		name: 'example',
+		members: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  members: {
+    userKey?: string | null,
+    email?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `creationDate` | `number` | Yes | — |
+| `creator` | `string` | Yes | — |
+| `members` | `object[]` | Yes | — |
+| `name` | `string` | Yes | — |
+| `sharingRestrictedToTeam` | `boolean` | Yes | — |
+| `apiKeyCreationRestrictedToOwners` | `boolean` | Yes | — |
+| `mcpAccessRestrictedToOwners` | `boolean` | Yes | — |
+| `automaticallyApproveJoinRequests` | `boolean` | Yes | — |
+| `automaticallySendInvoiceEmails` | `boolean` | Yes | — |
+| `emailsToSendInvoiceTo` | `string[]` | Yes | — |
+| `billingAdmin` | `string \| null` | No | — |
+| `lastSavedTimestamp` | `number` | Yes | — |
+| `contactOrgListPermissions` | `object` | Yes | — |
+| `contactSettings` | `object` | Yes | — |
+| `organizationSettings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  userKey: string,
+  role: Member | Owner | PayerOnly | ArchiveOnly,
+  inviteDate: number,
+  inviteStatus: Pending | Accepted,
+  displayName?: string | null,
+  email?: string | null,
+  fullName?: string | null,
+  givenName?: string | null,
+  image?: string | null,
+  userType?: string | null,
+  emailSharing: None | Existence
+}[]
+```
+</Accordion>
+
+<Accordion title="contactOrgListPermissions full type">
+
+```text
+Record<string, {
+  defaultPermissionSetName?: string | null,
+  aclEntries: {
+    userKey: string,
+    permissionSetName: string,
+    isReadOnly: boolean
+  }[]
+}>
+```
+</Accordion>
+
+<Accordion title="contactSettings full type">
+
+```text
+{
+  fields: Record<string, {
+    name: string,
+    key: string,
+    type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+    defaultValue?: string | null,
+    lastDefaultValueUpdatedTimestamp?: number | null,
+    lastUpdatedTimestamp?: number | null,
+    dropdownSettings?: {
+      items: {
+        key: string,
+        name: string
+      }[]
+    } | null,
+    tagSettings?: {
+      tags: {
+        key: string,
+        tag: string
+      }[]
+    } | null
+  }>
+}
+```
+</Accordion>
+
+<Accordion title="organizationSettings full type">
+
+```text
+{
+  fields: Record<string, {
+    name: string,
+    key: string,
+    type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+    defaultValue?: string | null,
+    lastDefaultValueUpdatedTimestamp?: number | null,
+    lastUpdatedTimestamp?: number | null,
+    dropdownSettings?: {
+      items: {
+        key: string,
+        name: string
+      }[]
+    } | null,
+    tagSettings?: {
+      tags: {
+        key: string,
+        tag: string
+      }[]
+    } | null
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCurrentUserTeams
+
+`teams.getCurrentUserTeams`
+
+List current user's teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.streak.api.teams.getCurrentUserTeams({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasNextPage` | `boolean` | No | — |
+| `results` | `object[]` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  key: string,
+  creationDate: number,
+  creator: string,
+  members: {
+    userKey: string,
+    role: Member | Owner | PayerOnly | ArchiveOnly,
+    inviteDate: number,
+    inviteStatus: Pending | Accepted,
+    displayName?: string | null,
+    email?: string | null,
+    fullName?: string | null,
+    givenName?: string | null,
+    image?: string | null,
+    userType?: string | null,
+    emailSharing: None | Existence
+  }[],
+  name: string,
+  sharingRestrictedToTeam: boolean,
+  apiKeyCreationRestrictedToOwners: boolean,
+  mcpAccessRestrictedToOwners: boolean,
+  automaticallyApproveJoinRequests: boolean,
+  automaticallySendInvoiceEmails: boolean,
+  emailsToSendInvoiceTo: string[],
+  billingAdmin?: string | null,
+  lastSavedTimestamp: number,
+  contactOrgListPermissions: Record<string, {
+    defaultPermissionSetName?: string | null,
+    aclEntries: {
+      userKey: string,
+      permissionSetName: string,
+      isReadOnly: boolean
+    }[]
+  }>,
+  contactSettings: {
+    fields: Record<string, {
+      name: string,
+      key: string,
+      type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+      defaultValue?: string | null,
+      lastDefaultValueUpdatedTimestamp?: number | null,
+      lastUpdatedTimestamp?: number | null,
+      dropdownSettings?: {
+        items: {
+          key: string,
+          name: string
+        }[]
+      } | null,
+      tagSettings?: {
+        tags: {
+          key: string,
+          tag: string
+        }[]
+      } | null
+    }>
+  },
+  organizationSettings: {
+    fields: Record<string, {
+      name: string,
+      key: string,
+      type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+      defaultValue?: string | null,
+      lastDefaultValueUpdatedTimestamp?: number | null,
+      lastUpdatedTimestamp?: number | null,
+      dropdownSettings?: {
+        items: {
+          key: string,
+          name: string
+        }[]
+      } | null,
+      tagSettings?: {
+        tags: {
+          key: string,
+          tag: string
+        }[]
+      } | null
+    }>
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTeam
+
+`teams.getTeam`
+
+Get team.
+
+**Risk:** `read`
+
+```ts
+await corsair.streak.api.teams.getTeam({ teamKey: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `creationDate` | `number` | Yes | — |
+| `creator` | `string` | Yes | — |
+| `members` | `object[]` | Yes | — |
+| `name` | `string` | Yes | — |
+| `sharingRestrictedToTeam` | `boolean` | Yes | — |
+| `apiKeyCreationRestrictedToOwners` | `boolean` | Yes | — |
+| `mcpAccessRestrictedToOwners` | `boolean` | Yes | — |
+| `automaticallyApproveJoinRequests` | `boolean` | Yes | — |
+| `automaticallySendInvoiceEmails` | `boolean` | Yes | — |
+| `emailsToSendInvoiceTo` | `string[]` | Yes | — |
+| `billingAdmin` | `string \| null` | No | — |
+| `lastSavedTimestamp` | `number` | Yes | — |
+| `contactOrgListPermissions` | `object` | Yes | — |
+| `contactSettings` | `object` | Yes | — |
+| `organizationSettings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  userKey: string,
+  role: Member | Owner | PayerOnly | ArchiveOnly,
+  inviteDate: number,
+  inviteStatus: Pending | Accepted,
+  displayName?: string | null,
+  email?: string | null,
+  fullName?: string | null,
+  givenName?: string | null,
+  image?: string | null,
+  userType?: string | null,
+  emailSharing: None | Existence
+}[]
+```
+</Accordion>
+
+<Accordion title="contactOrgListPermissions full type">
+
+```text
+Record<string, {
+  defaultPermissionSetName?: string | null,
+  aclEntries: {
+    userKey: string,
+    permissionSetName: string,
+    isReadOnly: boolean
+  }[]
+}>
+```
+</Accordion>
+
+<Accordion title="contactSettings full type">
+
+```text
+{
+  fields: Record<string, {
+    name: string,
+    key: string,
+    type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+    defaultValue?: string | null,
+    lastDefaultValueUpdatedTimestamp?: number | null,
+    lastUpdatedTimestamp?: number | null,
+    dropdownSettings?: {
+      items: {
+        key: string,
+        name: string
+      }[]
+    } | null,
+    tagSettings?: {
+      tags: {
+        key: string,
+        tag: string
+      }[]
+    } | null
+  }>
+}
+```
+</Accordion>
+
+<Accordion title="organizationSettings full type">
+
+```text
+{
+  fields: Record<string, {
+    name: string,
+    key: string,
+    type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+    defaultValue?: string | null,
+    lastDefaultValueUpdatedTimestamp?: number | null,
+    lastUpdatedTimestamp?: number | null,
+    dropdownSettings?: {
+      items: {
+        key: string,
+        name: string
+      }[]
+    } | null,
+    tagSettings?: {
+      tags: {
+        key: string,
+        tag: string
+      }[]
+    } | null
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTeam
+
+`teams.updateTeam`
+
+Update team.
+
+**Risk:** `write`
+
+```ts
+await corsair.streak.api.teams.updateTeam({
+	teamKey: '123',
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamKey` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  sharingRestrictedToTeam?: boolean | null,
+  apiKeyCreationRestrictedToOwners?: boolean | null,
+  mcpAccessRestrictedToOwners?: boolean | null,
+  automaticallyApproveJoinRequests?: boolean | null,
+  automaticallySendInvoiceEmails?: boolean | null,
+  emailsToSendInvoiceTo?: string[] | null,
+  members?: {
+    userKey?: string | null,
+    email?: string | null,
+    role?: string | null,
+    inviteStatus?: string | null,
+    emailSharing?: string | null
+  }[] | null,
+  contactOrgListPermissions?: Record<string, {
+    defaultPermissionSetName?: string | null,
+    aclEntries?: {
+      userKey: string,
+      permissionSetName: string
+    }[] | null
+  }> | null,
+  contactSettings?: {
+    fields: Record<string, {
+      name: string,
+      key?: string | null,
+      type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+      defaultValue?: string | null,
+      lastDefaultValueUpdatedTimestamp?: number | null,
+      lastUpdatedTimestamp?: number | null,
+      dropdownSettings?: {
+        items: {
+          key: string,
+          name: string
+        }[]
+      } | null,
+      tagSettings?: {
+        tags: {
+          key: string,
+          tag: string
+        }[]
+      } | null
+    }>
+  } | null,
+  organizationSettings?: {
+    fields: Record<string, {
+      name: string,
+      key?: string | null,
+      type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+      defaultValue?: string | null,
+      lastDefaultValueUpdatedTimestamp?: number | null,
+      lastUpdatedTimestamp?: number | null,
+      dropdownSettings?: {
+        items: {
+          key: string,
+          name: string
+        }[]
+      } | null,
+      tagSettings?: {
+        tags: {
+          key: string,
+          tag: string
+        }[]
+      } | null
+    }>
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `creationDate` | `number` | Yes | — |
+| `creator` | `string` | Yes | — |
+| `members` | `object[]` | Yes | — |
+| `name` | `string` | Yes | — |
+| `sharingRestrictedToTeam` | `boolean` | Yes | — |
+| `apiKeyCreationRestrictedToOwners` | `boolean` | Yes | — |
+| `mcpAccessRestrictedToOwners` | `boolean` | Yes | — |
+| `automaticallyApproveJoinRequests` | `boolean` | Yes | — |
+| `automaticallySendInvoiceEmails` | `boolean` | Yes | — |
+| `emailsToSendInvoiceTo` | `string[]` | Yes | — |
+| `billingAdmin` | `string \| null` | No | — |
+| `lastSavedTimestamp` | `number` | Yes | — |
+| `contactOrgListPermissions` | `object` | Yes | — |
+| `contactSettings` | `object` | Yes | — |
+| `organizationSettings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  userKey: string,
+  role: Member | Owner | PayerOnly | ArchiveOnly,
+  inviteDate: number,
+  inviteStatus: Pending | Accepted,
+  displayName?: string | null,
+  email?: string | null,
+  fullName?: string | null,
+  givenName?: string | null,
+  image?: string | null,
+  userType?: string | null,
+  emailSharing: None | Existence
+}[]
+```
+</Accordion>
+
+<Accordion title="contactOrgListPermissions full type">
+
+```text
+Record<string, {
+  defaultPermissionSetName?: string | null,
+  aclEntries: {
+    userKey: string,
+    permissionSetName: string,
+    isReadOnly: boolean
+  }[]
+}>
+```
+</Accordion>
+
+<Accordion title="contactSettings full type">
+
+```text
+{
+  fields: Record<string, {
+    name: string,
+    key: string,
+    type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+    defaultValue?: string | null,
+    lastDefaultValueUpdatedTimestamp?: number | null,
+    lastUpdatedTimestamp?: number | null,
+    dropdownSettings?: {
+      items: {
+        key: string,
+        name: string
+      }[]
+    } | null,
+    tagSettings?: {
+      tags: {
+        key: string,
+        tag: string
+      }[]
+    } | null
+  }>
+}
+```
+</Accordion>
+
+<Accordion title="organizationSettings full type">
+
+```text
+{
+  fields: Record<string, {
+    name: string,
+    key: string,
+    type: TEXT_INPUT | DROPDOWN | CHECKBOX | DATE | PERSON | FORMULA | TAG | TEAM_CONTACT | TEAM_ORGANIZATION,
+    defaultValue?: string | null,
+    lastDefaultValueUpdatedTimestamp?: number | null,
+    lastUpdatedTimestamp?: number | null,
+    dropdownSettings?: {
+      items: {
+        key: string,
+        name: string
+      }[]
+    } | null,
+    tagSettings?: {
+      tags: {
+        key: string,
+        tag: string
+      }[]
+    } | null
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

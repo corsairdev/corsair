@@ -1,0 +1,129 @@
+---
+title: "Dify plugin"
+sidebarTitle: "Overview"
+description: "Run Dify apps (chat, completion and workflow), manage their conversations, annotations and files, and manage Dify knowledge bases: documents, chunks, metadata, tags, sources and research tasks."
+---
+
+Use **Dify** through Corsair: one client, typed API calls.
+
+Every call uses one Dify API key, and a key reaches only its own kind of route; the wrong kind gets 401. An app API key reaches its own app: `app`, `chat`, `completions`, `workflows`, `conversations`, `messages`, `annotations`, `files`, `feedback`, `audio`, `humanInput` and `endUsers`. A classic knowledge base API key reaches `knowledgeBases`, `documents`, `segments`, `childChunks`, `metadata`, `tags`, `pipeline` and `models`. An Agent Knowledge Base (Beta) has its own key, which reaches `sources`, `sourceRuns`, `documentFiles`, `logicalDocuments`, `indexingTasks`, `deletionJobs`, `queryRecords`, `researchTasks` and `spaceSettings`. A tenant holds one Dify key: connecting another key, or `keys.set_api_key`, replaces the one it has. To use more than one key, give each its own tenant, such as `acme` for the app key and `acme-knowledge` for the knowledge base key, and call through `corsair.withTenant('acme-knowledge').dify`. Self-hosted Dify: store the API base, such as `https://dify.example.com/v1`, on each tenant with `corsair.withTenant(id).dify.keys.set_base_url(url)`. `dify({ baseUrl })` sets it for the default tenant only, and a tenant without one calls Dify Cloud. Chat, completion, workflow and pipeline runs use blocking mode only: the plugin doesn't read Dify's streaming events. Running an app, a workflow, a pipeline, a research task or audio conversion spends model credits, and deletes are permanent: those operations are marked destructive.
+
+**What you get:**
+
+- 137 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/dify better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/dify better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/dify better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/dify better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { dify } from '@corsair-dev/dify';
+
+export const corsair = createCorsair({
+	plugins: [
+		dify(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Dify API key before the first call: `pnpm corsair setup --plugin=dify --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+dify()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'dify',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the app's name, mode and tags**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dify.api.app.getInfo({});
+```
+
+
+**Create an empty knowledge base**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dify.api.knowledgeBases.create({ name: 'Product handbook', description: 'Internal product documentation for the support assistant' });
+```
+
+
+See the full list on the [API](/plugins/dify/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/dify/api">
+    Every `dify.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

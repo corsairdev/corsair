@@ -1,0 +1,1082 @@
+---
+title: "Lumos API: Entitlements"
+sidebarTitle: "Entitlements"
+description: "Lumos API reference for Entitlements: 15 `lumos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEntitlement
+
+`entitlements.createEntitlement`
+
+Create a requestable entitlement on the named app, so employees can request it from the AppStore. Setting `description_override` also needs permission to edit entitlements, and `custom_approval_message_override` permission to manage approval workflows. Returns 404 if `app_id` is unknown in your organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.entitlements.createEntitlement({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', label: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The ID of the app that will own this entitlement. |
+| `label` | `string` | Yes | Human-readable label for the entitlement. |
+| `description_override` | `string \| null` | No | Description shown to requesters, kept as sent. Omit it, or send `null`, for no description. |
+| `custom_approval_message_override` | `string \| null` | No | Message sent when a request is approved. Omit it, or send `null`, to inherit the app's message. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  app_id?: string | null,
+  label?: string | null,
+  entitlement_type_label?: string | null,
+  unique_identifier?: string | null,
+  source?: string | null,
+  description?: string | null | null,
+  description_override?: string | null | null,
+  approval_workflow_override?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  provisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  deprovisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  custom_approval_message_override?: string | null | null,
+  appstore_settings?: {
+    visible_in_appstore?: boolean | null,
+    allowed_requester_group_uuids_override?: string[] | null | null,
+    time_based_access_override?: {
+      options?: {
+        label?: string | null,
+        value_seconds?: number | null | null
+      }[] | null
+    } | null | null,
+    request_validation_webhook_uuid?: string | null | null,
+    eligibility_condition_override?: {
+      condition?: {
+      } | null | null
+    } | null | null,
+    eligibility_client_message_override?: {
+      client_message?: string | null | null
+    } | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteEntitlement
+
+`entitlements.deleteEntitlement`
+
+Delete an entitlement. Refuses while anyone still holds the entitlement: that returns 409 `entitlement_in_use`, and the count of current holders arrives as `active_accounts` in the error body. Revoke the remaining access first, then retry. Returns 404 if the entitlement is unknown in your organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.entitlements.deleteEntitlement({ entitlement_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitlement_uuid` | `string` | Yes | The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteEntitlementApprovalWorkflowOverride
+
+`entitlements.deleteEntitlementApprovalWorkflowOverride`
+
+Turn off this entitlement's approval workflow override, so it uses the approval workflow on its app again. The workflow that was bound stays in place, so turning the override back on restores it. To discard it, delete it with `DELETE /v1/workflows/{workflow_id}`. Returns 204 whether or not an override was on. An entitlement that can't be requested returns 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.entitlements.deleteEntitlementApprovalWorkflowOverride({ entitlement_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitlement_uuid` | `string` | Yes | The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEntitlement
+
+`entitlements.getEntitlement`
+
+Get an entitlement by ID. Returns 404 if the entitlement is unknown in the caller's organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.entitlements.getEntitlement({ entitlement_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitlement_uuid` | `string` | Yes | The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`. |
+| `expand` | `string[] \| null` | No | Fields to expand. Supported fields: approval_workflow_override, provisioning_workflow, deprovisioning_workflow, appstore_settings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of this entitlement. |
+| `app_id` | `string \| null` | No | The ID of the app that owns this entitlement. |
+| `label` | `string \| null` | No | Human-readable label for the entitlement (e.g. a role or license name). |
+| `entitlement_type_label` | `string \| null` | No | Human-readable label for the entitlement's type (e.g. 'Role', 'License', 'Group'). |
+| `unique_identifier` | `string \| null` | No | The entitlement's identifier within its app: the upstream system's ID for a synced entitlement, or one Lumos assigns for an entitlement created in Lumos. To give an uploaded account this entitlement, send this value as the entitlement's `unique_identifier` in `POST /v1/accounts:upload`. |
+| `source` | `string \| null` | No | How this entitlement was discovered. `manual` is created in Lumos; other values come from an upstream integration. |
+| `description` | `string \| null \| null` | No | The description shown to requesters: `description_override` if set, otherwise the integration's own description. Read-only; set `description_override` instead. |
+| `description_override` | `string \| null \| null` | No | The description set in Lumos, kept across syncs. Null when none is set, and the entitlement shows its integration's description. |
+| `approval_workflow_override` | `object \| null` | No | The entitlement's approval workflow override. Returns &#123;id&#125; by default; expand with expand=approval_workflow_override for the full workflow. |
+| `provisioning_workflow` | `object \| null` | No | The entitlement's provisioning workflow. Returns &#123;id&#125; by default; expand with expand=provisioning_workflow for the full workflow. |
+| `deprovisioning_workflow` | `object \| null` | No | The entitlement's deprovisioning workflow. Returns &#123;id&#125; by default; expand with expand=deprovisioning_workflow for the full workflow. |
+| `custom_approval_message_override` | `string \| null \| null` | No | This entitlement's own custom approval message, shown to requesters when the entitlement is approved, overriding the app's. Null means this entitlement inherits the app's approval message. |
+| `appstore_settings` | `object \| null` | No | The entitlement's AppStore-catalog settings. Null unless expanded with expand=appstore_settings. Omitted entirely (not present, not null) when the parent app isn't enrolled in the AppStore. |
+
+<AccordionGroup>
+<Accordion title="approval_workflow_override full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  app_id?: string | null | null,
+  steps?: {
+    step?: string | null,
+    name?: string | null | null,
+    inputs?: {
+    } | null
+  }[] | null
+} | {
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="provisioning_workflow full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  app_id?: string | null | null,
+  steps?: {
+    step?: string | null,
+    name?: string | null | null,
+    inputs?: {
+    } | null
+  }[] | null
+} | {
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="deprovisioning_workflow full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  app_id?: string | null | null,
+  steps?: {
+    step?: string | null,
+    name?: string | null | null,
+    inputs?: {
+    } | null
+  }[] | null
+} | {
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="appstore_settings full type">
+
+```text
+{
+  visible_in_appstore?: boolean | null,
+  allowed_requester_group_uuids_override?: string[] | null | null,
+  time_based_access_override?: {
+    options?: {
+      label?: string | null,
+      value_seconds?: number | null | null
+    }[] | null
+  } | null | null,
+  request_validation_webhook_uuid?: string | null | null,
+  eligibility_condition_override?: {
+    condition?: {
+    } | null | null
+  } | null | null,
+  eligibility_client_message_override?: {
+    client_message?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEntitlementApprovalWorkflowOverride
+
+`entitlements.getEntitlementApprovalWorkflowOverride`
+
+Get the approval workflow bound to this one entitlement, overriding the approval workflow on its app. Returns 404 when no override is bound, when the bound workflow contains steps this API cannot represent, and when the entitlement can't be requested (`Workflows are not available for this entitlement.`).
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.entitlements.getEntitlementApprovalWorkflowOverride({ entitlement_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitlement_uuid` | `string` | Yes | The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A UUID identifying this Workflow. |
+| `name` | `string \| null \| null` | No | A name for this Workflow. |
+| `description` | `string \| null \| null` | No | A description of this Workflow. |
+| `type` | `string \| null` | No | The kind of workflow. |
+| `app_id` | `string \| null \| null` | No | UUID of the app this Workflow belongs to, if associated. |
+| `steps` | `object[] \| null` | No | The ordered steps of the workflow. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  step?: string | null,
+  name?: string | null | null,
+  inputs?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEntitlementAppStoreSettings
+
+`entitlements.getEntitlementAppStoreSettings`
+
+Get an entitlement's AppStore-catalog settings. Returns 404 if the entitlement is unknown in the caller's organization, or if AppStore settings aren't available for it (parent app not enrolled in the AppStore, or the entitlement has no AppStore settings).
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.entitlements.getEntitlementAppStoreSettings({ entitlement_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitlement_uuid` | `string` | Yes | The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visible_in_appstore` | `boolean \| null` | No | Whether this entitlement is visible in the AppStore catalog. |
+| `allowed_requester_group_uuids_override` | `string[] \| null \| null` | No | UUIDs of groups whose members may request this entitlement, overriding the app's allowed requester groups. `null` means this entitlement inherits the app's allowed requester groups. An empty list means the override is on with no group restriction: anyone can request this entitlement, even if the app restricts requesters. |
+| `time_based_access_override` | `object \| null` | No | This entitlement's own time-based access options. Null means this entitlement inherits the app's time-based access options. |
+| `request_validation_webhook_uuid` | `string \| null \| null` | No | Deprecated: use `eligibility_condition_override`. UUID of the inline webhook called to validate access requests for this entitlement. `null` means no webhook is set on this entitlement. Nothing is inherited from the app. When request eligibility is enabled for your organization, this is the webhook only when `eligibility_condition_override` is exactly that webhook accepting the request, and null for any other override or when the entitlement inherits the app's condition. |
+| `eligibility_condition_override` | `object \| null` | No | This entitlement's own eligibility condition, overriding the app's `eligibility_condition`. `null` means this entitlement inherits the app's. `{"condition": null}` means the override is on with no condition: anyone can request this entitlement, even if the app has a condition. Present only when request eligibility is enabled for your organization. |
+| `eligibility_client_message_override` | `object \| null` | No | This entitlement's own message for when its condition rejects a request, overriding the app's `eligibility_client_message`. `null` means this entitlement inherits the app's. `{"client_message": null}` means the default message. Present only when request eligibility is enabled for your organization. |
+
+<AccordionGroup>
+<Accordion title="time_based_access_override full type">
+
+```text
+{
+  options?: {
+    label?: string | null,
+    value_seconds?: number | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="eligibility_condition_override full type">
+
+```text
+{
+  condition?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="eligibility_client_message_override full type">
+
+```text
+{
+  client_message?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEntitlementDeprovisioningWorkflow
+
+`entitlements.getEntitlementDeprovisioningWorkflow`
+
+Get the deprovisioning workflow bound to this one entitlement, which takes the place of the default deprovisioning workflow on its app. Returns 404 when nothing is bound, when the bound workflow contains steps this API cannot represent, and when the entitlement can't be requested.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.entitlements.getEntitlementDeprovisioningWorkflow({ entitlement_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitlement_uuid` | `string` | Yes | The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A UUID identifying this Workflow. |
+| `name` | `string \| null \| null` | No | A name for this Workflow. |
+| `description` | `string \| null \| null` | No | A description of this Workflow. |
+| `type` | `string \| null` | No | The kind of workflow. |
+| `app_id` | `string \| null \| null` | No | UUID of the app this Workflow belongs to, if associated. |
+| `steps` | `object[] \| null` | No | The ordered steps of the workflow. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  step?: string | null,
+  name?: string | null | null,
+  inputs?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEntitlementProvisioningWorkflow
+
+`entitlements.getEntitlementProvisioningWorkflow`
+
+Get the provisioning workflow bound to this one entitlement, which takes the place of the default provisioning workflow on its app. Returns 404 when nothing is bound, when the bound workflow contains steps this API cannot represent, and when the entitlement can't be requested.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.entitlements.getEntitlementProvisioningWorkflow({ entitlement_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitlement_uuid` | `string` | Yes | The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A UUID identifying this Workflow. |
+| `name` | `string \| null \| null` | No | A name for this Workflow. |
+| `description` | `string \| null \| null` | No | A description of this Workflow. |
+| `type` | `string \| null` | No | The kind of workflow. |
+| `app_id` | `string \| null \| null` | No | UUID of the app this Workflow belongs to, if associated. |
+| `steps` | `object[] \| null` | No | The ordered steps of the workflow. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  step?: string | null,
+  name?: string | null | null,
+  inputs?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntitlementAccounts
+
+`entitlements.listEntitlementAccounts`
+
+List accounts that hold an entitlement, paginated via opaque cursor. Pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one. Returns 404 if `entitlement_uuid` is unknown in the caller's organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.entitlements.listEntitlementAccounts({ entitlement_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitlement_uuid` | `string` | Yes | The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `accounts` | `object[] \| null` | No | Accounts returned in this page. |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  id?: string | null,
+  app_id?: string | null,
+  account_type?: string | null,
+  status?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntitlements
+
+`entitlements.listEntitlements`
+
+List every entitlement across your organization -- roles, licenses, groups, and other access rights -- spanning every app. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one. A page can hold fewer items than `page_size` while more results remain. Treat an absent `next_page_token`, not a short page, as the end of the list. A request that takes too long to answer, such as a `search` that matches few entitlements in a large organization, returns 422 with code `entitlements.list_too_broad`. Narrow the `search`, or list one app's entitlements with `GET /v1/apps/{app_id}/entitlements`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.entitlements.listEntitlements({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[] \| null` | No | Fields to expand. Supported fields: approval_workflow_override, provisioning_workflow, deprovisioning_workflow, appstore_settings. |
+| `visible_in_appstore` | `boolean \| null` | No | Filter by AppStore catalog visibility. When present, only entitlements configured in the AppStore catalog are considered: `true` returns those visible in the catalog, `false` those hidden from it. An entitlement on an app that isn't in the AppStore counts as hidden. Entitlements that aren't configured in the AppStore catalog at all are excluded either way. Omit this filter to return every entitlement regardless of AppStore configuration. Requires the AppStore item settings read permission across your organization. |
+| `search` | `string \| null` | No | Case-insensitive substring match against the entitlement's label. Resend it with each `page_token`. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 100 are clamped to 100 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `entitlements` | `object[] \| null` | No | Entitlements returned in this page. |
+
+<AccordionGroup>
+<Accordion title="entitlements full type">
+
+```text
+{
+  id?: string | null,
+  app_id?: string | null,
+  label?: string | null,
+  entitlement_type_label?: string | null,
+  unique_identifier?: string | null,
+  source?: string | null,
+  description?: string | null | null,
+  description_override?: string | null | null,
+  approval_workflow_override?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  provisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  deprovisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  custom_approval_message_override?: string | null | null,
+  appstore_settings?: {
+    visible_in_appstore?: boolean | null,
+    allowed_requester_group_uuids_override?: string[] | null | null,
+    time_based_access_override?: {
+      options?: {
+        label?: string | null,
+        value_seconds?: number | null | null
+      }[] | null
+    } | null | null,
+    request_validation_webhook_uuid?: string | null | null,
+    eligibility_condition_override?: {
+      condition?: {
+      } | null | null
+    } | null | null,
+    eligibility_client_message_override?: {
+      client_message?: string | null | null
+    } | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setEntitlementApprovalWorkflowOverride
+
+`entitlements.setEntitlementApprovalWorkflowOverride`
+
+Bind an approval workflow to this one entitlement, overriding the approval workflow on its app. Replaces any override already bound. The workflow must already exist and belong to your organization, or the request returns 404. One that is not an access-request approval workflow returns 422 `workflow.type_mismatch`, and one that is not a usable approval template returns 400. An entitlement that can't be requested can't take an override and returns 404. A workflow that belongs to another app, or is bound to another app or entitlement, returns 409 `workflow.bind_conflict`, as does one deleted while the request ran. A refused request changes nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.entitlements.setEntitlementApprovalWorkflowOverride({ entitlement_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', workflow_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitlement_uuid` | `string` | Yes | The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`. |
+| `workflow_id` | `string` | Yes | UUID of the workflow to associate. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  app_id?: string | null | null,
+  steps?: {
+    step?: string | null,
+    name?: string | null | null,
+    inputs?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setEntitlementDeprovisioningWorkflow
+
+`entitlements.setEntitlementDeprovisioningWorkflow`
+
+Bind a deprovisioning workflow to this one entitlement, in place of the default on its app. Replaces whatever was bound before. The workflow must already exist and belong to your organization, or the request returns 404. One that is not a deprovisioning workflow returns 422 `workflow.type_mismatch`, and any other invalid workflow returns 400. An entitlement that can't be requested returns 404. A workflow can be bound to one entitlement. A workflow that belongs to another app or is already bound to another entitlement returns 409 `workflow.bind_conflict`, as does one deleted while the request ran.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.entitlements.setEntitlementDeprovisioningWorkflow({ entitlement_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', workflow_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitlement_uuid` | `string` | Yes | The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`. |
+| `workflow_id` | `string` | Yes | UUID of the workflow to associate. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  app_id?: string | null | null,
+  steps?: {
+    step?: string | null,
+    name?: string | null | null,
+    inputs?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setEntitlementProvisioningWorkflow
+
+`entitlements.setEntitlementProvisioningWorkflow`
+
+Bind a provisioning workflow to this one entitlement, in place of the default on its app. Replaces whatever was bound before. The workflow must already exist and belong to your organization, or the request returns 404. One that is not a provisioning workflow returns 422 `workflow.type_mismatch`, and any other invalid workflow returns 400. An entitlement that can't be requested returns 404. A workflow can be bound to one entitlement, and must include the step that grants this entitlement, aimed at it. A workflow that belongs to another app or is already bound to another entitlement returns 409 `workflow.bind_conflict`, as does one deleted while the request ran.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.entitlements.setEntitlementProvisioningWorkflow({ entitlement_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', workflow_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitlement_uuid` | `string` | Yes | The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`. |
+| `workflow_id` | `string` | Yes | UUID of the workflow to associate. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  app_id?: string | null | null,
+  steps?: {
+    step?: string | null,
+    name?: string | null | null,
+    inputs?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateEntitlement
+
+`entitlements.updateEntitlement`
+
+Update an entitlement's `label`, `description_override` and `custom_approval_message_override`. Fields you omit are left unchanged. Any other field, including the read-only `description`, returns 400. Only entitlements created in Lumos (`source` is `manual`) can be renamed; sending a new `label` for a synced one returns 400 and changes nothing, while its current `label` is accepted and ignored. A `description_override` is stored as sent and kept across syncs, on synced entitlements too; `null` removes it, and is accepted and ignored when none is set. A non-null `custom_approval_message_override` on an entitlement that can't be requested returns 422 with code `entitlement.not_requestable`, while `null` is accepted and ignored. Returns 404 if the entitlement is unknown in the caller's organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.entitlements.updateEntitlement({ entitlement_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitlement_uuid` | `string` | Yes | The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`. |
+| `label` | `string` | No | New human-readable label for the entitlement. Only entitlements created in Lumos (`source` is `manual`) can be renamed; the integration owns a synced entitlement's label. |
+| `description_override` | `string \| null` | No | Description shown to requesters in place of the integration's, kept as sent and across syncs. `null` removes it, and the integration's own description returns on its next sync; when none is set, `null` changes nothing. |
+| `custom_approval_message_override` | `string \| null` | No | Message sent when a request is approved. `null` inherits the app's message. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  app_id?: string | null,
+  label?: string | null,
+  entitlement_type_label?: string | null,
+  unique_identifier?: string | null,
+  source?: string | null,
+  description?: string | null | null,
+  description_override?: string | null | null,
+  approval_workflow_override?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  provisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  deprovisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  custom_approval_message_override?: string | null | null,
+  appstore_settings?: {
+    visible_in_appstore?: boolean | null,
+    allowed_requester_group_uuids_override?: string[] | null | null,
+    time_based_access_override?: {
+      options?: {
+        label?: string | null,
+        value_seconds?: number | null | null
+      }[] | null
+    } | null | null,
+    request_validation_webhook_uuid?: string | null | null,
+    eligibility_condition_override?: {
+      condition?: {
+      } | null | null
+    } | null | null,
+    eligibility_client_message_override?: {
+      client_message?: string | null | null
+    } | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateEntitlementAppStoreSettings
+
+`entitlements.updateEntitlementAppStoreSettings`
+
+Update an entitlement's AppStore-catalog settings. Fields omitted from the request body are left unchanged. Sending an override field as `null` clears it so the entitlement inherits the app's setting. Returns 404 if the entitlement is unknown in the caller's organization, or if AppStore settings aren't available for it (parent app not enrolled in the AppStore, or the entitlement has no AppStore settings).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.entitlements.updateEntitlementAppStoreSettings({ entitlement_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitlement_uuid` | `string` | Yes | The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`. |
+| `visible_in_appstore` | `boolean \| null` | No | Whether this entitlement is visible in the AppStore catalog. |
+| `allowed_requester_group_uuids_override` | `string[] \| null` | No | UUIDs of groups whose members may request this entitlement, overriding the app's allowed requester groups. `null` clears the override so this entitlement inherits the app's allowed requester groups. An empty list turns the override on with no group restriction: anyone can request this entitlement, even if the app restricts requesters. |
+| `time_based_access_override` | `object \| null` | No | This entitlement's own time-based access options, overriding the app's. Null clears the override so this entitlement inherits the app's time-based access options. |
+| `request_validation_webhook_uuid` | `string \| null` | No | Deprecated: use `eligibility_condition_override`. UUID of the inline webhook to call to validate access requests for this entitlement. Null removes this entitlement's webhook. Nothing is inherited from the app. When a request names entitlements, only the webhooks set on those entitlements run. When request eligibility is enabled for your organization, a UUID sets `eligibility_condition_override` to that webhook accepting the request. Can't be sent together with `eligibility_condition_override`. |
+| `eligibility_condition_override` | `object \| null` | No | This entitlement's own eligibility condition, overriding the app's, replacing the current one as a whole. Null clears the override so this entitlement inherits the app's condition. `{"condition": null}` turns the override on with no condition. Returns 400 when request eligibility isn't enabled for your organization. |
+| `eligibility_client_message_override` | `object \| null` | No | This entitlement's own message for when its condition rejects a request, overriding the app's. Null clears the override so this entitlement inherits the app's message. `{"client_message": null}` turns the override on with the default message. Returns 400 when request eligibility isn't enabled for your organization. |
+
+<AccordionGroup>
+<Accordion title="time_based_access_override full type">
+
+```text
+{
+  options: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="eligibility_condition_override full type">
+
+```text
+{
+  condition?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="eligibility_client_message_override full type">
+
+```text
+{
+  client_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  visible_in_appstore?: boolean | null,
+  allowed_requester_group_uuids_override?: string[] | null | null,
+  time_based_access_override?: {
+    options?: {
+      label?: string | null,
+      value_seconds?: number | null | null
+    }[] | null
+  } | null | null,
+  request_validation_webhook_uuid?: string | null | null,
+  eligibility_condition_override?: {
+    condition?: {
+    } | null | null
+  } | null | null,
+  eligibility_client_message_override?: {
+    client_message?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

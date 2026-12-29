@@ -1,0 +1,153 @@
+---
+title: "MemberVault API reference"
+sidebarTitle: "API"
+description: "API reference for the MemberVault plugin in Corsair: every `membervault.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Courses
+
+### list
+
+`courses.list`
+
+List course ids and names
+
+**Risk:** `read`
+
+```ts
+await corsair.membervault.api.courses.list({});
+```
+
+**Input:** _empty object_
+
+Returns course id and name. account is the site label.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courses` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="courses full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### add
+
+`users.add`
+
+Add a user to a course
+
+**Risk:** `write`
+
+```ts
+await corsair.membervault.api.users.add({ email: 'ada@example.com', course_id: 1, first_name: 'Ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `course_id` | `number` | Yes | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+
+Adds the email to a course. course_id -1 creates the user without course access.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### delete
+
+`users.delete`
+
+Delete a user from the site
+
+**Risk:** `destructive`
+
+```ts
+await corsair.membervault.api.users.delete({ email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+Deletes the user. This does not send the API key in the response.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### remove
+
+`users.remove`
+
+Remove a user from one course
+
+**Risk:** `write`
+
+```ts
+await corsair.membervault.api.users.remove({ email: 'ada@example.com', course_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `course_id` | `number` | Yes | — |
+
+Removes the user from one course and does not delete the user.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+

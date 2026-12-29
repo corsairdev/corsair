@@ -1,0 +1,146 @@
+---
+title: "Firstbase API: Skus"
+sidebarTitle: "Skus"
+description: "Firstbase API reference for Skus: 2 `firstbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`skus.get`
+
+Returns pricing and availability details for a single SKU available to the caller's organization. Returns 404 if the SKU does not exist or is not available to this organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.skus.get({ skuId: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skuId` | `string` | Yes | The unique ID of the SKU to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | SKU's internal ID |
+| `imageUrl` | `string \| null \| null` | No | Presigned URL for the product image |
+| `title` | `string \| null` | No | SKU's title |
+| `vendorSku` | `string \| null` | No | SKU's vendor SKU value |
+| `vendorCode` | `string \| null` | No | SKU's vendor's code |
+| `partNumber` | `string \| null` | No | SKU's part number |
+| `isStandardCatalog` | `boolean \| null` | No | Tells if the SKU is part of org's standard catalog |
+| `metadata` | `Record<string, string> \| null` | No | SKU's structured metadata |
+| `pricing` | `object[] \| null` | No | SKU's pricing details |
+| `stock` | `object[] \| null` | No | List of regions where this product is available |
+| `categoryCode` | `string \| null` | No | The category code for this product |
+| `categoryNameOfSku` | `string \| null` | No | The category name for this product |
+
+<AccordionGroup>
+<Accordion title="pricing full type">
+
+```text
+{
+  regionCode?: string | null,
+  priceOption?: string | null,
+  price?: number | null | null,
+  currencyCode?: string | null,
+  countryCodes?: string[] | null,
+  firstBaseSupplied?: boolean | null,
+  firstbaseManaged?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stock full type">
+
+```text
+{
+  regionCode?: string | null,
+  countryCodes?: string[] | null,
+  availability?: {
+    condition?: string | null,
+    count?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`skus.list`
+
+Returns a paginated list of SKUs (stock-keeping units) available to the caller's organization for ordering. Each SKU represents a purchasable product variant with pricing and availability information. Optionally filter by category code (e.g. COMPUTER, MONITOR, HEADSET) to narrow results.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.skus.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number to return (1-based, default: 1) |
+| `size` | `number` | No | Number of results per page (default: 100, max: 100) |
+| `categories` | `string[]` | No | Filter by one or more category codes (e.g. COMPUTER, MONITOR) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  imageUrl?: string | null | null,
+  title?: string | null,
+  vendorSku?: string | null,
+  vendorCode?: string | null,
+  partNumber?: string | null,
+  isStandardCatalog?: boolean | null,
+  metadata?: Record<string, string> | null,
+  pricing?: {
+    regionCode?: string | null,
+    priceOption?: string | null,
+    price?: number | null | null,
+    currencyCode?: string | null,
+    countryCodes?: string[] | null,
+    firstBaseSupplied?: boolean | null,
+    firstbaseManaged?: boolean | null
+  }[] | null,
+  stock?: {
+    regionCode?: string | null,
+    countryCodes?: string[] | null,
+    availability?: {
+      condition?: string | null,
+      count?: number | null
+    }[] | null
+  }[] | null,
+  categoryCode?: string | null,
+  categoryNameOfSku?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

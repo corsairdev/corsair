@@ -1,0 +1,167 @@
+---
+title: "GitBook webhooks"
+sidebarTitle: "Webhooks"
+description: "GitBook incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The GitBook plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/gitbook/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `sites`
+  - `feedback` (`sites.feedback`)
+  - `view` (`sites.view`)
+- `spaces`
+  - `contentUpdated` (`spaces.contentUpdated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Sites
+
+### Feedback
+
+`sites.feedback`
+
+Identifiers for a page feedback event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | — |
+| `installationId` | `string` | Yes | — |
+| `type` | `page_feedback` | Yes | — |
+| `siteId` | `string` | Yes | — |
+| `spaceId` | `string` | Yes | — |
+| `pageId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gitbook({
+    webhookHooks: {
+        sites: {
+            feedback: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### View
+
+`sites.view`
+
+Event, installation and site IDs for a site view.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | — |
+| `installationId` | `string` | Yes | — |
+| `type` | `site_view` | Yes | — |
+| `siteId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gitbook({
+    webhookHooks: {
+        sites: {
+            view: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Spaces
+
+### Content Updated
+
+`spaces.contentUpdated`
+
+Identifiers for a new space revision.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | — |
+| `installationId` | `string` | Yes | — |
+| `type` | `space_content_updated` | Yes | — |
+| `spaceId` | `string` | Yes | — |
+| `revisionId` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+gitbook({
+    webhookHooks: {
+        spaces: {
+            contentUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

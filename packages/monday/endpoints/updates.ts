@@ -23,7 +23,7 @@ export const list: MondayEndpoints['updatesList'] = async (ctx, input) => {
 				}
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			itemId: input.item_id,
 			limit: input.limit,
@@ -50,7 +50,7 @@ export const create: MondayEndpoints['updatesCreate'] = async (ctx, input) => {
 				body
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			itemId: input.item_id,
 			body: input.body,
@@ -78,7 +78,7 @@ export const deleteupdate: MondayEndpoints['updatesDelete'] = async (
 				id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{ updateId: input.update_id },
 	);
 

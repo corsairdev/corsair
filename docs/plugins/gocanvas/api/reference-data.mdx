@@ -1,0 +1,341 @@
+---
+title: "GoCanvas API: Reference Data"
+sidebarTitle: "Reference Data"
+description: "GoCanvas API reference for Reference Data: 5 `gocanvas.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoCanvas API reference](/plugins/gocanvas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`referenceData.create`
+
+Create a table that forms can use. Its name must be new.
+
+**Risk:** `write`
+
+```ts
+await corsair.gocanvas.api.referenceData.create({
+	body: {
+		name: 'US Zip Codes',
+		headers: ['City', 'ZIP Code'],
+		rows: [['Jones', '36749']],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  department_id?: number | string,
+  headers: string[],
+  rows: (string | number | null)[][]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `JsonValue \| null` | No | — |
+| `use_user_groups` | `JsonValue \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `headers` | `(string \| null)[] \| null` | No | — |
+| `rows` | `(string \| number \| boolean \| null)[][] \| null` | No | — |
+| `column_count` | `number \| string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  index?: number | string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRows
+
+`referenceData.deleteRows`
+
+Delete rows of a table by their gc_row_index. The rows after them get new indexes, so read the table again before the next change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.referenceData.deleteRows({
+	reference_data_id: 10761,
+	body: {
+		delete_rows: ['6'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference_data_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  delete_rows: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `JsonValue \| null` | No | — |
+| `use_user_groups` | `JsonValue \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `headers` | `(string \| null)[] \| null` | No | — |
+| `rows` | `(string \| number \| boolean \| null)[][] \| null` | No | — |
+| `column_count` | `number \| string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  index?: number | string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`referenceData.get`
+
+Read a table with its rows. rows_with_index adds gc_row_index, which referenceData.updateRows and deleteRows need. columns picks columns by number, from 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.referenceData.get({
+	reference_data_id: 10761,
+	format: 'rows_with_index',
+	columns: [1, 2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference_data_id` | `number \| string` | Yes | — |
+| `format` | `rows \| rows_with_index` | No | Defaults to "rows_with_index". |
+| `columns` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `JsonValue \| null` | No | — |
+| `use_user_groups` | `JsonValue \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `headers` | `(string \| null)[] \| null` | No | — |
+| `rows` | `(string \| number \| boolean \| null)[][] \| null` | No | — |
+| `column_count` | `number \| string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  index?: number | string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`referenceData.list`
+
+List the reference data tables that fill dropdowns in forms, of a department or of your default one. Up to 100 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.referenceData.list({ department_id: 21474 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_id` | `number \| string` | No | — |
+| `assigned` | `boolean` | No | Only tables used by forms assigned to you. |
+| `page` | `number` | No | The next page while page is below pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null,
+  use_user_groups?: JsonValue | null,
+  version?: number | string | null,
+  department_id?: number | string | null,
+  headers?: (string | null)[] | null,
+  rows?: (string | number | boolean | null)[][] | null,
+  column_count?: number | string | null,
+  columns?: {
+    index?: number | string | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRows
+
+`referenceData.updateRows`
+
+Change or add rows of a table. Forms that use it show the new values. Send all headers, gc_row_index included: a row with the index of a saved one replaces it, and a row with an empty index is added. Emptying a saved row is refused: use referenceData.deleteRows.
+
+**Risk:** `write`
+
+```ts
+await corsair.gocanvas.api.referenceData.updateRows({
+	reference_data_id: 10761,
+	body: {
+		headers: ['gc_row_index', 'City', 'ZIP Code', 'County', 'State'],
+		rows: [['2', 'Spanish Fort', '36527', 'Baldwin', 'Alabama']],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference_data_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  headers: string[],
+  rows: (string | number | null)[][]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `JsonValue \| null` | No | — |
+| `use_user_groups` | `JsonValue \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `headers` | `(string \| null)[] \| null` | No | — |
+| `rows` | `(string \| number \| boolean \| null)[][] \| null` | No | — |
+| `column_count` | `number \| string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  index?: number | string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

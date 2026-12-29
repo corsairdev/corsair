@@ -1,0 +1,963 @@
+---
+title: "PhoneBurner webhooks"
+sidebarTitle: "Webhooks"
+description: "PhoneBurner incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The PhoneBurner plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/phoneburner/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `calls`
+  - `ended` (`calls.ended`)
+  - `transcribed` (`calls.transcribed`)
+- `contacts`
+  - `activity` (`contacts.activity`)
+  - `displayed` (`contacts.displayed`)
+  - `optedOut` (`contacts.optedOut`)
+- `messages`
+  - `delivered` (`messages.delivered`)
+  - `failed` (`messages.failed`)
+  - `received` (`messages.received`)
+  - `sent` (`messages.sent`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Calls
+
+### Ended
+
+`calls.ended`
+
+A member chose a result for a call. A changed result comes again with a new deliveryId: the latest at counts. If the account sends skipped contacts too, their disposition starts with Skipped and nobody was called.
+
+**Payload:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  user_id?: number | string | null,
+  id?: number | string | null,
+  test?: boolean | null
+}[] | {
+  event?: string | {
+    activity_code: string,
+    timestamp?: string | null
+  } | null,
+  event_id?: string | null,
+  timestamp?: string | null,
+  delivery_id?: string | null,
+  dispositioned_at?: string | null,
+  status?: string | null,
+  test?: boolean | null,
+  call_id?: number | string | null,
+  ds_id?: number | string | null,
+  transcript_id?: string | null,
+  contact_user_id?: number | string | null,
+  contact?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  } | null,
+  contacts?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  }[] | null,
+  contact_number?: string | null,
+  message?: {
+    id?: number | string | null,
+    thread_id?: number | string | null,
+    text?: string | null,
+    media_count?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  callId?: string,
+  dialSessionId?: string,
+  transcriptId?: string,
+  contactIds: string[],
+  disposition?: string,
+  activity?: string,
+  message?: {
+    id?: string,
+    threadId?: string,
+    from?: string,
+    text?: string,
+    mediaCount?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+phoneburner({
+    webhookHooks: {
+        calls: {
+            ended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Transcribed
+
+`calls.transcribed`
+
+The transcript and summary of a call are ready. Read them with calls.getTranscript.
+
+**Payload:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  user_id?: number | string | null,
+  id?: number | string | null,
+  test?: boolean | null
+}[] | {
+  event?: string | {
+    activity_code: string,
+    timestamp?: string | null
+  } | null,
+  event_id?: string | null,
+  timestamp?: string | null,
+  delivery_id?: string | null,
+  dispositioned_at?: string | null,
+  status?: string | null,
+  test?: boolean | null,
+  call_id?: number | string | null,
+  ds_id?: number | string | null,
+  transcript_id?: string | null,
+  contact_user_id?: number | string | null,
+  contact?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  } | null,
+  contacts?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  }[] | null,
+  contact_number?: string | null,
+  message?: {
+    id?: number | string | null,
+    thread_id?: number | string | null,
+    text?: string | null,
+    media_count?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  callId?: string,
+  dialSessionId?: string,
+  transcriptId?: string,
+  contactIds: string[],
+  disposition?: string,
+  activity?: string,
+  message?: {
+    id?: string,
+    threadId?: string,
+    from?: string,
+    text?: string,
+    mediaCount?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+phoneburner({
+    webhookHooks: {
+        calls: {
+            transcribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Contacts
+
+### Activity
+
+`contacts.activity`
+
+Something you chose happened with a contact, such as an opened email. Nothing in it marks a repeated delivery except the time and the contact.
+
+**Payload:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  user_id?: number | string | null,
+  id?: number | string | null,
+  test?: boolean | null
+}[] | {
+  event?: string | {
+    activity_code: string,
+    timestamp?: string | null
+  } | null,
+  event_id?: string | null,
+  timestamp?: string | null,
+  delivery_id?: string | null,
+  dispositioned_at?: string | null,
+  status?: string | null,
+  test?: boolean | null,
+  call_id?: number | string | null,
+  ds_id?: number | string | null,
+  transcript_id?: string | null,
+  contact_user_id?: number | string | null,
+  contact?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  } | null,
+  contacts?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  }[] | null,
+  contact_number?: string | null,
+  message?: {
+    id?: number | string | null,
+    thread_id?: number | string | null,
+    text?: string | null,
+    media_count?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  callId?: string,
+  dialSessionId?: string,
+  transcriptId?: string,
+  contactIds: string[],
+  disposition?: string,
+  activity?: string,
+  message?: {
+    id?: string,
+    threadId?: string,
+    from?: string,
+    text?: string,
+    mediaCount?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+phoneburner({
+    webhookHooks: {
+        contacts: {
+            activity: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Displayed
+
+`contacts.displayed`
+
+The dialer shows a contact to the member, before it calls.
+
+**Payload:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  user_id?: number | string | null,
+  id?: number | string | null,
+  test?: boolean | null
+}[] | {
+  event?: string | {
+    activity_code: string,
+    timestamp?: string | null
+  } | null,
+  event_id?: string | null,
+  timestamp?: string | null,
+  delivery_id?: string | null,
+  dispositioned_at?: string | null,
+  status?: string | null,
+  test?: boolean | null,
+  call_id?: number | string | null,
+  ds_id?: number | string | null,
+  transcript_id?: string | null,
+  contact_user_id?: number | string | null,
+  contact?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  } | null,
+  contacts?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  }[] | null,
+  contact_number?: string | null,
+  message?: {
+    id?: number | string | null,
+    thread_id?: number | string | null,
+    text?: string | null,
+    media_count?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  callId?: string,
+  dialSessionId?: string,
+  transcriptId?: string,
+  contactIds: string[],
+  disposition?: string,
+  activity?: string,
+  message?: {
+    id?: string,
+    threadId?: string,
+    from?: string,
+    text?: string,
+    mediaCount?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+phoneburner({
+    webhookHooks: {
+        contacts: {
+            displayed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Opted Out
+
+`contacts.optedOut`
+
+A contact unsubscribed from email, or texted a stop word. PhoneBurner sends the same record for both, so read the contact to see which. Nothing in it tells a repeated delivery from a new one.
+
+**Payload:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  user_id?: number | string | null,
+  id?: number | string | null,
+  test?: boolean | null
+}[] | {
+  event?: string | {
+    activity_code: string,
+    timestamp?: string | null
+  } | null,
+  event_id?: string | null,
+  timestamp?: string | null,
+  delivery_id?: string | null,
+  dispositioned_at?: string | null,
+  status?: string | null,
+  test?: boolean | null,
+  call_id?: number | string | null,
+  ds_id?: number | string | null,
+  transcript_id?: string | null,
+  contact_user_id?: number | string | null,
+  contact?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  } | null,
+  contacts?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  }[] | null,
+  contact_number?: string | null,
+  message?: {
+    id?: number | string | null,
+    thread_id?: number | string | null,
+    text?: string | null,
+    media_count?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  callId?: string,
+  dialSessionId?: string,
+  transcriptId?: string,
+  contactIds: string[],
+  disposition?: string,
+  activity?: string,
+  message?: {
+    id?: string,
+    threadId?: string,
+    from?: string,
+    text?: string,
+    mediaCount?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+phoneburner({
+    webhookHooks: {
+        contacts: {
+            optedOut: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Messages
+
+### Delivered
+
+`messages.delivered`
+
+A text message arrived.
+
+**Payload:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  user_id?: number | string | null,
+  id?: number | string | null,
+  test?: boolean | null
+}[] | {
+  event?: string | {
+    activity_code: string,
+    timestamp?: string | null
+  } | null,
+  event_id?: string | null,
+  timestamp?: string | null,
+  delivery_id?: string | null,
+  dispositioned_at?: string | null,
+  status?: string | null,
+  test?: boolean | null,
+  call_id?: number | string | null,
+  ds_id?: number | string | null,
+  transcript_id?: string | null,
+  contact_user_id?: number | string | null,
+  contact?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  } | null,
+  contacts?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  }[] | null,
+  contact_number?: string | null,
+  message?: {
+    id?: number | string | null,
+    thread_id?: number | string | null,
+    text?: string | null,
+    media_count?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  callId?: string,
+  dialSessionId?: string,
+  transcriptId?: string,
+  contactIds: string[],
+  disposition?: string,
+  activity?: string,
+  message?: {
+    id?: string,
+    threadId?: string,
+    from?: string,
+    text?: string,
+    mediaCount?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+phoneburner({
+    webhookHooks: {
+        messages: {
+            delivered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`messages.failed`
+
+A text message could not be delivered.
+
+**Payload:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  user_id?: number | string | null,
+  id?: number | string | null,
+  test?: boolean | null
+}[] | {
+  event?: string | {
+    activity_code: string,
+    timestamp?: string | null
+  } | null,
+  event_id?: string | null,
+  timestamp?: string | null,
+  delivery_id?: string | null,
+  dispositioned_at?: string | null,
+  status?: string | null,
+  test?: boolean | null,
+  call_id?: number | string | null,
+  ds_id?: number | string | null,
+  transcript_id?: string | null,
+  contact_user_id?: number | string | null,
+  contact?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  } | null,
+  contacts?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  }[] | null,
+  contact_number?: string | null,
+  message?: {
+    id?: number | string | null,
+    thread_id?: number | string | null,
+    text?: string | null,
+    media_count?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  callId?: string,
+  dialSessionId?: string,
+  transcriptId?: string,
+  contactIds: string[],
+  disposition?: string,
+  activity?: string,
+  message?: {
+    id?: string,
+    threadId?: string,
+    from?: string,
+    text?: string,
+    mediaCount?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+phoneburner({
+    webhookHooks: {
+        messages: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Received
+
+`messages.received`
+
+Someone sent a text message to the account.
+
+**Payload:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  user_id?: number | string | null,
+  id?: number | string | null,
+  test?: boolean | null
+}[] | {
+  event?: string | {
+    activity_code: string,
+    timestamp?: string | null
+  } | null,
+  event_id?: string | null,
+  timestamp?: string | null,
+  delivery_id?: string | null,
+  dispositioned_at?: string | null,
+  status?: string | null,
+  test?: boolean | null,
+  call_id?: number | string | null,
+  ds_id?: number | string | null,
+  transcript_id?: string | null,
+  contact_user_id?: number | string | null,
+  contact?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  } | null,
+  contacts?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  }[] | null,
+  contact_number?: string | null,
+  message?: {
+    id?: number | string | null,
+    thread_id?: number | string | null,
+    text?: string | null,
+    media_count?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  callId?: string,
+  dialSessionId?: string,
+  transcriptId?: string,
+  contactIds: string[],
+  disposition?: string,
+  activity?: string,
+  message?: {
+    id?: string,
+    threadId?: string,
+    from?: string,
+    text?: string,
+    mediaCount?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+phoneburner({
+    webhookHooks: {
+        messages: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sent
+
+`messages.sent`
+
+A member sent a text message.
+
+**Payload:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  user_id?: number | string | null,
+  id?: number | string | null,
+  test?: boolean | null
+}[] | {
+  event?: string | {
+    activity_code: string,
+    timestamp?: string | null
+  } | null,
+  event_id?: string | null,
+  timestamp?: string | null,
+  delivery_id?: string | null,
+  dispositioned_at?: string | null,
+  status?: string | null,
+  test?: boolean | null,
+  call_id?: number | string | null,
+  ds_id?: number | string | null,
+  transcript_id?: string | null,
+  contact_user_id?: number | string | null,
+  contact?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  } | null,
+  contacts?: {
+    user_id?: number | string | null,
+    id?: number | string | null,
+    test?: boolean | null
+  }[] | null,
+  contact_number?: string | null,
+  message?: {
+    id?: number | string | null,
+    thread_id?: number | string | null,
+    text?: string | null,
+    media_count?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  deliveryId?: string,
+  at?: string,
+  callId?: string,
+  dialSessionId?: string,
+  transcriptId?: string,
+  contactIds: string[],
+  disposition?: string,
+  activity?: string,
+  message?: {
+    id?: string,
+    threadId?: string,
+    from?: string,
+    text?: string,
+    mediaCount?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+phoneburner({
+    webhookHooks: {
+        messages: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

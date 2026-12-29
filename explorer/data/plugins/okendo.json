@@ -1,0 +1,1506 @@
+{
+  "id": "okendo",
+  "displayName": "Okendo",
+  "description": "Moderate Okendo reviews, answer customers, manage loyalty rewards and read survey and quiz responses.",
+  "npmPackageName": "@corsair-dev/okendo",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 42,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_signing_secret",
+        "user_id"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "user_id": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "tags.list"
+    }
+  },
+  "api": [
+    {
+      "path": "okendo.api.customers.get",
+      "shortPath": "customers.get",
+      "description": "Retrieve a customer",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dateFirstActive",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dateLastActive",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "givenName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "familyName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "avatarUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ country?: JsonValue | null, zoneCode?: JsonValue | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.customers.listActivities",
+      "shortPath": "customers.listActivities",
+      "description": "List customer activities",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastEvaluated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activities",
+            "optional": false,
+            "type": "{ activityId?: string | null, namespace?: string | null, date?: string | null, title?: string | null }[]"
+          },
+          {
+            "key": "nextUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.customers.listProfiles",
+      "shortPath": "customers.listProfiles",
+      "description": "List customer profiles",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastEvaluated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profiles",
+            "optional": false,
+            "type": "{ namespace?: string | null }[]"
+          },
+          {
+            "key": "nextUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.customers.lookup",
+      "shortPath": "customers.lookup",
+      "description": "Look up a customer",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Create a group",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, isAutoAssignProductsEnabled: boolean, shopifyCollectionId: string } | { name: string, isAutoAssignProductsEnabled: boolean, includeMode: all | any, includeTags: string[], excludeMode?: all | any, excludeTags?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": false,
+            "type": "JsonValue"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List groups",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastEvaluated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": false,
+            "type": "JsonValue[]"
+          },
+          {
+            "key": "nextUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.loyalty.activateCustomer",
+      "shortPath": "loyalty.activateCustomer",
+      "description": "Activate a loyalty customer",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customerIdentifier: { loyaltyCustomerId: string } | { email: string }, legalPoliciesVersionAccepted: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "loyaltyCustomer",
+            "optional": false,
+            "type": "{ loyaltyCustomerId?: string | null, dateEnrolled?: string | null, status?: string | null, vipTierId?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.loyalty.adjustPoints",
+      "shortPath": "loyalty.adjustPoints",
+      "description": "Adjust a loyalty customers points",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customerIdentifier: { loyaltyCustomerId: string } | { email: string }, amount: number, internalReason?: string, notificationText?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "loyaltyCustomer",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.loyalty.getCustomer",
+      "shortPath": "loyalty.getCustomer",
+      "description": "Retrieve a loyalty customer",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "loyaltyCustomerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "loyaltyCustomer",
+            "optional": false,
+            "type": "{ loyaltyCustomerId?: string | null, minimumVipTierName?: string | null, dateMinimumVipTierExpires?: string | null, status?: string | null, vipTierName?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.loyalty.listActiveCoupons",
+      "shortPath": "loyalty.listActiveCoupons",
+      "description": "List active coupons",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastEvaluated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "loyaltyCustomerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "coupons",
+            "optional": false,
+            "type": "{ code?: string | null, description?: string | null, displayType?: string | null, expiryDate?: string | null, maximumShipping?: number | null, minimumPurchase?: number | null, purchaseType?: string | null, recurringCycleLimit?: number | null, value?: number | null, valueType?: string | null }[]"
+          },
+          {
+            "key": "nextUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.loyalty.listEarningRules",
+      "shortPath": "loyalty.listEarningRules",
+      "description": "List earning rules",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "loyaltyCustomerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rules",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.loyalty.listRedemptionRules",
+      "shortPath": "loyalty.listRedemptionRules",
+      "description": "List redemption rules",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "loyaltyCustomerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rules",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.loyalty.redeemReward",
+      "shortPath": "loyalty.redeemReward",
+      "description": "Redeem a reward",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customerIdentifier: { loyaltyCustomerId: string } | { email: string }, redemptionRuleId: string, variableValue?: { points: number, value: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "loyaltyCustomer",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "transactionDetails",
+            "optional": false,
+            "type": "{ amount?: number | null }"
+          },
+          {
+            "key": "reward",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.loyalty.setMinimumVipTier",
+      "shortPath": "loyalty.setMinimumVipTier",
+      "description": "Set a loyalty customers minimum vip tier",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customerIdentifier: { loyaltyCustomerId: string } | { email: string }, minimumVipTierName: string, dateMinimumVipTierExpires?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "minimumVipTierName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dateMinimumVipTierExpires",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vipTierName",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.loyalty.trackProgress",
+      "shortPath": "loyalty.trackProgress",
+      "description": "Track achievement progress",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ actionId: string, customerIdentifier: { loyaltyCustomerId: string } | { email: string }, progress: { type: delta | exact, value: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "201"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.loyalty.triggerEarningRule",
+      "shortPath": "loyalty.triggerEarningRule",
+      "description": "Trigger a custom earning rule",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ actionId: string, customerIdentifier: { loyaltyCustomerId: string } | { email: string }, value?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pointsEarned",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "loyaltyCustomer",
+            "optional": true,
+            "type": "{ loyaltyCustomerId?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.productBlocklist.append",
+      "shortPath": "productBlocklist.append",
+      "description": "Append to a product blocklist",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ blocklistedTerms?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blocklistedTerms",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.productBlocklist.delete",
+      "shortPath": "productBlocklist.delete",
+      "description": "Delete a product blocklist",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.productBlocklist.get",
+      "shortPath": "productBlocklist.get",
+      "description": "Retrieve a product blocklist",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blocklistedTerms",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.productBlocklist.set",
+      "shortPath": "productBlocklist.set",
+      "description": "Set a product blocklist",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ blocklistedTerms?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blocklistedTerms",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.questions.get",
+      "shortPath": "questions.get",
+      "description": "Retrieve a question",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "questionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "question",
+            "optional": false,
+            "type": "{ questionId?: string | null, subscriberId?: string | null, productId?: string | null, productName?: string | null, productImageUrl?: string | null, productUrl?: string | null, customerId?: string | null, body?: string | null, status?: string | null, dateCreated?: string | null, dateUpdated?: string | null, helpfulCount?: number | null, unhelpfulCount?: number | null, author?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.questions.list",
+      "shortPath": "questions.list",
+      "description": "List questions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastEvaluated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "approved | pending | rejected"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "questions",
+            "optional": false,
+            "type": "{ questionId?: string | null, subscriberId?: string | null, productId?: string | null, productName?: string | null, productImageUrl?: string | null, productUrl?: string | null, customerId?: string | null, body?: string | null, status?: string | null, dateCreated?: string | null, dateUpdated?: string | null, helpfulCount?: number | null, unhelpfulCount?: number | null, author?: JsonValue | null }[]"
+          },
+          {
+            "key": "nextUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.quizzes.list",
+      "shortPath": "quizzes.list",
+      "description": "List quizzes",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastEvaluated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "quizzes",
+            "optional": false,
+            "type": "{ quizId?: string | null, name?: string | null, status?: string | null, responseCount?: number | null, dateCreated?: string | null, dateUpdated?: string | null }[]"
+          },
+          {
+            "key": "nextUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.quizzes.listResponses",
+      "shortPath": "quizzes.listResponses",
+      "description": "List quiz responses",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "quizId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastEvaluated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "quizResponses",
+            "optional": false,
+            "type": "{ subscriberId?: string | null, quizResponseId?: string | null, quizId?: string | null, quizName?: string | null, channel?: string | null, dateCreated?: string | null, emailMarketingOptIn?: boolean | null, recommendation?: JsonValue | null }[]"
+          },
+          {
+            "key": "nextUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.reviews.get",
+      "shortPath": "reviews.get",
+      "description": "Retrieve a review",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reviewId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "review",
+            "optional": false,
+            "type": "{ subscriberId?: string | null, reviewId?: string | null, productId?: string | null, body?: string | null, containsProfanity?: boolean | null, dateCreated?: string | null, helpfulCount?: number | null, isIncentivized?: boolean | null, isRecommended?: boolean | null, productName?: string | null, rating?: number | null, reward?: JsonValue | null, source?: string | null, sentiment?: string | null, status?: string | null, syndicatedFromSubscriberId?: string | null, title?: string | null, unhelpfulCount?: number | null, variantId?: string | null, variantName?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.reviews.list",
+      "shortPath": "reviews.list",
+      "description": "List reviews",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastEvaluated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "approved | pending | rejected"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ratings",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "sentiments",
+            "optional": true,
+            "type": "(positive | negative | neutral | mixed)[]"
+          },
+          {
+            "key": "dateFrom",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dateTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hasMedia",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "hasReply",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "containsProfanity",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "isSyndicated",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reviews",
+            "optional": false,
+            "type": "{ subscriberId?: string | null, reviewId?: string | null, productId?: string | null, body?: string | null, containsProfanity?: boolean | null, dateCreated?: string | null, helpfulCount?: number | null, isIncentivized?: boolean | null, isRecommended?: boolean | null, productName?: string | null, rating?: number | null, reward?: JsonValue | null, source?: string | null, sentiment?: string | null, status?: string | null, syndicatedFromSubscriberId?: string | null, title?: string | null, unhelpfulCount?: number | null, variantId?: string | null, variantName?: string | null }[]"
+          },
+          {
+            "key": "nextUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.reviews.reply",
+      "shortPath": "reviews.reply",
+      "description": "Reply to a review",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reviewId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ reply: { body: string, isPrivate?: boolean }, shouldEmailReply?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "review",
+            "optional": false,
+            "type": "{ subscriberId?: string | null, reviewId?: string | null, productId?: string | null, body?: string | null, containsProfanity?: boolean | null, dateCreated?: string | null, helpfulCount?: number | null, isIncentivized?: boolean | null, isRecommended?: boolean | null, productName?: string | null, rating?: number | null, reward?: JsonValue | null, source?: string | null, sentiment?: string | null, status?: string | null, syndicatedFromSubscriberId?: string | null, title?: string | null, unhelpfulCount?: number | null, variantId?: string | null, variantName?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.reviews.update",
+      "shortPath": "reviews.update",
+      "description": "Update a review",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reviewId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ status: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "review",
+            "optional": false,
+            "type": "{ subscriberId?: string | null, reviewId?: string | null, productId?: string | null, body?: string | null, containsProfanity?: boolean | null, dateCreated?: string | null, helpfulCount?: number | null, isIncentivized?: boolean | null, isRecommended?: boolean | null, productName?: string | null, rating?: number | null, reward?: JsonValue | null, source?: string | null, sentiment?: string | null, status?: string | null, syndicatedFromSubscriberId?: string | null, title?: string | null, unhelpfulCount?: number | null, variantId?: string | null, variantName?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.subscriberBlocklist.append",
+      "shortPath": "subscriberBlocklist.append",
+      "description": "Append to a subscriber blocklist",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ blocklistedTerms?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blocklistedTerms",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.subscriberBlocklist.delete",
+      "shortPath": "subscriberBlocklist.delete",
+      "description": "Delete a subscriber blocklist",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.subscriberBlocklist.get",
+      "shortPath": "subscriberBlocklist.get",
+      "description": "Retrieve a subscriber blocklist",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blocklistedTerms",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.subscriberBlocklist.set",
+      "shortPath": "subscriberBlocklist.set",
+      "description": "Set a subscriber blocklist",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ blocklistedTerms?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blocklistedTerms",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.surveys.list",
+      "shortPath": "surveys.list",
+      "description": "List surveys",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastEvaluated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "surveys",
+            "optional": false,
+            "type": "{ surveyId?: string | null, name?: string | null, isArchived?: boolean | null, responseCount?: number | null, dateCreated?: string | null, dateUpdated?: string | null, dateLastResponse?: string | null }[]"
+          },
+          {
+            "key": "nextUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.surveys.listResponses",
+      "shortPath": "surveys.listResponses",
+      "description": "List survey responses",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "surveyId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastEvaluated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "surveyResponses",
+            "optional": false,
+            "type": "{ subscriberId?: string | null, surveyResponseId?: string | null, surveyId?: string | null, surveyName?: string | null, channelSurveyId?: string | null, channelSurveyDescription?: string | null, channel?: string | null, dateCreated?: string | null, emailMarketingOptIn?: boolean | null, isArchived?: boolean | null }[]"
+          },
+          {
+            "key": "nextUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.tags.add",
+      "shortPath": "tags.add",
+      "description": "Add tags",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ target: { type: review, id: string }, tags: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List tags",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastEvaluated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "nextUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.tags.remove",
+      "shortPath": "tags.remove",
+      "description": "Remove tags",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ target: { type: review, id: string }, tags: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.translations.update",
+      "shortPath": "translations.update",
+      "description": "Update translation settings",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ isGlobalTermsBlocklistEnabled: boolean, isProductTermsBlocklistEnabled: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "isGlobalTermsBlocklistEnabled",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "isProductTermsBlocklistEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.webhookSubscriptions.delete",
+      "shortPath": "webhookSubscriptions.delete",
+      "description": "Delete a webhook subscription",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookSubscriptionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.webhookSubscriptions.get",
+      "shortPath": "webhookSubscriptions.get",
+      "description": "Retrieve a webhook subscription",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookSubscriptionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookSubscription",
+            "optional": false,
+            "type": "{ subscriberId?: string | null, webhookSubscriptionId: string, version?: string | null, isEnabled?: boolean | null, dateCreated?: string | null, dateModified?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.webhookSubscriptions.list",
+      "shortPath": "webhookSubscriptions.list",
+      "description": "List webhook subscriptions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastEvaluated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookSubscriptions",
+            "optional": false,
+            "type": "{ subscriberId?: string | null, webhookSubscriptionId: string, version?: string | null, isEnabled?: boolean | null, dateCreated?: string | null, dateModified?: string | null }[]"
+          },
+          {
+            "key": "nextUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "okendo.api.webhookSubscriptions.update",
+      "shortPath": "webhookSubscriptions.update",
+      "description": "Update a webhook subscription",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookSubscriptionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ endpointUrl?: string, subscriptions?: { resourceType?: review | loyalty_adjustment_transaction | loyalty_customer | loyalty_earning_transaction | loyalty_redemption_transaction | quiz_response | survey_response, topic?: create | update | delete }[], version?: 2025-02-01, isEnabled?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookSubscription",
+            "optional": false,
+            "type": "{ subscriberId?: string | null, webhookSubscriptionId: string, version?: string | null, isEnabled?: boolean | null, dateCreated?: string | null, dateModified?: string | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "okendo.webhooks.events.receive",
+      "shortPath": "events.receive",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ resourceType: review | survey_response | quiz_response | loyalty_customer | loyalty_adjustment_transaction | loyalty_earning_transaction | loyalty_redemption_transaction, topic: create | update | delete, sequenceNumber: string, messageId: string }",
+      "usageExample": "okendo({\n    webhookHooks: {\n        events: {\n            receive: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

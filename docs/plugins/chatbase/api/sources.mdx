@@ -1,0 +1,868 @@
+---
+title: "Chatbase API: Sources"
+sidebarTitle: "Sources"
+description: "Chatbase API reference for Sources: 12 `chatbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Chatbase API reference](/plugins/chatbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFile
+
+`sources.createFile`
+
+Teach the live agent a PDF, DOC, DOCX or TXT file of up to 20 MB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.sources.createFile({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	name: 'Employee Handbook',
+	file: { url: 'https://example.com/handbook.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `name` | `string` | Yes | Name to show for the source |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `metadata` | `object \| JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  excludePaths?: string[] | null,
+  includeOnlyPaths?: string[] | null,
+  slowScraping?: boolean | null,
+  crawlStatus?: string | null,
+  children?: {
+    included?: number | null,
+    excluded?: number | null,
+    failed?: number | null
+  } | null
+} | JsonValue | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLink
+
+`sources.createLink`
+
+Teach the live agent a web page, a sitemap or a whole site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.sources.createLink({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	url: 'https://example.com',
+	linkType: 'crawl',
+	excludePaths: ['/blog'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `url` | `string` | Yes | Address of the page, site or sitemap |
+| `linkType` | `individual \| sitemap \| crawl` | Yes | individual for one page, sitemap for a sitemap file, crawl for a whole site |
+| `excludePaths` | `string[]` | No | Paths to skip |
+| `includeOnlyPaths` | `string[]` | No | Read only these paths |
+| `slowScraping` | `boolean` | No | Read slowly, for sites that block fast readers |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `metadata` | `object \| JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  excludePaths?: string[] | null,
+  includeOnlyPaths?: string[] | null,
+  slowScraping?: boolean | null,
+  crawlStatus?: string | null,
+  children?: {
+    included?: number | null,
+    excluded?: number | null,
+    failed?: number | null
+  } | null
+} | JsonValue | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createQuestions
+
+`sources.createQuestions`
+
+Teach the live agent an answer to one or more questions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.sources.createQuestions({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	name: 'Refunds',
+	questions: ['Can I get a refund?'],
+	answer: 'Yes, within 30 days.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `name` | `string` | Yes | Name to show for the source |
+| `questions` | `string[]` | Yes | Ways people ask it |
+| `answer` | `string` | Yes | The answer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `metadata` | `object \| JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  excludePaths?: string[] | null,
+  includeOnlyPaths?: string[] | null,
+  slowScraping?: boolean | null,
+  crawlStatus?: string | null,
+  children?: {
+    included?: number | null,
+    excluded?: number | null,
+    failed?: number | null
+  } | null
+} | JsonValue | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createText
+
+`sources.createText`
+
+Teach the live agent a text. It answers from it within seconds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.sources.createText({ agentId: '5QHA6VB-DIAbBhxwqxfdi', name: 'Opening hours', content: 'We are open from 9 to 5.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `name` | `string` | Yes | Name to show for the source |
+| `content` | `string` | Yes | The text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `metadata` | `object \| JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  excludePaths?: string[] | null,
+  includeOnlyPaths?: string[] | null,
+  slowScraping?: boolean | null,
+  crawlStatus?: string | null,
+  children?: {
+    included?: number | null,
+    excluded?: number | null,
+    failed?: number | null
+  } | null
+} | JsonValue | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sources.get`
+
+Read one source with its training status.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.sources.get({ agentId: '5QHA6VB-DIAbBhxwqxfdi', sourceId: 'a63a69a5-e7a9-4757-b73b-2041854d435d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `sourceId` | `string` | Yes | Source ID, from sources.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `metadata` | `object \| JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  excludePaths?: string[] | null,
+  includeOnlyPaths?: string[] | null,
+  slowScraping?: boolean | null,
+  crawlStatus?: string | null,
+  children?: {
+    included?: number | null,
+    excluded?: number | null,
+    failed?: number | null
+  } | null
+} | JsonValue | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`sources.getSummary`
+
+Read how many sources of each kind an agent has, and their size.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.sources.getSummary({ agentId: '5QHA6VB-DIAbBhxwqxfdi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object` | Yes | — |
+| `files` | `object \| null` | No | — |
+| `qnas` | `object \| null` | No | — |
+| `notionPages` | `object \| null` | No | — |
+| `texts` | `object \| null` | No | — |
+| `zendeskTickets` | `object \| null` | No | — |
+| `salesforceCases` | `object \| null` | No | — |
+| `zendeskMacros` | `object \| null` | No | — |
+| `shouldRetrain` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  count?: number | null,
+  size?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  count?: number | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="qnas full type">
+
+```text
+{
+  count?: number | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notionPages full type">
+
+```text
+{
+  count?: number | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="texts full type">
+
+```text
+{
+  count?: number | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="zendeskTickets full type">
+
+```text
+{
+  count?: number | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="salesforceCases full type">
+
+```text
+{
+  count?: number | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="zendeskMacros full type">
+
+```text
+{
+  count?: number | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sources.list`
+
+List what an agent learned from: texts, questions, links, files and Notion pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.sources.list({ agentId: '5QHA6VB-DIAbBhxwqxfdi', type: 'text,qna', status: 'trained' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of items per page (1 to 100, default 20) |
+| `type` | `string` | No | Comma-separated source types to filter by. Allowed values: link, file, qna, notionPage, text |
+| `name` | `string` | No | Partial (case-insensitive) name match |
+| `status` | `untrained \| trained \| toBeDeleted \| updated \| failed` | No | Only return sources with this training status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  size?: number | null,
+  createdAt?: string | null,
+  status?: string | null,
+  metadata?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    excludePaths?: string[] | null,
+    includeOnlyPaths?: string[] | null,
+    slowScraping?: boolean | null,
+    crawlStatus?: string | null,
+    children?: {
+      included?: number | null,
+      excluded?: number | null,
+      failed?: number | null
+    } | null
+  } | JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean,
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`sources.remove`
+
+Delete a source. The agent forgets it at once, and it can't be restored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.sources.remove({ agentId: '5QHA6VB-DIAbBhxwqxfdi', sourceId: 'a63a69a5-e7a9-4757-b73b-2041854d435d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `sourceId` | `string` | Yes | Source ID, from sources.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `metadata` | `object \| JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  excludePaths?: string[] | null,
+  includeOnlyPaths?: string[] | null,
+  slowScraping?: boolean | null,
+  crawlStatus?: string | null,
+  children?: {
+    included?: number | null,
+    excluded?: number | null,
+    failed?: number | null
+  } | null
+} | JsonValue | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFile
+
+`sources.updateFile`
+
+Replace or rename a file the live agent learned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.sources.updateFile({ agentId: '5QHA6VB-DIAbBhxwqxfdi', sourceId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301', name: 'Employee Handbook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `sourceId` | `string` | Yes | Source ID, from sources.list |
+| `name` | `string` | No | New name |
+| `file` | `string \| object` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `metadata` | `object \| JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  excludePaths?: string[] | null,
+  includeOnlyPaths?: string[] | null,
+  slowScraping?: boolean | null,
+  crawlStatus?: string | null,
+  children?: {
+    included?: number | null,
+    excluded?: number | null,
+    failed?: number | null
+  } | null
+} | JsonValue | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLink
+
+`sources.updateLink`
+
+Change which pages the live agent reads from a sitemap or site. A link keeps its address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.sources.updateLink({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	sourceId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
+	includeOnlyPaths: ['/docs'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `sourceId` | `string` | Yes | Source ID, from sources.list |
+| `excludePaths` | `string[]` | No | Paths to skip |
+| `includeOnlyPaths` | `string[]` | No | Read only these paths |
+| `slowScraping` | `boolean` | No | Read slowly, for sites that block fast readers |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `metadata` | `object \| JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  excludePaths?: string[] | null,
+  includeOnlyPaths?: string[] | null,
+  slowScraping?: boolean | null,
+  crawlStatus?: string | null,
+  children?: {
+    included?: number | null,
+    excluded?: number | null,
+    failed?: number | null
+  } | null
+} | JsonValue | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateQuestions
+
+`sources.updateQuestions`
+
+Change the questions or the answer the live agent learned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.sources.updateQuestions({ agentId: '5QHA6VB-DIAbBhxwqxfdi', sourceId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301', answer: 'Yes, within 60 days.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `sourceId` | `string` | Yes | Source ID, from sources.list |
+| `name` | `string` | No | Name to show for the source |
+| `questions` | `string[]` | No | Ways people ask it |
+| `answer` | `string` | No | The answer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `metadata` | `object \| JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  excludePaths?: string[] | null,
+  includeOnlyPaths?: string[] | null,
+  slowScraping?: boolean | null,
+  crawlStatus?: string | null,
+  children?: {
+    included?: number | null,
+    excluded?: number | null,
+    failed?: number | null
+  } | null
+} | JsonValue | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateText
+
+`sources.updateText`
+
+Change a text the live agent learned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.sources.updateText({ agentId: '5QHA6VB-DIAbBhxwqxfdi', sourceId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301', content: 'We are open from 9 to 6.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `sourceId` | `string` | Yes | Source ID, from sources.list |
+| `name` | `string` | No | Name to show for the source |
+| `content` | `string` | No | The text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `metadata` | `object \| JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  excludePaths?: string[] | null,
+  includeOnlyPaths?: string[] | null,
+  slowScraping?: boolean | null,
+  crawlStatus?: string | null,
+  children?: {
+    included?: number | null,
+    excluded?: number | null,
+    failed?: number | null
+  } | null
+} | JsonValue | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

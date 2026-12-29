@@ -16,6 +16,14 @@ describe('verifyAsanaWebhookSignature', () => {
 	const sign = (key: string, body: string = rawBody) =>
 		crypto.createHmac('sha256', key).update(body).digest('hex');
 
+	it('trusts a Hub-verified request without a secret', () => {
+		const result = verifyAsanaWebhookSignature(
+			{ payload, headers: {}, hubVerified: true },
+			undefined,
+		);
+		expect(result).toEqual({ valid: true });
+	});
+
 	it('returns error when secret is an empty string', () => {
 		const result = verifyAsanaWebhookSignature(
 			{ payload, headers: { 'x-hook-signature': sign(secret) } },

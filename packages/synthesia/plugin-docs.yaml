@@ -1,0 +1,35 @@
+displayName: Synthesia
+domain: synthesia.io
+category: ai
+description: "Browse Synthesia templates and videos, submit scripts or template values, and check render progress."
+recommendedAuth: api_key
+connect:
+  check:
+    op: videos.list
+overviewNote: |
+  Store the API key on each account. The key option applies only when the SDK confirms default scope without an explicit account. Use a Legacy (v2) API key. Set test explicitly on every submission. Real renders spend credits. Poll videos.get with the returned ID and includeRejected enabled. Moderation can prolong in_progress. Only videos.downloadLink exposes the private temporary download URL after completion. Pass nextOffset as offset for another page.
+  Sign up for Synthesia API access and create a [v2 webhook](https://developers.synthesia.io/docs/video-api-reference/webhooks/create-a-webhook) for `video.completed` and `video.failed` at your HTTPS receiver. Save its signing secret as `webhook_secret` on the matching account. Direct delivery checks Synthesia-Signature over the timestamp and exact body with a ten-minute tolerance. Events contain only type, video ID and status. Use a distinct secret per account. With `multiTenancy` and `multiAccount` enabled, bind each receiver server-side to its tenant and Corsair account row ID. Pass the tenant as `query.tenantId` and set `options.accountId` and `options.accountRequired: true` in `processWebhook`. Never select an account from the payload or query string. Reject duplicate credential headers before processWebhook normalizes them. Pass the original body string and trusted routing options to processWebhook and consume only successful after-hook data. Never log the SDK's raw body.
+examples:
+  read:
+    path: videos.list
+    title: "List videos by offset and source."
+    args: {"limit": 5, "offset": 0}
+  write:
+    path: videos.create
+    title: "Submit scripted scenes for rendering. Production renders spend credits."
+    args: {"input": [{"avatar": "anna_costume1_cameraA", "background": "green_screen", "scriptText": "Welcome aboard."}], "test": true}
+apiExamples:
+  videos.list:
+    args: {"limit": 5, "offset": 0}
+  videos.get:
+    args: {"id": "729d75e6-16ef-4d2d-9877-1ca32148c576", "includeRejected": true}
+  videos.downloadLink:
+    args: {"id": "729d75e6-16ef-4d2d-9877-1ca32148c576"}
+  templates.list:
+    args: {"limit": 2, "source": "workspace"}
+  templates.get:
+    args: {"id": "729d75e6-16ef-4d2d-9877-1ca32148c576"}
+  videos.createFromTemplate:
+    args: {"templateId": "729d75e6-16ef-4d2d-9877-1ca32148c576", "templateData": {"title": "Welcome"}, "test": true}
+  videos.create:
+    args: {"input": [{"avatar": "anna_costume1_cameraA", "background": "green_screen", "scriptText": "Welcome aboard."}], "test": true}

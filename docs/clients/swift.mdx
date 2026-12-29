@@ -7,7 +7,7 @@ icon: "/icons/swift.svg"
 
 `CorsairCloud` is a small Swift client for a hosted [Corsair Cloud](/cloud/overview)
 project. It uses `URLSession` and `async`/`await`. Give it your API key, and
-every plugin your runtime has is callable over HTTP.
+every plugin on your project's instances is callable over HTTP.
 
 ## 1. Install
 
@@ -32,12 +32,26 @@ import CorsairCloud
 let corsair = CorsairCloud(apiKey: ProcessInfo.processInfo.environment["CORSAIR_CLOUD_KEY"]!)
 ```
 
-## 3. Make a call
+## 3. Pick an instance
 
-Pick a user (a "tenant"), then call any operation on any plugin your runtime has:
+A project has one or more instances, each with its own plugins, tenants and
+connected accounts. Name the instance you want to work in:
 
 ```swift
-let result = try await corsair.tenant("acme").call("notion", "pages.searchPage", args: ["query": "roadmap"])
+let prod = corsair.instance("prod")
+```
+
+There is no default instance, so adding a second one never reroutes existing
+code. The client fetches the project's instance list once and reuses it. A key
+it doesn't know triggers one fresh fetch, then throws `UnknownInstanceError`,
+which lists the instances that do exist.
+
+## 4. Make a call
+
+Pick a user (a "tenant"), then call any operation on any plugin the instance has:
+
+```swift
+let result = try await prod.tenant("acme").call("notion", "pages.searchPage", args: ["query": "roadmap"])
 ```
 
 `tenant("acme")` runs the call as your user "acme". By default `result` is a
@@ -48,27 +62,49 @@ it for you:
 struct Page: Decodable { let id: String }
 struct SearchResult: Decodable { let results: [Page] }
 
-let typed = try await corsair.tenant("acme")
+let typed = try await prod.tenant("acme")
     .call("notion", "pages.searchPage", as: SearchResult.self)
 ```
 
-## 4. Connect a user's account
+When a tenant has connected more than one account for a plugin, pick one per
+plugin with `accounts`:
+
+```swift
+let work = prod.tenant("acme", accounts: ["slack": "work"])
+_ = try await work.call("slack", "messages.post", args: ["channel": "#general", "text": "hi"])
+```
+
+## 5. Connect a user's account
 
 A tenant can only call Notion after they have connected their Notion account.
 Create a connect link and send the user to it:
 
 ```swift
-let link = try await corsair.manage.createConnectLink(plugin: "notion", tenantId: "acme")
+let link = try await prod.createConnectLink(plugin: "notion", tenantId: "acme")
 // open link.connectUrl
 ```
+
+`createConnectLink` also takes `oauthMode` (`"managed"` for Corsair's OAuth app,
+`"byo"` for your own) and `providerName`.
 
 After they authorize, check who is connected:
 
 ```swift
-let status = try await corsair.manage.connectionStatus(tenantId: "acme")
+let status = try await prod.connectionStatus(tenantId: "acme")
 // ["notion": "connected"]
+```
 
-try await corsair.manage.disconnect(plugin: "notion", tenantId: "acme")
+## Manage tenants and connections
+
+Tenants, connections and permissions belong to an instance, so these live on the
+instance too:
+
+```swift
+let tenant = try await prod.createTenant(id: "acme")         // add a tenant
+let tenants = try await prod.tenants()                       // list tenants
+try await prod.disconnect(plugin: "notion", tenantId: "acme") // revoke every account for the plugin
+try await prod.disconnect(plugin: "slack", tenantId: "acme", account: "work") // or only one
+let permission = try await prod.permission(id: "perm_123")   // read a permission record
 ```
 
 ## Handle errors
@@ -77,7 +113,7 @@ Any non-2xx response throws `CorsairError`:
 
 ```swift
 do {
-    _ = try await corsair.tenant("acme").call("notion", "pages.searchPage", args: [:])
+    _ = try await prod.tenant("acme").call("notion", "pages.searchPage", args: [:])
 } catch let error as CorsairError {
     if error.code == "not_connected" {
         // send the user through createConnectLink first
@@ -86,4 +122,7 @@ do {
 ```
 
 Its fields: `code` (machine reason, branch on this), `status` (HTTP status),
-`message`, and the upstream provider's status when the error came from them.
+`message`, `providerStatus` (the upstream provider's status, when the error came
+from them), `retryable` (whether the same request is safe to send again),
+`requestId` (quote it when you report a problem), and `body` for anything else
+the server sent.

@@ -1,0 +1,184 @@
+---
+title: "xAI API: Legacy"
+sidebarTitle: "Legacy"
+description: "xAI API reference for Legacy: 2 `xai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [xAI API reference](/plugins/xai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`legacy.complete`
+
+(Legacy - Not supported by reasoning models) Create a text completion response. This endpoint is compatible with the Anthropic API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xai.api.legacy.complete({
+	body: { model: 'sample', prompt: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  max_tokens_to_sample?: number,
+  metadata?: null | {
+    user_id?: string | null
+  },
+  model: string,
+  prompt: string,
+  stop_sequences?: string[] | null,
+  stream?: false,
+  temperature?: number | null,
+  top_k?: number | null,
+  top_p?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completion` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `stop_reason` | `string \| null \| null` | No | — |
+| `type` | `string` | Yes | — |
+
+
+
+---
+
+## completions
+
+`legacy.completions`
+
+(Legacy - Not supported by reasoning models) Create a text completion response for a given prompt. Replaced by /v1/chat/completions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xai.api.legacy.completions({
+	body: { model: 'sample', prompt: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  best_of?: number | null,
+  echo?: boolean | null,
+  frequency_penalty?: number | null,
+  logit_bias?: Record<string, number> | null,
+  logprobs?: boolean | null,
+  max_tokens?: number | null,
+  model: string,
+  n?: number | null,
+  presence_penalty?: number | null,
+  prompt: string | string[],
+  seed?: number | null,
+  stop?: string[] | null,
+  stream?: false,
+  stream_options?: null | {
+    include_usage: boolean
+  },
+  suffix?: string | null,
+  temperature?: number | null,
+  top_p?: number | null,
+  user?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `choices` | `object[]` | Yes | — |
+| `created` | `number` | Yes | — |
+| `id` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `object` | `string` | Yes | — |
+| `system_fingerprint` | `string \| null \| null` | No | — |
+| `usage` | `null \| object` | No | — |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```text
+{
+  finish_reason: string,
+  index: number,
+  text: string
+}[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+null | {
+  completion_tokens: number,
+  completion_tokens_details: {
+    accepted_prediction_tokens: number,
+    audio_tokens: number,
+    reasoning_tokens: number,
+    rejected_prediction_tokens: number
+  },
+  cost_in_usd_ticks?: number | null,
+  num_sources_used?: number | null,
+  prompt_tokens: number,
+  prompt_tokens_details: {
+    audio_tokens: number,
+    cached_tokens: number,
+    image_tokens: number,
+    text_tokens: number
+  },
+  server_side_tool_usage_details?: null | {
+    code_interpreter_calls: number,
+    document_search_calls: number,
+    file_search_calls: number,
+    image_generation_calls: number,
+    mcp_calls: number,
+    web_search_calls: number,
+    x_posts_fetched: number,
+    x_search_calls: number,
+    x_users_fetched: number
+  } | null,
+  total_tokens: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,761 @@
+{
+  "id": "lifx",
+  "displayName": "LIFX",
+  "description": "Inspect LIFX lights and scenes, validate colors, and control lighting, effects and clean mode.",
+  "npmPackageName": "@corsair-dev/lifx",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 19,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "home",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Personal access token from LIFX Cloud settings"
+      }
+    },
+    "check": {
+      "op": "lights.list"
+    }
+  },
+  "api": [
+    {
+      "path": "lifx.api.colors.validate",
+      "shortPath": "colors.validate",
+      "description": "Parse a LIFX color expression without changing a light.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "string",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hue",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "saturation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "brightness",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "kelvin",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lifx.api.effects.breathe",
+      "shortPath": "effects.breathe",
+      "description": "Run the breathe effect on supported devices. Timing is in seconds. The effect may switch lights on. A LIFX Switch relay can power equipment other than a lamp.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "color",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from_color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cycles",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "persist",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "power_on",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "peak",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accepted: true } | { results: { status: string, id?: string | null, label?: string | null }[] }"
+      }
+    },
+    {
+      "path": "lifx.api.effects.clouds",
+      "shortPath": "effects.clouds",
+      "description": "Run the clouds effect on supported devices. Timing is in seconds. The effect may switch lights on. A LIFX Switch relay can power equipment other than a lamp.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "power_on",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "min_saturation",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fast",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accepted: true } | { results: { status: string, id?: string | null, label?: string | null }[] }"
+      }
+    },
+    {
+      "path": "lifx.api.effects.flame",
+      "shortPath": "effects.flame",
+      "description": "Run the flame effect on supported devices. Timing is in seconds. The effect may switch lights on. A LIFX Switch relay can power equipment other than a lamp.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "power_on",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fast",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accepted: true } | { results: { status: string, id?: string | null, label?: string | null }[] }"
+      }
+    },
+    {
+      "path": "lifx.api.effects.morph",
+      "shortPath": "effects.morph",
+      "description": "Run the morph effect on supported devices. Timing is in seconds. The effect may switch lights on. A LIFX Switch relay can power equipment other than a lamp.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "palette",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "power_on",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fast",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accepted: true } | { results: { status: string, id?: string | null, label?: string | null }[] }"
+      }
+    },
+    {
+      "path": "lifx.api.effects.move",
+      "shortPath": "effects.move",
+      "description": "Run the move effect on supported devices. Timing is in seconds. The effect may switch lights on. A LIFX Switch relay can power equipment other than a lamp.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "forward | backward"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cycles",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "power_on",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fast",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accepted: true } | { results: { status: string, id?: string | null, label?: string | null }[] }"
+      }
+    },
+    {
+      "path": "lifx.api.effects.pulse",
+      "shortPath": "effects.pulse",
+      "description": "Run the pulse effect on supported devices. Timing is in seconds. The effect may switch lights on. A LIFX Switch relay can power equipment other than a lamp.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "color",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from_color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cycles",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "persist",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "power_on",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accepted: true } | { results: { status: string, id?: string | null, label?: string | null }[] }"
+      }
+    },
+    {
+      "path": "lifx.api.effects.stop",
+      "shortPath": "effects.stop",
+      "description": "Stop effects on selected devices. A LIFX Switch relay can power equipment other than a lamp.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "power_off",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accepted: true } | { results: { status: string, id?: string | null, label?: string | null }[] }"
+      }
+    },
+    {
+      "path": "lifx.api.effects.sunrise",
+      "shortPath": "effects.sunrise",
+      "description": "Run the sunrise effect on supported devices. Timing is in seconds. The effect may switch lights on. A LIFX Switch relay can power equipment other than a lamp.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "persist",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fast",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accepted: true } | { results: { status: string, id?: string | null, label?: string | null }[] }"
+      }
+    },
+    {
+      "path": "lifx.api.effects.sunset",
+      "shortPath": "effects.sunset",
+      "description": "Run the sunset effect on supported devices. Timing is in seconds. The effect may switch lights on. A LIFX Switch relay can power equipment other than a lamp.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "soft_off",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "power_on",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fast",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accepted: true } | { results: { status: string, id?: string | null, label?: string | null }[] }"
+      }
+    },
+    {
+      "path": "lifx.api.lights.adjustState",
+      "shortPath": "lights.adjustState",
+      "description": "Adjust brightness, saturation, hue or kelvin relative to current state. A LIFX Switch relay can power equipment other than a lamp.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "power",
+            "optional": true,
+            "type": "on | off"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "infrared",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "hue",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "saturation",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "brightness",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "kelvin",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fast",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accepted: true } | { results: { status: string, id?: string | null, label?: string | null }[] }"
+      }
+    },
+    {
+      "path": "lifx.api.lights.clean",
+      "shortPath": "lights.clean",
+      "description": "Start clean mode for a duration in seconds or stop it on compatible devices.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stop",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accepted: true } | { results: { status: string, id?: string | null, label?: string | null }[] }"
+      }
+    },
+    {
+      "path": "lifx.api.lights.cycle",
+      "shortPath": "lights.cycle",
+      "description": "Advance or reverse through two to ten states. A LIFX Switch relay can power equipment other than a lamp.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "states",
+            "optional": false,
+            "type": "{ power?: on | off, color?: string, brightness?: number, duration?: number, infrared?: number }[]"
+          },
+          {
+            "key": "defaults",
+            "optional": true,
+            "type": "{ power?: on | off, color?: string, brightness?: number, duration?: number, infrared?: number }"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "forward | backward"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accepted: true } | { results: { status: string, id?: string | null, label?: string | null }[] }"
+      }
+    },
+    {
+      "path": "lifx.api.lights.list",
+      "shortPath": "lights.list",
+      "description": "Inspect lights, groups and device capabilities. Defaults to all lights.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "selector",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, label?: string | null, connected?: boolean | null, power?: string | null, brightness?: number | null, color?: { hue?: number | null, saturation?: number | null, brightness?: number | null, kelvin?: number | null } | null, group?: { id: string, name?: string | null } | null, location?: { id: string, name?: string | null } | null, product?: { name?: string | null, identifier?: string | null, company?: string | null, product_id?: number | null, vendor_id?: number | null, capabilities?: { has_color?: boolean | null, has_variable_color_temp?: boolean | null, has_ir?: boolean | null, has_hev?: boolean | null, has_chain?: boolean | null, has_multizone?: boolean | null, has_relays?: boolean | null, has_buttons?: boolean | null, has_matrix?: boolean | null, min_kelvin?: number | null, max_kelvin?: number | null, relay_count?: number | null, button_count?: number | null } | null } | null, zones?: { count?: number | null, zones?: { hue?: number | null, saturation?: number | null, brightness?: number | null, kelvin?: number | null, zone: number }[] | null } | null, relays?: { count?: number | null, relays?: { index: number, label?: string | null, power?: string | null, mode?: string | null }[] | null } | null, chain?: { count?: number | null, children?: { index: number, height?: number | null, width?: number | null, user_x?: number | null, user_y?: number | null }[] | null } | null }[]"
+      }
+    },
+    {
+      "path": "lifx.api.lights.setState",
+      "shortPath": "lights.setState",
+      "description": "Set power, color, brightness or infrared on selected lights. A LIFX Switch relay can power equipment other than a lamp.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "power",
+            "optional": true,
+            "type": "on | off"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "brightness",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "infrared",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fast",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accepted: true } | { results: { status: string, id?: string | null, label?: string | null }[] }"
+      }
+    },
+    {
+      "path": "lifx.api.lights.setStates",
+      "shortPath": "lights.setStates",
+      "description": "Set up to 50 states. Check each operation and its device results for partial failures. A LIFX Switch relay can power equipment other than a lamp.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "states",
+            "optional": false,
+            "type": "{ power?: on | off, color?: string, brightness?: number, duration?: number, infrared?: number, selector: string }[]"
+          },
+          {
+            "key": "defaults",
+            "optional": true,
+            "type": "{ power?: on | off, color?: string, brightness?: number, duration?: number, infrared?: number }"
+          },
+          {
+            "key": "fast",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accepted: true } | { results: ({ status: string, id?: string | null, label?: string | null } | { operation?: JsonValue, results: { status: string, id?: string | null, label?: string | null }[] } | { accepted: true } | { error: string })[] }"
+      }
+    },
+    {
+      "path": "lifx.api.lights.togglePower",
+      "shortPath": "lights.togglePower",
+      "description": "Reverse power on selected lights. Check state before repeating. A LIFX Switch relay can power equipment other than a lamp.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "selector",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accepted: true } | { results: { status: string, id?: string | null, label?: string | null }[] }"
+      }
+    },
+    {
+      "path": "lifx.api.scenes.activate",
+      "shortPath": "scenes.activate",
+      "description": "Apply a scene by UUID to its lights. Use scenes.list to find the UUID. A LIFX Switch relay can power equipment other than a lamp.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scene_uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ignore",
+            "optional": true,
+            "type": "(power | infrared | duration | intensity | hue | saturation | brightness | kelvin)[]"
+          },
+          {
+            "key": "overrides",
+            "optional": true,
+            "type": "{ power?: on | off, color?: string, brightness?: number, duration?: number, infrared?: number }"
+          },
+          {
+            "key": "fast",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ accepted: true } | { results: { status: string, id?: string | null, label?: string | null }[] }"
+      }
+    },
+    {
+      "path": "lifx.api.scenes.list",
+      "shortPath": "scenes.list",
+      "description": "List available scenes and their saved device states.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid: string, name?: string | null, states?: { selector?: string, brightness?: number | null, power?: string | null, color?: { hue?: number | null, saturation?: number | null, brightness?: number | null, kelvin?: number | null } | null }[] | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

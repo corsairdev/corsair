@@ -1,0 +1,308 @@
+---
+title: "Formcrafts API reference"
+sidebarTitle: "API"
+description: "API reference for the Formcrafts plugin in Corsair: every `formcrafts.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Files
+
+### content
+
+`files.content`
+
+Download a file as base64. The file can contain personal data.
+
+**Risk:** `read`
+
+```ts
+await corsair.formcrafts.api.files.content({ id: '8ed2f42a-2e94-4288-976a-5891d439cde5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base64` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`files.list`
+
+List files in creation order with date filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.formcrafts.api.files.list({ limit: 5, after: '2024-02-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `before` | `string \| string` | No | — |
+| `after` | `string \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  type: string,
+  size: number,
+  created_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Forms
+
+### get
+
+`forms.get`
+
+Inspect pages, fields and the response count.
+
+**Risk:** `read`
+
+```ts
+await corsair.formcrafts.api.forms.get({ id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `updated_at` | `string \| null` | No | — |
+| `responses` | `number` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `pages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id: string,
+  type: string,
+  page: string,
+  label?: string | null,
+  description?: string | null,
+  required?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  id: string,
+  label?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`forms.list`
+
+List forms in creation order with date filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.formcrafts.api.forms.list({ limit: 5, after: '2024-02-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `before` | `string \| string` | No | — |
+| `after` | `string \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  created_at: string,
+  workspace_id: string,
+  enabled: boolean,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### responses
+
+`forms.responses`
+
+List submission times and field types without visitor details or answer values.
+
+**Risk:** `read`
+
+```ts
+await corsair.formcrafts.api.forms.responses({ id: 'abcd1234', partial: true, limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `before` | `string \| string` | No | — |
+| `after` | `string \| string` | No | — |
+| `id` | `string` | Yes | — |
+| `partial` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  test: boolean,
+  response: {
+    field_id: string,
+    field_type: string,
+    value_type: string
+  }[],
+  created_at: string,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workspaces
+
+### list
+
+`workspaces.list`
+
+List workspaces in creation order with date filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.formcrafts.api.workspaces.list({ limit: 5, after: '2024-02-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `before` | `string \| string` | No | — |
+| `after` | `string \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  created_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

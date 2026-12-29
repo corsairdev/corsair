@@ -1,0 +1,220 @@
+---
+title: "Bluebeam API: Project Members"
+sidebarTitle: "Project Members"
+description: "Bluebeam API reference for Project Members: 6 `bluebeam.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bluebeam API reference](/plugins/bluebeam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectMembers.create`
+
+Add user to a project. Select the relevant Studio region on the connection before sending this request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.projectMembers.create({ projectId: 'example', Email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `Email` | `string` | Yes | — |
+| `SendEmail` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bluebeam accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`projectMembers.delete`
+
+Removing user from project will not prevent them from re-joining again if project has open access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.projectMembers.delete({ projectId: 'example', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bluebeam accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projectMembers.get`
+
+Get a single user in a project. Select the relevant Studio region on the connection before sending this request.
+
+**Risk:** `read`
+
+```ts
+await corsair.bluebeam.api.projectMembers.get({ projectId: 'example', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Email` | `string \| null` | No | — |
+| `Id` | `number \| null` | No | — |
+| `IsProjectOwner` | `boolean \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `RestrictedStatus` | `string \| null` | No | — |
+
+
+
+---
+
+## invite
+
+`projectMembers.invite`
+
+Invite user to project by email. Select the relevant Studio region on the connection before sending this request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.projectMembers.invite({ projectId: 'example', Email: 'reviewer@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `Email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bluebeam accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`projectMembers.list`
+
+Get all users in a project. Select the relevant Studio region on the connection before sending this request.
+
+**Risk:** `read`
+
+```ts
+await corsair.bluebeam.api.projectMembers.list({ projectId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `showPendingInvite` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProjectUsers` | `object[] \| null` | No | — |
+| `TotalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ProjectUsers full type">
+
+```text
+{
+  Email?: string | null,
+  Id?: number | null,
+  IsProjectOwner?: boolean | null,
+  Name?: string | null,
+  RestrictedStatus?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectMembers.update`
+
+Pending status will ask the project owner to decide on their next login.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bluebeam.api.projectMembers.update({ projectId: 'example', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `RestrictedStatus` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bluebeam accepted the call; it answered with no body. |
+
+
+
+---

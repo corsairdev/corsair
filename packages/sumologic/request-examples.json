@@ -1,0 +1,247 @@
+[
+  {
+    "id": "threatIndicators.bulkDeleteIndicators",
+    "body": {
+      "ids": ["000000000000BC55", "000000000000BC56"]
+    }
+  },
+  {
+    "id": "threatIndicators.updateIndicator",
+    "body": {
+      "confidence": 40,
+      "validUntil": "2026-12-01 00:00:00+00:00"
+    }
+  },
+  {
+    "id": "threatIndicators.updateIndicator",
+    "body": {
+      "confidence": 60
+    }
+  },
+  {
+    "id": "threatIndicators.updateIndicator",
+    "body": {
+      "validUntil": "2027-03-01 00:00:00+00:00"
+    }
+  },
+  {
+    "id": "threatIndicators.updateIndicator",
+    "body": {
+      "validUntil": null
+    }
+  },
+  {
+    "id": "threatIndicators.updateIndicator",
+    "body": {
+      "confidence": 80,
+      "validUntil": null
+    }
+  },
+  {
+    "id": "sourceTemplates.updateStatus",
+    "body": {
+      "status": "enable"
+    }
+  },
+  {
+    "id": "pipelines.createDataPipeline",
+    "body": {
+      "name": "my-log-pipeline",
+      "description": "Parse and enrich nginx access logs",
+      "pipelineType": "route_based",
+      "isEnabled": true,
+      "routeExpression": "_sourceCategory=prod/nginx",
+      "nodes": [
+        {
+          "nodeType": "source",
+          "name": "Routing Expression",
+          "outputs": [
+            {
+              "target": "Parse Nginx"
+            }
+          ]
+        },
+        {
+          "nodeType": "processing_group",
+          "name": "Parse Nginx",
+          "isEnabled": true,
+          "processors": [
+            {
+              "processorType": "REGEX_PARSE",
+              "name": "extract-fields",
+              "order": 1,
+              "isEnabled": true,
+              "config": {
+                "fieldToParseFrom": "_raw",
+                "regexPattern": "(?<clientip>[\\d.]+) .* \\[(?<timestamp>[^\\]]+)\\]"
+              }
+            }
+          ],
+          "outputs": [
+            {
+              "target": "Sumo Logic"
+            }
+          ]
+        },
+        {
+          "nodeType": "destination",
+          "name": "Sumo Logic"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pipelines.validateDataPipeline",
+    "body": {
+      "pipelineId": "00000000AB123456",
+      "metadata": {
+        "name": "Production Logs Pipeline",
+        "routeExpression": "_sourceCategory=prod/nginx/*"
+      },
+      "nodes": [
+        {
+          "name": "Parse Nginx",
+          "type": "processing_group",
+          "isEnabled": true,
+          "processors": [
+            {
+              "processorType": "REGEX_PARSE",
+              "name": "extract-fields",
+              "order": 1,
+              "isEnabled": true,
+              "config": {
+                "fieldToParseFrom": "_raw",
+                "regexPattern": "(?<clientip>[\\d.]+)"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "pipelines.updateDataPipeline",
+    "body": {
+      "name": "my-updated-pipeline",
+      "description": "Updated description",
+      "pipelineType": "route_based",
+      "isEnabled": true,
+      "routeExpression": "_sourceCategory=prod/nginx",
+      "version": 1,
+      "nodes": [
+        {
+          "nodeType": "source",
+          "name": "Routing Expression",
+          "id": "00000000AB123001",
+          "outputs": [
+            {
+              "target": "Parse Nginx"
+            }
+          ]
+        },
+        {
+          "nodeType": "processing_group",
+          "name": "Parse Nginx",
+          "id": "00000000AB123002",
+          "isEnabled": true,
+          "processors": [
+            {
+              "processorType": "REGEX_PARSE",
+              "id": "00000000AB123010",
+              "name": "extract-fields",
+              "order": 1,
+              "isEnabled": true,
+              "config": {
+                "fieldToParseFrom": "_raw",
+                "regexPattern": "(?<clientip>[\\d.]+)"
+              }
+            }
+          ],
+          "outputs": [
+            {
+              "target": "Sumo Logic"
+            }
+          ]
+        },
+        {
+          "nodeType": "destination",
+          "name": "Sumo Logic",
+          "id": "00000000AB123003"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pipelines.reorderDataPipelines",
+    "body": {
+      "pipelines": [
+        {
+          "id": "00000000AB123456",
+          "order": 1
+        },
+        {
+          "id": "00000000AB123789",
+          "order": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "pipelines.updateMetadata",
+    "body": {
+      "name": "renamed-pipeline",
+      "description": "Updated pipeline description."
+    }
+  },
+  {
+    "id": "pipelines.sampleTestDataPipeline",
+    "body": {
+      "pipeline": {
+        "name": "my-log-pipeline",
+        "pipelineType": "route_based",
+        "routeExpression": "_sourceCategory=prod/nginx",
+        "nodes": [
+          {
+            "nodeType": "source",
+            "name": "Routing Expression",
+            "outputs": [
+              {
+                "target": "Parse Nginx"
+              }
+            ]
+          },
+          {
+            "nodeType": "processing_group",
+            "name": "Parse Nginx",
+            "isEnabled": true,
+            "processors": [
+              {
+                "processorType": "REGEX_PARSE",
+                "name": "extract-fields",
+                "order": 1,
+                "isEnabled": true,
+                "config": {
+                  "fieldToParseFrom": "_raw",
+                  "regexPattern": "(?<clientip>[\\d.]+) .* \\[(?<timestamp>[^\\]]+)\\]"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "target": "Sumo Logic"
+              }
+            ]
+          },
+          {
+            "nodeType": "destination",
+            "name": "Sumo Logic"
+          }
+        ]
+      },
+      "sampleData": "192.168.1.1 - - [01/Jun/2024:12:00:00 +0000] \"GET /api/health HTTP/1.1\" 200",
+      "metadataFields": {
+        "_sourceCategory": "prod/nginx"
+      }
+    }
+  }
+]

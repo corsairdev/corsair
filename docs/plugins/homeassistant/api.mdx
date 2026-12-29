@@ -1,0 +1,634 @@
+---
+title: "Home Assistant API reference"
+sidebarTitle: "API"
+description: "API reference for Home Assistant: every `homeassistant.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Events
+
+### fire
+
+`events.fire`
+
+Fire an event as admin. It can trigger automations and is recorded in the database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.homeassistant.api.events.fire({
+	event_type: 'front_door_pressed',
+	data: { button_id: 'front_door' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+| `data` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`events.list`
+
+List event names with active listener counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.homeassistant.api.events.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  event: string,
+  listener_count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## History
+
+### list
+
+`history.list`
+
+Read state changes grouped by entity. Supply IDs from states.list. Defaults to the last day.
+
+**Risk:** `read`
+
+```ts
+await corsair.homeassistant.api.history.list({
+	timestamp: '2026-10-01T00:00:00+02:00',
+	filter_entity_id: ['sun.sun', 'sensor.temperature'],
+	minimal_response: true,
+	significant_changes_only: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `string` | No | — |
+| `filter_entity_id` | `string[]` | Yes | — |
+| `end_time` | `string` | No | — |
+| `minimal_response` | `boolean` | No | — |
+| `no_attributes` | `boolean` | No | — |
+| `skip_initial_state` | `boolean` | No | — |
+| `significant_changes_only` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entity_id?: string,
+  state: string,
+  attributes?: Record<string, any> | null,
+  last_changed?: string | null,
+  last_updated?: string | null,
+  last_reported?: string | null,
+  context?: {
+    id?: string | null
+  } | null
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### logbook
+
+`history.logbook`
+
+Read logbook entries for a time window or a context ID from a state.
+
+**Risk:** `read`
+
+```ts
+await corsair.homeassistant.api.history.logbook({
+	entity: ['sun.sun'],
+	period: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `period` | `number` | No | — |
+| `entity` | `string[]` | No | — |
+| `context_id` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  when: string | number,
+  name?: string | null,
+  entity_id?: string | null,
+  message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Services
+
+### call
+
+`services.call`
+
+Run a service from services.list. Actions may unlock doors, disarm alarms, operate devices or send messages. Request return_response only for actions that support it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.homeassistant.api.services.call({
+	domain: 'light',
+	service: 'turn_on',
+	data: { entity_id: 'light.kitchen' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `service` | `string` | Yes | — |
+| `return_response` | `boolean` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  entity_id?: string | string[] | all,
+  area_id?: string | string[],
+  device_id?: string | string[],
+  brightness?: number,
+  transition?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entity_id: string,
+  state: string,
+  attributes?: Record<string, any> | null,
+  last_changed?: string | null,
+  last_updated?: string | null,
+  last_reported?: string | null,
+  context?: {
+    id?: string | null
+  } | null
+}[] | {
+  changed_states: {
+    entity_id: string,
+    state: string,
+    attributes?: Record<string, any> | null,
+    last_changed?: string | null,
+    last_updated?: string | null,
+    last_reported?: string | null,
+    context?: {
+      id?: string | null
+    } | null
+  }[],
+  service_response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`services.list`
+
+List actions and their input fields by domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.homeassistant.api.services.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  domain: string,
+  services: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## States
+
+### delete
+
+`states.delete`
+
+Remove a state. This can trigger automations. The device may report it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.homeassistant.api.states.delete({ entity_id: 'sensor.temperature' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`states.get`
+
+Read an entity by ID from states.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.homeassistant.api.states.get({ entity_id: 'sun.sun' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entity_id: string,
+  state: string,
+  attributes?: Record<string, any> | null,
+  last_changed?: string | null,
+  last_updated?: string | null,
+  last_reported?: string | null,
+  context?: {
+    id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`states.list`
+
+List visible entities and their current states.
+
+**Risk:** `read`
+
+```ts
+await corsair.homeassistant.api.states.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entity_id: string,
+  state: string,
+  attributes?: Record<string, any> | null,
+  last_changed?: string | null,
+  last_updated?: string | null,
+  last_reported?: string | null,
+  context?: {
+    id?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### set
+
+`states.set`
+
+Create or replace a displayed state and all attributes. Omitted attributes disappear. This can trigger automations. Use services.call to control a device.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.homeassistant.api.states.set({
+	entity_id: 'sensor.temperature',
+	state: '25',
+	attributes: { unit_of_measurement: '°C' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_id` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `attributes` | `Record<string, any>` | No | — |
+| `force_update` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entity_id: string,
+  state: string,
+  attributes?: Record<string, any> | null,
+  last_changed?: string | null,
+  last_updated?: string | null,
+  last_reported?: string | null,
+  context?: {
+    id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## System
+
+### checkConfig
+
+`system.checkConfig`
+
+Validate configuration.yaml without reloading it. Requires admin access.
+
+**Risk:** `read`
+
+```ts
+await corsair.homeassistant.api.system.checkConfig({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `valid \| invalid` | Yes | — |
+| `errors` | `string \| null` | No | — |
+| `warnings` | `string \| null` | No | — |
+
+
+
+---
+
+### components
+
+`system.components`
+
+List the loaded integrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.homeassistant.api.system.components({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string[]`
+
+
+---
+
+### config
+
+`system.config`
+
+Read core settings, including geographic coordinates and loaded integrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.homeassistant.api.system.config({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string` | Yes | — |
+| `components` | `string[]` | Yes | — |
+| `location_name` | `string` | No | — |
+| `time_zone` | `string` | No | — |
+| `unit_system` | `Record<string, any>` | No | — |
+
+
+
+---
+
+### errorLog
+
+`system.errorLog`
+
+Download the current error log as a text file. Requires admin access and file logging.
+
+**Risk:** `read`
+
+```ts
+await corsair.homeassistant.api.system.errorLog({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### state
+
+`system.state`
+
+Check startup and database migration status.
+
+**Risk:** `read`
+
+```ts
+await corsair.homeassistant.api.system.state({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string` | Yes | — |
+| `recorder_state` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="recorder_state full type">
+
+```text
+{
+  migration_in_progress: boolean,
+  migration_is_live: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### status
+
+`system.status`
+
+Check that the authenticated REST API is running.
+
+**Risk:** `read`
+
+```ts
+await corsair.homeassistant.api.system.status({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+

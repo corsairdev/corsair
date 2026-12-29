@@ -82,7 +82,7 @@ export const TavilySearchRequestSchema = z.object({
 	country: z.string().nullable().optional(),
 	/** Let Tavily auto-configure search params (may use 2 credits). */
 	auto_parameters: z.boolean().default(false).optional(),
-	/** Include credit usage in response. */
+	/** Include credit usage (`usage.credits`) in the response. Always sent on managed pricing. */
 	include_usage: z.boolean().default(false).optional(),
 });
 
@@ -110,9 +110,16 @@ export const TavilySearchImageSchema = z.object({
 
 export type TavilySearchImage = z.infer<typeof TavilySearchImageSchema>;
 
+/**
+ * The Tavily credits the call used, present when `include_usage` is set.
+ * Extract and map can report 0 until the account's running total reaches a
+ * whole credit (5 extracted URLs, 10 mapped pages).
+ */
 export const TavilySearchUsageSchema = z.object({
 	credits: z.number(),
 });
+
+export const TavilyUsageSchema = TavilySearchUsageSchema;
 
 export type TavilySearchUsage = z.infer<typeof TavilySearchUsageSchema>;
 
@@ -152,6 +159,8 @@ export const TavilyExtractRequestSchema = z.object({
 	format: z.enum(TAVILY_EXTRACT_FORMAT).default('markdown').optional(),
 	/** Include favicon URL per result. */
 	include_favicon: z.boolean().default(false).optional(),
+	/** Include credit usage (`usage.credits`) in the response. Always sent on managed pricing. */
+	include_usage: z.boolean().default(false).optional(),
 });
 
 export type TavilyExtractRequest = z.infer<typeof TavilyExtractRequestSchema>;
@@ -178,6 +187,7 @@ export const TavilyExtractResponseSchema = z.object({
 	results: z.array(TavilyExtractResultSchema),
 	failed_results: z.array(TavilyExtractFailedResultSchema),
 	response_time: z.number(),
+	usage: TavilyUsageSchema.optional(),
 	request_id: z.string().optional(),
 });
 
@@ -232,6 +242,8 @@ export const TavilyCrawlRequestSchema = z.object({
 	include_images: z.boolean().default(false).optional(),
 	/** Include favicon URL per result. */
 	include_favicon: z.boolean().default(false).optional(),
+	/** Include credit usage (`usage.credits`) in the response. Always sent on managed pricing. */
+	include_usage: z.boolean().default(false).optional(),
 });
 
 export type TavilyCrawlRequest = z.infer<typeof TavilyCrawlRequestSchema>;
@@ -259,6 +271,7 @@ export const TavilyCrawlResponseSchema = z.object({
 	results: z.array(TavilyCrawlResultSchema),
 	failed_results: z.array(TavilyCrawlFailedResultSchema).optional(),
 	response_time: z.number(),
+	usage: TavilyUsageSchema.optional(),
 	request_id: z.string().optional(),
 });
 
@@ -291,6 +304,8 @@ export const TavilyMapRequestSchema = z.object({
 	allow_external: z.boolean().default(false).optional(),
 	/** Category filters to apply while mapping. */
 	categories: z.array(z.enum(TAVILY_CRAWL_CATEGORY)).default([]).optional(),
+	/** Include credit usage (`usage.credits`) in the response. Always sent on managed pricing. */
+	include_usage: z.boolean().default(false).optional(),
 });
 
 export type TavilyMapRequest = z.infer<typeof TavilyMapRequestSchema>;
@@ -299,6 +314,7 @@ export const TavilyMapResponseSchema = z.object({
 	base_url: z.string(),
 	results: z.array(z.string()),
 	response_time: z.number(),
+	usage: TavilyUsageSchema.optional(),
 	request_id: z.string().optional(),
 });
 

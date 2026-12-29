@@ -1,0 +1,224 @@
+---
+title: "Bitrix24 API: Task Stages"
+sidebarTitle: "Task Stages"
+description: "Bitrix24 API reference for Task Stages: 6 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## canMoveTask
+
+`taskStages.canMoveTask`
+
+Checks whether the current user can move tasks in the specified object.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.taskStages.canMoveTask({ entityId: 1, entityType: 'U' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| number` | Yes | — |
+| `entityType` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`taskStages.create`
+
+Adds a Kanban or "My Planner" stage.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.taskStages.create({
+	fields: {
+		TITLE: 'Stage title',
+		COLOR: 'FFAAEE',
+		AFTER_ID: 1,
+		ENTITY_ID: 1,
+	},
+	isAdmin: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `isAdmin` | `boolean \| Y \| N \| 1 \| 0 \| 1 \| 0` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`taskStages.delete`
+
+Deletes a Kanban or "My Planner" stage. Only an empty stage without a system type can be deleted. First move the tasks out of the stage with taskStages.moveTask.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.taskStages.delete({ id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `isAdmin` | `boolean \| Y \| N \| 1 \| 0 \| 1 \| 0` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`taskStages.list`
+
+Retrieves Kanban stages or "My Planner" stages. If there are no stages yet, the method first creates the default stages.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.taskStages.list({ entityId: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| number` | Yes | — |
+| `numeric` | `boolean \| Y \| N \| 1 \| 0 \| 1 \| 0` | No | — |
+| `isAdmin` | `boolean \| Y \| N \| 1 \| 0 \| 1 \| 0` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## moveTask
+
+`taskStages.moveTask`
+
+Moves a task to another stage and can place it before or after another task. The method determines the Kanban by the stageId stage: if the stage belongs to a group, the task is moved in the group's Kanban; if it belongs to "My Planner", the task is moved in "My Planner".
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.taskStages.moveTask({ id: 1, stageId: 2, before: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `stageId` | `string \| number` | Yes | — |
+| `before` | `string \| number` | No | — |
+| `after` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`taskStages.update`
+
+Changes the name, color, or position of a Kanban or "My Planner" stage. To move a stage, pass in AFTER_ID the ID of the stage after which it should be placed.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.taskStages.update({
+	id: 5,
+	fields: { TITLE: 'New Stage', COLOR: 'FF5733' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `isAdmin` | `boolean \| Y \| N \| 1 \| 0 \| 1 \| 0` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+

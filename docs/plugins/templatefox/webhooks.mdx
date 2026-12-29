@@ -1,0 +1,96 @@
+---
+title: "TemplateFox webhooks"
+sidebarTitle: "Webhooks"
+description: "TemplateFox incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The TemplateFox plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/templatefox/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `jobResolved` (`events.jobResolved`)
+
+## Provider setup
+
+In the TemplateFox dashboard, obtain a team API key. For [async PDF jobs](https://templatefox.com/docs/api-reference/create-pdf-async), generate a separate random secret per account (32 random bytes encoded as hex). Store it with `keys.set_webhook_secret(secret)`. From your server, POST to `https://api.templatefox.com/v1/pdf/create-async` with the team key in `x-api-key` and JSON fields `template_id`, `data`, `webhook_url` and `webhook_secret`. Use the same secret and a fixed HTTPS receiver you control. Never take the callback URL from a caller. Submission costs one credit and runs outside this plugin. Keep the returned job_id for reconciliation with jobs.list. Signed download links and error details are discarded.
+
+Use `events.jobResolved`. Receive the job ID, event and status for pdf.completed or pdf.failed.
+
+Pass the original UTF-8 JSON string to `processWebhook` with an explicit tenantId (default for single tenancy). Bind the route to the account on your server. For multiple accounts pass accountId and accountRequired in SDK options. Reject duplicate signature and timestamp headers before SDK normalization. Never log the input or the SDK request body. Consume only the verified after-hook data. The plugin allows five minutes of clock skew.
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    const query = { tenantId: "default" }; // Replace with the tenant bound to this route.
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+### Job Resolved
+
+`events.jobResolved`
+
+Receive the job ID, event and status for pdf.completed or pdf.failed.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  event: pdf.completed,
+  job_id: string,
+  status: completed
+} | {
+  event: pdf.failed,
+  job_id: string,
+  status: failed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**`webhookHooks` example**
+
+```ts
+templatefox({
+    webhookHooks: {
+        events: {
+            jobResolved: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

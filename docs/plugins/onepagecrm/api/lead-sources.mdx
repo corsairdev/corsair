@@ -1,0 +1,267 @@
+---
+title: "OnePageCRM API: Lead Sources"
+sidebarTitle: "Lead Sources"
+description: "OnePageCRM API reference for Lead Sources: 5 `onepagecrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OnePageCRM API reference](/plugins/onepagecrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leadSources.create`
+
+Creates a lead source. text is required and limited to 40 characters; the id is server-generated. Admin only. Adding one re-sorts the list, which is kept in alphabetical order.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.leadSources.create({
+	body: { text: 'Advertisement' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  text?: string | null,
+  counts?: number | string | null,
+  total_count?: number | string | null,
+  action_stream_count?: number | string | null,
+  team_counts?: {
+    user_id?: number | string | null,
+    counts?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`leadSources.delete`
+
+Deletes a lead source. Contacts that had it are left without one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onepagecrm.api.leadSources.delete({ lead_source_id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_id` | `string \| number` | Yes | Lead Source ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`leadSources.get`
+
+Returns one lead source with its contact counts. The path id is the source's system_id — the value contacts carry in their lead_source field — which is separate from the record's internal id. Built-in sources use short slugs like advertisement; ones you create get an ObjectId-style id.
+
+**Risk:** `read`
+
+```ts
+await corsair.onepagecrm.api.leadSources.get({ lead_source_id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_id` | `string \| number` | Yes | Lead Source ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  text?: string | null,
+  counts?: number | string | null,
+  total_count?: number | string | null,
+  action_stream_count?: number | string | null,
+  team_counts?: {
+    user_id?: number | string | null,
+    counts?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`leadSources.list`
+
+Returns the account's lead sources with per-user and total contact counts, in alphabetical order. Each id is the source's system_id — the value contacts reference in their lead_source field.
+
+**Risk:** `read`
+
+```ts
+await corsair.onepagecrm.api.leadSources.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  text?: string | null,
+  counts?: number | string | null,
+  total_count?: number | string | null,
+  action_stream_count?: number | string | null,
+  team_counts?: {
+    user_id?: number | string | null,
+    counts?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`leadSources.update`
+
+Renames a lead source, in up to 40 characters. Only admins can.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.leadSources.update({
+	lead_source_id: '1201',
+	body: { text: 'Advertisement' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source_id` | `string \| number` | Yes | Lead Source ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  text?: string | null,
+  counts?: number | string | null,
+  total_count?: number | string | null,
+  action_stream_count?: number | string | null,
+  team_counts?: {
+    user_id?: number | string | null,
+    counts?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

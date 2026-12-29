@@ -3,21 +3,164 @@
   "displayName": "PagerDuty",
   "description": "Incident response platform for on-call schedules, alerts, and operational reliability workflows.",
   "npmPackageName": "@corsair-dev/pagerduty",
-  "authTypes": ["api_key"],
+  "authTypes": ["api_key", "oauth_2"],
   "defaultAuthType": "api_key",
   "counts": {
-    "api": 9,
+    "api": 19,
     "webhooks": 4,
     "db": 1
   },
+  "docsUrl": "https://docs.pagerduty.com/get-started",
+  "category": "developer",
   "auth": [
     {
       "authType": "api_key",
       "integrationFields": [],
       "accountFields": ["api_key", "webhook_signature", "subdomain"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "subdomain"
+      ]
     }
   ],
+  "connect": {
+    "fields": {
+      "subdomain": {
+        "optional": true
+      }
+    },
+    "check": {
+      "op": "incidents.list",
+      "args": {
+        "limit": 1
+      }
+    }
+  },
   "api": [
+    {
+      "path": "pagerduty.api.escalationPolicies.get",
+      "shortPath": "escalationPolicies.get",
+      "description": "Get an escalation policy and who it notifies by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(services | teams | targets | escalation_rule_assignment_strategies)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "escalation_policy",
+            "optional": false,
+            "type": "{ id: string, type?: string | null, name?: string | null, summary?: string | null, description?: string | null, html_url?: string | null, num_loops?: number | null, on_call_handoff_notifications?: string | null, escalation_rules?: { id?: string | null, escalation_delay_in_minutes?: number | null, targets?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null }[] | null, services?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null, teams?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pagerduty.api.escalationPolicies.list",
+      "shortPath": "escalationPolicies.list",
+      "description": "List escalation policies, or find one by name",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Text to find in policy names"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true to have `total` counted; it is null otherwise"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "name | name:asc | name:desc"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only policies that notify any of these users"
+          },
+          {
+            "key": "team_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only records of these teams"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(services | teams | targets | escalation_rule_assignment_strategies)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "escalation_policies",
+            "optional": false,
+            "type": "{ id: string, type?: string | null, name?: string | null, summary?: string | null, description?: string | null, html_url?: string | null, num_loops?: number | null, on_call_handoff_notifications?: string | null, escalation_rules?: { id?: string | null, escalation_delay_in_minutes?: number | null, targets?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null }[] | null, services?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null, teams?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null }[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
     {
       "path": "pagerduty.api.incidentNotes.create",
       "shortPath": "incidentNotes.create",
@@ -35,6 +178,12 @@
             "key": "content",
             "optional": false,
             "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Email of the PagerDuty user to act as. Needed with an account API key; a user's own key or sign-in already says who it is"
           }
         ]
       },
@@ -188,7 +337,7 @@
           {
             "key": "statuses",
             "optional": true,
-            "type": "triggered | acknowledged | resolved[]"
+            "type": "(triggered | acknowledged | resolved)[]"
           },
           {
             "key": "since",
@@ -203,7 +352,7 @@
           {
             "key": "urgencies",
             "optional": true,
-            "type": "high | low[]"
+            "type": "(high | low)[]"
           },
           {
             "key": "service_ids",
@@ -248,7 +397,7 @@
           {
             "key": "total",
             "optional": true,
-            "type": "number"
+            "type": "number | null"
           }
         ]
       }
@@ -265,6 +414,12 @@
             "key": "id",
             "optional": false,
             "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Email of the PagerDuty user to act as. Needed with an account API key; a user's own key or sign-in already says who it is"
           },
           {
             "key": "status",
@@ -406,7 +561,421 @@
           {
             "key": "total",
             "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pagerduty.api.onCalls.list",
+      "shortPath": "onCalls.list",
+      "description": "List who is on call now, or in a time range",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
             "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true to have `total` counted; it is null otherwise"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone for the dates in the answer, like America/New_York"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the range, ISO 8601. Defaults to now"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the range, ISO 8601. Defaults to now"
+          },
+          {
+            "key": "earliest",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true for only the next shift of each user, policy and level"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "escalation_policy_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "schedule_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(escalation_policies | users | schedules)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "oncalls",
+            "optional": false,
+            "type": "{ user?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null } | null, schedule?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null } | null, escalation_policy?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null } | null, escalation_level?: number | null, start?: string | null, end?: string | null }[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pagerduty.api.schedules.get",
+      "shortPath": "schedules.get",
+      "description": "Get an on-call schedule and its shifts by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone for the dates in the answer, like America/New_York"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the shifts to show, ISO 8601. Give `until` too"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the shifts to show, ISO 8601"
+          },
+          {
+            "key": "overflow",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true to keep shifts whole at the edges of the range"
+          },
+          {
+            "key": "include_next_oncall_for_user",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schedule",
+            "optional": false,
+            "type": "{ id: string, type?: string | null, name?: string | null, summary?: string | null, description?: string | null, time_zone?: string | null, html_url?: string | null, users?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null, teams?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null, escalation_policies?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null, schedule_layers?: { name?: string | null, rendered_schedule_entries?: { start?: string | null, end?: string | null, user?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null } | null }[] | null, rendered_coverage_percentage?: number | null, id?: string | null, start?: string | null, end?: string | null, rotation_virtual_start?: string | null, rotation_turn_length_seconds?: number | null }[] | null, overrides_subschedule?: { name?: string | null, rendered_schedule_entries?: { start?: string | null, end?: string | null, user?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null } | null }[] | null, rendered_coverage_percentage?: number | null } | null, final_schedule?: { name?: string | null, rendered_schedule_entries?: { start?: string | null, end?: string | null, user?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null } | null }[] | null, rendered_coverage_percentage?: number | null } | null, next_oncall_for_user?: { start?: string | null, end?: string | null, user?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null } | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pagerduty.api.schedules.list",
+      "shortPath": "schedules.list",
+      "description": "List on-call schedules, or find one by name",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Text to find in schedule names"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true to have `total` counted; it is null otherwise"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone for the dates in the answer, like America/New_York"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the range, ISO 8601"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the range, ISO 8601"
+          },
+          {
+            "key": "include_next_oncall_for_user",
+            "optional": true,
+            "type": "string",
+            "description": "User ID; adds that user's next on-call shift to each schedule"
+          },
+          {
+            "key": "team_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only records of these teams"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(schedule_layers | overrides_subschedule | final_schedule)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schedules",
+            "optional": false,
+            "type": "{ id: string, type?: string | null, name?: string | null, summary?: string | null, description?: string | null, time_zone?: string | null, html_url?: string | null, users?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null, teams?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null, escalation_policies?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null, schedule_layers?: { name?: string | null, rendered_schedule_entries?: { start?: string | null, end?: string | null, user?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null } | null }[] | null, rendered_coverage_percentage?: number | null, id?: string | null, start?: string | null, end?: string | null, rotation_virtual_start?: string | null, rotation_turn_length_seconds?: number | null }[] | null, overrides_subschedule?: { name?: string | null, rendered_schedule_entries?: { start?: string | null, end?: string | null, user?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null } | null }[] | null, rendered_coverage_percentage?: number | null } | null, final_schedule?: { name?: string | null, rendered_schedule_entries?: { start?: string | null, end?: string | null, user?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null } | null }[] | null, rendered_coverage_percentage?: number | null } | null, next_oncall_for_user?: { start?: string | null, end?: string | null, user?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null } | null } | null }[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pagerduty.api.schedules.listUsers",
+      "shortPath": "schedules.listUsers",
+      "description": "List the users on call on a schedule in a time range",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the range, ISO 8601"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "End of the range, ISO 8601"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ id: string, type?: string | null, name?: string | null, email?: string | null, summary?: string | null, role?: string | null, job_title?: string | null, description?: string | null, time_zone?: string | null, html_url?: string | null, avatar_url?: string | null, teams?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null, contact_methods?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null, notification_rules?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pagerduty.api.services.get",
+      "shortPath": "services.get",
+      "description": "Get a service by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(escalation_policies | teams | integrations | auto_pause_notifications_parameters)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service",
+            "optional": false,
+            "type": "{ id: string, type?: string | null, name?: string | null, summary?: string | null, description?: string | null, status?: string | null, html_url?: string | null, created_at?: string | null, last_incident_timestamp?: string | null, auto_resolve_timeout?: number | null, acknowledgement_timeout?: number | null, alert_creation?: string | null, escalation_policy?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null } | null, teams?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null, integrations?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pagerduty.api.services.list",
+      "shortPath": "services.list",
+      "description": "List services, or find one by name. An incident is created on a service",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Text to find in service names"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Exact service name"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true to have `total` counted; it is null otherwise"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone for the dates in the answer, like America/New_York"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "name | name:asc | name:desc"
+          },
+          {
+            "key": "team_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only records of these teams"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(escalation_policies | teams | integrations | auto_pause_notifications_parameters)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "services",
+            "optional": false,
+            "type": "{ id: string, type?: string | null, name?: string | null, summary?: string | null, description?: string | null, status?: string | null, html_url?: string | null, created_at?: string | null, last_incident_timestamp?: string | null, auto_resolve_timeout?: number | null, acknowledgement_timeout?: number | null, alert_creation?: string | null, escalation_policy?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null } | null, teams?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null, integrations?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null }[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
           }
         ]
       }
@@ -441,6 +1010,106 @@
           }
         ]
       }
+    },
+    {
+      "path": "pagerduty.api.users.getCurrent",
+      "shortPath": "users.getCurrent",
+      "description": "Get the user who connected PagerDuty. Fails with an account API key",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(contact_methods | notification_rules | teams)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string, type?: string | null, name?: string | null, email?: string | null, summary?: string | null, role?: string | null, job_title?: string | null, description?: string | null, time_zone?: string | null, html_url?: string | null, avatar_url?: string | null, teams?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null, contact_methods?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null, notification_rules?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pagerduty.api.users.list",
+      "shortPath": "users.list",
+      "description": "List users, or find one by name",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Text to find in user names"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true to have `total` counted; it is null otherwise"
+          },
+          {
+            "key": "team_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only records of these teams"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(contact_methods | notification_rules | teams)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ id: string, type?: string | null, name?: string | null, email?: string | null, summary?: string | null, role?: string | null, job_title?: string | null, description?: string | null, time_zone?: string | null, html_url?: string | null, avatar_url?: string | null, teams?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null, contact_methods?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null, notification_rules?: { id: string, type?: string | null, summary?: string | null, html_url?: string | null }[] | null }[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
     }
   ],
   "webhooks": [
@@ -454,7 +1123,7 @@
           {
             "key": "event",
             "optional": false,
-            "type": "{ id: string, event_type: incident.triggered, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.acknowledged, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.resolved, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.assigned, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: string, resource_type: string, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: {} }"
+            "type": "{ id: string, event_type: incident.triggered, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.acknowledged, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.resolved, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.assigned, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: string, resource_type: string, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: Record<string, any> }"
           }
         ]
       },
@@ -471,7 +1140,7 @@
           {
             "key": "event",
             "optional": false,
-            "type": "{ id: string, event_type: incident.triggered, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.acknowledged, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.resolved, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.assigned, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: string, resource_type: string, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: {} }"
+            "type": "{ id: string, event_type: incident.triggered, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.acknowledged, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.resolved, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.assigned, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: string, resource_type: string, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: Record<string, any> }"
           }
         ]
       },
@@ -488,7 +1157,7 @@
           {
             "key": "event",
             "optional": false,
-            "type": "{ id: string, event_type: incident.triggered, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.acknowledged, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.resolved, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.assigned, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: string, resource_type: string, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: {} }"
+            "type": "{ id: string, event_type: incident.triggered, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.acknowledged, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.resolved, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.assigned, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: string, resource_type: string, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: Record<string, any> }"
           }
         ]
       },
@@ -505,7 +1174,7 @@
           {
             "key": "event",
             "optional": false,
-            "type": "{ id: string, event_type: incident.triggered, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.acknowledged, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.resolved, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.assigned, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: string, resource_type: string, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: {} }"
+            "type": "{ id: string, event_type: incident.triggered, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.acknowledged, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.resolved, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: incident.assigned, resource_type: incident, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: { id: string, type: incident, incident_number?: number, title?: string, status?: triggered | acknowledged | resolved, urgency?: high | low, html_url?: string, created_at?: string, updated_at?: string, resolved_at?: string | null, service?: { id: string, type: string, summary?: string, html_url?: string | null }, escalation_policy?: { id: string, type: string, summary?: string, html_url?: string | null }, teams?: { id: string, type: string, summary?: string, html_url?: string | null }[], assignees?: { id: string, type: string, summary?: string, html_url?: string | null }[] } } | { id: string, event_type: string, resource_type: string, occurred_at: string, agent?: { id?: string, type?: string, summary?: string, html_url?: string | null }, client?: { name?: string } | null, data: Record<string, any> }"
           }
         ]
       },
@@ -535,6 +1204,16 @@
         },
         {
           "field": "title",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "status",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "urgency",
           "type": "string",
           "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
         },

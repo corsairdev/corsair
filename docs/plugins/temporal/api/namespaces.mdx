@@ -1,0 +1,1527 @@
+---
+title: "Temporal API: Namespaces"
+sidebarTitle: "Namespaces"
+description: "Temporal API reference for Namespaces: 18 `temporal.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Temporal API reference](/plugins/temporal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addRegion
+
+`namespaces.addRegion`
+
+Add a replica of a namespace in another region. Replication raises the bill. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.namespaces.addRegion({
+	namespace: 'orders.a1b2c',
+	body: { region: 'aws-us-east-1', resourceVersion: '3f9a' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to add the region to. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  region: string,
+  resourceVersion: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`namespaces.create`
+
+Create a namespace. It adds to the bill as it is used. Replicas or provisioned capacity cost more. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.namespaces.create({
+	body: {
+		spec: {
+			name: 'orders',
+			replicas: [{ region: 'aws-us-west-2' }],
+			retentionDays: 30,
+			apiKeyAuth: { enabled: true },
+			lifecycle: { enableDeleteProtection: true },
+		},
+		tags: { team: 'orders' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  projectId?: string | number,
+  spec: {
+    apiKeyAuth?: {
+      enabled?: boolean
+    },
+    capacitySpec?: {
+      onDemand?: Record<string, JsonValue>,
+      provisioned?: {
+        value?: number
+      }
+    },
+    codecServer?: {
+      customErrorMessage?: {
+        default?: {
+          link?: string,
+          message?: string
+        }
+      },
+      endpoint?: string,
+      includeCrossOriginCredentials?: boolean,
+      passAccessToken?: boolean
+    },
+    connectivityRuleIds?: string[],
+    description?: string,
+    encryptionValidation?: {
+      inspectFailure?: boolean,
+      inspectHeader?: boolean,
+      metadataKey?: string,
+      metadataValues?: string[],
+      mode?: ENCRYPTION_VALIDATION_MODE_UNSPECIFIED | ENCRYPTION_VALIDATION_MODE_DISABLED | ENCRYPTION_VALIDATION_MODE_WARN | ENCRYPTION_VALIDATION_MODE_DENY
+    },
+    fairness?: {
+      taskQueueFairnessEnabled?: boolean
+    },
+    highAvailability?: {
+      disableManagedFailover?: boolean,
+      disablePassivePollerForwarding?: boolean
+    },
+    lifecycle?: {
+      enableDeleteProtection?: boolean
+    },
+    mtlsAuth?: {
+      acceptedClientCa?: string,
+      certificateFilters?: {
+        commonName?: string,
+        organization?: string,
+        organizationalUnit?: string,
+        subjectAlternativeName?: string
+      }[],
+      enabled?: boolean
+    },
+    name?: string,
+    regions?: string[],
+    replicas?: {
+      region?: string
+    }[],
+    retentionDays?: number,
+    searchAttributes?: Record<string, SEARCH_ATTRIBUTE_TYPE_UNSPECIFIED | SEARCH_ATTRIBUTE_TYPE_TEXT | SEARCH_ATTRIBUTE_TYPE_KEYWORD | SEARCH_ATTRIBUTE_TYPE_INT | SEARCH_ATTRIBUTE_TYPE_DOUBLE | SEARCH_ATTRIBUTE_TYPE_BOOL | SEARCH_ATTRIBUTE_TYPE_DATETIME | SEARCH_ATTRIBUTE_TYPE_KEYWORD_LIST>
+  },
+  tags?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+| `namespace` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## failover
+
+`namespaces.failover`
+
+Make another region the active one for a namespace. The namespace's traffic moves there. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.namespaces.failover({
+	namespace: 'orders.a1b2c',
+	body: { region: 'aws-us-east-1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to failover. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  region: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`namespaces.get`
+
+Get one namespace with its spec, regions, endpoints and state.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.namespaces.get({ namespace: 'orders.a1b2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="namespace full type">
+
+```text
+{
+  activeRegion?: string | null,
+  asyncOperationId?: string | number | null,
+  capacity?: {
+    latestRequest?: {
+      asyncOperationId?: string | number | null,
+      endTime?: string | null,
+      spec?: {
+        onDemand?: Record<string, JsonValue> | null,
+        provisioned?: {
+          value?: number | string | null
+        } | null
+      } | null,
+      startTime?: string | null,
+      state?: string | null
+    } | null,
+    onDemand?: Record<string, JsonValue> | null,
+    provisioned?: {
+      currentValue?: number | string | null
+    } | null
+  } | null,
+  connectivityRules?: {
+    asyncOperationId?: string | number | null,
+    createdTime?: string | null,
+    id?: string | number | null,
+    projectId?: string | number | null,
+    resourceVersion?: string | null,
+    spec?: {
+      privateRule?: {
+        azurePeResourceId?: string | number | null,
+        connectionId?: string | number | null,
+        gcpProjectId?: string | number | null,
+        region?: string | null
+      } | null,
+      publicRule?: {
+        enableStableIps?: boolean | null
+      } | null
+    } | null,
+    state?: string | null
+  }[] | null,
+  createdTime?: string | null,
+  endpoints?: {
+    grpcAddress?: string | null,
+    mtlsGrpcAddress?: string | null,
+    webAddress?: string | null
+  } | null,
+  lastModifiedTime?: string | null,
+  limits?: {
+    actionsPerSecondLimit?: number | string | null
+  } | null,
+  namespace?: string | null,
+  privateConnectivities?: {
+    awsPrivateLink?: {
+      allowedPrincipalArns?: (string | null)[] | null,
+      vpcEndpointServiceNames?: (string | null)[] | null
+    } | null,
+    region?: string | null
+  }[] | null,
+  projectId?: string | number | null,
+  regionStatus?: Record<string, {
+    asyncOperationId?: string | number | null,
+    state?: string | null
+  }> | null,
+  replicas?: {
+    id?: string | number | null,
+    isPrimary?: boolean | null,
+    region?: string | null,
+    state?: string | null
+  }[] | null,
+  resourceVersion?: string | null,
+  spec?: {
+    apiKeyAuth?: {
+      enabled?: boolean | null
+    } | null,
+    capacitySpec?: {
+      onDemand?: Record<string, JsonValue> | null,
+      provisioned?: {
+        value?: number | string | null
+      } | null
+    } | null,
+    codecServer?: {
+      customErrorMessage?: {
+        default?: {
+          link?: string | null,
+          message?: string | null
+        } | null
+      } | null,
+      endpoint?: string | null,
+      includeCrossOriginCredentials?: boolean | null,
+      passAccessToken?: boolean | null
+    } | null,
+    connectivityRuleIds?: (string | null)[] | null,
+    description?: string | null,
+    encryptionValidation?: {
+      inspectFailure?: boolean | null,
+      inspectHeader?: boolean | null,
+      metadataKey?: string | null,
+      metadataValues?: (string | null)[] | null,
+      mode?: string | null
+    } | null,
+    fairness?: {
+      taskQueueFairnessEnabled?: boolean | null
+    } | null,
+    highAvailability?: {
+      disableManagedFailover?: boolean | null,
+      disablePassivePollerForwarding?: boolean | null
+    } | null,
+    lifecycle?: {
+      enableDeleteProtection?: boolean | null
+    } | null,
+    mtlsAuth?: {
+      acceptedClientCa?: string | null,
+      certificateFilters?: {
+        commonName?: string | null,
+        organization?: string | null,
+        organizationalUnit?: string | null,
+        subjectAlternativeName?: string | null
+      }[] | null,
+      enabled?: boolean | null
+    } | null,
+    name?: string | null,
+    regions?: (string | null)[] | null,
+    replicas?: {
+      region?: string | null
+    }[] | null,
+    retentionDays?: number | string | null,
+    searchAttributes?: Record<string, string> | null
+  } | null,
+  state?: string | null,
+  tags?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCapacity
+
+`namespaces.getCapacity`
+
+Read a namespace's capacity mode, limits and recent use.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.namespaces.getCapacity({ namespace: 'orders.a1b2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace identifier. Required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capacityInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capacityInfo full type">
+
+```text
+{
+  currentCapacity?: {
+    latestRequest?: {
+      asyncOperationId?: string | number | null,
+      endTime?: string | null,
+      spec?: {
+        onDemand?: Record<string, JsonValue> | null,
+        provisioned?: {
+          value?: number | string | null
+        } | null
+      } | null,
+      startTime?: string | null,
+      state?: string | null
+    } | null,
+    onDemand?: Record<string, JsonValue> | null,
+    provisioned?: {
+      currentValue?: number | string | null
+    } | null
+  } | null,
+  hasLegacyLimits?: boolean | null,
+  modeOptions?: {
+    onDemand?: {
+      apsLimit?: number | string | null
+    } | null,
+    provisioned?: {
+      maxAvailableTruValue?: number | string | null,
+      validTruValues?: (number | string | null)[] | null
+    } | null
+  } | null,
+  namespace?: string | null,
+  stats?: {
+    aps?: {
+      mean?: number | string | null,
+      p90?: number | string | null,
+      p99?: number | string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`namespaces.list`
+
+List namespaces with their settings, regions, endpoints and state.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.namespaces.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The requested size of the page to retrieve. Cannot exceed 1000. Optional, defaults to 100. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response. Optional, defaults to empty. |
+| `name` | `string` | No | Filter namespaces by their name. Optional, defaults to empty. |
+| `projectId` | `string \| number` | No | Filter namespaces by project id - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespaces` | `object[]` | Yes | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="namespaces full type">
+
+```text
+{
+  activeRegion?: string | null,
+  asyncOperationId?: string | number | null,
+  capacity?: {
+    latestRequest?: {
+      asyncOperationId?: string | number | null,
+      endTime?: string | null,
+      spec?: {
+        onDemand?: Record<string, JsonValue> | null,
+        provisioned?: {
+          value?: number | string | null
+        } | null
+      } | null,
+      startTime?: string | null,
+      state?: string | null
+    } | null,
+    onDemand?: Record<string, JsonValue> | null,
+    provisioned?: {
+      currentValue?: number | string | null
+    } | null
+  } | null,
+  connectivityRules?: {
+    asyncOperationId?: string | number | null,
+    createdTime?: string | null,
+    id?: string | number | null,
+    projectId?: string | number | null,
+    resourceVersion?: string | null,
+    spec?: {
+      privateRule?: {
+        azurePeResourceId?: string | number | null,
+        connectionId?: string | number | null,
+        gcpProjectId?: string | number | null,
+        region?: string | null
+      } | null,
+      publicRule?: {
+        enableStableIps?: boolean | null
+      } | null
+    } | null,
+    state?: string | null
+  }[] | null,
+  createdTime?: string | null,
+  endpoints?: {
+    grpcAddress?: string | null,
+    mtlsGrpcAddress?: string | null,
+    webAddress?: string | null
+  } | null,
+  lastModifiedTime?: string | null,
+  limits?: {
+    actionsPerSecondLimit?: number | string | null
+  } | null,
+  namespace?: string | null,
+  privateConnectivities?: {
+    awsPrivateLink?: {
+      allowedPrincipalArns?: (string | null)[] | null,
+      vpcEndpointServiceNames?: (string | null)[] | null
+    } | null,
+    region?: string | null
+  }[] | null,
+  projectId?: string | number | null,
+  regionStatus?: Record<string, {
+    asyncOperationId?: string | number | null,
+    state?: string | null
+  }> | null,
+  replicas?: {
+    id?: string | number | null,
+    isPrimary?: boolean | null,
+    region?: string | null,
+    state?: string | null
+  }[] | null,
+  resourceVersion?: string | null,
+  spec?: {
+    apiKeyAuth?: {
+      enabled?: boolean | null
+    } | null,
+    capacitySpec?: {
+      onDemand?: Record<string, JsonValue> | null,
+      provisioned?: {
+        value?: number | string | null
+      } | null
+    } | null,
+    codecServer?: {
+      customErrorMessage?: {
+        default?: {
+          link?: string | null,
+          message?: string | null
+        } | null
+      } | null,
+      endpoint?: string | null,
+      includeCrossOriginCredentials?: boolean | null,
+      passAccessToken?: boolean | null
+    } | null,
+    connectivityRuleIds?: (string | null)[] | null,
+    description?: string | null,
+    encryptionValidation?: {
+      inspectFailure?: boolean | null,
+      inspectHeader?: boolean | null,
+      metadataKey?: string | null,
+      metadataValues?: (string | null)[] | null,
+      mode?: string | null
+    } | null,
+    fairness?: {
+      taskQueueFairnessEnabled?: boolean | null
+    } | null,
+    highAvailability?: {
+      disableManagedFailover?: boolean | null,
+      disablePassivePollerForwarding?: boolean | null
+    } | null,
+    lifecycle?: {
+      enableDeleteProtection?: boolean | null
+    } | null,
+    mtlsAuth?: {
+      acceptedClientCa?: string | null,
+      certificateFilters?: {
+        commonName?: string | null,
+        organization?: string | null,
+        organizationalUnit?: string | null,
+        subjectAlternativeName?: string | null
+      }[] | null,
+      enabled?: boolean | null
+    } | null,
+    name?: string | null,
+    regions?: (string | null)[] | null,
+    replicas?: {
+      region?: string | null
+    }[] | null,
+    retentionDays?: number | string | null,
+    searchAttributes?: Record<string, string> | null
+  } | null,
+  state?: string | null,
+  tags?: Record<string, string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`namespaces.listGroups`
+
+List user groups that can reach a namespace.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.namespaces.listGroups({ namespace: 'orders.a1b2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to get user groups for. |
+| `pageSize` | `number` | No | The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[]` | Yes | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  displayName?: string | null,
+  id?: string | number | null,
+  inheritedAccess?: boolean | null,
+  namespaceAccess?: {
+    permission?: string | null
+  } | null,
+  resourceVersion?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listServiceAccounts
+
+`namespaces.listServiceAccounts`
+
+List service accounts that can reach a namespace.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.namespaces.listServiceAccounts({ namespace: 'orders.a1b2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to get service accounts for. |
+| `pageSize` | `number` | No | The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `serviceAccounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="serviceAccounts full type">
+
+```text
+{
+  id?: string | number | null,
+  inheritedAccess?: boolean | null,
+  name?: string | null,
+  namespaceAccess?: {
+    permission?: string | null
+  } | null,
+  resourceVersion?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`namespaces.listUsers`
+
+List people who can reach a namespace.
+
+**Risk:** `read`
+
+```ts
+await corsair.temporal.api.namespaces.listUsers({ namespace: 'orders.a1b2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to get users for. |
+| `pageSize` | `number` | No | The requested size of the page to retrieve - optional. Cannot exceed 1000. Defaults to 100. |
+| `pageToken` | `string` | No | The page token if this is continuing from another response - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  email?: string | null,
+  id?: string | number | null,
+  inheritedAccess?: boolean | null,
+  namespaceAccess?: {
+    permission?: string | null
+  } | null,
+  resourceVersion?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`namespaces.move`
+
+Move a namespace to another project. Say which connectivity rules it keeps, or the move can open it to every network. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.namespaces.move({
+	namespace: 'orders.a1b2c',
+	body: {
+		destinationProjectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+		expectedSourceProjectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+		ruleIds: {
+			connectivityRuleIds: ['9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d'],
+		},
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to move. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  destinationProjectId: string | number,
+  expectedSourceProjectId?: string | number,
+  resourceVersion: string,
+  ruleIds?: {
+    connectivityRuleIds?: string[]
+  },
+  unrestricted?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`namespaces.remove`
+
+Delete a namespace with all its workflows and history. This can't be undone. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.namespaces.remove({ namespace: 'orders.a1b2c', resourceVersion: '3f9a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to delete. |
+| `resourceVersion` | `string` | Yes | The version of the namespace for which this delete is intended for. The latest version can be found in the namespace status. |
+| `asyncOperationId` | `string \| number` | No | The id to use for this async operation. Optional, if not provided a random id will be generated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeRegion
+
+`namespaces.removeRegion`
+
+Remove a namespace's replica from a region. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.namespaces.removeRegion({ namespace: 'orders.a1b2c', region: 'aws-us-west-2', resourceVersion: '3f9a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to delete a region. |
+| `region` | `string \| number` | Yes | The id of the standby region to be deleted. The GetRegions API can be used to get the list of valid region ids. Example: "aws-us-west-2". |
+| `resourceVersion` | `string` | Yes | The version of the namespace for which this delete region operation is intended for. The latest version can be found in the GetNamespace operation response. |
+| `asyncOperationId` | `string \| number` | No | The id to use for this async operation - optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## renameSearchAttribute
+
+`namespaces.renameSearchAttribute`
+
+Rename a custom search attribute. Code and queries that use the old name stop working. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.namespaces.renameSearchAttribute({
+	namespace: 'orders.a1b2c',
+	body: { existingCustomSearchAttributeName: 'Customer', newCustomSearchAttributeName: 'CustomerId', resourceVersion: '3f9a' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to rename the custom search attribute for. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  existingCustomSearchAttributeName: string,
+  newCustomSearchAttributeName: string,
+  resourceVersion: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setGroupAccess
+
+`namespaces.setGroupAccess`
+
+Set what a user group can do in a namespace. access null takes it away. resourceVersion is the one of the user group, from groups.get. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.namespaces.setGroupAccess({
+	namespace: 'orders.a1b2c',
+	groupId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		access: { permission: 'PERMISSION_READ' },
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to set permissions for. |
+| `groupId` | `string \| number` | Yes | The id of the group to set permissions for. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  access: {
+    permission: PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ
+  } | null,
+  asyncOperationId?: string | number,
+  resourceVersion: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setServiceAccountAccess
+
+`namespaces.setServiceAccountAccess`
+
+Set what a service account can do in a namespace. resourceVersion is the one of the service account, from serviceAccounts.get. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.namespaces.setServiceAccountAccess({
+	namespace: 'orders.a1b2c',
+	serviceAccountId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		access: { permission: 'PERMISSION_READ' },
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to set permissions for. |
+| `serviceAccountId` | `string \| number` | Yes | The ID of the service account to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  access: {
+    permission: PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ
+  },
+  asyncOperationId?: string | number,
+  resourceVersion: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setUserAccess
+
+`namespaces.setUserAccess`
+
+Set what a person can do in a namespace. resourceVersion is the one of the person, from users.get. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.namespaces.setUserAccess({
+	namespace: 'orders.a1b2c',
+	userId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		access: { permission: 'PERMISSION_READ' },
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to set permissions for |
+| `userId` | `string \| number` | Yes | The id of the user to set permissions for |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  access: {
+    permission: PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ
+  },
+  asyncOperationId?: string | number,
+  resourceVersion: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`namespaces.update`
+
+Change a namespace. The spec replaces the old one, so send all of it. It can change retention, certificates, API key access and capacity, which can cut off workers or change the bill. Follow it with operations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.temporal.api.namespaces.update({
+	namespace: 'orders.a1b2c',
+	body: {
+		spec: {
+			name: 'orders',
+			replicas: [{ region: 'aws-us-west-2' }],
+			retentionDays: 60,
+			apiKeyAuth: { enabled: true },
+			lifecycle: { enableDeleteProtection: true },
+			mtlsAuth: { enabled: true, acceptedClientCa: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCg==' },
+			connectivityRuleIds: ['9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d'],
+			capacitySpec: {
+				onDemand: {},
+			},
+		},
+		resourceVersion: '3f9a',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  resourceVersion: string,
+  spec: {
+    apiKeyAuth: {
+      enabled?: boolean
+    } | null,
+    capacitySpec: {
+      onDemand?: Record<string, JsonValue>,
+      provisioned?: {
+        value?: number
+      }
+    } | null,
+    codecServer?: {
+      customErrorMessage?: {
+        default?: {
+          link?: string,
+          message?: string
+        }
+      },
+      endpoint?: string,
+      includeCrossOriginCredentials?: boolean,
+      passAccessToken?: boolean
+    },
+    connectivityRuleIds: string[] | null,
+    description?: string,
+    encryptionValidation?: {
+      inspectFailure?: boolean,
+      inspectHeader?: boolean,
+      metadataKey?: string,
+      metadataValues?: string[],
+      mode?: ENCRYPTION_VALIDATION_MODE_UNSPECIFIED | ENCRYPTION_VALIDATION_MODE_DISABLED | ENCRYPTION_VALIDATION_MODE_WARN | ENCRYPTION_VALIDATION_MODE_DENY
+    },
+    fairness?: {
+      taskQueueFairnessEnabled?: boolean
+    },
+    highAvailability?: {
+      disableManagedFailover?: boolean,
+      disablePassivePollerForwarding?: boolean
+    },
+    lifecycle: {
+      enableDeleteProtection?: boolean
+    } | null,
+    mtlsAuth: {
+      acceptedClientCa?: string,
+      certificateFilters?: {
+        commonName?: string,
+        organization?: string,
+        organizationalUnit?: string,
+        subjectAlternativeName?: string
+      }[],
+      enabled?: boolean
+    } | null,
+    name: string,
+    regions?: string[],
+    replicas?: {
+      region?: string
+    }[],
+    retentionDays: number,
+    searchAttributes?: Record<string, SEARCH_ATTRIBUTE_TYPE_UNSPECIFIED | SEARCH_ATTRIBUTE_TYPE_TEXT | SEARCH_ATTRIBUTE_TYPE_KEYWORD | SEARCH_ATTRIBUTE_TYPE_INT | SEARCH_ATTRIBUTE_TYPE_DOUBLE | SEARCH_ATTRIBUTE_TYPE_BOOL | SEARCH_ATTRIBUTE_TYPE_DATETIME | SEARCH_ATTRIBUTE_TYPE_KEYWORD_LIST>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTags
+
+`namespaces.updateTags`
+
+Add, change or remove tags on a namespace. Follow it with operations.get.
+
+**Risk:** `write`
+
+```ts
+await corsair.temporal.api.namespaces.updateTags({
+	namespace: 'orders.a1b2c',
+	body: {
+		tagsToUpsert: { team: 'orders' },
+		tagsToRemove: ['old'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| number` | Yes | The namespace to set tags for. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  asyncOperationId?: string | number,
+  tagsToRemove?: string[],
+  tagsToUpsert?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asyncOperation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asyncOperation full type">
+
+```text
+{
+  checkDuration?: string | null,
+  failureReason?: string | null,
+  finishedTime?: string | null,
+  id?: string | number | null,
+  operationInput?: {
+    @type?: string | null
+  } | null,
+  operationType?: string | null,
+  startedTime?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

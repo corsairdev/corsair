@@ -1,14 +1,15 @@
 import { logEventFromContext } from 'corsair/core';
-import { makePagerdutyRequest } from '../client';
+import { makePagerdutyRequest, recordId } from '../client';
 import type { PagerdutyEndpoints } from '../index';
 import type { PagerdutyEndpointOutputs } from './types';
 
 export const get: PagerdutyEndpoints['logEntriesGet'] = async (ctx, input) => {
 	const result = await makePagerdutyRequest<
 		PagerdutyEndpointOutputs['logEntriesGet']
-	>(`log_entries/${input.id}`, ctx.key, {
+	>(`log_entries/${recordId(input.id)}`, ctx.key, {
+		authType: ctx.options.authType,
 		query: {
-			...(input.include && { 'include[]': input.include.join(',') }),
+			...(input.include && { 'include[]': input.include }),
 		},
 	});
 
@@ -28,14 +29,15 @@ export const list: PagerdutyEndpoints['logEntriesList'] = async (
 	const result = await makePagerdutyRequest<
 		PagerdutyEndpointOutputs['logEntriesList']
 	>('log_entries', ctx.key, {
+		authType: ctx.options.authType,
 		query: {
 			limit: input.limit,
 			offset: input.offset,
 			since: input.since,
 			until: input.until,
 			is_overview: input.is_overview,
-			...(input.include && { 'include[]': input.include.join(',') }),
-			...(input.team_ids && { 'team_ids[]': input.team_ids.join(',') }),
+			...(input.include && { 'include[]': input.include }),
+			...(input.team_ids && { 'team_ids[]': input.team_ids }),
 		},
 	});
 

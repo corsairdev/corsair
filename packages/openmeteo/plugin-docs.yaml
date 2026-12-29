@@ -1,0 +1,45 @@
+displayName: Open-Meteo
+domain: open-meteo.com
+category: data
+description: "Read commercial Open-Meteo forecasts, historical weather, air quality, marine and river data, climate projections, geocoding and elevation."
+readmeAuthLine: "Configure a commercial Open-Meteo API key. The connection check consumes quota. Store credentials for each tenant or account before its first authenticated call."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true }
+  check:
+    op: elevation.get
+    paid: true
+    args: { latitude: [52.52], longitude: [13.41] }
+overviewNote: |
+  Use an [Open-Meteo commercial API key](https://open-meteo.com/en/pricing). This plugin calls only the customer servers with your key. The free API is restricted to non-commercial use. The connection check requests one terrain elevation. Requests count toward your plan. Large date ranges, multiple models and many variables can count as multiple calls.
+
+  Standard plans cover forecast, air quality, marine, flood, elevation and geocoding. Historical weather, ensemble and climate data require Professional or Enterprise. Use `places.search` to find coordinates. Pass a single latitude and longitude to weather operations and parallel arrays to `elevation.get`. Select variable names from the [forecast docs](https://open-meteo.com/en/docs) or the relevant model page. Supply one or more output intervals such as current, hourly or daily. The provider returns units for each interval. Timestamps default to ISO 8601. The timezone option accepts auto or an IANA zone. For a large date range, split requests to stay under the 16 MiB cap.
+
+  Credit [Open-Meteo and the original providers](https://open-meteo.com/en/licence) and identify modifications. Depending on the data used, this includes GeoNames for places, Copernicus for elevation and GloFAS, CAMS ENSEMBLE for air quality, CMIP6 for climate and the selected weather and marine model providers. Review the [terms](https://open-meteo.com/en/terms) and the individual dataset citation requirements.
+examples:
+  read:
+    path: weather.forecast
+    title: "Get current weather, 15-minute intervals, hourly forecasts and daily aggregates with selectable units"
+    args: {"latitude": 52.52, "longitude": 13.41, "forecast_days": 1, "current": ["temperature_2m", "wind_speed_10m"]}
+apiExamples:
+  weather.forecast:
+    args: {"latitude": 52.52, "longitude": 13.41, "forecast_days": 1, "current": ["temperature_2m", "wind_speed_10m"]}
+  weather.historical:
+    args: {"latitude": 52.52, "longitude": 13.41, "start_date": "2024-06-01", "end_date": "2024-06-02", "daily": ["temperature_2m_max"]}
+  airQuality.forecast:
+    args: {"latitude": 52.52, "longitude": 13.41, "forecast_days": 1, "hourly": ["pm10", "pm2_5"]}
+  marine.forecast:
+    args: {"latitude": 54.5, "longitude": 10.9, "forecast_days": 1, "hourly": ["wave_height"]}
+  floods.discharge:
+    args: {"latitude": 48.85, "longitude": 2.35, "forecast_days": 2, "daily": ["river_discharge"]}
+  weather.ensemble:
+    args: {"latitude": 52.52, "longitude": 13.41, "forecast_days": 1, "hourly": ["temperature_2m"], "models": ["icon_seamless"]}
+  climate.projections:
+    args: {"latitude": 52.52, "longitude": 13.41, "start_date": "2040-01-01", "end_date": "2040-01-02", "daily": ["temperature_2m_mean"], "models": ["CMCC_CM2_VHR4"]}
+  places.search:
+    args: {"name": "Berlin", "count": 1, "language": "de", "countryCode": "DE"}
+  places.get:
+    args: {"id": 2950159}
+  elevation.get:
+    args: {"latitude": [52.52], "longitude": [13.41]}

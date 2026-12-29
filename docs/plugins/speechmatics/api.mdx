@@ -1,0 +1,317 @@
+---
+title: "Speechmatics API reference"
+sidebarTitle: "API"
+description: "API reference for the Speechmatics plugin in Corsair: every `speechmatics.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Jobs
+
+### delete
+
+`jobs.delete`
+
+Permanently delete a job. Force also cancels running work.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.speechmatics.api.jobs.delete({ id: 'vm6bm69t4l', force: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `force` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id: string,
+  created_at: string,
+  duration?: number | null,
+  status: running | done | rejected | deleted | expired,
+  lang?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`jobs.get`
+
+Poll the current batch status.
+
+**Risk:** `read`
+
+```ts
+await corsair.speechmatics.api.jobs.get({ id: 'vm6bm69t4l' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id: string,
+  created_at: string,
+  duration?: number | null,
+  status: running | done | rejected | deleted | expired,
+  lang?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`jobs.list`
+
+List batch jobs by creation time.
+
+**Risk:** `read`
+
+```ts
+await corsair.speechmatics.api.jobs.list({ limit: 5, include_deleted: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_before` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `include_deleted` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  id: string,
+  created_at: string,
+  duration?: number | null,
+  status: running | done | rejected | deleted | expired,
+  lang?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### submit
+
+`jobs.submit`
+
+Spend credits to transcribe a URL or base64 audio file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.speechmatics.api.jobs.submit({
+	transcription_config: { language: 'en', diarization: 'speaker' },
+	url: 'https://example.org/audio.wav',
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  url: string,
+  transcription_config: {
+    language: string,
+    model?: string,
+    domain?: string,
+    output_locale?: string,
+    diarization?: none | speaker | channel,
+    enable_entities?: boolean,
+    additional_vocab?: {
+      content: string,
+      sounds_like?: string[]
+    }[]
+  }
+} | {
+  audioBase64: string,
+  filename: string,
+  transcription_config: {
+    language: string,
+    model?: string,
+    domain?: string,
+    output_locale?: string,
+    diarization?: none | speaker | channel,
+    enable_entities?: boolean,
+    additional_vocab?: {
+      content: string,
+      sounds_like?: string[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `created \| done \| rejected \| deleted` | No | — |
+
+
+
+---
+
+## Transcripts
+
+### get
+
+`transcripts.get`
+
+Read timed JSON v2 results for a completed job.
+
+**Risk:** `read`
+
+```ts
+await corsair.speechmatics.api.transcripts.get({ id: 'vm6bm69t4l' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `string` | Yes | — |
+| `job` | `object` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id: string,
+  duration: number,
+  created_at: string
+}
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  type: string,
+  start_time: number,
+  end_time: number,
+  channel?: string,
+  is_eos?: boolean,
+  alternatives?: {
+    content: string,
+    confidence: number,
+    language: string,
+    speaker?: string,
+    display?: {
+      direction: ltr | rtl
+    },
+    tags?: string[]
+  }[],
+  entity_class?: string,
+  spoken_form?: {
+    type: word | punctuation,
+    start_time: number,
+    end_time: number,
+    alternatives: {
+      content: string,
+      confidence: number,
+      language: string,
+      speaker?: string,
+      display?: {
+        direction: ltr | rtl
+      },
+      tags?: string[]
+    }[]
+  }[],
+  written_form?: {
+    type: word,
+    start_time: number,
+    end_time: number,
+    alternatives: {
+      content: string,
+      confidence: number,
+      language: string,
+      speaker?: string,
+      display?: {
+        direction: ltr | rtl
+      },
+      tags?: string[]
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

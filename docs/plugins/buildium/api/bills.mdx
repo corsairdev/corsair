@@ -1,0 +1,680 @@
+---
+title: "Buildium API: Bills"
+sidebarTitle: "Bills"
+description: "Buildium API reference for Bills: 14 `buildium.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Buildium API reference](/plugins/buildium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bills.create`
+
+Create a bill
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.bills.create({
+	body: {
+		Date: '2026-12-01',
+		DueDate: '2026-12-30',
+		VendorId: 12,
+		Lines: [{
+			AccountingEntity: { Id: 24, AccountingEntityType: 'Rental' },
+			Amount: 57.25,
+			GlAccountId: 4,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Date: string,
+  DueDate: string,
+  Memo?: string | null,
+  VendorId: number | string,
+  WorkOrderId?: number | string | null,
+  ReferenceNumber?: string | null,
+  Lines: {
+    AccountingEntity: {
+      Id: number | string,
+      AccountingEntityType: string,
+      UnitId?: number | string | null
+    },
+    GlAccountId: number | string,
+    Amount: number,
+    Markup?: {
+      Amount: number,
+      Type: string
+    } | null,
+    Memo?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `DueDate` | `number \| string \| boolean \| null` | No | — |
+| `PaidDate` | `number \| string \| boolean \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `VendorId` | `number \| string \| null` | No | — |
+| `WorkOrderId` | `number \| string \| null` | No | — |
+| `ReferenceNumber` | `number \| string \| boolean \| null` | No | — |
+| `ApprovalStatus` | `number \| string \| boolean \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## createMultiplePayments
+
+`bills.createMultiplePayments`
+
+Create a payment for multiple bills with one check. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.bills.createMultiplePayments({
+	body: {
+		BankAccountId: 12,
+		EntryDate: 'support',
+		BillIds: [12],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  BankAccountId: number | string,
+  EntryDate: string,
+  QueueChecksForPrinting?: boolean | null,
+  BillIds: (number | string)[],
+  VendorCreditIds?: (number | string)[] | null,
+  PaymentAllocations?: {
+    BillId?: number | string | null,
+    Lines?: {
+      BillLineId: JsonValue,
+      Amount: JsonValue
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `BankAccountId` | `number \| string \| null` | No | — |
+| `EntryDate` | `number \| string \| boolean \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `PaidBillIds` | `JsonValue[] \| null` | No | — |
+| `AppliedVendorCredits` | `JsonValue[] \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## createPayment
+
+`bills.createPayment`
+
+Create a bill payment. This changes financial records. Check the ledger before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.bills.createPayment({
+	billId: 12,
+	body: {
+		BankAccountId: 12,
+		EntryDate: 'support',
+		Lines: [{ BillLineId: 12, Amount: 12 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  BankAccountId: number | string,
+  EntryDate: string,
+  Memo?: string | null,
+  CheckNumber?: string | null,
+  Lines: {
+    BillLineId: number | string,
+    Amount: number
+  }[],
+  VendorCreditIds?: (number | string)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `BankAccountId` | `number \| string \| null` | No | — |
+| `EntryDate` | `number \| string \| boolean \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `PaidBillIds` | `JsonValue[] \| null` | No | — |
+| `AppliedVendorCredits` | `JsonValue[] \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## deleteFile
+
+`bills.deleteFile`
+
+Permanently remove the bill file. It cannot be recovered.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.bills.deleteFile({ billId: 12, fileId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `number \| string` | Yes | — |
+| `fileId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| null`
+
+
+---
+
+## downloadFile
+
+`bills.downloadFile`
+
+Download a bill file. Use the transient link before it expires.
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.bills.downloadFile({ billId: 12, fileId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `number \| string` | Yes | — |
+| `fileId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DownloadUrl` | `number \| string \| boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`bills.get`
+
+Retrieve a bill
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.bills.get({ billId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `DueDate` | `number \| string \| boolean \| null` | No | — |
+| `PaidDate` | `number \| string \| boolean \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `VendorId` | `number \| string \| null` | No | — |
+| `WorkOrderId` | `number \| string \| null` | No | — |
+| `ReferenceNumber` | `number \| string \| boolean \| null` | No | — |
+| `ApprovalStatus` | `number \| string \| boolean \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## getFile
+
+`bills.getFile`
+
+Retrieve a file for a bill
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.bills.getFile({ billId: 12, fileId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `number \| string` | Yes | — |
+| `fileId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Title` | `number \| string \| boolean \| null` | No | — |
+| `PhysicalFileName` | `number \| string \| boolean \| null` | No | — |
+| `Size` | `number \| string \| null` | No | — |
+| `ContentType` | `number \| string \| boolean \| null` | No | — |
+| `UploadedDateTime` | `number \| string \| boolean \| null` | No | — |
+
+
+
+---
+
+## getPayment
+
+`bills.getPayment`
+
+Retrieve a bill payment
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.bills.getPayment({ billId: 12, paymentId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `number \| string` | Yes | — |
+| `paymentId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `BankAccountId` | `number \| string \| null` | No | — |
+| `EntryDate` | `number \| string \| boolean \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `CheckNumber` | `number \| string \| boolean \| null` | No | — |
+| `PaidBillIds` | `JsonValue[] \| null` | No | — |
+| `AppliedVendorCredits` | `JsonValue[] \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## getPayments
+
+`bills.getPayments`
+
+Retrieve all bill payments
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.bills.getPayments({ offset: 0, limit: 10, billId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `billId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`bills.list`
+
+Retrieve all bills
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.bills.list({
+	approvalstatuses: ['NotNeeded'],
+	offset: 0,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityid` | `number` | No | — |
+| `entitytype` | `string` | No | — |
+| `vendorid` | `number` | No | — |
+| `referencenumber` | `string` | No | — |
+| `paidstatus` | `string` | No | — |
+| `frompaiddate` | `string` | No | — |
+| `topaiddate` | `string` | No | — |
+| `approvalstatuses` | `string[]` | No | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## listFiles
+
+`bills.listFiles`
+
+Retrieve all files for a bill
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.bills.listFiles({ offset: 0, limit: 10, billId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `billId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## patch
+
+`bills.patch`
+
+Update a bill. Supply an ordered JSON Patch array.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.bills.patch({
+	billId: 12,
+	body: [{ op: 'replace', path: '/Memo', value: 'December maintenance' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `number \| string` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: add | remove | replace | test | move | copy,
+  path: string,
+  from?: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `DueDate` | `number \| string \| boolean \| null` | No | — |
+| `PaidDate` | `number \| string \| boolean \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `VendorId` | `number \| string \| null` | No | — |
+| `WorkOrderId` | `number \| string \| null` | No | — |
+| `ReferenceNumber` | `number \| string \| boolean \| null` | No | — |
+| `ApprovalStatus` | `number \| string \| boolean \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## startUpload
+
+`bills.startUpload`
+
+Start an upload. Within five minutes PUT the binary file to UploadUrl using the returned Headers and Content-Type application/octet-stream. Metadata is lost if the upload does not finish.
+
+**Risk:** `write`
+
+```ts
+await corsair.buildium.api.bills.startUpload({
+	billId: 12,
+	body: { FileName: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FileName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UploadUrl` | `number \| string \| boolean \| null` | No | — |
+| `PhysicalFileName` | `number \| string \| boolean \| null` | No | — |
+| `Headers` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## update
+
+`bills.update`
+
+Update a bill. This replaces the record. Include fields that should be kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.bills.update({
+	billId: 12,
+	body: { Date: '2026-12-01', DueDate: '2026-12-30', VendorId: 12 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Date: string,
+  DueDate: string,
+  Memo?: string | null,
+  VendorId: number | string,
+  ReferenceNumber?: string | null,
+  Lines?: {
+    Id?: number | string | null,
+    AccountingEntity: {
+      Id: number | string,
+      AccountingEntityType: string,
+      UnitId?: number | string | null
+    },
+    GlAccountId: number | string,
+    Amount: number,
+    Markup?: {
+      Amount: number,
+      Type: string
+    } | null,
+    Memo?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Date` | `number \| string \| boolean \| null` | No | — |
+| `DueDate` | `number \| string \| boolean \| null` | No | — |
+| `PaidDate` | `number \| string \| boolean \| null` | No | — |
+| `Memo` | `number \| string \| boolean \| null` | No | — |
+| `VendorId` | `number \| string \| null` | No | — |
+| `WorkOrderId` | `number \| string \| null` | No | — |
+| `ReferenceNumber` | `number \| string \| boolean \| null` | No | — |
+| `ApprovalStatus` | `number \| string \| boolean \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+

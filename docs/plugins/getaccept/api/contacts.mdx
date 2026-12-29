@@ -1,0 +1,148 @@
+---
+title: "GetAccept API: Contacts"
+sidebarTitle: "Contacts"
+description: "GetAccept API reference for Contacts: 3 `getaccept.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetAccept API reference](/plugins/getaccept/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Add a contact with an email address or a mobile number. If one with that email exists, it is changed instead: title, mobile, note, phone and company details you leave out are cleared.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.contacts.create({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  fullname?: string,
+  company_name?: string,
+  company_number?: string,
+  title?: string,
+  phone?: string,
+  mobile?: string,
+  email?: string,
+  thumb_url?: string,
+  note?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.contacts.delete({ id: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts. Search by name, company or email.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.contacts.list({ offset: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `active \| inactive \| signed` | No | — |
+| `sort_by` | `name \| email \| company_name \| document_count \| created` | No | — |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `showteam` | `string` | No | — |
+| `showall` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contacts?: {
+    contact_id?: number | string | null,
+    fullname?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    title?: string | null,
+    mobile?: string | null,
+    phone?: string | null,
+    email?: string | null,
+    thumb_url?: string | null,
+    note?: string | null,
+    document_count?: number | string | null,
+    company_id?: number | string | null,
+    company_name?: string | null,
+    company_logo_url?: string | null,
+    created_at?: string | null
+  }[] | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

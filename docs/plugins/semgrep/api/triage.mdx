@@ -1,0 +1,90 @@
+---
+title: "Semgrep API: Triage"
+sidebarTitle: "Triage"
+description: "Semgrep API reference for Triage: 1 `semgrep.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Semgrep API reference](/plugins/semgrep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apply
+
+`triage.apply`
+
+Change the triage state or internal note of the selected findings. The operation affects all matching findings up to the supplied limit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semgrep.api.triage.apply({
+	deploymentSlug: 'example',
+	body: {
+		issue_type: 'sast',
+		new_note: 'Reviewed by the security team',
+		issue_ids: [123],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentSlug` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  autotriage_verdict?: true_positive | false_positive,
+  categories?: string[],
+  component_tags?: string[],
+  confidence?: low | medium | high,
+  dependencies?: string[],
+  epss_probability?: (low | medium | high | none)[],
+  exposures?: (reachable | always_reachable | conditionally_reachable | unreachable | unknown)[],
+  include_historical?: boolean,
+  issue_ids?: number[],
+  issue_type: sast | sca | secrets,
+  limit?: number,
+  new_note?: string,
+  new_triage_reason?: acceptable_risk | false_positive | no_time | no_triage_reason | duplicate,
+  new_triage_state?: ignored | reviewing | fixing | reopened | provisionally_ignored,
+  policies?: string[],
+  policy_mode?: (monitor | comment | block)[],
+  pro_only?: boolean,
+  project_tags?: string[],
+  ref?: string,
+  repos?: string[],
+  repository_visibility?: (public | private | unknown)[],
+  rules?: string[],
+  ruleset?: string[],
+  secret_types?: string[],
+  severities?: (low | medium | high | critical)[],
+  since?: string,
+  status?: open | fixed | ignored | reviewing | fixing | provisionally_ignored,
+  transitivities?: (direct | transitive | unknown)[],
+  triage_reasons?: (acceptable_risk | false_positive | no_time | no_triage_reason | duplicate)[],
+  validation_state?: (confirmed_valid | confirmed_invalid | validation_error | no_validator)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `num_triaged` | `number \| string` | Yes | — |
+| `triaged_issues` | `(number \| string)[]` | Yes | — |
+
+
+
+---
+

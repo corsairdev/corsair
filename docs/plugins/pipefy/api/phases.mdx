@@ -1,0 +1,346 @@
+---
+title: "Pipefy API: Phases"
+sidebarTitle: "Phases"
+description: "Pipefy API reference for Phases: 7 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`phases.create`
+
+Add a phase to a pipe.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.phases.create({ name: 'Example', pipe_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_receive_card_directly_from_draft` | `boolean` | No | Whether cards can be created directly in the phase |
+| `description` | `string` | No | The phase description |
+| `done` | `boolean` | No | Whether it's a final phase |
+| `index` | `number` | No | The index where phase will be created |
+| `lateness_time` | `number` | No | The phase's SLA in seconds |
+| `name` | `string` | Yes | The phase name |
+| `pipe_id` | `string \| number` | Yes | The id of the pipe. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phase` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="phase full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  color?: string | number | null,
+  done?: boolean | number | string | null,
+  index?: number | string | null,
+  lateness_time?: number | string | null,
+  cards_count?: number | string | null,
+  can_receive_card_directly_from_draft?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`phases.delete`
+
+Delete a phase from a pipe.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.phases.delete({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`phases.get`
+
+Get one phase with its fields and the phases its cards can move to.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.phases.get({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The phase ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `uuid` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `index` | `number \| string \| null` | No | — |
+| `lateness_time` | `number \| string \| null` | No | — |
+| `cards_count` | `number \| string \| null` | No | — |
+| `can_receive_card_directly_from_draft` | `boolean \| number \| string \| null` | No | — |
+| `repo_id` | `string \| number \| null` | No | — |
+| `cards_can_be_moved_to_phases` | `object[] \| null` | No | — |
+| `next_phase_ids` | `(string \| number)[] \| null` | No | — |
+| `previous_phase_ids` | `(string \| number)[] \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cards_can_be_moved_to_phases full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | number | null,
+  internal_id?: string | number | null,
+  uuid?: string | number | null,
+  label?: string | number | null,
+  type?: string | number | null,
+  required?: boolean | number | string | null,
+  editable?: boolean | number | string | null,
+  description?: string | number | null,
+  help?: string | number | null,
+  options?: (string | number)[] | null,
+  index?: number | string | null,
+  is_multiple?: boolean | number | string | null,
+  custom_validation?: string | number | null,
+  connectedRepo?: {
+    __typename?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setMoves
+
+`phases.setMoves`
+
+Set which phases the cards of a phase can move to. The list replaces the one that is there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.phases.setMoves({
+	phaseId: 'abc123',
+	targetPhaseIds: ['abc123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phaseId` | `string \| number` | Yes | The id of the phase, from pipes.get. |
+| `targetPhaseIds` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## setPublicForm
+
+`phases.setPublicForm`
+
+Open or close the public link where anyone can fill in the current phase form of a card.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.phases.setPublicForm({ cardId: 'abc123', enable: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string \| number` | Yes | The id of the card. |
+| `enable` | `boolean` | Yes | Status for the Public Phase Form Link |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| number \| string` | Yes | — |
+| `url` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`phases.update`
+
+Change a phase. Pipefy wants the name every time.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.phases.update({ id: 'abc123', name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_receive_card_directly_from_draft` | `boolean` | No | Whether cards can be created directly in the phase |
+| `color` | `blue \| cyan \| gray \| green \| indigo \| lime \| pink \| purple \| orange \| red \| sky \| yellow` | No | The color. |
+| `description` | `string` | No | The phase description |
+| `done` | `boolean` | No | Whether it's a final phase |
+| `id` | `string \| number` | Yes | The id. |
+| `lateness_time` | `number` | No | The phase's SLA in seconds |
+| `name` | `string` | Yes | The phase name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phase` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="phase full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  color?: string | number | null,
+  done?: boolean | number | string | null,
+  index?: number | string | null,
+  lateness_time?: number | string | null,
+  cards_count?: number | string | null,
+  can_receive_card_directly_from_draft?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`phases.updateSettings`
+
+Change the settings of a phase, with the people assigned to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.phases.updateSettings({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canReceiveCardDirectlyFromDraft` | `boolean` | No | Whether cards can be created directly in the phase |
+| `color` | `blue \| cyan \| gray \| green \| indigo \| lime \| pink \| purple \| orange \| red \| sky \| yellow` | No | The color. |
+| `description` | `string` | No | The phase description |
+| `done` | `boolean` | No | Whether it's a final phase |
+| `id` | `string \| number` | Yes | The id. |
+| `identifyTask` | `anonymous \| identified` | No | The phase identify_task |
+| `latenessTime` | `number` | No | The phase's SLA in seconds |
+| `name` | `string` | No | The phase name |
+| `teamMemberIds` | `(string \| number)[]` | No | The phases members to be assigned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `latenessTime` | `number \| string \| null` | No | — |
+| `canReceiveCardDirectlyFromDraft` | `boolean \| number \| string \| null` | No | — |
+| `identifyTask` | `string \| number \| null` | No | — |
+
+
+
+---
+

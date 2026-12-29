@@ -1,0 +1,338 @@
+---
+title: "Keycloak API: Workflows"
+sidebarTitle: "Workflows"
+description: "Keycloak API reference for Workflows: 9 `keycloak.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Keycloak API reference](/plugins/keycloak/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflows.create`
+
+Create a new workflow from the provided representation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.workflows.create({
+	realm: 'acme',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | number,
+  name?: string,
+  enabled?: boolean,
+  on?: string,
+  schedule?: Record<string, JsonValue>,
+  concurrency?: Record<string, JsonValue>,
+  if?: string,
+  steps?: Record<string, JsonValue>[],
+  state?: Record<string, JsonValue>,
+  with?: Record<string, JsonValue>,
+  cancelInProgress?: string,
+  restartInProgress?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | — |
+
+
+
+---
+
+## createActivate
+
+`workflows.createActivate`
+
+Activate the workflow for the given resource type and identifier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.workflows.createActivate({
+	realm: 'acme',
+	id: 'sample',
+	resourceId: 'sample',
+	type: '{}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `resourceId` | `string \| number` | Yes | — |
+| `type` | `string` | Yes | — |
+| `notBefore` | `string` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## createDeactivate
+
+`workflows.createDeactivate`
+
+Deactivate the workflow for the given resource type and identifier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.workflows.createDeactivate({
+	realm: 'acme',
+	id: 'sample',
+	resourceId: 'sample',
+	type: '{}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `resourceId` | `string \| number` | Yes | — |
+| `type` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`workflows.get`
+
+Get the workflow representation.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.workflows.get({ realm: 'acme', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `includeId` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `on` | `string \| null` | No | — |
+| `schedule` | `Record<string, JsonValue> \| null` | No | — |
+| `concurrency` | `Record<string, JsonValue> \| null` | No | — |
+| `if` | `string \| null` | No | — |
+| `steps` | `Record<string, JsonValue>[] \| null` | No | — |
+| `state` | `Record<string, JsonValue> \| null` | No | — |
+| `with` | `Record<string, JsonValue> \| null` | No | — |
+| `cancelInProgress` | `string \| null` | No | — |
+| `restartInProgress` | `string \| null` | No | — |
+
+
+
+---
+
+## getScheduled
+
+`workflows.getScheduled`
+
+Return workflows that have scheduled steps for the given resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.workflows.getScheduled({ realm: 'acme', 'resource-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `resource-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## list
+
+`workflows.list`
+
+List workflows filtered by name and paginated using first and max parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.workflows.list({ realm: 'acme', first: 0, max: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `exact` | `boolean` | No | — |
+| `first` | `number` | No | — |
+| `max` | `number` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## migrate
+
+`workflows.migrate`
+
+Migrate scheduled resources from one step to another step in the same or in a different workflow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.workflows.migrate({ realm: 'acme', from: 'review', to: 'approve' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## remove
+
+`workflows.remove`
+
+Delete the workflow and its configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.workflows.remove({ realm: 'acme', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`workflows.update`
+
+Update the workflow configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.workflows.update({
+	realm: 'acme',
+	id: 'sample',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | number,
+  name?: string,
+  enabled?: boolean,
+  on?: string,
+  schedule?: Record<string, JsonValue>,
+  concurrency?: Record<string, JsonValue>,
+  if?: string,
+  steps?: Record<string, JsonValue>[],
+  state?: Record<string, JsonValue>,
+  with?: Record<string, JsonValue>,
+  cancelInProgress?: string,
+  restartInProgress?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

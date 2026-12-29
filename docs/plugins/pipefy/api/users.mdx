@@ -1,0 +1,181 @@
+---
+title: "Pipefy API: Users"
+sidebarTitle: "Users"
+description: "Pipefy API reference for Users: 4 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Get one user by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.users.get({ id: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `username` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## me
+
+`users.me`
+
+Get the user or service account this connection works as, with its role in the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.users.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `uuid` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `username` | `string \| number \| null` | No | — |
+| `locale` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `currentOrganizationRole` | `string \| number \| null` | No | — |
+| `displayName` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setFavoritePipes
+
+`users.setFavoritePipes`
+
+Set the favorite pipes of the connected account. The list replaces the one that is there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.users.setFavoritePipes({
+	pipeIds: ['abc123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeIds` | `(string \| number)[]` | Yes | Pipe ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## suggest
+
+`users.suggest`
+
+List the people of an organization that Pipefy suggests, with the pipe or organization they come from.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.users.suggest({ orgUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `orgUuid` | `string` | Yes | Organization UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null,
+    roleName?: string | number | null
+  } | null,
+  organization?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    name?: string | number | null
+  } | null,
+  repo?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,504 @@
+---
+title: "TemplateFox API reference"
+sidebarTitle: "API"
+description: "API reference for the TemplateFox plugin in Corsair: every `templatefox.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Check the available credit balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.templatefox.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | Yes | — |
+
+
+
+---
+
+### transactions
+
+`account.transactions`
+
+Page through credit transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.templatefox.api.account.transactions({ limit: 10, offset: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  transaction_ref: string,
+  transaction_type: string,
+  credits: number,
+  template_id?: string | null,
+  exec_tm?: number | null,
+  created_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Images
+
+### create
+
+`images.create`
+
+Render an image with optional layer changes. Costs one credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.templatefox.api.images.create({ template_id: 'HMQywVpZxqAM', format: 'png', width: 500 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+| `filename` | `string` | No | — |
+| `version` | `string` | No | — |
+| `format` | `png \| jpeg \| webp` | No | — |
+| `width` | `number` | No | — |
+| `quality` | `number` | No | — |
+| `modifications` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="modifications full type">
+
+```text
+{
+  name: string,
+  text?: string,
+  image_url?: string,
+  color?: string,
+  background?: string,
+  hidden?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `base64` | `string` | Yes | — |
+
+
+
+---
+
+## Jobs
+
+### list
+
+`jobs.list`
+
+Inspect PDF job status without download links.
+
+**Risk:** `read`
+
+```ts
+await corsair.templatefox.api.jobs.list({ limit: 5, status: 'pending' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `status` | `pending \| processing \| completed \| failed` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  id: string,
+  status: pending | processing | completed | failed,
+  template_id: string,
+  filename?: string | null,
+  created_at: string,
+  completed_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Pdf
+
+### create
+
+`pdf.create`
+
+Render a PDF from template data. Costs one credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.templatefox.api.pdf.create({
+	template_id: 'HMQywVpZxqAM',
+	data: { order: 'INV-17', note: '' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+| `filename` | `string` | No | — |
+| `version` | `string` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+| `pdf_variant` | `pdf/a-1b \| pdf/a-2b \| pdf/a-3b` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `base64` | `string` | Yes | — |
+
+
+
+---
+
+### extractPages
+
+`pdf.extractPages`
+
+Extract pages in the specified order. Costs one credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.templatefox.api.pdf.extractPages({
+	source: { pdf_url: 'https://example.com/report.pdf' },
+	pages: '1-3, 5',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `object` | Yes | — |
+| `filename` | `string` | No | — |
+| `pages` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  pdf_url: string
+} | {
+  pdf_base64: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `base64` | `string` | Yes | — |
+
+
+
+---
+
+### merge
+
+`pdf.merge`
+
+Join PDFs in input order. Costs one credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.templatefox.api.pdf.merge({
+	pdfs: [{ pdf_url: 'https://example.com/report.pdf' }, { pdf_url: 'https://example.com/end.pdf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdfs` | `object[]` | Yes | — |
+| `filename` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="pdfs full type">
+
+```text
+(
+  {
+    pdf_url: string
+  } | {
+    pdf_base64: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `base64` | `string` | Yes | — |
+
+
+
+---
+
+### rotate
+
+`pdf.rotate`
+
+Rotate all pages or selected pages in degrees. Costs one credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.templatefox.api.pdf.rotate({
+	source: { pdf_url: 'https://example.com/report.pdf' },
+	angles: { 1: 90 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `object` | Yes | — |
+| `filename` | `string` | No | — |
+| `angles` | `0 \| 90 \| 180 \| 270 \| Record<string, 0 \| 90 \| 180 \| 270>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  pdf_url: string
+} | {
+  pdf_base64: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `base64` | `string` | Yes | — |
+
+
+
+---
+
+## Templates
+
+### fields
+
+`templates.fields`
+
+Inspect template variables.
+
+**Risk:** `read`
+
+```ts
+await corsair.templatefox.api.templates.fields({ template_id: 'HMQywVpZxqAM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key: string,
+  label: string,
+  type: string,
+  required: boolean,
+  helpText?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`templates.list`
+
+List team templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.templatefox.api.templates.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id: string,
+  name: string,
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### versions
+
+`templates.versions`
+
+List saved template versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.templatefox.api.templates.versions({ template_id: 'HMQywVpZxqAM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  id: string,
+  tag?: string | null,
+  created_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

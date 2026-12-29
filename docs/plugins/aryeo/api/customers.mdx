@@ -1,0 +1,1116 @@
+---
+title: "Aryeo API: Customers"
+sidebarTitle: "Customers"
+description: "Aryeo API reference for Customers: 5 `aryeo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aryeo API reference](/plugins/aryeo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCredit
+
+`customers.addCredit`
+
+Give a customer credit for later orders, or take credit away with type debit. The amount is in cents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.customers.addCredit({
+	customer_user_id: '00000000-0000-4000-8000-000000000000',
+	body: { type: 'credit', amount: 100 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_user_id` | `number \| string` | Yes | The ID of a user. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: credit | debit,
+  amount: number,
+  description?: string,
+  date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  amount?: number | string | null,
+  description?: string | null,
+  user_id?: number | string | null,
+  posting_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`customers.create`
+
+Create a customer who can sign in and order. With customer_team_id they join that team and see its orders. Aryeo has activation emails for customers and does not say whether this sends one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.customers.create({
+	body: {
+		owner_first_name: 'John',
+		owner_last_name: 'Doe',
+		email: 'john.doe@example.org',
+		team_name: 'John Doe Realty',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  owner_first_name: string,
+  owner_last_name: string,
+  email: string,
+  phone?: string | null,
+  avatar_url?: string | null,
+  logo_url?: string | null,
+  website_url?: string | null,
+  team_name?: string | null,
+  description?: string | null,
+  office_name?: string | null,
+  customer_team_id?: number | string | null,
+  license_number?: string | null,
+  timezone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  website_url?: string | null,
+  logo_url?: string | null,
+  office_name?: string | null,
+  license_number?: string | null,
+  timezone?: string | null,
+  currency?: string | null,
+  slug?: string | null,
+  order_page_url?: string | null,
+  feature_flags?: string[] | null,
+  order_page_background_color?: string | null,
+  default_order_form?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    type?: string | null,
+    url?: string | null,
+    is_public?: boolean | null,
+    thumbnail_url?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    require_upfront_payment?: boolean | null,
+    upfront_payment_percentage?: number | string | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    form_settings?: Record<string, JsonValue> | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    company?: {
+      id?: number | string | null
+    } | null
+  } | null,
+  use_territory_awareness?: boolean | null,
+  availability_style?: string | null,
+  slot_interval_minutes?: number | string | null,
+  use_automated_user_assignment?: boolean | null,
+  automated_user_assignment_strategy?: string | null,
+  show_user_names?: boolean | null,
+  use_instant_appointment_scheduling?: boolean | null,
+  order_forms?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    type?: string | null,
+    url?: string | null,
+    is_public?: boolean | null,
+    thumbnail_url?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    require_upfront_payment?: boolean | null,
+    upfront_payment_percentage?: number | string | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    form_settings?: Record<string, JsonValue> | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    company?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  users?: (
+    {
+      object?: string | null,
+      id?: number | string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      full_name?: string | null,
+      internal_notes?: string | null,
+      status?: string | null,
+      phone?: string | null,
+      avatar_url?: string | null,
+      relationship?: string | null,
+      sso_users?: {
+        sso_id?: number | string | null,
+        sso_provider?: {
+          name?: string | null,
+          provider?: string | null
+        } | null
+      }[] | null,
+      is_super?: boolean | null,
+      verification_status?: string | null,
+      password_expiration_days?: number | string | null,
+      timezone?: string | null,
+      created_at?: string | null
+    } | null
+  )[] | null,
+  is_brokerage_or_brokerage_agent?: boolean | null,
+  avatar_url?: string | null,
+  internal_notes?: string | null,
+  team_members?: (
+    {
+      object?: string | null,
+      id?: number | string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      full_name?: string | null,
+      internal_notes?: string | null,
+      status?: string | null,
+      phone?: string | null,
+      avatar_url?: string | null,
+      relationship?: string | null,
+      sso_users?: {
+        sso_id?: number | string | null,
+        sso_provider?: {
+          name?: string | null,
+          provider?: string | null
+        } | null
+      }[] | null,
+      is_super?: boolean | null,
+      verification_status?: string | null,
+      password_expiration_days?: number | string | null,
+      timezone?: string | null,
+      created_at?: string | null
+    } | null
+  )[] | null,
+  owner?: {
+    object?: string | null,
+    id?: number | string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    internal_notes?: string | null,
+    status?: string | null,
+    phone?: string | null,
+    avatar_url?: string | null,
+    relationship?: string | null,
+    sso_users?: {
+      sso_id?: number | string | null,
+      sso_provider?: {
+        name?: string | null,
+        provider?: string | null
+      } | null
+    }[] | null,
+    is_super?: boolean | null,
+    verification_status?: string | null,
+    password_expiration_days?: number | string | null,
+    timezone?: string | null,
+    created_at?: string | null
+  } | null | null,
+  social_profiles?: {
+    facebook_profile_url?: string | null,
+    instagram_profile_url?: string | null,
+    twitter_profile_url?: string | null,
+    linkedin_profile_url?: string | null,
+    zillow_profile_url?: string | null
+  } | null | null,
+  customer_group?: string | null,
+  has_restricted_photographers?: boolean | null,
+  custom_field_entries?: Record<string, JsonValue>[] | null,
+  billing_address?: string | null,
+  created_at?: string | null,
+  restricted_photographers?: Record<string, JsonValue>[] | null,
+  customer_team_memberships?: {
+    object?: string | null,
+    id?: number | string | null,
+    role?: string | null,
+    invitation_accepted_at?: string | null,
+    status?: string | null,
+    customer_team?: {
+      id?: number | string | null
+    } | null,
+    is_active?: boolean | null,
+    is_archived?: boolean | null,
+    is_deleted?: boolean | null,
+    is_invited?: boolean | null,
+    is_default?: boolean | null,
+    created_at?: string | null,
+    customer_user?: {
+      id?: number | string | null
+    } | null,
+    listing_delivery_notification_enabled?: boolean | null,
+    is_showingtimeplus_workspace_membership?: boolean | null,
+    is_visible?: boolean | null,
+    order_index?: number | string | null
+  }[] | null,
+  is_visible?: boolean | null,
+  order_index?: number | string | null,
+  verification_status?: string | null,
+  credit_balance_amount?: number | string | null,
+  total_balance_amount?: number | string | null,
+  is_showingtimeplus_user?: boolean | null,
+  full_name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  phone_number?: string | null,
+  profile_link?: string | null,
+  agent_company_name?: string | null,
+  agent_license_number?: string | null,
+  is_blocked_from_ordering?: boolean | null,
+  default_lock_downloads_before_payment?: boolean | null,
+  default_allows_access_to_marketing_material?: boolean | null,
+  avalara_customer_code?: string | null,
+  quickbooks_customer_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUser
+
+`customers.createUser`
+
+Create a person who can sign in as a customer, in an existing team or a new one. An admin of a team can manage it. Aryeo has activation emails for customers and does not say whether this sends one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.customers.createUser({
+	body: {
+		first_name: 'John',
+		last_name: 'Doe',
+		email: 'john.doe@example.org',
+		add_to_customer_team: true,
+		customer_team_id: '00000000-0000-4000-8000-000000000000',
+		role: 'member',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  email: string,
+  phone?: string | null,
+  license_number?: string | null,
+  avatar_url?: string | null,
+  add_to_customer_team: boolean,
+  customer_team_id?: number | string,
+  role?: admin | member,
+  defines_new_team?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  brokerage_name?: string | null,
+  timezone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `website_url` | `string \| null` | No | — |
+| `logo_url` | `string \| null` | No | — |
+| `office_name` | `string \| null` | No | — |
+| `license_number` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `order_page_url` | `string \| null` | No | — |
+| `feature_flags` | `string[] \| null` | No | — |
+| `order_page_background_color` | `string \| null` | No | — |
+| `default_order_form` | `object \| null` | No | — |
+| `use_territory_awareness` | `boolean \| null` | No | — |
+| `availability_style` | `string \| null` | No | — |
+| `slot_interval_minutes` | `number \| string \| null` | No | — |
+| `use_automated_user_assignment` | `boolean \| null` | No | — |
+| `automated_user_assignment_strategy` | `string \| null` | No | — |
+| `show_user_names` | `boolean \| null` | No | — |
+| `use_instant_appointment_scheduling` | `boolean \| null` | No | — |
+| `order_forms` | `object[] \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+| `is_brokerage_or_brokerage_agent` | `boolean \| null` | No | — |
+| `avatar_url` | `string \| null` | No | — |
+| `internal_notes` | `string \| null` | No | — |
+| `team_members` | `object[] \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `social_profiles` | `object \| null` | No | — |
+| `customer_group` | `string \| null` | No | — |
+| `has_restricted_photographers` | `boolean \| null` | No | — |
+| `custom_field_entries` | `Record<string, JsonValue>[] \| null` | No | — |
+| `billing_address` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `restricted_photographers` | `Record<string, JsonValue>[] \| null` | No | — |
+| `customer_team_memberships` | `object[] \| null` | No | — |
+| `is_visible` | `boolean \| null` | No | — |
+| `order_index` | `number \| string \| null` | No | — |
+| `verification_status` | `string \| null` | No | — |
+| `credit_balance_amount` | `number \| string \| null` | No | — |
+| `total_balance_amount` | `number \| string \| null` | No | — |
+| `is_showingtimeplus_user` | `boolean \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `profile_link` | `string \| null` | No | — |
+| `agent_company_name` | `string \| null` | No | — |
+| `agent_license_number` | `string \| null` | No | — |
+| `is_blocked_from_ordering` | `boolean \| null` | No | — |
+| `default_lock_downloads_before_payment` | `boolean \| null` | No | — |
+| `default_allows_access_to_marketing_material` | `boolean \| null` | No | — |
+| `avalara_customer_code` | `string \| null` | No | — |
+| `quickbooks_customer_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="default_order_form full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  type?: string | null,
+  url?: string | null,
+  is_public?: boolean | null,
+  thumbnail_url?: string | null,
+  use_territory_awareness?: boolean | null,
+  availability_style?: string | null,
+  slot_interval_minutes?: number | string | null,
+  use_automated_user_assignment?: boolean | null,
+  automated_user_assignment_strategy?: string | null,
+  show_user_names?: boolean | null,
+  require_upfront_payment?: boolean | null,
+  upfront_payment_percentage?: number | string | null,
+  use_instant_appointment_scheduling?: boolean | null,
+  form_settings?: Record<string, JsonValue> | null,
+  owner?: {
+    id?: number | string | null
+  } | null,
+  company?: {
+    id?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order_forms full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  type?: string | null,
+  url?: string | null,
+  is_public?: boolean | null,
+  thumbnail_url?: string | null,
+  use_territory_awareness?: boolean | null,
+  availability_style?: string | null,
+  slot_interval_minutes?: number | string | null,
+  use_automated_user_assignment?: boolean | null,
+  automated_user_assignment_strategy?: string | null,
+  show_user_names?: boolean | null,
+  require_upfront_payment?: boolean | null,
+  upfront_payment_percentage?: number | string | null,
+  use_instant_appointment_scheduling?: boolean | null,
+  form_settings?: Record<string, JsonValue> | null,
+  owner?: {
+    id?: number | string | null
+  } | null,
+  company?: {
+    id?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+(
+  {
+    object?: string | null,
+    id?: number | string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    internal_notes?: string | null,
+    status?: string | null,
+    phone?: string | null,
+    avatar_url?: string | null,
+    relationship?: string | null,
+    sso_users?: {
+      sso_id?: number | string | null,
+      sso_provider?: {
+        name?: string | null,
+        provider?: string | null
+      } | null
+    }[] | null,
+    is_super?: boolean | null,
+    verification_status?: string | null,
+    password_expiration_days?: number | string | null,
+    timezone?: string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="team_members full type">
+
+```text
+(
+  {
+    object?: string | null,
+    id?: number | string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    internal_notes?: string | null,
+    status?: string | null,
+    phone?: string | null,
+    avatar_url?: string | null,
+    relationship?: string | null,
+    sso_users?: {
+      sso_id?: number | string | null,
+      sso_provider?: {
+        name?: string | null,
+        provider?: string | null
+      } | null
+    }[] | null,
+    is_super?: boolean | null,
+    verification_status?: string | null,
+    password_expiration_days?: number | string | null,
+    timezone?: string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null,
+  internal_notes?: string | null,
+  status?: string | null,
+  phone?: string | null,
+  avatar_url?: string | null,
+  relationship?: string | null,
+  sso_users?: {
+    sso_id?: number | string | null,
+    sso_provider?: {
+      name?: string | null,
+      provider?: string | null
+    } | null
+  }[] | null,
+  is_super?: boolean | null,
+  verification_status?: string | null,
+  password_expiration_days?: number | string | null,
+  timezone?: string | null,
+  created_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="social_profiles full type">
+
+```text
+{
+  facebook_profile_url?: string | null,
+  instagram_profile_url?: string | null,
+  twitter_profile_url?: string | null,
+  linkedin_profile_url?: string | null,
+  zillow_profile_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customer_team_memberships full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  role?: string | null,
+  invitation_accepted_at?: string | null,
+  status?: string | null,
+  customer_team?: {
+    id?: number | string | null
+  } | null,
+  is_active?: boolean | null,
+  is_archived?: boolean | null,
+  is_deleted?: boolean | null,
+  is_invited?: boolean | null,
+  is_default?: boolean | null,
+  created_at?: string | null,
+  customer_user?: {
+    id?: number | string | null
+  } | null,
+  listing_delivery_notification_enabled?: boolean | null,
+  is_showingtimeplus_workspace_membership?: boolean | null,
+  is_visible?: boolean | null,
+  order_index?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customers.list`
+
+List the customers: agents and teams who order. Search them by name, email or phone.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.customers.list({ search: 'john', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string[]` | No | Related records to add to the reply. The reference names: users. |
+| `exclude_ids` | `(number \| string)[]` | No | Customer user IDs to exclude from the response. |
+| `email_domain` | `string` | No | Filter customers by email domain. |
+| `search` | `string` | No | Filter customers by search. |
+| `email` | `string` | No | Filter customers by email. |
+| `phone` | `string` | No | Filter customers by phone. |
+| `customer_team_ids` | `(number \| string)[]` | No | Filter customers by customer team IDs. |
+| `name` | `string` | No | Filter customers by name. |
+| `sort` | `string` | No | Comma separated list of fields used for sorting. Placing a minus symbol in front of a field name sorts in descending order. Defaults to `-created_at`. |
+| `page` | `number` | No | Which page, from 1. |
+| `per_page` | `number` | No | How many on a page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  website_url?: string | null,
+  logo_url?: string | null,
+  office_name?: string | null,
+  license_number?: string | null,
+  timezone?: string | null,
+  currency?: string | null,
+  slug?: string | null,
+  order_page_url?: string | null,
+  feature_flags?: string[] | null,
+  order_page_background_color?: string | null,
+  default_order_form?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    type?: string | null,
+    url?: string | null,
+    is_public?: boolean | null,
+    thumbnail_url?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    require_upfront_payment?: boolean | null,
+    upfront_payment_percentage?: number | string | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    form_settings?: Record<string, JsonValue> | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    company?: {
+      id?: number | string | null
+    } | null
+  } | null,
+  use_territory_awareness?: boolean | null,
+  availability_style?: string | null,
+  slot_interval_minutes?: number | string | null,
+  use_automated_user_assignment?: boolean | null,
+  automated_user_assignment_strategy?: string | null,
+  show_user_names?: boolean | null,
+  use_instant_appointment_scheduling?: boolean | null,
+  order_forms?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    type?: string | null,
+    url?: string | null,
+    is_public?: boolean | null,
+    thumbnail_url?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    require_upfront_payment?: boolean | null,
+    upfront_payment_percentage?: number | string | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    form_settings?: Record<string, JsonValue> | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    company?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  users?: (
+    {
+      object?: string | null,
+      id?: number | string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      full_name?: string | null,
+      internal_notes?: string | null,
+      status?: string | null,
+      phone?: string | null,
+      avatar_url?: string | null,
+      relationship?: string | null,
+      sso_users?: {
+        sso_id?: number | string | null,
+        sso_provider?: {
+          name?: string | null,
+          provider?: string | null
+        } | null
+      }[] | null,
+      is_super?: boolean | null,
+      verification_status?: string | null,
+      password_expiration_days?: number | string | null,
+      timezone?: string | null,
+      created_at?: string | null
+    } | null
+  )[] | null,
+  is_brokerage_or_brokerage_agent?: boolean | null,
+  avatar_url?: string | null,
+  internal_notes?: string | null,
+  team_members?: (
+    {
+      object?: string | null,
+      id?: number | string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      full_name?: string | null,
+      internal_notes?: string | null,
+      status?: string | null,
+      phone?: string | null,
+      avatar_url?: string | null,
+      relationship?: string | null,
+      sso_users?: {
+        sso_id?: number | string | null,
+        sso_provider?: {
+          name?: string | null,
+          provider?: string | null
+        } | null
+      }[] | null,
+      is_super?: boolean | null,
+      verification_status?: string | null,
+      password_expiration_days?: number | string | null,
+      timezone?: string | null,
+      created_at?: string | null
+    } | null
+  )[] | null,
+  owner?: {
+    object?: string | null,
+    id?: number | string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    internal_notes?: string | null,
+    status?: string | null,
+    phone?: string | null,
+    avatar_url?: string | null,
+    relationship?: string | null,
+    sso_users?: {
+      sso_id?: number | string | null,
+      sso_provider?: {
+        name?: string | null,
+        provider?: string | null
+      } | null
+    }[] | null,
+    is_super?: boolean | null,
+    verification_status?: string | null,
+    password_expiration_days?: number | string | null,
+    timezone?: string | null,
+    created_at?: string | null
+  } | null | null,
+  social_profiles?: {
+    facebook_profile_url?: string | null,
+    instagram_profile_url?: string | null,
+    twitter_profile_url?: string | null,
+    linkedin_profile_url?: string | null,
+    zillow_profile_url?: string | null
+  } | null | null,
+  customer_group?: string | null,
+  has_restricted_photographers?: boolean | null,
+  custom_field_entries?: Record<string, JsonValue>[] | null,
+  billing_address?: string | null,
+  created_at?: string | null,
+  restricted_photographers?: Record<string, JsonValue>[] | null,
+  customer_team_memberships?: {
+    object?: string | null,
+    id?: number | string | null,
+    role?: string | null,
+    invitation_accepted_at?: string | null,
+    status?: string | null,
+    customer_team?: {
+      id?: number | string | null
+    } | null,
+    is_active?: boolean | null,
+    is_archived?: boolean | null,
+    is_deleted?: boolean | null,
+    is_invited?: boolean | null,
+    is_default?: boolean | null,
+    created_at?: string | null,
+    customer_user?: {
+      id?: number | string | null
+    } | null,
+    listing_delivery_notification_enabled?: boolean | null,
+    is_showingtimeplus_workspace_membership?: boolean | null,
+    is_visible?: boolean | null,
+    order_index?: number | string | null
+  }[] | null,
+  is_visible?: boolean | null,
+  order_index?: number | string | null,
+  verification_status?: string | null,
+  credit_balance_amount?: number | string | null,
+  total_balance_amount?: number | string | null,
+  is_showingtimeplus_user?: boolean | null,
+  full_name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  phone_number?: string | null,
+  profile_link?: string | null,
+  agent_company_name?: string | null,
+  agent_license_number?: string | null,
+  is_blocked_from_ordering?: boolean | null,
+  default_lock_downloads_before_payment?: boolean | null,
+  default_allows_access_to_marketing_material?: boolean | null,
+  avalara_customer_code?: string | null,
+  quickbooks_customer_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  per_page?: number | string | null,
+  current_page?: number | string | null,
+  last_page?: number | string | null,
+  from?: number | string | null,
+  to?: number | string | null,
+  path?: string | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    active?: boolean | null,
+    page?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`customers.listUsers`
+
+List the people behind the customers, with their teams and pricing plans.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.customers.listUsers({ search: 'john', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string[]` | No | Related records to add to the reply. The reference names: users. |
+| `exclude_customers_in_team` | `string` | No | Filter customers by customer team ID. |
+| `exclude_customers_in_pricing_plan` | `string` | No | Filter customers by pricing plan ID. |
+| `exclude_customers_with_individual_pricing_plan` | `boolean` | No | Filter customers that do not have an individual pricing plan. |
+| `exclude_customers_with_team_pricing_plan` | `boolean` | No | Filter customers that do not have a team pricing plan. |
+| `customer_team_ids` | `(number \| string)[]` | No | Customer team IDs. |
+| `has_active_team_memberships` | `boolean` | No | Filter customers that have active team memberships. |
+| `search` | `string` | No | Filter customers by search. |
+| `sort` | `string` | No | Comma separated list of fields used for sorting. Placing a minus symbol in front of a field name sorts in descending order. Defaults to `-created_at`. |
+| `page` | `number` | No | Which page, from 1. |
+| `per_page` | `number` | No | How many on a page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  name?: string | null,
+  email?: string | null,
+  avatar_url?: string | null,
+  phone?: string | null,
+  logo_url?: string | null,
+  timezone?: string | null,
+  license_number?: string | null,
+  customer_team_memberships?: {
+    object?: string | null,
+    id?: number | string | null,
+    role?: string | null,
+    invitation_accepted_at?: string | null,
+    status?: string | null,
+    customer_team?: {
+      id?: number | string | null
+    } | null,
+    is_active?: boolean | null,
+    is_archived?: boolean | null,
+    is_deleted?: boolean | null,
+    is_invited?: boolean | null,
+    is_default?: boolean | null,
+    created_at?: string | null,
+    customer_user?: {
+      id?: number | string | null
+    } | null,
+    listing_delivery_notification_enabled?: boolean | null,
+    is_showingtimeplus_workspace_membership?: boolean | null,
+    is_visible?: boolean | null,
+    order_index?: number | string | null
+  }[] | null,
+  created_at?: string | null,
+  is_visible?: boolean | null,
+  order_index?: number | string | null,
+  verification_status?: string | null,
+  credit_balance_amount?: number | string | null,
+  total_balance_amount?: number | string | null,
+  is_showingtimeplus_user?: boolean | null,
+  full_name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  phone_number?: string | null,
+  profile_link?: string | null,
+  internal_notes?: string | null,
+  agent_company_name?: string | null,
+  agent_license_number?: string | null,
+  is_blocked_from_ordering?: boolean | null,
+  has_restricted_photographers?: boolean | null,
+  default_lock_downloads_before_payment?: boolean | null,
+  default_allows_access_to_marketing_material?: boolean | null,
+  avalara_customer_code?: string | null,
+  quickbooks_customer_id?: number | string | null,
+  is_super?: boolean | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  per_page?: number | string | null,
+  current_page?: number | string | null,
+  last_page?: number | string | null,
+  from?: number | string | null,
+  to?: number | string | null,
+  path?: string | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    active?: boolean | null,
+    page?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

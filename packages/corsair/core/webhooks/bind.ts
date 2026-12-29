@@ -1,3 +1,4 @@
+import { AuthMissingError } from '../auth/errors/auth-missing';
 import type { CorsairKeyBuilderBase, WebhookHooks } from '../plugins';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -21,6 +22,18 @@ export function isWebhook(
 		typeof (value as Record<string, unknown>).handler === 'function'
 	);
 }
+
+// Errors from reading an account's own webhook key. A hook can throw the same
+// kind of error for another app, and only this set tells the two apart.
+const webhookKeyErrors = new WeakSet<Error>();
+
+/** The account has no key to handle webhooks with, so sending the event again can't help. */
+export const isWebhookKeyMissing = (error: unknown): boolean =>
+	error instanceof Error &&
+	webhookKeyErrors.has(error) &&
+	// Most plugins write this message themselves instead of throwing the class.
+	(error instanceof AuthMissingError ||
+		error.message.includes('[auth-missing:'));
 
 /**
  * Recursively binds webhooks in a tree structure with context and hooks.
@@ -56,11 +69,19 @@ export function bindWebhooksRecursively({
 				const call = (callCtx: Record<string, unknown>, callRequest: unknown) =>
 					value.handler(callCtx, callRequest);
 
-				const key =
-					keyBuilder &&
-					(request as { hubVerified?: boolean })?.hubVerified !== true
-						? await keyBuilder(ctx, 'webhook')
-						: undefined;
+				// A hub-verified event skips signature verification, but the key may be
+				// the account's OAuth token the handler needs (Gmail, Calendar, Drive,
+				// Outlook). A missing signing secret must not fail such an event.
+				let key: unknown;
+				if (keyBuilder) {
+					try {
+						key = await keyBuilder(ctx, 'webhook');
+					} catch (err) {
+						if (err instanceof Error) webhookKeyErrors.add(err);
+						if ((request as { hubVerified?: boolean })?.hubVerified !== true)
+							throw err;
+					}
+				}
 
 				if (!webhookHooks?.before && !webhookHooks?.after) {
 					return call({ ...ctx, key }, request);
@@ -77,7 +98,8 @@ export function bindWebhooksRecursively({
 								continue: true as const,
 								passToAfter: undefined,
 							};
-					if (beforeResult.continue === false) return;
+					// An intentional skip acknowledges the delivery without triggering a retry.
+					if (beforeResult.continue === false) return { success: true };
 					const res = await call(beforeResult.ctx, beforeResult.args);
 					if (res?.success === true) {
 						await webhookHooks.after?.(

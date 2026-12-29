@@ -1,0 +1,184 @@
+---
+title: "Aikido Security API: Reports"
+sidebarTitle: "Reports"
+description: "Aikido Security API reference for Reports: 6 `aikido.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aikido Security API reference](/plugins/aikido/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exportPdf
+
+`reports.exportPdf`
+
+Returns a report as a pdf Requires reports:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.reports.exportPdf({ included_sections: 'soc2,issue_insights' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `included_sections` | `string \| (number \| string)[]` | Yes | — |
+| `team_id` | `number \| string` | No | — |
+| `repo_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## listActivityLog
+
+`reports.listActivityLog`
+
+Returns the activity log items Requires reports:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.reports.listActivityLog({ page: 0, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `end` | `number` | No | — |
+| `start` | `number` | No | — |
+| `repository_id` | `number \| string` | No | — |
+| `cloud_id` | `number \| string` | No | — |
+| `user_type_filter` | `string` | No | — |
+| `search` | `string` | No | — |
+| `action_filter` | `string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## listCloudRules
+
+`reports.listCloudRules`
+
+List cloud rules. Requires scope clouds:read Requires clouds:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.reports.listCloudRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud_id` | `number \| string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## listIacRules
+
+`reports.listIacRules`
+
+List IaC rules. Requires scope repositories:read Requires repositories:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.reports.listIacRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repo_id` | `number \| string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## listMobileRules
+
+`reports.listMobileRules`
+
+List Mobile rules. Requires scope repositories:read Requires repositories:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.reports.listMobileRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repo_id` | `number \| string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## listSastRules
+
+`reports.listSastRules`
+
+List SAST rules. Requires scope repositories:read Requires repositories:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.reports.listSastRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repo_id` | `number \| string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+

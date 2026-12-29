@@ -1,2 +1,69 @@
 displayName: Perplexity
-description: AI search and answer API for grounded responses with web citations and research.
+description: Search the web, read pages, ask research questions with sources, watch topics and pages for changes, and make embeddings and decisions with Perplexity's API.
+readmeAuthLine: "A Perplexity API key by default. Use `perplexityai({ authType: 'managed' })` to let people sign in with Perplexity through Corsair Hub."
+recommendedAuth: managed
+authInstructions:
+  managed: People sign in with Perplexity through Corsair Hub. There is no app to register, and Hub renews the token.
+connect:
+  sign_in_note: "You choose which Perplexity API organization pays. You need to be an admin of it, and it needs API credits: a Perplexity subscription doesn't include them. Monitors, skills, files and batches need an API key instead."
+  key_help:
+    url: https://console.perplexity.ai/project/keys
+    label: "Create a key in Perplexity's API Console"
+    steps: "Make a project first if you have none, choose Generate API Key and copy it: Perplexity shows it once. Calls are paid with that project's API credits, not a Perplexity subscription."
+  check:
+    op: models.list
+overviewNote: |
+  Two ways to connect:
+
+  - **`managed`**: people sign in with Perplexity through Corsair Hub. There is no app to register.
+  - **`api_key`** (the default): a key from [Perplexity's API Console](https://console.perplexity.ai/project/keys), passed as `key`.
+
+  Both spend the API credits of a Perplexity API organization. With a sign-in, the person has to be an admin of it and picks it on Perplexity's page. An access token lasts a day and is renewed for you.
+
+  A sign-in covers search, reading pages, `agent`, embeddings, decisions and `chat.completions`. Perplexity runs `monitors`, `skills`, `files`, `batches`, `models` and `orchestrator` only with an API key.
+
+  Which call to use:
+
+  - **`search.web`** returns ranked results and page text, without a written answer. `context.fetch` reads pages you already have the address of.
+  - **`agent.ask`** answers a question from the web in seconds, with sources. It can only search and read, so it runs without asking.
+  - **`agent.research`** does deep research: many searches, reading the pages, then a report with sources. It takes one to several minutes, so it comes back at once with an `id`. It only searches and reads the web too, but it starts a paid job that Perplexity keeps, so it's marked as a write.
+  - **`agent.getAnswer`** reads a report by that `id`: `status`, the text, the pages it cites and the cost. `agent.get` has the whole record, every search result included, which is often over 100,000 characters.
+  - **`agent.create`** is the same API with every tool. It can use a browser, your Perplexity connectors, outside MCP servers and a sandbox with internet access, so it's marked destructive. It runs in the background as well, unless you pass `background: false` or `store: false`.
+  - **`monitors`** run a search, a page check or an agent task on a schedule. Every run is billed until you pause or delete the monitor.
+  - **`chat.completions`** is Perplexity's older Sonar API. Perplexity ended support for it on September 27, 2026 and still answers the calls. Use `agent.ask` for new work.
+
+  Streaming, asynchronous Sonar calls, and the analytics and audit APIs (which need separate admin keys) aren't included.
+
+  With `authType: 'managed_pricing'`, chat completions run on Corsair's Perplexity key and are billed in Corsair credits for what each call cost: Perplexity returns it in dollars as `usage.cost.total_cost`. Do not pass `key` with managed pricing. If an answer comes back without `usage.cost.total_cost`, the call is charged Corsair's minimum price for this operation instead. Managed pricing runs `sonar`, `sonar-pro` and `sonar-reasoning-pro`; other models (`sonar-deep-research` among them) are refused before Perplexity is called, so use your own key for those. `stream: true` is refused too. On your own key a streamed answer comes back as one buffered text body, not as a stream.
+
+  With managed pricing and a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`. The arguments include the messages sent. If the serialized result exceeds 256 KiB, the record keeps the arguments and sets `truncated: true` in place of the result. If the write fails, Corsair logs a warning and returns the call's result.
+examples:
+  read:
+    path: search.web
+    title: Search the web
+    args: { query: "latest TypeScript release", max_results: 5 }
+  write:
+    path: agent.research
+    title: Start deep research
+    args: { input: "Compare the five most used vector databases: speed, price and limits." }
+apiExamples:
+  search.web:
+    args: { query: "latest TypeScript release", max_results: 5 }
+  context.fetch:
+    args: { urls: ["https://example.com"], formats: [markdown] }
+  agent.ask:
+    args: { input: "What changed in the latest TypeScript release?", effort: low }
+  agent.research:
+    args: { input: "Compare the five most used vector databases: speed, price and limits." }
+  agent.getAnswer:
+    args: { id: "resp_123" }
+  monitors.create:
+    args:
+      name: TypeScript releases
+      targets: [{ type: search, query: new TypeScript release }]
+      schedule: { type: interval, interval: 1d }
+  decisions.create:
+    args:
+      model: pplx-decider-latest
+      state: The invoice was paid on Monday.
+      questions: { paid: { type: noul, instructions: Is the invoice paid? } }

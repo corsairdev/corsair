@@ -1,0 +1,147 @@
+---
+title: "Workiz plugin"
+sidebarTitle: "Overview"
+description: "Schedule jobs, manage clients, leads, estimates, invoices, inventory and time sheets, and text customers from Workiz."
+---
+
+Use **Workiz** through Corsair: one client, typed API calls.
+
+In Workiz, turn on the Developer API in the Feature Center. Then choose your profile icon, Settings, Integrations and Developer, open the v2 tab and copy the API token. API access comes with the Standard plan and above.
+
+Start with `jobs.list` or `search.all`. Workiz ids start with a short code, such as `JOB-` for a job, `CL-` for a client and `USR-` for a person. Pass them exactly as returned.
+
+Lists return `hasMore`. To get the next page, send the next `page` number. `jobs.list` and `leads.list` only cover recent records unless you give dates.
+
+Creating or changing a job, lead, estimate, invoice, task or payment can start the automations you set up in Workiz, and those can text or email customers.
+
+Leads, tasks, custom fields, franchises and inventory need their Workiz add-ons. Workiz marks some calls as beta and may change them.
+
+Webhook events are not offered, because Workiz sends a fixed token with them and no signature.
+
+[API reference](https://developer.workiz.com/)
+
+**What you get:**
+
+- 179 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/workiz better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/workiz better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/workiz better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/workiz better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { workiz } from '@corsair-dev/workiz';
+
+export const corsair = createCorsair({
+	plugins: [
+		workiz({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Workiz credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+workiz({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'workiz',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Returns the people in the account, technicians included.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.workiz.api.users.list({});
+```
+
+
+**`adGroups.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.workiz.api.adGroups.create({
+	body: { name: 'Group 1', displayOrder: 1 },
+});
+```
+
+
+See the full list on the [API](/plugins/workiz/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/workiz/api">
+    Every `workiz.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

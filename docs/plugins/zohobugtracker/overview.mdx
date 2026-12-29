@@ -1,0 +1,161 @@
+---
+title: "Zoho BugTracker plugin"
+sidebarTitle: "Overview"
+description: "Manage standalone Zoho BugTracker projects, bugs and nested resources (27 operations)."
+---
+
+Use **Zoho BugTracker** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use `portals.list` to find your portal ID. Then pass the portal and project IDs
+to `bugs.list` and other issue operations. List operations that offer
+pagination take `index` and `range`.
+
+To receive a BugTracker business-rule webhook, choose POST and JSON. Use
+custom URL parameters named `corsair_bugtracker_portal` for the Zoho portal ID
+and `corsair_bugtracker_credential` for its shared secret. Before enabling delivery, register the portal
+ID using `setWebhookTenantLink` with link type `portal_id` and store the secret
+on the receiving account as `webhook_signature`. Keep the credential parameter
+out of HTTP access logs. Corsair returns the configured event body.
+
+**What you get:**
+
+- 27 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zohobugtracker better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zohobugtracker better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zohobugtracker better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zohobugtracker better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zohobugtracker } from '@corsair-dev/zohobugtracker';
+
+export const corsair = createCorsair({
+	plugins: [
+		zohobugtracker(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Zoho BugTracker OAuth app.
+
+```ts
+zohobugtracker()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Zoho BugTracker** — your tenants connect through Hub when they sign in.
+
+```ts
+zohobugtracker({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zohobugtracker',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List BugTracker portals**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohobugtracker.api.portals.list({});
+```
+
+
+**Create a bug**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohobugtracker.api.bugs.create({ portalId: '2063927', projectId: '170876000000147021', title: 'UI issue in Status text box' });
+```
+
+
+See the full list on the [API](/plugins/zohobugtracker/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/zohobugtracker/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zohobugtracker/api">
+    Every `zohobugtracker.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/zohobugtracker/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -6,7 +6,11 @@ export const commentCreated: TrelloWebhooks['commentCreated'] = {
 	match: createTrelloActionMatch('commentCard'),
 
 	handler: async (ctx, request) => {
-		const verification = verifyTrelloWebhookSignature(request, ctx.key);
+		const verification = verifyTrelloWebhookSignature(
+			request,
+			ctx.key,
+			ctx.options.webhookCallbackUrl,
+		);
 		if (!verification.valid) {
 			return {
 				success: false,

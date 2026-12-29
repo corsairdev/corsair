@@ -1,0 +1,399 @@
+---
+title: "Social Fetch API: Xiaohongshu"
+sidebarTitle: "Xiaohongshu"
+description: "Social Fetch API reference for Xiaohongshu: 4 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getNote
+
+`xiaohongshu.getNote`
+
+Get a Xiaohongshu note by id or link. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.xiaohongshu.getNote({ noteId: '68ad9c4b000000001b0339a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| number` | Yes | The note id, the 24 characters after `/explore/` or `/discovery/item/` in a note link, for example `68ad9c4b000000001b0339a6`. Most notes open only with the `xsec_token` of the link they were shared or listed with, so pass the whole note link (its token is read from it), the app's `xhslink.com` share link, or the id with `xsecToken`. |
+| `xsecToken` | `string` | No | The `xsec_token` from the note's link (the value after `xsec_token=`). Needed for most notes: without it Xiaohongshu shows logged-out visitors only notes it currently promotes. Read from the link when you pass a whole note link as `noteId`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  note?: {
+    id?: string | null,
+    url?: string | null,
+    type?: string | string | null | null,
+    title?: string | null,
+    description?: string | null,
+    titleTranslation?: string | null,
+    descriptionTranslation?: string | null,
+    language?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    ipLocation?: string | null,
+    topics?: {
+      id?: string | null,
+      name?: string | null,
+      nameTranslation?: string | null
+    }[] | null,
+    mentions?: {
+      id?: string | null,
+      displayName?: string | null,
+      avatarUrl?: string | null,
+      url?: string | null
+    }[] | null,
+    coverUrl?: string | null,
+    images?: {
+      url?: string | null,
+      previewUrl?: string | null,
+      width?: number | null,
+      height?: number | null,
+      isLivePhoto?: boolean | null
+    }[] | null,
+    video?: {
+      url?: string | null,
+      backupUrls?: string[] | null,
+      durationSeconds?: number | null,
+      width?: number | null,
+      height?: number | null,
+      bitrate?: number | null,
+      sizeBytes?: number | null
+    } | null,
+    stats?: {
+      likes?: number | null,
+      saves?: number | null,
+      comments?: number | null,
+      shares?: number | null
+    } | null,
+    author?: {
+      id?: string | null,
+      displayName?: string | null,
+      avatarUrl?: string | null,
+      url?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfile
+
+`xiaohongshu.getProfile`
+
+Get a Xiaohongshu creator profile by id. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.xiaohongshu.getProfile({ profileId: '5c4a8f94000000001003f8c1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string \| number` | Yes | The creator's profile id (Xiaohongshu's user id), the 24 characters after `/user/profile/` in a profile link, for example `5c4a8f94000000001003f8c1`. A whole profile link, or the app's `xhslink.com` share link, also works. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  profile?: {
+    id?: string | null,
+    redId?: string | null,
+    url?: string | null,
+    displayName?: string | null,
+    bio?: string | null,
+    bioTranslation?: string | null,
+    gender?: string | string | null | null,
+    avatarUrl?: string | null,
+    bannerUrl?: string | null,
+    ipLocation?: string | null,
+    tags?: {
+      type?: string | null,
+      name?: string | null
+    }[] | null,
+    isVerified?: boolean | null,
+    verifiedLabel?: string | null,
+    isBanned?: boolean | null,
+    stats?: {
+      notes?: number | null,
+      likes?: number | null,
+      saves?: number | null,
+      followersAtLeast?: number | null,
+      followersLabel?: string | null,
+      followingAtLeast?: number | null,
+      followingLabel?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNoteComments
+
+`xiaohongshu.listNoteComments`
+
+List the top comments on a Xiaohongshu note with their first replies and the note's comment totals. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.xiaohongshu.listNoteComments({ noteId: '68ad9c4b000000001b0339a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| number` | Yes | The note id, the 24 characters after `/explore/` or `/discovery/item/` in a note link, for example `68ad9c4b000000001b0339a6`. Most notes open only with the `xsec_token` of the link they were shared or listed with, so pass the whole note link (its token is read from it), the app's `xhslink.com` share link, or the id with `xsecToken`. |
+| `xsecToken` | `string` | No | The `xsec_token` from the note's link (the value after `xsec_token=`). Needed for most notes: without it Xiaohongshu shows logged-out visitors only notes it currently promotes. Read from the link when you pass a whole note link as `noteId`. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  noteId?: string | null,
+  commentCount?: number | null,
+  comments?: {
+    id?: string | null,
+    text?: string | null,
+    textTranslation?: string | null,
+    language?: string | null,
+    createdAt?: string | null,
+    ipLocation?: string | null,
+    likes?: number | null,
+    imageUrls?: string[] | null,
+    replyToCommentId?: string | null,
+    author?: {
+      id?: string | null,
+      displayName?: string | null,
+      avatarUrl?: string | null,
+      url?: string | null
+    } | null,
+    replyCount?: number | null,
+    replies?: {
+      id?: string | null,
+      text?: string | null,
+      textTranslation?: string | null,
+      language?: string | null,
+      createdAt?: string | null,
+      ipLocation?: string | null,
+      likes?: number | null,
+      imageUrls?: string[] | null,
+      replyToCommentId?: string | null,
+      author?: {
+        id?: string | null,
+        displayName?: string | null,
+        avatarUrl?: string | null,
+        url?: string | null
+      } | null
+    }[] | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProfileNotes
+
+`xiaohongshu.listProfileNotes`
+
+List notes on a Xiaohongshu creator's profile. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.xiaohongshu.listProfileNotes({ profileId: '5c4a8f94000000001003f8c1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string \| number` | Yes | The creator's profile id (Xiaohongshu's user id), the 24 characters after `/user/profile/` in a profile link, for example `5c4a8f94000000001003f8c1`. A whole profile link, or the app's `xhslink.com` share link, also works. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null,
+    avatarUrl?: string | null,
+    url?: string | null,
+    isBanned?: boolean | null
+  } | null,
+  notes?: {
+    id?: string | null,
+    url?: string | null,
+    title?: string | null,
+    titleTranslation?: string | null,
+    type?: string | string | null | null,
+    createdAt?: string | null,
+    coverUrl?: string | null,
+    coverWidth?: number | null,
+    coverHeight?: number | null,
+    isPinned?: boolean | null,
+    stats?: {
+      likes?: number | null
+    } | null,
+    author?: {
+      id?: string | null,
+      displayName?: string | null,
+      avatarUrl?: string | null,
+      url?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

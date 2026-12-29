@@ -1,0 +1,2142 @@
+---
+title: "Lumos API: Apps"
+sidebarTitle: "Apps"
+description: "Lumos API reference for Apps: 23 `lumos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apps.create`
+
+Create a custom app, or connect an integration. Omit `app_class_id`, or send `custom`, to create a custom app — one Lumos has no connector for, whose accounts you maintain yourself. It needs `label_override`, `category_override` and `description_override`. Any other `app_class_id` instead connects that integration using the credentials in `auth`; which keys are required varies by integration, so read them from `GET /v1/integrations/{app_class_id}/connection-schema` rather than hardcoding them. `auth`, `settings` and `version` only apply when connecting an integration. Either kind of app can be created with its `*_override` fields, the same ones `PATCH /v1/apps/{app_id}` sets, and they're stored exactly as sent. `label`, `description`, `category`, `logo_url` and `website_url` are read-only: they show the override where one is set and the app's default otherwise. Credentials that validate right away connect the app. Its first sync then waits for an admin to review its match rules, and starts from the Lumos UI or from `POST /v1/apps/{app_id}:sync` with `skip_first_sync_review: true`. Integrations that need browser consent are finished in the Lumos UI instead. The response is the created app either way. Both are marked `connection_source=api`, so `GET /v1/apps?connection_source=api&disconnected=false` lists everything you registered here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.apps.create({ label_override: 'Custom HR Portal', category_override: 'HR & Learning', description_override: 'Internal HR management portal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_class_id` | `string \| null` | No | Canonical identifier of an integration, e.g. `okta.com`. On create, an integration's id connects it with `auth`/`settings`. Omit it, or send `custom`, to create a custom app. On update it is optional and, when supplied, must match the app's own integration — a mismatch is rejected with 400. |
+| `auth` | `object \| null` | No | Credentials for the integration, as a JSON object — **all secrets go here**. The accepted keys depend on the integration; read them from `GET /v1/integrations/{app_class_id}/connection-schema` rather than hardcoding them. Some integrations connect in-band from these credentials; others require browser consent and are finished in the Lumos UI — for those, send `{}`. Missing or wrong-shaped credentials are rejected with 400, and so are credentials the third party rejects. Only applies to integrations. On update this field is required whenever `settings` or `version` is sent, because the credential group is replaced rather than merged. |
+| `settings` | `object \| null` | No | Non-secret configuration for the integration, as a JSON object — e.g. host, region, or tenant / instance URL. The accepted keys vary by integration and some integrations need none. Only applies to integrations. |
+| `version` | `string \| null` | No | Optional integration version override. Pins the connection to a specific integration implementation/version instead of the current default; leave unset (`null`) unless directed otherwise. Only applies to integrations. |
+| `label_override` | `string \| null` | No | The app's display name in your organization, shown as `label`. Required when creating a custom app, and can't be cleared on one, since a custom app has no default name. On any other app, send `null` to clear it, so `label` shows the app's default name. It can't be empty. At most 255 characters. |
+| `description_override` | `string \| null` | No | The app's description in your organization, shown as `description`. Required when creating a custom app, and can't be cleared on one, since a custom app has no default description. On any other app, send `null` to clear it, so `description` shows the app's default description. It can't be empty. At most 1,000 characters. |
+| `category_override` | `string \| null` | No | The app's category in your organization, shown as `category`. Required when creating a custom app, and can't be cleared on one, since a custom app has no default category. On any other app, send `null` to clear it, so `category` shows the app's default category. Possible values: 'Accounting & Finance', 'Marketing & Analytics', 'Content & Social Media', 'Sales & Support', 'Design & Creativity', 'IT & Security', 'Developers', 'HR & Learning', 'Office & Legal', 'Communication', 'Collaboration', 'Commerce & Marketplaces', 'Other', 'Internal' |
+| `logo_url_override` | `string \| null` | No | URL of the app's logo in your organization, shown as `logo_url`. Send `null` to clear it, so `logo_url` shows the app's default logo. It can't be empty. At most 2,048 characters. |
+| `website_url_override` | `string \| null` | No | URL of the app's website in your organization, shown as `website_url`. Send `null` to clear it, so `website_url` shows the app's default website, if it has one. It can't be empty. At most 2,048 characters. |
+| `request_instructions` | `string \| null` | No | Instructions shown to a requester when they request access to this app. Unlike the override fields, `null` is ignored here rather than clearing the current value. |
+| `post_approval_message` | `string \| null` | No | Message sent to the requester when their access request is approved. Applies to a custom app and a connected integration alike. |
+
+<AccordionGroup>
+<Accordion title="auth full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  label?: string | null | null,
+  app_class_id?: string | null | null,
+  instance_id?: string | null | null,
+  logo_url?: string | null | null,
+  website_url?: string | null | null,
+  category?: string | null | null,
+  description?: string | null | null,
+  status?: string | null | null,
+  disconnected?: boolean | null,
+  ignored?: boolean | null,
+  label_override?: string | null | null,
+  description_override?: string | null | null,
+  category_override?: string | null | null,
+  logo_url_override?: string | null | null,
+  website_url_override?: string | null | null,
+  post_approval_message?: string | null | null,
+  admins?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null | null,
+  approval_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  default_provisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  default_deprovisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  appstore_settings?: {
+    in_app_store?: boolean | null
+  } | {
+    request_instructions?: string | null | null,
+    allow_permission_selection?: boolean | null,
+    allow_multiple_permission_selection?: boolean | null,
+    allowed_requester_group_uuids?: string[] | null | null,
+    time_based_access?: {
+      options?: {
+        label?: string | null,
+        value_seconds?: number | null | null
+      }[] | null | null,
+      default?: string | null | null
+    } | null,
+    request_validation_webhook_uuid?: string | null | null,
+    redirect_url?: string | null | null,
+    default_entitlement?: {
+      id?: string | null
+    } | null | null,
+    custom_intake_fields?: {
+      reference_key?: string | null,
+      field_type?: string | null,
+      prompt?: string | null,
+      description?: string | null | null,
+      is_required?: boolean | null,
+      dropdown_options?: string[] | null | null
+    }[] | null | null,
+    in_app_store?: boolean | null,
+    catalog_visibility?: string | null,
+    eligibility_condition?: {
+      condition?: {
+      } | null | null
+    } | null | null,
+    eligibility_client_message?: {
+      client_message?: string | null | null
+    } | null | null
+  } | null | null,
+  custom_attributes?: Record<string, {
+    type?: string | null,
+    value?: string | {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    }[] | string | number | null | null
+  }> | null | null,
+  sync_status?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`apps.delete`
+
+Delete an app — a custom app or a connected integration. A custom app is deleted in the request, together with its own App Store settings, admins and custom attribute configuration, and the call returns 204. If it still has accounts, or other Lumos data still references it, the app is kept and the call returns 409 with code `app.delete_blocked`. An integration is disconnected in the request, removing its stored credentials, and the call returns `202 Accepted` with an operation. Its accounts are removed and its record deleted in the background; poll `GET /v1/operations/{id}` until `done` is true. The operation fails with `app_delete.record_retained` if other Lumos data still references the record. Returns 404 if `app_id` is unknown in the caller's organization. Use operations.getOperation to poll a returned operation ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.apps.delete({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  operation: {
+    id: string,
+    done: boolean,
+    result?: {
+    } | null | null,
+    error?: {
+      code?: string | null,
+      message?: string | null,
+      errors?: {
+        field?: string | null,
+        code?: string | null,
+        message?: string | null
+      }[] | null
+    } | null | null,
+    metadata?: Record<string, string> | null | null
+  }
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## disconnect
+
+`apps.disconnect`
+
+Disconnect an app: removes its stored credentials and returns it to a connectable state. When no users remain the underlying record is also deleted where possible (a record still referenced by other Lumos data is kept, disconnected). Reconnect later by sending credentials to `PATCH /v1/apps/{app_id}`. A custom app with no accounts is instead deleted along with its own configuration, as `DELETE` does. Use `DELETE /v1/apps/{app_id}` instead to remove the app outright; unlike this operation it reports whether the record actually went away. Returns 404 if `app_id` is unknown in the caller's organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.apps.disconnect({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  app_class_id?: string | null,
+  disconnected?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`apps.get`
+
+Get one app by its UUID. The three workflow fields are always present, either as an `{ "id": ... }` reference or as `null` when nothing is bound. Name one in `expand` to get its full definition inline instead. Fields you lack permission to read are left out of the response rather than returned as `null`, so absence and `null` carry different meanings here.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.apps.get({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+| `expand` | `string[] \| null` | No | Fields to expand. Supported fields: admins, approval_workflow, default_provisioning_workflow, default_deprovisioning_workflow, custom_attributes, appstore_settings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the app. |
+| `label` | `string \| null \| null` | No | The display name of the app. |
+| `app_class_id` | `string \| null \| null` | No | The catalog identifier of the underlying app (e.g. "github.com"). Custom apps return "custom". |
+| `instance_id` | `string \| null \| null` | No | The app-instance identifier distinguishing multiple instances of the same app. |
+| `logo_url` | `string \| null \| null` | No | URL of the app logo image. |
+| `website_url` | `string \| null \| null` | No | URL of the app's official website. |
+| `category` | `string \| null \| null` | No | The category this app belongs to. |
+| `description` | `string \| null \| null` | No | A description of the app. |
+| `status` | `string \| null \| null` | No | The lifecycle status of this app. One of `discovered`, `in-review`, `needs-review`, `approved`, `blocklisted`, `deprecated`. |
+| `disconnected` | `boolean \| null` | No | Whether this app has been disconnected (its stored credentials removed via `POST /v1/apps/{app_id}:disconnect`). A disconnected app is excluded from `GET /v1/apps?disconnected=false`; reconnect it by sending credentials to `PATCH /v1/apps/{app_id}`. |
+| `ignored` | `boolean \| null` | No | Whether an admin has ignored this app, which hides it from app lists in the Lumos UI. |
+| `label_override` | `string \| null \| null` | No | The display name set for this app in your organization, exactly as written. `label` shows it when set. Null when the app uses its default name. A custom app has no default name, so on one this is always the name it shows. |
+| `description_override` | `string \| null \| null` | No | The description set for this app in your organization, exactly as written. `description` shows it when set. Null when the app uses its default description. A custom app has no default description, so on one this is always the description it shows. |
+| `category_override` | `string \| null \| null` | No | The category set for this app in your organization, exactly as written. `category` shows it when set. Null when the app uses its default category. A custom app has no default category, so on one this is always the category it shows. |
+| `logo_url_override` | `string \| null \| null` | No | The logo URL set for this app in your organization, exactly as written. `logo_url` shows it when set. Null when the app uses its default logo. |
+| `website_url_override` | `string \| null \| null` | No | The website URL set for this app in your organization, exactly as written. `website_url` shows it when set. Null when the app uses its default website, if any. |
+| `post_approval_message` | `string \| null \| null` | No | Custom message shown to the requester after their access request is approved. Omitted when none is set. |
+| `admins` | `object[] \| null` | No | Users and groups that administer this app. Only present when expand=admins is requested. |
+| `approval_workflow` | `object \| null` | No | The approval workflow for this app. Returns &#123;id&#125; by default; expand with expand=approval_workflow for the full workflow object. Omitted entirely if the caller lacks read access to approval workflow templates. |
+| `default_provisioning_workflow` | `object \| null` | No | The default provisioning workflow for this app. Returns &#123;id&#125; by default; expand with expand=default_provisioning_workflow for the full workflow object. Omitted entirely if the caller lacks read access to AppStore item workflows. |
+| `default_deprovisioning_workflow` | `object \| null` | No | The default deprovisioning workflow for this app. Returns &#123;id&#125; by default; expand with expand=default_deprovisioning_workflow for the full workflow object. Omitted entirely if the caller lacks read access to AppStore item workflows. |
+| `appstore_settings` | `object \| null` | No | AppStore membership and settings. Present when the caller has read access to AppStore items. Returns &#123;in_app_store&#125; by default; expand with expand=appstore_settings for the full settings object. |
+| `custom_attributes` | `object \| null` | No | Custom attributes configured on this app. Only present when expand=custom_attributes is requested. |
+| `sync_status` | `string \| null \| null` | No | The state of this app's most recent sync: `syncing` while one is running, `success` or `failed` once it finished. Omitted when no sync result is recorded — the app has never synced, or was disconnected. |
+
+<AccordionGroup>
+<Accordion title="admins full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="approval_workflow full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  app_id?: string | null | null,
+  steps?: {
+    step?: string | null,
+    name?: string | null | null,
+    inputs?: {
+    } | null
+  }[] | null
+} | {
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="default_provisioning_workflow full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  app_id?: string | null | null,
+  steps?: {
+    step?: string | null,
+    name?: string | null | null,
+    inputs?: {
+    } | null
+  }[] | null
+} | {
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="default_deprovisioning_workflow full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  app_id?: string | null | null,
+  steps?: {
+    step?: string | null,
+    name?: string | null | null,
+    inputs?: {
+    } | null
+  }[] | null
+} | {
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="appstore_settings full type">
+
+```text
+{
+  in_app_store?: boolean | null
+} | {
+  request_instructions?: string | null | null,
+  allow_permission_selection?: boolean | null,
+  allow_multiple_permission_selection?: boolean | null,
+  allowed_requester_group_uuids?: string[] | null | null,
+  time_based_access?: {
+    options?: {
+      label?: string | null,
+      value_seconds?: number | null | null
+    }[] | null | null,
+    default?: string | null | null
+  } | null,
+  request_validation_webhook_uuid?: string | null | null,
+  redirect_url?: string | null | null,
+  default_entitlement?: {
+    id?: string | null
+  } | null | null,
+  custom_intake_fields?: {
+    reference_key?: string | null,
+    field_type?: string | null,
+    prompt?: string | null,
+    description?: string | null | null,
+    is_required?: boolean | null,
+    dropdown_options?: string[] | null | null
+  }[] | null | null,
+  in_app_store?: boolean | null,
+  catalog_visibility?: string | null,
+  eligibility_condition?: {
+    condition?: {
+    } | null | null
+  } | null | null,
+  eligibility_client_message?: {
+    client_message?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_attributes full type">
+
+```text
+Record<string, {
+  type?: string | null,
+  value?: string | {
+    id?: string | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    status?: string | null | null
+  }[] | string | number | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdmins
+
+`apps.getAdmins`
+
+Get the users and groups that administer an app. If you are already fetching the app, `GET /v1/apps/{app_id}?expand=admins` returns the same admins inline.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.apps.getAdmins({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admins` | `object[] \| null` | No | Users and groups that administer this app: users first, each sorted by id. |
+
+<AccordionGroup>
+<Accordion title="admins full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAppApprovalWorkflow
+
+`apps.getAppApprovalWorkflow`
+
+Get the approval workflow bound to this app, including its steps. Returns 404 both when no approval workflow is bound and when the bound workflow contains steps this API cannot represent.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.apps.getAppApprovalWorkflow({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A UUID identifying this Workflow. |
+| `name` | `string \| null \| null` | No | A name for this Workflow. |
+| `description` | `string \| null \| null` | No | A description of this Workflow. |
+| `type` | `string \| null` | No | The kind of workflow. |
+| `app_id` | `string \| null \| null` | No | UUID of the app this Workflow belongs to, if associated. |
+| `steps` | `object[] \| null` | No | The ordered steps of the workflow. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  step?: string | null,
+  name?: string | null | null,
+  inputs?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAppDeprovisioningWorkflow
+
+`apps.getAppDeprovisioningWorkflow`
+
+Get the deprovisioning workflow that entitlements on this app fall back to. This reads the existing binding only. It never installs a default as a side effect, so a 404 means nothing is bound rather than that a default was just created for you.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.apps.getAppDeprovisioningWorkflow({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A UUID identifying this Workflow. |
+| `name` | `string \| null \| null` | No | A name for this Workflow. |
+| `description` | `string \| null \| null` | No | A description of this Workflow. |
+| `type` | `string \| null` | No | The kind of workflow. |
+| `app_id` | `string \| null \| null` | No | UUID of the app this Workflow belongs to, if associated. |
+| `steps` | `object[] \| null` | No | The ordered steps of the workflow. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  step?: string | null,
+  name?: string | null | null,
+  inputs?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAppProvisioningWorkflow
+
+`apps.getAppProvisioningWorkflow`
+
+Get the provisioning workflow that entitlements on this app fall back to. This reads the existing binding only. It never installs a default as a side effect, so a 404 means nothing is bound rather than that a default was just created for you.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.apps.getAppProvisioningWorkflow({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A UUID identifying this Workflow. |
+| `name` | `string \| null \| null` | No | A name for this Workflow. |
+| `description` | `string \| null \| null` | No | A description of this Workflow. |
+| `type` | `string \| null` | No | The kind of workflow. |
+| `app_id` | `string \| null \| null` | No | UUID of the app this Workflow belongs to, if associated. |
+| `steps` | `object[] \| null` | No | The ordered steps of the workflow. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  step?: string | null,
+  name?: string | null | null,
+  inputs?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStoreCatalog
+
+`apps.getStoreCatalog`
+
+List the AppStore catalog as one user sees it. As in the AppStore itself, an app restricted to "Who Can Request" groups (`allowed_requester_group_uuids`) appears only for members of one of those groups. To list every AppStore app by visibility instead, use `GET /v1/apps?in_app_store=true&catalog_visibility=visible`. A plain listing returns apps whose `catalog_visibility` is `visible`; a `search` also returns matching apps whose `catalog_visibility` is `search-only`. Apps whose `catalog_visibility` is `hidden` never appear. Items carry the same fields as `GET /v1/apps` minus the admin-only ones (workflow bindings, `post_approval_message`, `admins`, `custom_attributes`). `appstore_settings` is always included here rather than requiring `expand`. `target_user_uuid` defaults to the caller. Viewing another user's catalog requires permission to read AppStore items. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.apps.getStoreCatalog({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_user_uuid` | `string \| null` | No | The user to return the catalog for. Defaults to the caller. Viewing anyone else's catalog requires permission to read AppStore items. |
+| `search` | `string \| null` | No | Case-insensitive substring match against the app's label and description. Resend it with each `page_token`. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 250 are clamped to 250 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `apps` | `object[] \| null` | No | Catalog apps returned in this page. |
+
+<AccordionGroup>
+<Accordion title="apps full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null | null,
+  app_class_id?: string | null | null,
+  instance_id?: string | null | null,
+  logo_url?: string | null | null,
+  website_url?: string | null | null,
+  category?: string | null | null,
+  description?: string | null | null,
+  status?: string | null | null,
+  disconnected?: boolean | null,
+  appstore_settings?: {
+    request_instructions?: string | null | null,
+    allow_permission_selection?: boolean | null,
+    allow_multiple_permission_selection?: boolean | null,
+    allowed_requester_group_uuids?: string[] | null | null,
+    time_based_access?: {
+      options?: {
+        label?: string | null,
+        value_seconds?: number | null | null
+      }[] | null | null,
+      default?: string | null | null
+    } | null,
+    request_validation_webhook_uuid?: string | null | null,
+    redirect_url?: string | null | null,
+    default_entitlement?: {
+      id?: string | null
+    } | null | null,
+    custom_intake_fields?: {
+      reference_key?: string | null,
+      field_type?: string | null,
+      prompt?: string | null,
+      description?: string | null | null,
+      is_required?: boolean | null,
+      dropdown_options?: string[] | null | null
+    }[] | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStoreSettings
+
+`apps.getStoreSettings`
+
+Get an app's AppStore configuration: whether it appears in the catalog, who is allowed to request it, which time-based access durations are offered, and any custom intake fields shown on the request form. If you are already fetching the app, `GET /v1/apps/{app_id}?expand=appstore_settings` returns the same object inline.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.apps.getStoreSettings({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_instructions` | `string \| null \| null` | No | Custom instructions shown to a requester when they open the access-request form. Null means no custom instructions are set. |
+| `allow_permission_selection` | `boolean \| null` | No | When true, requesters may select which entitlement to request. When false, the default entitlement is used automatically and only approvers can change it. An app that was never configured reports the value Lumos applies when validating its access requests, which may be false. |
+| `allow_multiple_permission_selection` | `boolean \| null` | No | When true, requesters may select more than one entitlement in a single request. |
+| `allowed_requester_group_uuids` | `string[] \| null \| null` | No | UUIDs of the groups whose members may request this app. Null means everyone in your organization can request the app. |
+| `time_based_access` | `object \| null` | No | — |
+| `request_validation_webhook_uuid` | `string \| null \| null` | No | Deprecated: use `eligibility_condition`. UUID of the inline webhook called to validate access requests before approval. Null means no validation webhook is configured. When request eligibility is enabled for your organization, this is the webhook only when `eligibility_condition` is exactly that webhook accepting the request, and null for any other condition. |
+| `redirect_url` | `string \| null \| null` | No | If set, requesting this app redirects the user to this URL instead of going through the normal access-request flow. Null means no redirect is configured. Max 2048 characters. |
+| `default_entitlement` | `object \| null` | No | The entitlement pre-selected by default when a user opens the request form. Null means no default is set. |
+| `custom_intake_fields` | `object[] \| null` | No | Custom form questions shown to requesters before they submit an access request. Null means no custom fields are configured. |
+| `in_app_store` | `boolean \| null` | No | Whether this app is listed in the AppStore catalog. |
+| `catalog_visibility` | `string \| null` | No | Visibility of the app within the catalog. "visible" — shown in browse and search; "search-only" — returned only by search, not in browse; "hidden" — enrolled but not visible to requesters. |
+| `eligibility_condition` | `object \| null` | No | Who can request this app. An entitlement uses it unless it overrides it. Present only when request eligibility is enabled for your organization. |
+| `eligibility_client_message` | `object \| null` | No | The message shown when `eligibility_condition` rejects a request. An entitlement uses it unless it overrides it. Present only when request eligibility is enabled for your organization. |
+
+<AccordionGroup>
+<Accordion title="time_based_access full type">
+
+```text
+{
+  options?: {
+    label?: string | null,
+    value_seconds?: number | null | null
+  }[] | null | null,
+  default?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_entitlement full type">
+
+```text
+{
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_intake_fields full type">
+
+```text
+{
+  reference_key?: string | null,
+  field_type?: string | null,
+  prompt?: string | null,
+  description?: string | null | null,
+  is_required?: boolean | null,
+  dropdown_options?: string[] | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="eligibility_condition full type">
+
+```text
+{
+  condition?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="eligibility_client_message full type">
+
+```text
+{
+  client_message?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ignore
+
+`apps.ignore`
+
+Ignore an app, which hides it from app lists in the Lumos UI. The app stays in Lumos and keeps its data. Ignoring an app that is already ignored changes nothing. The Lumos Native Identities app can't be ignored, so a request for it returns 409 with code `app.native_identity_locked`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.apps.ignore({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  label?: string | null | null,
+  app_class_id?: string | null | null,
+  instance_id?: string | null | null,
+  logo_url?: string | null | null,
+  website_url?: string | null | null,
+  category?: string | null | null,
+  description?: string | null | null,
+  status?: string | null | null,
+  disconnected?: boolean | null,
+  ignored?: boolean | null,
+  label_override?: string | null | null,
+  description_override?: string | null | null,
+  category_override?: string | null | null,
+  logo_url_override?: string | null | null,
+  website_url_override?: string | null | null,
+  post_approval_message?: string | null | null,
+  admins?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null | null,
+  approval_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  default_provisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  default_deprovisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  appstore_settings?: {
+    in_app_store?: boolean | null
+  } | {
+    request_instructions?: string | null | null,
+    allow_permission_selection?: boolean | null,
+    allow_multiple_permission_selection?: boolean | null,
+    allowed_requester_group_uuids?: string[] | null | null,
+    time_based_access?: {
+      options?: {
+        label?: string | null,
+        value_seconds?: number | null | null
+      }[] | null | null,
+      default?: string | null | null
+    } | null,
+    request_validation_webhook_uuid?: string | null | null,
+    redirect_url?: string | null | null,
+    default_entitlement?: {
+      id?: string | null
+    } | null | null,
+    custom_intake_fields?: {
+      reference_key?: string | null,
+      field_type?: string | null,
+      prompt?: string | null,
+      description?: string | null | null,
+      is_required?: boolean | null,
+      dropdown_options?: string[] | null | null
+    }[] | null | null,
+    in_app_store?: boolean | null,
+    catalog_visibility?: string | null,
+    eligibility_condition?: {
+      condition?: {
+      } | null | null
+    } | null | null,
+    eligibility_client_message?: {
+      client_message?: string | null | null
+    } | null | null
+  } | null | null,
+  custom_attributes?: Record<string, {
+    type?: string | null,
+    value?: string | {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    }[] | string | number | null | null
+  }> | null | null,
+  sync_status?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`apps.list`
+
+List apps in the caller's organization. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one. Filter to apps flagged for the AppStore with `in_app_store=true` (or apps not so flagged with `in_app_store=false`). This is the admin-management flag rather than end-user catalog visibility — see `GET /v1/apps/appstore-catalog` for the set of apps actually visible to a given user's AppStore. Per-entitlement catalog visibility is a separate setting: `visible_in_appstore` on `GET /v1/apps/{app_id}/entitlements`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.apps.list({ page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[] \| null` | No | Fields to expand. Supported fields: admins, approval_workflow, default_provisioning_workflow, default_deprovisioning_workflow, custom_attributes, appstore_settings. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 250 are clamped to 250 rather than rejected. |
+| `catalog_visibility` | `visible \| search-only \| hidden \| null` | No | Filter by the app's `appstore_settings.catalog_visibility` (`visible`, `search-only` or `hidden`). Pair it with `in_app_store=true` to list the AppStore by visibility; "Who Can Request" groups don't narrow this list. |
+| `connection_source` | `api \| ui \| null` | No | Filter to integrations connected via this source (`api` or `ui`). |
+| `disconnected` | `boolean \| null` | No | Filter on whether the app has been disconnected. `false` excludes disconnected apps, `true` returns only disconnected apps whose record Lumos still holds, and omitting it lists every app. Pair `false` with `connection_source=api` to list only the connected apps you manage through the API. |
+| `in_app_store` | `boolean \| null` | No | Filter by AppStore membership. `true` returns only apps in the AppStore; `false` returns only apps not in the AppStore; omit for all apps. |
+| `search` | `string \| null` | No | Case-insensitive substring match against the app's label, instance identifier, and app class ID. Resend it with each `page_token`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `apps` | `object[] \| null` | No | Apps returned in this page. |
+
+<AccordionGroup>
+<Accordion title="apps full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null | null,
+  app_class_id?: string | null | null,
+  instance_id?: string | null | null,
+  logo_url?: string | null | null,
+  website_url?: string | null | null,
+  category?: string | null | null,
+  description?: string | null | null,
+  status?: string | null | null,
+  disconnected?: boolean | null,
+  ignored?: boolean | null,
+  label_override?: string | null | null,
+  description_override?: string | null | null,
+  category_override?: string | null | null,
+  logo_url_override?: string | null | null,
+  website_url_override?: string | null | null,
+  post_approval_message?: string | null | null,
+  admins?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null | null,
+  approval_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  default_provisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  default_deprovisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  appstore_settings?: {
+    in_app_store?: boolean | null
+  } | {
+    request_instructions?: string | null | null,
+    allow_permission_selection?: boolean | null,
+    allow_multiple_permission_selection?: boolean | null,
+    allowed_requester_group_uuids?: string[] | null | null,
+    time_based_access?: {
+      options?: {
+        label?: string | null,
+        value_seconds?: number | null | null
+      }[] | null | null,
+      default?: string | null | null
+    } | null,
+    request_validation_webhook_uuid?: string | null | null,
+    redirect_url?: string | null | null,
+    default_entitlement?: {
+      id?: string | null
+    } | null | null,
+    custom_intake_fields?: {
+      reference_key?: string | null,
+      field_type?: string | null,
+      prompt?: string | null,
+      description?: string | null | null,
+      is_required?: boolean | null,
+      dropdown_options?: string[] | null | null
+    }[] | null | null,
+    in_app_store?: boolean | null,
+    catalog_visibility?: string | null,
+    eligibility_condition?: {
+      condition?: {
+      } | null | null
+    } | null | null,
+    eligibility_client_message?: {
+      client_message?: string | null | null
+    } | null | null
+  } | null | null,
+  custom_attributes?: Record<string, {
+    type?: string | null,
+    value?: string | {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    }[] | string | number | null | null
+  }> | null | null,
+  sync_status?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAppEntitlements
+
+`apps.listAppEntitlements`
+
+List the entitlements on an app: its roles, licenses, groups, and other access rights. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one. Returns 404 if `app_id` is unknown in your organization. `visible_in_appstore` is the entitlement's own catalog visibility, separate from the app-level `in_app_store` on `GET /v1/apps`: the filter ignores the app's setting, but `expand=appstore_settings` returns no settings while the app is not in the AppStore.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.apps.listAppEntitlements({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+| `expand` | `string[] \| null` | No | Fields to expand. Supported fields: approval_workflow_override, provisioning_workflow, deprovisioning_workflow, appstore_settings. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected. |
+| `visible_in_appstore` | `boolean \| null` | No | Filter by AppStore catalog visibility. When present, only entitlements configured in the AppStore catalog are considered: `true` returns those visible in the catalog, `false` those hidden from it. While the app isn't in the AppStore, all of its entitlements count as hidden. Entitlements that aren't configured in the AppStore catalog at all are excluded either way. Omit this filter to return every entitlement on the app regardless of AppStore configuration. Requires permission to read AppStore item settings. |
+| `search` | `string \| null` | No | Case-insensitive substring match against the entitlement's label. Resend it with each `page_token`. |
+| `entitlement_type_label` | `string \| null` | No | Only return entitlements whose `entitlement_type_label` equals this value, for example `Role`. |
+| `include_merged_apps` | `boolean` | No | When `true`, also list the entitlements of the apps merged with this one, each under its own app's `app_id`. Returns 403 unless you can read the entitlements of each of those apps. Can't be combined with `visible_in_appstore` or `expand=appstore_settings`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `entitlements` | `object[] \| null` | No | Entitlements returned in this page. |
+
+<AccordionGroup>
+<Accordion title="entitlements full type">
+
+```text
+{
+  id?: string | null,
+  app_id?: string | null,
+  label?: string | null,
+  entitlement_type_label?: string | null,
+  unique_identifier?: string | null,
+  source?: string | null,
+  description?: string | null | null,
+  description_override?: string | null | null,
+  approval_workflow_override?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  provisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  deprovisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  custom_approval_message_override?: string | null | null,
+  appstore_settings?: {
+    visible_in_appstore?: boolean | null,
+    allowed_requester_group_uuids_override?: string[] | null | null,
+    time_based_access_override?: {
+      options?: {
+        label?: string | null,
+        value_seconds?: number | null | null
+      }[] | null
+    } | null | null,
+    request_validation_webhook_uuid?: string | null | null,
+    eligibility_condition_override?: {
+      condition?: {
+      } | null | null
+    } | null | null,
+    eligibility_client_message_override?: {
+      client_message?: string | null | null
+    } | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAppScopeFilters
+
+`apps.listAppScopeFilters`
+
+List the fields an app can be scoped by before it has an app review. Send them in the app's `apps[].filters` entry in `POST /v1/access-reviews` or `POST /v1/access-reviews/{access_review_id}/apps`. Fields that come from a review's import, such as team, are not listed here. `GET /v1/access-reviews/{access_review_id}/apps/{app_review_id}/scope-filters` lists them once the app review has imported. Dates are RFC 3339 timestamps with an offset, and values are always strings. This list isn't paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.apps.listAppScopeFilters({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+| `review_type` | `accounts \| entitlements \| null` | No | The `review_type` the app will be reviewed with. With it, the list leaves out fields only the other review type can filter by. |
+| `access_review_id` | `string \| null` | No | The ID of the access review you will add this app to. With it, the caller needs permission to update that access review rather than to create access reviews, so its owners can list the fields before adding the app. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | Fields to scope by. Filters on different fields must all match. There is one exception. On an `entitlements` review, filters on different `entitlements.<type>` fields that list entitlement ids or use `IS_SET` are alternatives, and an entitlement is in scope when it matches any one of them. A filter whose values include `none` is not one of those alternatives. On either review type it applies to the whole account. An account that holds an entitlement of that type, and none of the filter's listed ones, is out of scope together with all its entitlements. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  field?: string | null,
+  label?: string | null,
+  datatype?: string | null,
+  operators?: string[] | null,
+  values?: {
+    value?: string | null,
+    label?: string | null
+  }[] | null,
+  discovery_endpoint?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntitlementCatalog
+
+`apps.listEntitlementCatalog`
+
+List the entitlement AppStore catalog for a single app, as seen by a specific user -- the entitlement-level analog of `GET /v1/apps/appstore-catalog`, scoped to one app instead of your whole organization's catalog. Filters: an entitlement's own `visible_in_appstore` setting, and its allowed requester groups (its own if overridden, otherwise the app's). The parent app's own AppStore enrollment is checked too -- an empty page (not 404) is returned when the app isn't in the AppStore. `target_user_uuid` defaults to the caller.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.apps.listEntitlementCatalog({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+| `target_user_uuid` | `string \| null` | No | UUID of the user whose entitlement AppStore catalog to view. Defaults to the caller. Viewing another user's catalog requires READ_APP_STORE_ITEMS on this app. |
+| `search` | `string \| null` | No | Case-insensitive substring match against the entitlement's label. Resend it with each `page_token`. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `entitlements` | `object[] \| null` | No | Entitlements returned in this page. |
+
+<AccordionGroup>
+<Accordion title="entitlements full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  source?: string | null,
+  description?: string | null | null,
+  time_based_access?: {
+    label?: string | null,
+    value_seconds?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patchStoreSettings
+
+`apps.patchStoreSettings`
+
+Update an app's AppStore configuration. This is a merge patch: a field you omit keeps its current value, and a field you send as `null` is cleared. `in_app_store`, `catalog_visibility`, `allow_permission_selection` and `allow_multiple_permission_selection` always hold a value, so sending `null` for one of them returns 400. List fields such as `allowed_requester_group_uuids` and `custom_intake_fields` replace their contents rather than merging into them. A `custom_intake_fields` list the app cannot take returns `400 appstore_settings.custom_intake_fields_invalid` with every problem listed in `error.errors`, each pointing at the field by position, such as `custom_intake_fields[2].reference_key`. `eligibility_condition` and `eligibility_client_message` are each replaced as a whole. They exist only when request eligibility is enabled for your organization. Then the deprecated `request_validation_webhook_uuid` still writes the condition, as that one webhook, and can't be sent together with `eligibility_condition`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.apps.patchStoreSettings({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+| `in_app_store` | `boolean` | No | Set to true to list this app in the AppStore catalog. |
+| `catalog_visibility` | `visible \| search-only \| hidden` | No | Visibility within the catalog. "visible", "search-only", or "hidden". Omit to leave unchanged. |
+| `request_instructions` | `string \| null` | No | Custom instructions shown on the access-request form. Null clears any existing instructions. |
+| `allow_permission_selection` | `boolean` | No | When true, requesters may select which entitlement to request. When false, the default entitlement is used automatically and only approvers can change it. Omit to leave unchanged. |
+| `allow_multiple_permission_selection` | `boolean` | No | When true, requesters may select more than one entitlement per request. Omit to leave unchanged. |
+| `allowed_requester_group_uuids` | `string[] \| null` | No | UUIDs of groups whose members may request this app. Null or an empty list removes the restriction, so everyone in your organization can request the app. |
+| `time_based_access` | `object \| null` | No | Time-based access configuration. Omit to leave all sub-fields unchanged. |
+| `request_validation_webhook_uuid` | `string \| null` | No | Deprecated: use `eligibility_condition`. UUID of the inline webhook to use for request validation. Null clears any existing webhook. When request eligibility is enabled for your organization, a UUID replaces `eligibility_condition` with that webhook accepting the request, and null removes it. Can't be sent together with `eligibility_condition`. |
+| `eligibility_condition` | `object \| null` | No | Who can request this app, replacing the current condition as a whole. `{"condition": null}` removes it. Omit to leave unchanged. Returns 400 when request eligibility isn't enabled for your organization. |
+| `eligibility_client_message` | `object \| null` | No | The message shown when `eligibility_condition` rejects a request. `{"client_message": null}` sets the default message back. Omit to leave unchanged. Returns 400 when request eligibility isn't enabled for your organization. |
+| `redirect_url` | `string \| null` | No | If set, requesting this app redirects the user to this URL instead of going through the normal access-request flow. Send null to clear an existing redirect; omit the field to leave it unchanged. An empty string is rejected. Max 2048 characters. |
+| `default_entitlement` | `object \| null` | No | Entitlement to pre-select on the access-request form. Must belong to this app. Null clears the pre-selection. Omit to leave unchanged. |
+| `custom_intake_fields` | `object[] \| null` | No | The complete desired custom intake field list, matched by reference_key. Fields you omit from the list are deleted. Null or an empty list deletes all of them. Omit this property to leave them unchanged. |
+
+<AccordionGroup>
+<Accordion title="time_based_access full type">
+
+```text
+{
+  options?: string[] | null,
+  default?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="eligibility_condition full type">
+
+```text
+{
+  condition?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="eligibility_client_message full type">
+
+```text
+{
+  client_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_entitlement full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_intake_fields full type">
+
+```text
+{
+  reference_key: string,
+  field_type: text | dropdown,
+  prompt: string,
+  description?: string | null,
+  is_required: boolean,
+  dropdown_options?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  request_instructions?: string | null | null,
+  allow_permission_selection?: boolean | null,
+  allow_multiple_permission_selection?: boolean | null,
+  allowed_requester_group_uuids?: string[] | null | null,
+  time_based_access?: {
+    options?: {
+      label?: string | null,
+      value_seconds?: number | null | null
+    }[] | null | null,
+    default?: string | null | null
+  } | null,
+  request_validation_webhook_uuid?: string | null | null,
+  redirect_url?: string | null | null,
+  default_entitlement?: {
+    id?: string | null
+  } | null | null,
+  custom_intake_fields?: {
+    reference_key?: string | null,
+    field_type?: string | null,
+    prompt?: string | null,
+    description?: string | null | null,
+    is_required?: boolean | null,
+    dropdown_options?: string[] | null | null
+  }[] | null | null,
+  in_app_store?: boolean | null,
+  catalog_visibility?: string | null,
+  eligibility_condition?: {
+    condition?: {
+    } | null | null
+  } | null | null,
+  eligibility_client_message?: {
+    client_message?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`apps.restore`
+
+Restore an ignored app, so it shows in app lists in the Lumos UI again. Restoring an app that isn't ignored changes nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.apps.restore({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  label?: string | null | null,
+  app_class_id?: string | null | null,
+  instance_id?: string | null | null,
+  logo_url?: string | null | null,
+  website_url?: string | null | null,
+  category?: string | null | null,
+  description?: string | null | null,
+  status?: string | null | null,
+  disconnected?: boolean | null,
+  ignored?: boolean | null,
+  label_override?: string | null | null,
+  description_override?: string | null | null,
+  category_override?: string | null | null,
+  logo_url_override?: string | null | null,
+  website_url_override?: string | null | null,
+  post_approval_message?: string | null | null,
+  admins?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null | null,
+  approval_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  default_provisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  default_deprovisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  appstore_settings?: {
+    in_app_store?: boolean | null
+  } | {
+    request_instructions?: string | null | null,
+    allow_permission_selection?: boolean | null,
+    allow_multiple_permission_selection?: boolean | null,
+    allowed_requester_group_uuids?: string[] | null | null,
+    time_based_access?: {
+      options?: {
+        label?: string | null,
+        value_seconds?: number | null | null
+      }[] | null | null,
+      default?: string | null | null
+    } | null,
+    request_validation_webhook_uuid?: string | null | null,
+    redirect_url?: string | null | null,
+    default_entitlement?: {
+      id?: string | null
+    } | null | null,
+    custom_intake_fields?: {
+      reference_key?: string | null,
+      field_type?: string | null,
+      prompt?: string | null,
+      description?: string | null | null,
+      is_required?: boolean | null,
+      dropdown_options?: string[] | null | null
+    }[] | null | null,
+    in_app_store?: boolean | null,
+    catalog_visibility?: string | null,
+    eligibility_condition?: {
+      condition?: {
+      } | null | null
+    } | null | null,
+    eligibility_client_message?: {
+      client_message?: string | null | null
+    } | null | null
+  } | null | null,
+  custom_attributes?: Record<string, {
+    type?: string | null,
+    value?: string | {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    }[] | string | number | null | null
+  }> | null | null,
+  sync_status?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setAdmins
+
+`apps.setAdmins`
+
+Replace the users and groups that administer an app. Send the complete set: anyone left out stops being an admin, and an empty list removes every admin. An app needs at least one admin to be listed in the AppStore, so set its admins before setting `in_app_store` to true with `PATCH /v1/apps/{app_id}/appstore-settings`. Removing the last admin doesn't take a listed app out of the AppStore.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.apps.setAdmins({
+	app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3',
+	admins: [{ id: 'a8c7993a-94c3-4aac-8032-c237050994cf', type: 'user' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+| `admins` | `object[]` | Yes | The complete set of users and groups that administer this app. It replaces the current admins; an empty list removes them all. |
+
+<AccordionGroup>
+<Accordion title="admins full type">
+
+```text
+{
+  id: string,
+  type: user | group
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  admins?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setAppApprovalWorkflow
+
+`apps.setAppApprovalWorkflow`
+
+Bind an approval workflow to this app, replacing whatever was bound before. The workflow must already exist and belong to your organization, or the request returns 404. A workflow that is not an access-request approval workflow returns 422 `workflow.type_mismatch`. It also has to be a usable template: its assignees must resolve inside your organization, or the request returns 400. A workflow that belongs to another app, or is bound to another app or entitlement, returns 409 `workflow.bind_conflict`, as does one deleted while the request ran. A refused request changes nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.apps.setAppApprovalWorkflow({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', workflow_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+| `workflow_id` | `string` | Yes | UUID of the workflow to associate. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  app_id?: string | null | null,
+  steps?: {
+    step?: string | null,
+    name?: string | null | null,
+    inputs?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setAppDeprovisioningWorkflow
+
+`apps.setAppDeprovisioningWorkflow`
+
+Bind the default deprovisioning workflow for this app, replacing whatever was bound before. Entitlements with no deprovisioning workflow of their own fall back to this one. The workflow must already exist, belong to your organization, and be an account deprovisioning workflow; one of another type returns 422 `workflow.type_mismatch`. A workflow containing steps this API cannot represent is rejected with 400 rather than bound, since you would not be able to read it back afterwards. A workflow that belongs to another app returns 409 `workflow.bind_conflict`, as does one deleted while the request ran.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.apps.setAppDeprovisioningWorkflow({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', workflow_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+| `workflow_id` | `string` | Yes | UUID of the workflow to associate. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  app_id?: string | null | null,
+  steps?: {
+    step?: string | null,
+    name?: string | null | null,
+    inputs?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setAppProvisioningWorkflow
+
+`apps.setAppProvisioningWorkflow`
+
+Bind the default provisioning workflow for this app, replacing whatever was bound before. Entitlements with no provisioning workflow of their own fall back to this one. The workflow must already exist, belong to your organization, and be an account provisioning workflow; one of another type returns 422 `workflow.type_mismatch`. A workflow containing steps this API cannot represent is rejected with 400 rather than bound, since you would not be able to read it back afterwards. A workflow that belongs to another app returns 409 `workflow.bind_conflict`, as does one deleted while the request ran.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.apps.setAppProvisioningWorkflow({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', workflow_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+| `workflow_id` | `string` | Yes | UUID of the workflow to associate. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  app_id?: string | null | null,
+  steps?: {
+    step?: string | null,
+    name?: string | null | null,
+    inputs?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## triggerAppSync
+
+`apps.triggerAppSync`
+
+Triggers a sync for a connected app. The sync runs asynchronously: the request returns `202 Accepted` with an operation. Poll `GET /v1/operations/{id}` until `done` is true to follow its status. Use operations.getOperation to poll a returned operation ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.apps.triggerAppSync({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', sync_type: 'full-sync' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+| `sync_type` | `full-sync` | Yes | Which sync to run. Required. Today only `full-sync` (a full integration sync that re-pulls accounts, groups, and entitlements) is supported; any other value is rejected with 400. The field is required even with one value so the contract stays stable as more sync kinds are added. |
+| `skip_first_sync_review` | `boolean` | No | Set to `true` to start the app's first sync without an admin reviewing its match rules. A newly connected app's first sync is held for that review and stays deferred until it's started from the Lumos UI or with this flag, so without the flag the request returns 409. It has no effect once the app has completed a sync successfully; a retry after a failed first sync is held for review again and needs the flag once more. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  operation: {
+    id: string,
+    done: boolean,
+    result?: {
+    } | null | null,
+    error?: {
+      code?: string | null,
+      message?: string | null,
+      errors?: {
+        field?: string | null,
+        code?: string | null,
+        message?: string | null
+      }[] | null
+    } | null | null,
+    metadata?: Record<string, string> | null | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`apps.update`
+
+Update an app in place: its domain-specific metadata overrides, its lifecycle `status`, its integration credentials, or any of these together. To ignore or restore an app, use `POST /v1/apps/{app_id}:ignore` and `:restore`. The metadata fields are merge-patched: an omitted field keeps its current value. The `*_override` fields are stored exactly as sent and returned as written; send `null` to clear one, after which the response returns `null` for it and the matching read-only field (`label`, `description` and so on) shows the app's default. A custom app has no default name, description or category, so those three can't be cleared on one. `request_instructions` ignores `null` and keeps its current value; there is no way to clear it through this endpoint. The overrides apply to your organization's copy of the app, not to the shared Lumos app catalog. `post_approval_message` has no default, so `null` removes it. `status` is merge-patched like the metadata fields, but `null` returns 400. The Lumos Native Identities app always stays `approved`. A request that sets any other status for it returns 409 and changes nothing. The credential fields — `auth`, `settings` and `version` — are one group that is *replaced*, not merge-patched. Sending any of the three reconnects the integration with exactly what you send and discards any credentials you leave out, so `auth` is required whenever you send any of them; a partial credential body is rejected with 400 rather than silently erasing credentials. A custom app has no integration, so it refuses all three with 400. A body with none of the three never touches credentials. On a reconnect the credentials are re-validated and a sync is triggered, so the app either reconnects in-band or waits on browser consent in the Lumos UI. For an app that has never completed a sync, that triggered sync is held for match-rule review the same way a first connect is; `POST /v1/apps/{app_id}:sync` with `skip_first_sync_review: true` releases it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.apps.update({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The app's ID, which `GET /v1/apps` returns as `id`. |
+| `app_class_id` | `string \| null` | No | Canonical identifier of an integration, e.g. `okta.com`. On create, an integration's id connects it with `auth`/`settings`. Omit it, or send `custom`, to create a custom app. On update it is optional and, when supplied, must match the app's own integration — a mismatch is rejected with 400. |
+| `auth` | `object \| null` | No | Credentials for the integration, as a JSON object — **all secrets go here**. The accepted keys depend on the integration; read them from `GET /v1/integrations/{app_class_id}/connection-schema` rather than hardcoding them. Some integrations connect in-band from these credentials; others require browser consent and are finished in the Lumos UI — for those, send `{}`. Missing or wrong-shaped credentials are rejected with 400, and so are credentials the third party rejects. Only applies to integrations. On update this field is required whenever `settings` or `version` is sent, because the credential group is replaced rather than merged. |
+| `settings` | `object \| null` | No | Non-secret configuration for the integration, as a JSON object — e.g. host, region, or tenant / instance URL. The accepted keys vary by integration and some integrations need none. Only applies to integrations. |
+| `version` | `string \| null` | No | Optional integration version override. Pins the connection to a specific integration implementation/version instead of the current default; leave unset (`null`) unless directed otherwise. Only applies to integrations. |
+| `label_override` | `string \| null` | No | The app's display name in your organization, shown as `label`. Required when creating a custom app, and can't be cleared on one, since a custom app has no default name. On any other app, send `null` to clear it, so `label` shows the app's default name. It can't be empty. At most 255 characters. |
+| `description_override` | `string \| null` | No | The app's description in your organization, shown as `description`. Required when creating a custom app, and can't be cleared on one, since a custom app has no default description. On any other app, send `null` to clear it, so `description` shows the app's default description. It can't be empty. At most 1,000 characters. |
+| `category_override` | `string \| null` | No | The app's category in your organization, shown as `category`. Required when creating a custom app, and can't be cleared on one, since a custom app has no default category. On any other app, send `null` to clear it, so `category` shows the app's default category. Possible values: 'Accounting & Finance', 'Marketing & Analytics', 'Content & Social Media', 'Sales & Support', 'Design & Creativity', 'IT & Security', 'Developers', 'HR & Learning', 'Office & Legal', 'Communication', 'Collaboration', 'Commerce & Marketplaces', 'Other', 'Internal' |
+| `logo_url_override` | `string \| null` | No | URL of the app's logo in your organization, shown as `logo_url`. Send `null` to clear it, so `logo_url` shows the app's default logo. It can't be empty. At most 2,048 characters. |
+| `website_url_override` | `string \| null` | No | URL of the app's website in your organization, shown as `website_url`. Send `null` to clear it, so `website_url` shows the app's default website, if it has one. It can't be empty. At most 2,048 characters. |
+| `request_instructions` | `string \| null` | No | Instructions shown to a requester when they request access to this app. Unlike the override fields, `null` is ignored here rather than clearing the current value. |
+| `post_approval_message` | `string \| null` | No | Message sent to the requester when their access request is approved. `null` removes it. |
+| `status` | `discovered \| in-review \| needs-review \| approved \| blocklisted \| deprecated` | No | The app's lifecycle status. Omit it to keep the current status. `null` returns 400. The Lumos Native Identities app always stays `approved`, so any other value for it returns 409. |
+
+<AccordionGroup>
+<Accordion title="auth full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  label?: string | null | null,
+  app_class_id?: string | null | null,
+  instance_id?: string | null | null,
+  logo_url?: string | null | null,
+  website_url?: string | null | null,
+  category?: string | null | null,
+  description?: string | null | null,
+  status?: string | null | null,
+  disconnected?: boolean | null,
+  ignored?: boolean | null,
+  label_override?: string | null | null,
+  description_override?: string | null | null,
+  category_override?: string | null | null,
+  logo_url_override?: string | null | null,
+  website_url_override?: string | null | null,
+  post_approval_message?: string | null | null,
+  admins?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null | null,
+  approval_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  default_provisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  default_deprovisioning_workflow?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    type?: string | null,
+    app_id?: string | null | null,
+    steps?: {
+      step?: string | null,
+      name?: string | null | null,
+      inputs?: {
+      } | null
+    }[] | null
+  } | {
+    id?: string | null
+  } | null | null,
+  appstore_settings?: {
+    in_app_store?: boolean | null
+  } | {
+    request_instructions?: string | null | null,
+    allow_permission_selection?: boolean | null,
+    allow_multiple_permission_selection?: boolean | null,
+    allowed_requester_group_uuids?: string[] | null | null,
+    time_based_access?: {
+      options?: {
+        label?: string | null,
+        value_seconds?: number | null | null
+      }[] | null | null,
+      default?: string | null | null
+    } | null,
+    request_validation_webhook_uuid?: string | null | null,
+    redirect_url?: string | null | null,
+    default_entitlement?: {
+      id?: string | null
+    } | null | null,
+    custom_intake_fields?: {
+      reference_key?: string | null,
+      field_type?: string | null,
+      prompt?: string | null,
+      description?: string | null | null,
+      is_required?: boolean | null,
+      dropdown_options?: string[] | null | null
+    }[] | null | null,
+    in_app_store?: boolean | null,
+    catalog_visibility?: string | null,
+    eligibility_condition?: {
+      condition?: {
+      } | null | null
+    } | null | null,
+    eligibility_client_message?: {
+      client_message?: string | null | null
+    } | null | null
+  } | null | null,
+  custom_attributes?: Record<string, {
+    type?: string | null,
+    value?: string | {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    }[] | string | number | null | null
+  }> | null | null,
+  sync_status?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

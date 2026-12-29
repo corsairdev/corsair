@@ -1,0 +1,974 @@
+{
+  "id": "vtiger",
+  "displayName": "Vtiger",
+  "description": "Read module metadata, query and sync Vtiger CRM records, convert leads and manage relationships, tags and picklists.",
+  "npmPackageName": "@corsair-dev/vtiger",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 27,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "username",
+        "instance_url"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "username": {
+        "required": true
+      },
+      "instance_url": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "account.me"
+    }
+  },
+  "api": [
+    {
+      "path": "vtiger.api.account.me",
+      "shortPath": "account.me",
+      "description": "Read the signed-in user",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, user_name: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.files.filesRetrieve",
+      "shortPath": "files.filesRetrieve",
+      "description": "Download file contents",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ fileid: string | number, filename: string, filecontents: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.modules.addPicklist",
+      "shortPath": "modules.addPicklist",
+      "description": "Add picklist values",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elementType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "element",
+            "optional": false,
+            "type": "{ fieldname: string, values: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ success: true, result: Record<string, number> | [success, true] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.modules.deletePicklist",
+      "shortPath": "modules.deletePicklist",
+      "description": "Delete picklist values",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elementType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "element",
+            "optional": false,
+            "type": "{ fieldname: string, delete_values: string[], replace_with: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ success: true, result: Record<string, number> | [success, true] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.modules.describe",
+      "shortPath": "modules.describe",
+      "description": "Describe module fields and permissions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elementType",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ name: string, fields: Record<string, JsonValue>[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.modules.editPicklist",
+      "shortPath": "modules.editPicklist",
+      "description": "Edit picklist values",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elementType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "element",
+            "optional": false,
+            "type": "{ fieldname: string, current_value: string, new_value: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ success: true, result: Record<string, number> | [success, true] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.modules.listtypes",
+      "shortPath": "modules.listtypes",
+      "description": "List accessible modules",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fieldTypeList",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ types: string[], information: Record<string, JsonValue> }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.modules.picklistDependency",
+      "shortPath": "modules.picklistDependency",
+      "description": "Read picklist dependencies",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sourcefield",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "targetfield",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ valuemapping: Record<string, JsonValue>[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.modules.relatedtypes",
+      "shortPath": "modules.relatedtypes",
+      "description": "List related modules",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elementType",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ types: string[], information: Record<string, JsonValue> }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.records.convertlead",
+      "shortPath": "records.convertlead",
+      "description": "Convert a lead into related records",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "element",
+            "optional": false,
+            "type": "{ leadId: string[], entities: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "Record<string, string>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.records.create",
+      "shortPath": "records.create",
+      "description": "Create a module record",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elementType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "element",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, label?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.records.delete",
+      "shortPath": "records.delete",
+      "description": "Delete a record",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: successful }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.records.getAccountHierarchy",
+      "shortPath": "records.getAccountHierarchy",
+      "description": "Read an account hierarchy",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, label?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.records.lookup",
+      "shortPath": "records.lookup",
+      "description": "Find exact phone or email matches",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "phone | email"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "searchIn",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.records.query",
+      "shortPath": "records.query",
+      "description": "Query a module with a SELECT statement",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.records.reopen",
+      "shortPath": "records.reopen",
+      "description": "Reopen a closed record",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ message: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.records.retrieve",
+      "shortPath": "records.retrieve",
+      "description": "Get a record by web service ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, label?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.records.revise",
+      "shortPath": "records.revise",
+      "description": "Revise selected fields",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "element",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, label?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.records.sync",
+      "shortPath": "records.sync",
+      "description": "Fetch updated and deleted record IDs",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modifiedTime",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "elementType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "syncType",
+            "optional": false,
+            "type": "user | userandgroup | application"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ updated: (string | { id: string, label?: string | null })[], deleted: string[], more: boolean, lastModifiedTime: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.records.update",
+      "shortPath": "records.update",
+      "description": "Replace record fields",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "element",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ id: string, label?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.relationships.addRelated",
+      "shortPath": "relationships.addRelated",
+      "description": "Link two records",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sourceRecordId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "relatedRecordId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "relationIdLabel",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ message: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.relationships.deleteRelated",
+      "shortPath": "relationships.deleteRelated",
+      "description": "Remove a relationship",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sourceRecordId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "relatedRecordId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ status: successful }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.relationships.queryRelated",
+      "shortPath": "relationships.queryRelated",
+      "description": "Query related records",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "relatedLabel",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.relationships.retrieveRelated",
+      "shortPath": "relationships.retrieveRelated",
+      "description": "List records related to a record",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "relatedLabel",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "relatedType",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.tags.tagDelete",
+      "shortPath": "tags.tagDelete",
+      "description": "Remove tags",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "delete_all",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ message: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.tags.tagsAdd",
+      "shortPath": "tags.tagsAdd",
+      "description": "Attach tags",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ message: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vtiger.api.tags.tagsRetrieve",
+      "shortPath": "tags.tagsRetrieve",
+      "description": "List tags",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ tags: string[] }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

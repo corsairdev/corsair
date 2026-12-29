@@ -32,21 +32,33 @@ export const DEFAULT_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	},
 };
 
+export function readRetryAfter(
+	response: Response,
+	config: RateLimitConfig,
+): number | undefined {
+	const header = config.headerNames.retryAfter;
+	const value = header && response.headers.get(header);
+	if (!value) return undefined;
+	if (/^\d+$/.test(value)) {
+		const delay = Number(value) * 1000;
+		return Number.isSafeInteger(delay) ? delay : undefined;
+	}
+	// All three HTTP date formats start with a weekday. asctime omits the UTC zone.
+	if (!/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)/.test(value)) return undefined;
+	const timestamp = Date.parse(value.includes(',') ? value : value + ' GMT');
+	return Number.isFinite(timestamp)
+		? Math.max(0, timestamp - Date.now())
+		: undefined;
+}
+
 export function extractRateLimitInfo(
 	response: Response,
 	config: RateLimitConfig,
 ): RateLimitInfo {
 	const info: RateLimitInfo = {};
 
-	if (config.headerNames.retryAfter) {
-		const retryAfter = response.headers.get(config.headerNames.retryAfter);
-		if (retryAfter) {
-			const seconds = parseInt(retryAfter, 10);
-			if (!isNaN(seconds)) {
-				info.retryAfter = seconds * 1000;
-			}
-		}
-	}
+	const retryAfter = readRetryAfter(response, config);
+	if (retryAfter !== undefined) info.retryAfter = retryAfter;
 
 	if (config.headerNames.resetTime) {
 		const resetTime = response.headers.get(config.headerNames.resetTime);
@@ -112,7 +124,7 @@ export function calculateRetryDelay(
 	rateLimitInfo: RateLimitInfo,
 	config: RateLimitConfig,
 ): number {
-	if (rateLimitInfo.retryAfter) {
+	if (rateLimitInfo.retryAfter !== undefined) {
 		return rateLimitInfo.retryAfter;
 	}
 

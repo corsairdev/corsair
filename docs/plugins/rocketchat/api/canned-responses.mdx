@@ -1,0 +1,196 @@
+---
+title: "Rocket.Chat API: Canned Responses"
+sidebarTitle: "Canned Responses"
+description: "Rocket.Chat API reference for Canned Responses: 4 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`cannedResponses.get`
+
+Read one canned response. It needs a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.cannedResponses.get({ _id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The canned response's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cannedResponse` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cannedResponse full type">
+
+```text
+{
+  _id?: string | null,
+  shortcut?: string | null,
+  text?: string | null,
+  scope?: string | null,
+  userId?: string | null,
+  createdBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  _createdAt?: string | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cannedResponses.list`
+
+List the canned responses, with filters. It needs a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.cannedResponses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shortcut` | `string` | No | The shortcut to trigger the message snippet. |
+| `text` | `string` | No | The message snippet. |
+| `scope` | `string` | No | The scope of the canned response. It can either be global, user, or department. |
+| `tags` | `string[]` | No | Only responses with these tags |
+| `departmentId` | `string` | No | Department ID, from livechatDepartments.list |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `createdBy` | `string` | No | The user ID who created the canned response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cannedResponses` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cannedResponses full type">
+
+```text
+{
+  _id?: string | null,
+  shortcut?: string | null,
+  text?: string | null,
+  scope?: string | null,
+  createdBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  _createdAt?: string | null,
+  _updatedAt?: string | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`cannedResponses.remove`
+
+Delete a canned response. It needs a paid plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.cannedResponses.remove({ _id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The canned response's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## save
+
+`cannedResponses.save`
+
+Create a canned response, or replace one with its _id. The shortcut must be new. It needs a paid plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.cannedResponses.save({
+	shortcut: 'test-canned',
+	text: 'This is an example test for canned response',
+	scope: 'global',
+	tags: ['tag1', 'tag2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shortcut` | `string` | Yes | The shortcut to trigger the message snippet. |
+| `text` | `string` | Yes | The message snippet. |
+| `scope` | `string` | Yes | The scope of the canned response. It can either be global, user or department. |
+| `tags` | `string[]` | No | All tags of the response. Leaving this out clears them. |
+| `departmentId` | `string` | No | The departmentId where the canned response belongs to. |
+| `_id` | `string` | No | The canned response's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

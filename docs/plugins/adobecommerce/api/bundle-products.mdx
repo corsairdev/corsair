@@ -1,0 +1,445 @@
+---
+title: "Adobe Commerce API: Bundle Products"
+sidebarTitle: "Bundle Products"
+description: "Adobe Commerce API reference for Bundle Products: 10 `adobecommerce.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Commerce API reference](/plugins/adobecommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLink
+
+`bundleProducts.addLink`
+
+Add child product to specified Bundle option by product sku.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.bundleProducts.addLink({
+	sku: 'MUG-BLUE',
+	optionId: 1,
+	body: {
+		linkedProduct: { is_default: true, price: 1, price_type: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `optionId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  linkedProduct: {
+    id?: string | number,
+    sku?: string,
+    option_id?: number | string,
+    qty?: number,
+    position?: number,
+    is_default: boolean,
+    price: number,
+    price_type: number,
+    can_change_quantity?: number,
+    extension_attributes?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## addOption
+
+`bundleProducts.addOption`
+
+Add new option for bundle product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.bundleProducts.addOption({
+	body: {
+		option: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  option: {
+    option_id?: number | string,
+    title?: string,
+    required?: boolean,
+    type?: string,
+    position?: number,
+    sku?: string,
+    product_links?: Record<string, JsonValue>[],
+    extension_attributes?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## deleteOption
+
+`bundleProducts.deleteOption`
+
+Remove bundle option.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.bundleProducts.deleteOption({ sku: 'MUG-BLUE', optionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `optionId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## getOption
+
+`bundleProducts.getOption`
+
+Get option for bundle product.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.bundleProducts.getOption({ sku: 'MUG-BLUE', optionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `optionId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `option_id` | `string \| number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `required` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `position` | `string \| number \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `product_links` | `object[] \| null` | No | — |
+| `extension_attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_links full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChildren
+
+`bundleProducts.listChildren`
+
+Get all children for Bundle product.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.bundleProducts.listChildren({ productSku: 'MUG-BLUE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productSku` | `string` | Yes | — |
+| `optionId` | `number \| string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  sku?: string | null,
+  option_id?: string | number | null,
+  qty?: string | number | null,
+  position?: string | number | null,
+  is_default?: boolean | null,
+  price?: string | number | null,
+  price_type?: string | number | null,
+  can_change_quantity?: string | number | null,
+  extension_attributes?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOptions
+
+`bundleProducts.listOptions`
+
+Get all options for bundle product.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.bundleProducts.listOptions({ sku: 'MUG-BLUE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  option_id?: string | number | null,
+  title?: string | null,
+  required?: boolean | null,
+  type?: string | null,
+  position?: string | number | null,
+  sku?: string | null,
+  product_links?: Record<string, JsonValue>[] | null,
+  extension_attributes?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOptionTypes
+
+`bundleProducts.listOptionTypes`
+
+Get all types for options for bundle products.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.bundleProducts.listOptionTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  label?: string | null,
+  code?: string | null,
+  extension_attributes?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeChild
+
+`bundleProducts.removeChild`
+
+Remove product from Bundle product option.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.bundleProducts.removeChild({ sku: 'MUG-BLUE', optionId: 1, childSku: 'Standard' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `optionId` | `number \| string` | Yes | — |
+| `childSku` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## updateLink
+
+`bundleProducts.updateLink`
+
+Bundle-products/&#123;sku&#125;/links/&#123;id&#125;.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.bundleProducts.updateLink({
+	sku: 'MUG-BLUE',
+	id: '123456789',
+	body: {
+		linkedProduct: { is_default: true, price: 1, price_type: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  linkedProduct: {
+    id?: string | number,
+    sku?: string,
+    option_id?: number | string,
+    qty?: number,
+    position?: number,
+    is_default: boolean,
+    price: number,
+    price_type: number,
+    can_change_quantity?: number,
+    extension_attributes?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## updateOption
+
+`bundleProducts.updateOption`
+
+Add new option for bundle product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.bundleProducts.updateOption({
+	optionId: '123456789',
+	body: {
+		option: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `optionId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  option: {
+    option_id?: number | string,
+    title?: string,
+    required?: boolean,
+    type?: string,
+    position?: number,
+    sku?: string,
+    product_links?: Record<string, JsonValue>[],
+    extension_attributes?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+

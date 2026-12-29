@@ -1,0 +1,245 @@
+---
+title: "Gem API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "Gem API reference for Custom Fields: 4 `gem.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gem API reference](/plugins/gem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+Returns the newly created custom field object. De-duplication: If a custom field with the provided name already exists, an error would be returned in the format of: ``` { "code": 400, "errors": { "json": { "custom_field": { "id": "example_custom_field_id", "is_hidden": false, "name": "multi_select", "options": [ { "id": "example_option_id", "is_hidden": false, "value": "example_value" }, ], "project_id": "UHJvamVjdDox", "scope": "project", "value_type": "multi_select" } } }, "message": "A custom field with the name already existed", "status": "Bad Request" } ```.
+
+**Risk:** `write`
+
+```ts
+await corsair.gem.api.customFields.create({ name: 'Backend Engineering', scope: 'team', value_type: 'date' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the custom field is unique in its scope. Any leading and trailing spaces of the name string will be removed. |
+| `value_type` | `date \| text \| single_select \| multi_select` | Yes | When `value_type` is `text`, `value` is a string. When `value_type` is `date`, `value` is a string of format `yyyy-mm-dd`. When `value_type` is `single_select`, `value` is a string of an option value. When `value_type` is `multi_select`, `value` is an array of strings of option values. |
+| `scope` | `team \| project` | Yes | Custom fields under `team` scope apply to all candidates. Custom fields under `project` scope apply to candidates in a specific project. |
+| `project_id` | `string \| null` | No | Applicable and required when `scope` is `project`. If the custom field has `project` scope, this is the project ID that its associated with. |
+| `option_values` | `string[]` | No | Applicable and required when `value_type` is one of (`single_select`, `multi_select`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `created_at` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `value_type` | `string \| null` | No | When `value_type` is `text`, `value` is a string. When `value_type` is `date`, `value` is a string of format `yyyy-mm-dd`. When `value_type` is `single_select`, `value` is a string of an option value. When `value_type` is `multi_select`, `value` is an array of strings of option values. |
+| `scope` | `string \| null` | No | Custom fields under `team` scope apply to all candidates. Custom fields under `project` scope apply to candidates in a specific project. |
+| `project_id` | `string \| null` | No | If the custom field has `project` scope, this is the project ID that its associated with. |
+| `is_hidden` | `boolean \| null` | No | `hidden` custom fields in the candidate info are not displayed in the Gem product or not returned when making a query on the Candidates endpoint. |
+| `options` | `object[] \| null` | No | Applicable when `value_type` is one of (`single_select`, `multi_select`). |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  value?: string | null,
+  is_hidden?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`customFields.get`
+
+Returns the custom field object with the corresponding ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.customFields.get({ custom_field_id: '2ec2b2161627613723a7f6e1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `created_at` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `value_type` | `string \| null` | No | When `value_type` is `text`, `value` is a string. When `value_type` is `date`, `value` is a string of format `yyyy-mm-dd`. When `value_type` is `single_select`, `value` is a string of an option value. When `value_type` is `multi_select`, `value` is an array of strings of option values. |
+| `scope` | `string \| null` | No | Custom fields under `team` scope apply to all candidates. Custom fields under `project` scope apply to candidates in a specific project. |
+| `project_id` | `string \| null` | No | If the custom field has `project` scope, this is the project ID that its associated with. |
+| `is_hidden` | `boolean \| null` | No | `hidden` custom fields in the candidate info are not displayed in the Gem product or not returned when making a query on the Candidates endpoint. |
+| `options` | `object[] \| null` | No | Applicable when `value_type` is one of (`single_select`, `multi_select`). |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  value?: string | null,
+  is_hidden?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customFields.list`
+
+Returns a list of all custom fields. Supports pagination and search parameters `created_after`, `created_before`.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.customFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_after` | `number` | No | — |
+| `created_before` | `number` | No | — |
+| `sort` | `asc \| desc` | No | — |
+| `project_id` | `string \| null` | No | Only applicable when `scope` is `project`. |
+| `scope` | `team \| project` | No | Custom fields under `team` scope apply to all candidates. Custom fields under `project` scope apply to candidates in a specific project. |
+| `is_hidden` | `boolean` | No | `hidden` custom fields in the candidate info are not displayed in the Gem product or not returned when making a query on the Candidates endpoint. |
+| `name` | `string` | No | Any leading and trailing spaces of the name string will be removed. |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: number | null,
+  name?: string | null,
+  value_type?: string | null,
+  scope?: string | null,
+  project_id?: string | null,
+  is_hidden?: boolean | null,
+  options?: {
+    id?: string | null,
+    value?: string | null,
+    is_hidden?: boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null | null,
+  total_pages?: number | null | null,
+  first_page?: number | null | null,
+  last_page?: number | null | null,
+  page?: number | null | null,
+  previous_page?: number | null | null,
+  next_page?: number | null | null,
+  per_page_served?: number | null | null,
+  max_per_page?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customFields.update`
+
+Modifies a custom field based on ID. Only the fields included in the request argument will be modified. De-duplication: If a custom field with the provided name already exists, an error would be returned in the format of: ``` { "code": 400, "errors": { "json": { "custom_field": { "id": "example_custom_field_id", "is_hidden": false, "name": "multi_select", "options": [ { "id": "example_option_id", "is_hidden": false, "value": "example_value" }, ], "project_id": "UHJvamVjdDox", "scope": "project", "value_type": "multi_select" } } }, "message": "A custom field with the name already existed", "status": "Bad Request" } ```.
+
+**Risk:** `write`
+
+```ts
+await corsair.gem.api.customFields.update({ custom_field_id: '2ec2b2161627613723a7f6e1', name: 'Interview Availability' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string` | Yes | — |
+| `name` | `string` | No | The name of the custom field is unique in its scope. Any leading and trailing spaces of the name string will be removed. |
+| `is_hidden` | `boolean` | No | `hidden` custom fields in the candidate info are not displayed in the Gem product or not returned when making a query on the Candidates endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `created_at` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `value_type` | `string \| null` | No | When `value_type` is `text`, `value` is a string. When `value_type` is `date`, `value` is a string of format `yyyy-mm-dd`. When `value_type` is `single_select`, `value` is a string of an option value. When `value_type` is `multi_select`, `value` is an array of strings of option values. |
+| `scope` | `string \| null` | No | Custom fields under `team` scope apply to all candidates. Custom fields under `project` scope apply to candidates in a specific project. |
+| `project_id` | `string \| null` | No | If the custom field has `project` scope, this is the project ID that its associated with. |
+| `is_hidden` | `boolean \| null` | No | `hidden` custom fields in the candidate info are not displayed in the Gem product or not returned when making a query on the Candidates endpoint. |
+| `options` | `object[] \| null` | No | Applicable when `value_type` is one of (`single_select`, `multi_select`). |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  value?: string | null,
+  is_hidden?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

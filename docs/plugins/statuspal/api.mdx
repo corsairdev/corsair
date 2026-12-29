@@ -1,0 +1,672 @@
+---
+title: "StatusPal API reference"
+sidebarTitle: "API"
+description: "API reference for the StatusPal plugin in Corsair: every `statuspal.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Containers
+
+### get
+
+`containers.get`
+
+Read a container.
+
+**Risk:** `read`
+
+```ts
+await corsair.statuspal.api.containers.get({ subdomain: 'demo', container_slug: 'search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | — |
+| `container_slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  name: string,
+  services?: {
+    slug: string,
+    name: string,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`containers.list`
+
+List containers for a status page.
+
+**Risk:** `read`
+
+```ts
+await corsair.statuspal.api.containers.list({ subdomain: 'demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  name: string,
+  services?: {
+    slug: string,
+    name: string,
+    status?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Groups
+
+### get
+
+`groups.get`
+
+Read a service group.
+
+**Risk:** `read`
+
+```ts
+await corsair.statuspal.api.groups.get({ subdomain: 'demo', service_group_slug: 'search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | — |
+| `service_group_slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  name: string,
+  status: string,
+  services?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`groups.list`
+
+List service groups for a status page.
+
+**Risk:** `read`
+
+```ts
+await corsair.statuspal.api.groups.list({ subdomain: 'demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  name: string,
+  status: string,
+  services?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Maintenance
+
+### get
+
+`maintenance.get`
+
+Read a recurring maintenance schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.statuspal.api.maintenance.get({ subdomain: 'demo', recurring_maintenance_id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | — |
+| `recurring_maintenance_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rule?: {
+    unit: week,
+    every: number,
+    weekdays: number[]
+  } | {
+    unit: month,
+    every: number,
+    by: day,
+    days: number[]
+  } | {
+    unit: month,
+    every: number,
+    by: weekday,
+    ordinal: number,
+    weekday: number
+  },
+  id: string,
+  paused?: boolean | null,
+  starts_on?: string | null,
+  start_time?: string | null,
+  duration_minutes?: number | null,
+  timezone?: string | null,
+  scheduled_occurrence?: {
+    id: string,
+    starts_at: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`maintenance.list`
+
+List recurring maintenance schedules for a status page.
+
+**Risk:** `read`
+
+```ts
+await corsair.statuspal.api.maintenance.list({ subdomain: 'demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rule?: {
+    unit: week,
+    every: number,
+    weekdays: number[]
+  } | {
+    unit: month,
+    every: number,
+    by: day,
+    days: number[]
+  } | {
+    unit: month,
+    every: number,
+    by: weekday,
+    ordinal: number,
+    weekday: number
+  },
+  id: string,
+  paused?: boolean | null,
+  starts_on?: string | null,
+  start_time?: string | null,
+  duration_minutes?: number | null,
+  timezone?: string | null,
+  scheduled_occurrence?: {
+    id: string,
+    starts_at: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Notices
+
+### get
+
+`notices.get`
+
+Read a notice and its update history.
+
+**Risk:** `read`
+
+```ts
+await corsair.statuspal.api.notices.get({ subdomain: 'demo', notice_id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | — |
+| `notice_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title: string,
+  notice_type: string,
+  status: string,
+  severity?: string | null,
+  lifecycle?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  published?: boolean | null,
+  updates?: {
+    id: string,
+    status: string,
+    body: string,
+    posted_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`notices.list`
+
+List notices by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.statuspal.api.notices.list({
+	subdomain: 'demo',
+	page: 1,
+	per_page: 10,
+	notice_type: 'incident',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `notice_type` | `incident \| maintenance \| info` | No | — |
+| `status` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title: string,
+  notice_type: string,
+  status: string,
+  severity?: string | null,
+  lifecycle?: string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  published?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page: number,
+  per_page: number,
+  total_count: number,
+  total_pages: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Pages
+
+### get
+
+`pages.get`
+
+Read a status page.
+
+**Risk:** `read`
+
+```ts
+await corsair.statuspal.api.pages.get({ subdomain: 'demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  subdomain: string,
+  current_status?: string | null,
+  timezone?: string | null,
+  website_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`pages.list`
+
+List status pages by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.statuspal.api.pages.list({ page: 1, per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  subdomain: string,
+  current_status?: string | null,
+  timezone?: string | null,
+  website_url?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page: number,
+  per_page: number,
+  total_count: number,
+  total_pages: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Services
+
+### get
+
+`services.get`
+
+Read a service.
+
+**Risk:** `read`
+
+```ts
+await corsair.statuspal.api.services.get({ subdomain: 'demo', service_slug: 'search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | — |
+| `service_slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  name: string,
+  status: string,
+  scope?: string | null,
+  group?: string | null,
+  description?: string | null,
+  private?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`services.list`
+
+List services for a status page.
+
+**Risk:** `read`
+
+```ts
+await corsair.statuspal.api.services.list({ subdomain: 'demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  name: string,
+  status: string,
+  scope?: string | null,
+  group?: string | null,
+  description?: string | null,
+  private?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

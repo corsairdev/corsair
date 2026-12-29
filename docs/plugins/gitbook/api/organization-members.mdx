@@ -1,0 +1,588 @@
+---
+title: "GitBook API: Organization Members"
+sidebarTitle: "Organization Members"
+description: "GitBook API reference for Organization Members: 8 `gitbook.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GitBook API reference](/plugins/gitbook/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getMemberInOrganizationById
+
+`organizationMembers.getMemberInOrganizationById`
+
+Get an organization member by its ID
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.organizationMembers.getMemberInOrganizationById({ organizationId: 'sample', userId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `role` | `JsonValue \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `disabled` | `JsonValue \| null` | No | — |
+| `personalAPITokens` | `string \| null` | No | — |
+| `directoryManagedBy` | `string \| null` | No | — |
+| `directoryDisplayName` | `string \| null` | No | — |
+| `joinedAt` | `string \| null` | No | — |
+| `lastSeenAt` | `string \| null` | No | — |
+| `sso` | `boolean \| null` | No | — |
+| `serviceAccount` | `boolean \| null` | No | — |
+| `spaces` | `number \| null` | No | — |
+| `teams` | `number \| null` | No | — |
+| `sites` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  photoURL?: string | null,
+  urls?: {
+    location?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembersInOrganizationById
+
+`organizationMembers.listMembersInOrganizationById`
+
+List all organization members
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.organizationMembers.listMembersInOrganizationById({
+	organizationId: 'sample',
+	query: {
+		page: 'sample',
+		limit: 1,
+		order: 'asc',
+		role: 'sample',
+		search: 'sample',
+		sort: 'joinedAt',
+		hideServiceAccounts: true,
+		hideDisabled: ['billing'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: string,
+  limit?: number,
+  order?: asc | desc,
+  role?: JsonValue,
+  search?: string,
+  sort?: joinedAt | lastSeenAt | name,
+  hideServiceAccounts?: boolean,
+  hideDisabled?: (billing | scim | admin | gitbook)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  role?: JsonValue | null,
+  user?: {
+    object?: string | null,
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    photoURL?: string | null,
+    urls?: {
+      location?: string | null
+    } | null
+  } | null,
+  disabled?: JsonValue | null,
+  personalAPITokens?: string | null,
+  directoryManagedBy?: string | null,
+  directoryDisplayName?: string | null,
+  joinedAt?: string | null,
+  lastSeenAt?: string | null,
+  sso?: boolean | null,
+  serviceAccount?: boolean | null,
+  spaces?: number | null,
+  teams?: number | null,
+  sites?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSpacesForOrganizationMember
+
+`organizationMembers.listSpacesForOrganizationMember`
+
+List an organization member space permissions
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.organizationMembers.listSpacesForOrganizationMember({
+	organizationId: 'sample',
+	userId: 'sample',
+	query: { page: 'sample', limit: 1, order: 'asc' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: string,
+  limit?: number,
+  order?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  permission?: string | null,
+  space?: {
+    object?: string | null,
+    id?: string | null,
+    title?: JsonValue | null,
+    emoji?: JsonValue | null,
+    visibility?: JsonValue | null,
+    createdAt?: JsonValue | null,
+    updatedAt?: JsonValue | null,
+    deletedAt?: JsonValue | null,
+    editMode?: JsonValue | null,
+    type?: string | null,
+    mergeRules?: JsonValue | null,
+    urls?: {
+      location?: string | null,
+      app?: string | null,
+      published?: string | null,
+      public?: string | null,
+      icon?: JsonValue | null
+    } | null,
+    organization?: string | null,
+    parent?: string | null,
+    language?: JsonValue | null,
+    gitSync?: JsonValue | null,
+    previousGitSync?: JsonValue | null,
+    imports?: JsonValue[] | null,
+    visitorAuth?: JsonValue | null,
+    revision?: string | null,
+    defaultLevel?: JsonValue | null,
+    comments?: number | null,
+    changeRequests?: number | null,
+    changeRequestsOpen?: number | null,
+    changeRequestsDraft?: number | null,
+    internal_poweredByV2?: boolean | null,
+    internal_singleWebsocket?: boolean | null,
+    permissions?: {
+      view?: boolean | null,
+      access?: boolean | null,
+      admin?: boolean | null,
+      viewInviteLinks?: boolean | null,
+      edit?: boolean | null,
+      triggerGitSync?: boolean | null,
+      comment?: boolean | null,
+      merge?: boolean | null,
+      review?: boolean | null,
+      installIntegration?: boolean | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTeamsForOrganizationMember
+
+`organizationMembers.listTeamsForOrganizationMember`
+
+List all organization member teams
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.organizationMembers.listTeamsForOrganizationMember({
+	organizationId: 'sample',
+	userId: 'sample',
+	query: { page: 'sample', limit: 1, title: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: string,
+  limit?: number,
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  team?: {
+    object?: string | null,
+    id?: string | null,
+    title?: JsonValue | null,
+    members?: number | null,
+    spaces?: number | null,
+    createdAt?: JsonValue | null,
+    directoryManagedBy?: string | null,
+    permissions?: {
+      admin?: boolean | null,
+      view?: boolean | null
+    } | null
+  } | null,
+  member?: {
+    role?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMemberFromOrganizationById
+
+`organizationMembers.removeMemberFromOrganizationById`
+
+Remove an organization member or request an organization admin to do it
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitbook.api.organizationMembers.removeMemberFromOrganizationById({ organizationId: 'sample', userId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `202 \| 204 \| 205` | Yes | — |
+
+
+
+---
+
+## setUserAsSSOMemberForOrganization
+
+`organizationMembers.setUserAsSSOMemberForOrganization`
+
+Set a user as an SSO member of an organization
+
+**Risk:** `write`
+
+```ts
+await corsair.gitbook.api.organizationMembers.setUserAsSSOMemberForOrganization({ organizationId: 'sample', userId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `role` | `JsonValue \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `disabled` | `JsonValue \| null` | No | — |
+| `personalAPITokens` | `string \| null` | No | — |
+| `directoryManagedBy` | `string \| null` | No | — |
+| `directoryDisplayName` | `string \| null` | No | — |
+| `joinedAt` | `string \| null` | No | — |
+| `lastSeenAt` | `string \| null` | No | — |
+| `sso` | `boolean \| null` | No | — |
+| `serviceAccount` | `boolean \| null` | No | — |
+| `spaces` | `number \| null` | No | — |
+| `teams` | `number \| null` | No | — |
+| `sites` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  photoURL?: string | null,
+  urls?: {
+    location?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMemberInOrganizationById
+
+`organizationMembers.updateMemberInOrganizationById`
+
+Update an organization member
+
+**Risk:** `write`
+
+```ts
+await corsair.gitbook.api.organizationMembers.updateMemberInOrganizationById({
+	organizationId: 'sample',
+	userId: 'sample',
+	body: { role: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role?: JsonValue,
+  disabled?: boolean,
+  personalAPITokens?: default | allow | block
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `role` | `JsonValue \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `disabled` | `JsonValue \| null` | No | — |
+| `personalAPITokens` | `string \| null` | No | — |
+| `directoryManagedBy` | `string \| null` | No | — |
+| `directoryDisplayName` | `string \| null` | No | — |
+| `joinedAt` | `string \| null` | No | — |
+| `lastSeenAt` | `string \| null` | No | — |
+| `sso` | `boolean \| null` | No | — |
+| `serviceAccount` | `boolean \| null` | No | — |
+| `spaces` | `number \| null` | No | — |
+| `teams` | `number \| null` | No | — |
+| `sites` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  photoURL?: string | null,
+  urls?: {
+    location?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOrganizationMemberLastSeenAt
+
+`organizationMembers.updateOrganizationMemberLastSeenAt`
+
+Update an organization member last seen at
+
+**Risk:** `write`
+
+```ts
+await corsair.gitbook.api.organizationMembers.updateOrganizationMemberLastSeenAt({ organizationId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gitbookVisitorClaims` | `string \| null` | No | — |
+
+
+
+---

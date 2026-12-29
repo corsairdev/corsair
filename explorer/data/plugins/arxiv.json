@@ -1,0 +1,397 @@
+{
+  "id": "arxiv",
+  "displayName": "arXiv",
+  "description": "Search arXiv papers, retrieve versioned records and author metadata, and follow daily subject announcements through Atom feeds.",
+  "npmPackageName": "@corsair-dev/arxiv",
+  "authTypes": [],
+  "counts": {
+    "api": 5,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "publicdata",
+  "auth": [],
+  "api": [
+    {
+      "path": "arxiv.api.feeds.announcements",
+      "shortPath": "feeds.announcements",
+      "description": "Read the current Atom announcement feed for one or more archives or subject classes, including replacements and cross-listings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "categories",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ id: string, title: string, updated: string, summary?: string, published?: string, authors: { name: string, affiliations: string[] }[], categories: string[], links: { href: string, type?: string, title?: string, rel?: string }[], primaryCategory?: string, comment?: string, doi?: string, journalRef?: string, announceType?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arxiv.api.papers.batch",
+      "shortPath": "papers.batch",
+      "description": "Retrieve metadata for up to 50 identifiers in one request. Match entries by ID because results can be missing or reordered.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Up to 50 identifiers, optionally including version numbers."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ id: string, title: string, updated: string, summary: string, published: string, authors: { name: string, affiliations: string[] }[], categories: string[], links: { href: string, type?: string, title?: string, rel?: string }[], primaryCategory?: string, comment?: string, doi?: string, journalRef?: string, announceType?: string }[]"
+          },
+          {
+            "key": "totalResults",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "startIndex",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "itemsPerPage",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arxiv.api.papers.find",
+      "shortPath": "papers.find",
+      "description": "Combine title, author, abstract or journal phrases with a category and inclusive UTC submission dates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based first match."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum results per request, default 10."
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "relevance | lastUpdatedDate | submittedDate"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "ascending | descending"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "abstract",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "journal",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string",
+            "description": "Archive or subject class, for example math or cs.LG."
+          },
+          {
+            "key": "submittedFrom",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "submittedUntil",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ id: string, title: string, updated: string, summary: string, published: string, authors: { name: string, affiliations: string[] }[], categories: string[], links: { href: string, type?: string, title?: string, rel?: string }[], primaryCategory?: string, comment?: string, doi?: string, journalRef?: string, announceType?: string }[]"
+          },
+          {
+            "key": "totalResults",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "startIndex",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "itemsPerPage",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arxiv.api.papers.get",
+      "shortPath": "papers.get",
+      "description": "Read one arXiv paper by modern or legacy ID. Add a version suffix to retrieve a particular revision.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "A modern or legacy arXiv ID, for example 1706.03762v1 or hep-ex/0307015."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "published",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "authors",
+            "optional": false,
+            "type": "{ name: string, affiliations: string[] }[]"
+          },
+          {
+            "key": "categories",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "links",
+            "optional": false,
+            "type": "{ href: string, type?: string, title?: string, rel?: string }[]"
+          },
+          {
+            "key": "primaryCategory",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "doi",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "journalRef",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "announceType",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arxiv.api.papers.search",
+      "shortPath": "papers.search",
+      "description": "Run an arXiv field or Boolean query with sorting and pagination. Optionally constrain matches to a list of IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based first match."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum results per request, default 10."
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "relevance | lastUpdatedDate | submittedDate"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "ascending | descending"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "arXiv query syntax, for example cat:cs.LG AND ti:\"deep learning\". Supply plain text without URL encoding."
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Up to 50 identifiers, optionally including version numbers."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updated",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ id: string, title: string, updated: string, summary: string, published: string, authors: { name: string, affiliations: string[] }[], categories: string[], links: { href: string, type?: string, title?: string, rel?: string }[], primaryCategory?: string, comment?: string, doi?: string, journalRef?: string, announceType?: string }[]"
+          },
+          {
+            "key": "totalResults",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "startIndex",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "itemsPerPage",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,578 @@
+---
+title: "Bitrix24 API: Files"
+sidebarTitle: "Files"
+description: "Bitrix24 API reference for Files: 14 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copyTo
+
+`files.copyTo`
+
+Copies a file to the specified folder. If the target folder already contains a file with the same name, the method returns the DISK_OBJ_22000 error and does not create a copy.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.files.copyTo({ id: 9035, targetFolderId: 8930 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `targetFolderId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`files.delete`
+
+Permanently deletes a file. If you want to move the file to the trash, use files.trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.files.delete({ id: 9035 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## download
+
+`files.download`
+
+Downloads a Drive file of up to 25 MB. For a file attached to a task or comment, get its OBJECT_ID from attachedFiles.get first.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.files.download({ id: 20199 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Returns data about a file. If the user has no permissions for the Drive folder, the method checks the file attachments. The file is returned if the user can see at least one object it is attached to, such as a task or a chat message.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.files.get({ id: 9043 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listVersions
+
+`files.listVersions`
+
+Returns a list of file versions. Versions are returned in descending order of creation date.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.files.listVersions({
+	id: 9043,
+	filter: { NAME: '%test%' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `filter` | `Record<string, JsonValue>` | No | — |
+| `start` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## moveTo
+
+`files.moveTo`
+
+Moves a file to the specified folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.files.moveTo({ id: 8964, targetFolderId: 9023 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `targetFolderId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## rename
+
+`files.rename`
+
+Renames a file.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.files.rename({ id: 8964, newName: 'New File Name.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `newName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## restore
+
+`files.restore`
+
+Restores a file from the trash.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.files.restore({ id: 9037 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## restoreFromVersion
+
+`files.restoreFromVersion`
+
+Restores a file from a specific version. The contents of the selected version are saved as a new current version of the file. The version history is preserved. In the response, the GLOBAL_CONTENT_VERSION field shows the file content revision number and increases after the restore.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.files.restoreFromVersion({ id: 9043, versionId: 7199 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `versionId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## search
+
+`files.search`
+
+Finds files and folders on Drive by a text query. The search works through an index that covers the names of files and folders, and for documents it also covers the text inside the file. The method does not find objects in the trash.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.files.search({
+	QUERY: 'test',
+	TYPE: 'all',
+	FILTER: { STORAGE_ID: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QUERY` | `string` | Yes | — |
+| `TYPE` | `string` | No | — |
+| `FILTER` | `Record<string, JsonValue>` | No | — |
+| `start` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## trash
+
+`files.trash`
+
+Moves a file to the trash. Calling the method again for a file that is already in the trash succeeds and does not create a new deletion record. How long the file remains in the trash depends on the Bitrix24 settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.files.trash({ id: 9037 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Uploads a file of up to 25 MB to a Drive folder. Find the folder with folders.listChildren or storage.listChildren.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.files.upload({
+	id: 8930,
+	file: { url: 'data:text/plain;base64,aGVsbG8=', filename: 'offer.txt' },
+	generateUniqueName: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `generateUniqueName` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  ID: string | number,
+  NAME?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadToStorage
+
+`files.uploadToStorage`
+
+Uploads a file of up to 25 MB to the top level of a storage. Find it with storage.list.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.files.uploadToStorage({
+	id: 8930,
+	file: { url: 'data:text/plain;base64,aGVsbG8=', filename: 'offer.txt' },
+	generateUniqueName: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `generateUniqueName` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  ID: string | number,
+  NAME?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadVersion
+
+`files.uploadVersion`
+
+Uploads a new version of a file. Earlier versions stay in the history.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.files.uploadVersion({
+	id: 8930,
+	file: { url: 'data:text/plain;base64,aGVsbG8=', filename: 'offer.txt' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  ID: string | number,
+  NAME?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

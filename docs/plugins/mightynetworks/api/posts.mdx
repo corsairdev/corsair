@@ -1,0 +1,468 @@
+---
+title: "Mighty Networks API: Posts"
+sidebarTitle: "Posts"
+description: "Mighty Networks API reference for Posts: 8 `mightynetworks.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mighty Networks API reference](/plugins/mightynetworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`posts.create`
+
+Publish a post or an article in a space. Members see it at once. Set notify to also notify the Network. Mighty answers 429 when the last post was a few seconds ago.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.posts.create({
+	body: {
+		space_id: 11,
+		title: 'Open studio on Friday',
+		description: '<p>Bring your sketchbook.</p>',
+		post_type: 'article',
+	},
+	notify: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notify` | `boolean` | No | Notify the members of the Network. Defaults to false. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  space_id: number | string,
+  title: string,
+  description?: string,
+  post_type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `creator_id` | `number \| string \| null` | No | — |
+| `space_id` | `number \| string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `post_type` | `string \| null` | No | — |
+| `images` | `string[] \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `published_at` | `string \| null` | No | — |
+| `last_activity_at` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `comments_enabled` | `boolean \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  type?: string | null,
+  name?: string | null,
+  content_type?: string | null,
+  size?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`posts.delete`
+
+Delete a post or article for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.posts.delete({ id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the post to delete |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`posts.get`
+
+Read one post or article.
+
+**Risk:** `read`
+
+```ts
+await corsair.mightynetworks.api.posts.get({ id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the post to fetch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `creator_id` | `number \| string \| null` | No | — |
+| `space_id` | `number \| string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `post_type` | `string \| null` | No | — |
+| `images` | `string[] \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `published_at` | `string \| null` | No | — |
+| `last_activity_at` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `comments_enabled` | `boolean \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  type?: string | null,
+  name?: string | null,
+  content_type?: string | null,
+  size?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`posts.list`
+
+List posts and articles, of the whole Network or of one space. Raise page while links.next is set.
+
+**Risk:** `read`
+
+```ts
+await corsair.mightynetworks.api.posts.list({ page: 1, per_page: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number \| string` | No | Filter posts by space ID |
+| `page` | `number` | No | Page number for pagination |
+| `per_page` | `number` | No | Items per page (max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  creator_id?: number | string | null,
+  space_id?: number | string | null,
+  summary?: string | null,
+  description?: string | null,
+  post_type?: string | null,
+  images?: string[] | null,
+  files?: {
+    id?: number | string | null,
+    url?: string | null,
+    type?: string | null,
+    name?: string | null,
+    content_type?: string | null,
+    size?: number | string | null
+  }[] | null,
+  title?: string | null,
+  status?: string | null,
+  published_at?: string | null,
+  last_activity_at?: string | null,
+  content_type?: string | null,
+  comments_enabled?: boolean | null,
+  permalink?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mute
+
+`posts.mute`
+
+Stop notifications about a post for one member. posts.unmute turns them on again.
+
+**Risk:** `write`
+
+```ts
+await corsair.mightynetworks.api.posts.mute({ post_id: 1234, user_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `number \| string` | Yes | The ID of the post |
+| `user_id` | `number \| string` | Yes | The ID of the user to mute the post for |
+
+
+
+**Output:** `null`
+
+
+---
+
+## unmute
+
+`posts.unmute`
+
+Turn notifications about a post on again for one member.
+
+**Risk:** `write`
+
+```ts
+await corsair.mightynetworks.api.posts.unmute({ post_id: 1234, user_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `number \| string` | Yes | The ID of the post |
+| `user_id` | `number \| string` | Yes | The ID of the user to unmute the post for |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`posts.update`
+
+Edit the title or text of a post or article without notifying anyone. The text you send replaces the old text.
+
+**Risk:** `write`
+
+```ts
+await corsair.mightynetworks.api.posts.update({
+	id: 1234,
+	body: { title: 'Open studio on Saturday' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the post to update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `creator_id` | `number \| string \| null` | No | — |
+| `space_id` | `number \| string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `post_type` | `string \| null` | No | — |
+| `images` | `string[] \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `published_at` | `string \| null` | No | — |
+| `last_activity_at` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `comments_enabled` | `boolean \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  type?: string | null,
+  name?: string | null,
+  content_type?: string | null,
+  size?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAndNotify
+
+`posts.updateAndNotify`
+
+Edit the title or text of a post or article and notify the members of the Network. The text you send replaces the old text.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.posts.updateAndNotify({
+	id: 1234,
+	body: { title: 'Open studio moves to Saturday' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the post to update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `creator_id` | `number \| string \| null` | No | — |
+| `space_id` | `number \| string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `post_type` | `string \| null` | No | — |
+| `images` | `string[] \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `published_at` | `string \| null` | No | — |
+| `last_activity_at` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `comments_enabled` | `boolean \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  type?: string | null,
+  name?: string | null,
+  content_type?: string | null,
+  size?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

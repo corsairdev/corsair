@@ -1,0 +1,5787 @@
+{
+  "id": "signoz",
+  "displayName": "SigNoz",
+  "description": "Query logs, metrics and traces, manage dashboards, and inspect alerts and infrastructure in SigNoz.",
+  "npmPackageName": "@corsair-dev/signoz",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 171,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "cloud",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Service account key"
+      },
+      "base_url": {
+        "required": true,
+        "label": "SigNoz site URL",
+        "placeholder": "https://team.us.signoz.cloud/home"
+      }
+    },
+    "check": {
+      "op": "serviceAccounts.me",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "signoz.api.aiObservability.getAiObservabilityFieldsKeys",
+      "shortPath": "aiObservability.getAiObservabilityFieldsKeys",
+      "description": "Get AI observability field keys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fieldContext",
+            "optional": true,
+            "type": "metric | log | span | trace | resource | scope | attribute | body | \"\""
+          },
+          {
+            "key": "fieldDataType",
+            "optional": true,
+            "type": "string | bool | float64 | int64 | number | \"\""
+          },
+          {
+            "key": "startUnixMilli",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "endUnixMilli",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ complete?: boolean | null, keys?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.aiObservability.getAiObservabilityFieldsValues",
+      "shortPath": "aiObservability.getAiObservabilityFieldsValues",
+      "description": "Get AI observability field values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fieldContext",
+            "optional": true,
+            "type": "metric | log | span | trace | resource | scope | attribute | body | \"\""
+          },
+          {
+            "key": "fieldDataType",
+            "optional": true,
+            "type": "string | bool | float64 | int64 | number | \"\""
+          },
+          {
+            "key": "startUnixMilli",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "endUnixMilli",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "existingQuery",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ complete?: boolean | null, values?: {} | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.alerts.get",
+      "shortPath": "alerts.get",
+      "description": "Get alerts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ labels?: JsonValue | null, status?: JsonValue | null }[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.channels.delete",
+      "shortPath": "channels.delete",
+      "description": "Delete a notification channel. Check alert rules and routing policies that depend on it first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.channels.list",
+      "shortPath": "channels.list",
+      "description": "List notification channel IDs, names and kinds without delivery credentials.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "created_at | updated_at | name"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ channels: { id: string | number, name: string, kind: string, createdAt?: string | null, updatedAt?: string | null }[], total: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.clone",
+      "shortPath": "dashboards.clone",
+      "description": "Clone dashboard (v2).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, createdBy?: string | null, id?: string | number | null, image?: string | null, locked?: boolean | null, name?: string | null, orgId?: string | number | null, schemaVersion?: string | null, source?: string | null, spec?: {} | null, tags?: JsonValue[] | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.create",
+      "shortPath": "dashboards.create",
+      "description": "Create dashboard (v2).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ generateName?: boolean, image?: string, name?: string, schemaVersion: string, spec: { display: { description?: string, name: string }, duration?: string, layouts: Record<string, JsonValue>[], links?: { name?: string, renderVariables?: boolean, targetBlank?: boolean, tooltip?: string, url?: string }[] | null, panels: Record<string, JsonValue>, refreshInterval?: string, variables: Record<string, JsonValue>[] }, tags: { key: string, value: string }[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, createdBy?: string | null, id?: string | number | null, image?: string | null, locked?: boolean | null, name?: string | null, orgId?: string | number | null, schemaVersion?: string | null, source?: string | null, spec?: {} | null, tags?: JsonValue[] | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.createDashboardView",
+      "shortPath": "dashboards.createDashboardView",
+      "description": "Create dashboard saved view.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { order?: asc | desc, query?: string, sort?: updated_at | created_at | name, version: string }, name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, data?: {} | null, id?: string | number | null, name?: string | null, orgId?: string | number | null, updatedAt?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.delete",
+      "shortPath": "dashboards.delete",
+      "description": "Delete dashboard (v2).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.deleteDashboardView",
+      "shortPath": "dashboards.deleteDashboardView",
+      "description": "Delete dashboard saved view.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.edit",
+      "shortPath": "dashboards.edit",
+      "description": "Change only the dashboard display name or description. Use dashboards.patch for changes to panels, layouts or variables.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ op: replace | add, path: /spec/display/name | /spec/display/description, value: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, createdBy?: string | null, id?: string | number | null, image?: string | null, locked?: boolean | null, name?: string | null, orgId?: string | number | null, schemaVersion?: string | null, source?: string | null, spec?: {} | null, tags?: JsonValue[] | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.get",
+      "shortPath": "dashboards.get",
+      "description": "Get dashboard (v2).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, createdBy?: string | null, id?: string | number | null, image?: string | null, locked?: boolean | null, name?: string | null, orgId?: string | number | null, schemaVersion?: string | null, source?: string | null, spec?: {} | null, tags?: JsonValue[] | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.getSystem",
+      "shortPath": "dashboards.getSystem",
+      "description": "Get system dashboard.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, createdBy?: string | null, image?: string | null, locked?: boolean | null, name?: string | null, orgId?: string | number | null, schemaVersion?: string | null, source?: string | null, spec?: {} | null, tags?: JsonValue[] | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.list",
+      "shortPath": "dashboards.list",
+      "description": "List dashboards (v2).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "updated_at | created_at | name"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ dashboards: { id: string | number, name?: string | null, orgId?: string | number | null, createdAt?: string | null, updatedAt?: string | null, schemaVersion?: string | null, source?: string | null, locked?: boolean | null, tags?: { key: string, value?: string | null }[] | null, spec?: { display?: { name?: string | null, description?: string | null } | null } | null }[], reservedKeywords?: string[] | null, tags?: JsonValue[] | null, total?: number | string | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.listDashboardsForUser",
+      "shortPath": "dashboards.listDashboardsForUser",
+      "description": "List dashboards for the current user (v2).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "updated_at | created_at | name"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ dashboards?: JsonValue[] | null, reservedKeywords?: string[] | null, tags?: JsonValue[] | null, total?: number | string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.listDashboardViews",
+      "shortPath": "dashboards.listDashboardViews",
+      "description": "List dashboard saved views.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ views?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.lock",
+      "shortPath": "dashboards.lock",
+      "description": "Lock this dashboard. Only the creator or an organization admin can unlock it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.patch",
+      "shortPath": "dashboards.patch",
+      "description": "Patch dashboard (v2).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ from?: string, op: add | remove | replace | move | copy | test, path: string, value?: JsonValue }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, createdBy?: string | null, id?: string | number | null, image?: string | null, locked?: boolean | null, name?: string | null, orgId?: string | number | null, schemaVersion?: string | null, source?: string | null, spec?: {} | null, tags?: JsonValue[] | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.pin",
+      "shortPath": "dashboards.pin",
+      "description": "Pin a dashboard for the current user (v2).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.unlock",
+      "shortPath": "dashboards.unlock",
+      "description": "Unlock dashboard (v2).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.unpin",
+      "shortPath": "dashboards.unpin",
+      "description": "Unpin a dashboard for the current user (v2).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.update",
+      "shortPath": "dashboards.update",
+      "description": "Update dashboard (v2). Replaces the current configuration. Include all settings to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image?: string, name: string, schemaVersion: string, spec: { display: { description?: string, name: string }, duration?: string, layouts: Record<string, JsonValue>[], links?: { name?: string, renderVariables?: boolean, targetBlank?: boolean, tooltip?: string, url?: string }[] | null, panels: Record<string, JsonValue>, refreshInterval?: string, variables: Record<string, JsonValue>[] }, tags: { key: string, value: string }[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, createdBy?: string | null, id?: string | number | null, image?: string | null, locked?: boolean | null, name?: string | null, orgId?: string | number | null, schemaVersion?: string | null, source?: string | null, spec?: {} | null, tags?: JsonValue[] | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.dashboards.updateDashboardView",
+      "shortPath": "dashboards.updateDashboardView",
+      "description": "Update dashboard saved view. Replaces the current configuration. Include all settings to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { order?: asc | desc, query?: string, sort?: updated_at | created_at | name, version: string }, name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, data?: {} | null, id?: string | number | null, name?: string | null, orgId?: string | number | null, updatedAt?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.downtime.createDowntimeSchedule",
+      "shortPath": "downtime.createDowntimeSchedule",
+      "description": "Create downtime schedule.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ alertIds?: string[] | null, description?: string, name: string, schedule: { endTime?: string, recurrence?: { duration: string, repeatOn?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[] | null, repeatType: daily | weekly | monthly }, startTime: string, timezone: string }, scope?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ alertIds?: string[] | null, createdAt?: string | null, createdBy?: string | null, description?: string | null, id?: string | number | null, kind?: string | null, name?: string | null, schedule?: {} | null, scope?: string | null, status?: string | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.downtime.deleteDowntimeSchedule",
+      "shortPath": "downtime.deleteDowntimeSchedule",
+      "description": "Delete downtime schedule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.downtime.getDowntimeSchedule",
+      "shortPath": "downtime.getDowntimeSchedule",
+      "description": "Get downtime schedule by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ alertIds?: string[] | null, createdAt?: string | null, createdBy?: string | null, description?: string | null, id?: string | number | null, kind?: string | null, name?: string | null, schedule?: {} | null, scope?: string | null, status?: string | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.downtime.list",
+      "shortPath": "downtime.list",
+      "description": "List downtime schedules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "recurring",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ description?: string | null, id?: string | number | null, name?: string | null, status?: string | null }[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.downtime.updateDowntimeSchedule",
+      "shortPath": "downtime.updateDowntimeSchedule",
+      "description": "Update downtime schedule. Replaces the current configuration. Include all settings to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ alertIds?: string[] | null, description?: string, name: string, schedule: { endTime?: string, recurrence?: { duration: string, repeatOn?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[] | null, repeatType: daily | weekly | monthly }, startTime: string, timezone: string }, scope?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.features.get",
+      "shortPath": "features.get",
+      "description": "Get features.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ description?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.fields.getFieldsValues",
+      "shortPath": "fields.getFieldsValues",
+      "description": "Get field values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signal",
+            "optional": true,
+            "type": "traces | logs | metrics | \"\""
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "audit | meter | \"\""
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "startUnixMilli",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "endUnixMilli",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fieldContext",
+            "optional": true,
+            "type": "metric | log | span | trace | resource | scope | attribute | body | \"\""
+          },
+          {
+            "key": "fieldDataType",
+            "optional": true,
+            "type": "string | bool | float64 | int64 | number | \"\""
+          },
+          {
+            "key": "metricName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metricNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "existingQuery",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ complete?: boolean | null, values?: {} | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.fields.listKeys",
+      "shortPath": "fields.listKeys",
+      "description": "Get field keys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signal",
+            "optional": true,
+            "type": "traces | logs | metrics | \"\""
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "audit | meter | \"\""
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "startUnixMilli",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "endUnixMilli",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fieldContext",
+            "optional": true,
+            "type": "metric | log | span | trace | resource | scope | attribute | body | \"\""
+          },
+          {
+            "key": "fieldDataType",
+            "optional": true,
+            "type": "string | bool | float64 | int64 | number | \"\""
+          },
+          {
+            "key": "metricName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metricNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ complete?: boolean | null, keys?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.infrastructure.getChecks",
+      "shortPath": "infrastructure.getChecks",
+      "description": "Run Infra Monitoring Setup Checks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "hosts | processes | pods | nodes | deployments | daemonsets | statefulsets | jobs | namespaces | clusters | volumes | kube_containers"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ missingDefaultEnabledMetrics?: JsonValue[] | null, missingOptionalMetrics?: JsonValue[] | null, missingRequiredAttributes?: JsonValue[] | null, presentDefaultEnabledMetrics?: JsonValue[] | null, presentOptionalMetrics?: JsonValue[] | null, presentRequiredAttributes?: JsonValue[] | null, ready?: boolean | null, type?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.infrastructure.listClusters",
+      "shortPath": "infrastructure.listClusters",
+      "description": "List Clusters for Infra Monitoring.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ end: number, filter?: { expression?: string, filterByNodeReadiness?: (ready | not_ready | no_data)[] | null, filterByPodStatus?: (pending | running | failed | unknown | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | evicted | nodeaffinity | nodelost | shutdown | unexpectedadmissionerror | no_data)[] | null }, groupBy?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string }[] | null, limit: number, offset?: number, orderBy?: { direction?: asc | desc, key?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string } }, start: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ endTimeBeforeRetention?: boolean | null, records: JsonValue[], total?: number | string | null, type?: string | null, warning?: { url?: string | null } | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.infrastructure.listContainers",
+      "shortPath": "infrastructure.listContainers",
+      "description": "List Kubernetes Containers for Infra Monitoring.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ end: number, filter?: { expression?: string, filterByContainerStatus?: (running | waiting | terminated | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | unknown | no_data)[] | null }, groupBy?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string }[] | null, limit: number, offset?: number, orderBy?: { direction?: asc | desc, key?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string } }, start: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ endTimeBeforeRetention?: boolean | null, records: JsonValue[], total?: number | string | null, type?: string | null, warning?: { url?: string | null } | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.infrastructure.listDaemonSets",
+      "shortPath": "infrastructure.listDaemonSets",
+      "description": "List DaemonSets for Infra Monitoring.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ end: number, filter?: { expression?: string, filterByPodStatus?: (pending | running | failed | unknown | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | evicted | nodeaffinity | nodelost | shutdown | unexpectedadmissionerror | no_data)[] | null }, groupBy?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string }[] | null, limit: number, offset?: number, orderBy?: { direction?: asc | desc, key?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string } }, start: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ endTimeBeforeRetention?: boolean | null, records: JsonValue[], total?: number | string | null, type?: string | null, warning?: { url?: string | null } | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.infrastructure.listDeployments",
+      "shortPath": "infrastructure.listDeployments",
+      "description": "List Deployments for Infra Monitoring.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ end: number, filter?: { expression?: string, filterByPodStatus?: (pending | running | failed | unknown | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | evicted | nodeaffinity | nodelost | shutdown | unexpectedadmissionerror | no_data)[] | null }, groupBy?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string }[] | null, limit: number, offset?: number, orderBy?: { direction?: asc | desc, key?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string } }, start: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ endTimeBeforeRetention?: boolean | null, records: JsonValue[], total?: number | string | null, type?: string | null, warning?: { url?: string | null } | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.infrastructure.listHosts",
+      "shortPath": "infrastructure.listHosts",
+      "description": "List Hosts for Infra Monitoring.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ end: number, filter?: { expression?: string, filterByStatus?: active | inactive | \"\" }, groupBy?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string }[] | null, limit: number, offset?: number, orderBy?: { direction?: asc | desc, key?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string } }, start: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ endTimeBeforeRetention?: boolean | null, records: JsonValue[], total?: number | string | null, type?: string | null, warning?: { url?: string | null } | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.infrastructure.listJobs",
+      "shortPath": "infrastructure.listJobs",
+      "description": "List Jobs for Infra Monitoring.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ end: number, filter?: { expression?: string, filterByPodStatus?: (pending | running | failed | unknown | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | evicted | nodeaffinity | nodelost | shutdown | unexpectedadmissionerror | no_data)[] | null }, groupBy?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string }[] | null, limit: number, offset?: number, orderBy?: { direction?: asc | desc, key?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string } }, start: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ endTimeBeforeRetention?: boolean | null, records: JsonValue[], total?: number | string | null, type?: string | null, warning?: { url?: string | null } | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.infrastructure.listNamespaces",
+      "shortPath": "infrastructure.listNamespaces",
+      "description": "List Namespaces for Infra Monitoring.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ end: number, filter?: { expression?: string, filterByPodStatus?: (pending | running | failed | unknown | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | evicted | nodeaffinity | nodelost | shutdown | unexpectedadmissionerror | no_data)[] | null }, groupBy?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string }[] | null, limit: number, offset?: number, orderBy?: { direction?: asc | desc, key?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string } }, start: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ endTimeBeforeRetention?: boolean | null, records: JsonValue[], total?: number | string | null, type?: string | null, warning?: { url?: string | null } | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.infrastructure.listNodes",
+      "shortPath": "infrastructure.listNodes",
+      "description": "List Nodes for Infra Monitoring.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ end: number, filter?: { expression?: string, filterByNodeReadiness?: (ready | not_ready | no_data)[] | null, filterByPodStatus?: (pending | running | failed | unknown | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | evicted | nodeaffinity | nodelost | shutdown | unexpectedadmissionerror | no_data)[] | null }, groupBy?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string }[] | null, limit: number, offset?: number, orderBy?: { direction?: asc | desc, key?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string } }, start: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ endTimeBeforeRetention?: boolean | null, records: JsonValue[], total?: number | string | null, type?: string | null, warning?: { url?: string | null } | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.infrastructure.listPods",
+      "shortPath": "infrastructure.listPods",
+      "description": "List Pods for Infra Monitoring.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ end: number, filter?: { expression?: string, filterByPodStatus?: (pending | running | failed | unknown | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | evicted | nodeaffinity | nodelost | shutdown | unexpectedadmissionerror | no_data)[] | null }, groupBy?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string }[] | null, limit: number, offset?: number, orderBy?: { direction?: asc | desc, key?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string } }, start: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ endTimeBeforeRetention?: boolean | null, records: JsonValue[], total?: number | string | null, type?: string | null, warning?: { url?: string | null } | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.infrastructure.listStatefulSets",
+      "shortPath": "infrastructure.listStatefulSets",
+      "description": "List StatefulSets for Infra Monitoring.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ end: number, filter?: { expression?: string, filterByPodStatus?: (pending | running | failed | unknown | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | evicted | nodeaffinity | nodelost | shutdown | unexpectedadmissionerror | no_data)[] | null }, groupBy?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string }[] | null, limit: number, offset?: number, orderBy?: { direction?: asc | desc, key?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string } }, start: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ endTimeBeforeRetention?: boolean | null, records: JsonValue[], total?: number | string | null, type?: string | null, warning?: { url?: string | null } | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.infrastructure.listVolumes",
+      "shortPath": "infrastructure.listVolumes",
+      "description": "List Volumes for Infra Monitoring.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ end: number, filter?: { expression?: string }, groupBy?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string }[] | null, limit: number, offset?: number, orderBy?: { direction?: asc | desc, key?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string } }, start: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ endTimeBeforeRetention?: boolean | null, records: JsonValue[], total?: number | string | null, type?: string | null, warning?: { url?: string | null } | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.logPipelines.create",
+      "shortPath": "logPipelines.create",
+      "description": "Create log pipeline.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ description?: string, displayName: string, filter: string, generateName?: boolean, name?: string, spec: { operators: { enabled: boolean, name: string, spec: Record<string, JsonValue>, type: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, createdBy?: string | null, description?: string | null, displayName?: string | null, filter?: string | null, id?: string | number | null, name?: string | null, spec?: {} | null, state?: string | null, updatedAt?: string | null, updatedBy?: string | null, warnings?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.logPipelines.delete",
+      "shortPath": "logPipelines.delete",
+      "description": "Delete log pipeline.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.logPipelines.get",
+      "shortPath": "logPipelines.get",
+      "description": "Get log pipeline.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, createdBy?: string | null, description?: string | null, displayName?: string | null, filter?: string | null, id?: string | number | null, name?: string | null, spec?: {} | null, state?: string | null, updatedAt?: string | null, updatedBy?: string | null, warnings?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.logPipelines.list",
+      "shortPath": "logPipelines.list",
+      "description": "List log pipelines.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ pipelines?: JsonValue[] | null, reservedKeywords?: string[] | null, total?: number | string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.logPipelines.update",
+      "shortPath": "logPipelines.update",
+      "description": "Update log pipeline. Replaces the current configuration. Include all settings to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ description?: string, displayName: string, filter: string, spec: { operators: { enabled: boolean, name: string, spec: Record<string, JsonValue>, type: string }[] }, state: enabled | disabled, updatedAt: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, createdBy?: string | null, description?: string | null, displayName?: string | null, filter?: string | null, id?: string | number | null, name?: string | null, spec?: {} | null, state?: string | null, updatedAt?: string | null, updatedBy?: string | null, warnings?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.logPipelines.updateLogPipelinesOrder",
+      "shortPath": "logPipelines.updateLogPipelinesOrder",
+      "description": "Reorder log pipelines. Replaces the current configuration. Include all settings to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ ids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.logs.exportRaw",
+      "shortPath": "logs.exportRaw",
+      "description": "Export raw log or trace records as CSV or JSONL, up to 25 MiB.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "format",
+            "optional": true,
+            "type": "csv | jsonl"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ compositeQuery: { queries: { type: string, spec: { name?: string, query?: string, signal?: string, limit?: number, cursor?: string } }[] }, end: number, formatOptions?: { fillGaps?: boolean, formatTableResultForUI?: boolean }, noCache?: boolean, requestType?: scalar | time_series | raw | trace | heatmap | distribution, schemaVersion?: string, start: number, variables?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.createMetricReductionRule",
+      "shortPath": "metrics.createMetricReductionRule",
+      "description": "Create a metric reduction rule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ labels: string[] | null, matchType: drop | keep, metricName: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ active?: boolean | null, createdAt?: string | null, createdBy?: string | null, effectiveFrom?: string | null, id?: string | number | null, ingestedSamples?: number | string | null, ingestedSeries?: number | string | null, labels?: string[] | null, matchType?: string | null, metricName?: string | null, retainedSamples?: number | string | null, retainedSeries?: number | string | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.deleteMetricReductionRule",
+      "shortPath": "metrics.deleteMetricReductionRule",
+      "description": "Delete a metric reduction rule by id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.metrics.getMetadata",
+      "shortPath": "metrics.getMetadata",
+      "description": "Get metric metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metricName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ description?: string | null, isMonotonic?: boolean | null, temporality?: string | null, type?: string | null, unit?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.getMetricAlerts",
+      "shortPath": "metrics.getMetricAlerts",
+      "description": "Get metric alerts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metricName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ alerts?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.getMetricAttributes",
+      "shortPath": "metrics.getMetricAttributes",
+      "description": "Get metric attributes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metricName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ attributes?: JsonValue[] | null, totalKeys?: number | string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.getMetricDashboards",
+      "shortPath": "metrics.getMetricDashboards",
+      "description": "Get metric dashboards (v2).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metricName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ dashboards?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.getMetricHighlights",
+      "shortPath": "metrics.getMetricHighlights",
+      "description": "Get metric highlights.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metricName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ activeTimeSeries?: number | string | null, dataPoints?: number | string | null, lastReceived?: number | string | null, totalTimeSeries?: number | string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.getMetricReductionRule",
+      "shortPath": "metrics.getMetricReductionRule",
+      "description": "Get a metric reduction rule by id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ active?: boolean | null, createdAt?: string | null, createdBy?: string | null, effectiveFrom?: string | null, id?: string | number | null, ingestedSamples?: number | string | null, ingestedSeries?: number | string | null, labels?: string[] | null, matchType?: string | null, metricName?: string | null, retainedSamples?: number | string | null, retainedSeries?: number | string | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.getMetricReductionRuleStats",
+      "shortPath": "metrics.getMetricReductionRuleStats",
+      "description": "Metric reduction stats.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ estimatedMonthlySavingsUsd?: number | string | null, ingestedSamples?: number | string | null, ingestedSeries?: number | string | null, retainedSamples?: number | string | null, retainedSeries?: number | string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.getMetricReductionRuleTimeseries",
+      "shortPath": "metrics.getMetricReductionRuleTimeseries",
+      "description": "Metric reduction volume over time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ data?: {} | null, meta?: {} | null, type?: string | null, warning?: { url?: string | null } | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.getMetricsOnboardingStatus",
+      "shortPath": "metrics.getMetricsOnboardingStatus",
+      "description": "Check if non-SigNoz metrics have been received.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ hasMetrics?: boolean | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.getMetricsStats",
+      "shortPath": "metrics.getMetricsStats",
+      "description": "Get metrics statistics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ end: number, filter?: { expression?: string }, limit: number, offset?: number, orderBy?: { direction?: asc | desc, key?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string } }, start: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ metrics?: JsonValue[] | null, total?: number | string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.getMetricsTreemap",
+      "shortPath": "metrics.getMetricsTreemap",
+      "description": "Get metrics treemap.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ end: number, filter?: { expression?: string }, limit: number, mode: timeseries | samples, start: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ samples?: JsonValue[] | null, timeseries?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.inspect",
+      "shortPath": "metrics.inspect",
+      "description": "Inspect raw metric data points.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ end: number, filter?: { expression?: string }, metricName: string, start: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ series?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.list",
+      "shortPath": "metrics.list",
+      "description": "List metric names.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ metrics?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.listMetricReductionRules",
+      "shortPath": "metrics.listMetricReductionRules",
+      "description": "List metric reduction rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "metric | ingested_volume | reduced_volume | last_updated"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metricName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ rules?: JsonValue[] | null, total?: number | string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.previewMetricReductionRule",
+      "shortPath": "metrics.previewMetricReductionRule",
+      "description": "Preview a metric reduction rule.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ labels: string[] | null, lookbackMs?: number, matchType: drop | keep, metricName: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ affectedAssets?: JsonValue[] | null, currentRetainedSeries?: number | string | null, droppedLabels?: string[] | null, effectiveFrom?: string | null, ingestedSeries?: number | string | null, reductionPercent?: number | string | null, retainedSeries?: number | string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.metrics.updateMetricMetadata",
+      "shortPath": "metrics.updateMetricMetadata",
+      "description": "Edit the metric description, unit, type, temporality or monotonicity.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ description: string, isMonotonic: boolean, metricName: string, temporality: delta | cumulative | unspecified | \"\", type: gauge | sum | histogram | summary | exponentialhistogram, unit: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | { status: success }"
+      }
+    },
+    {
+      "path": "signoz.api.metrics.updateMetricReductionRule",
+      "shortPath": "metrics.updateMetricReductionRule",
+      "description": "Update a metric reduction rule by id. Replaces the current configuration. Include all settings to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ labels: string[] | null, matchType: drop | keep }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ active?: boolean | null, createdAt?: string | null, createdBy?: string | null, effectiveFrom?: string | null, id?: string | number | null, ingestedSamples?: number | string | null, ingestedSeries?: number | string | null, labels?: string[] | null, matchType?: string | null, metricName?: string | null, retainedSamples?: number | string | null, retainedSeries?: number | string | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.orgs.getMyOrganization",
+      "shortPath": "orgs.getMyOrganization",
+      "description": "Get my organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ alias?: string | null, createdAt?: string | null, displayName?: string | null, id?: string | number | null, key?: number | string | null, name?: string | null, updatedAt?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.orgs.updateMyOrganization",
+      "shortPath": "orgs.updateMyOrganization",
+      "description": "Change the organization display name.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ alias?: string, createdAt?: string, displayName?: string, id: string | number, key?: number, name?: string, updatedAt?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.preferences.getOrg",
+      "shortPath": "preferences.getOrg",
+      "description": "Get org preference.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ allowedScopes?: string[] | null, allowedValues?: string[] | null, defaultValue?: JsonValue | null, description?: string | null, name?: string | null, value?: JsonValue | null, valueType?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.preferences.getUser",
+      "shortPath": "preferences.getUser",
+      "description": "Get user preference.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ allowedScopes?: string[] | null, allowedValues?: string[] | null, defaultValue?: JsonValue | null, description?: string | null, name?: string | null, value?: JsonValue | null, valueType?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.preferences.listOrg",
+      "shortPath": "preferences.listOrg",
+      "description": "List org preferences.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ description?: string | null, name?: string | null, value?: JsonValue | null }[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.preferences.listUser",
+      "shortPath": "preferences.listUser",
+      "description": "List user preferences.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ description?: string | null, name?: string | null, value?: JsonValue | null }[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.preferences.updateOrg",
+      "shortPath": "preferences.updateOrg",
+      "description": "Change one organization preference by name.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ value?: JsonValue }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.preferences.updateUser",
+      "shortPath": "preferences.updateUser",
+      "description": "Update user preference.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ value?: JsonValue }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.pricing.createOrUpdateLlmPricingRules",
+      "shortPath": "pricing.createOrUpdateLlmPricingRules",
+      "description": "Create or update pricing rules. Replaces the current configuration. Include all settings to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ rules: { enabled: boolean, id?: string | number | null, isOverride?: boolean | null, modelName: string, modelPattern: string[] | null, pricing: { cache?: { mode: subtract | additive | unknown, read?: number, write?: number }, input: number, output: number }, provider: string, sourceId?: string | number | null, unit: per_million_tokens }[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.pricing.deleteLlmPricingRule",
+      "shortPath": "pricing.deleteLlmPricingRule",
+      "description": "Delete a pricing rule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.pricing.getLlmPricingRule",
+      "shortPath": "pricing.getLlmPricingRule",
+      "description": "Get a pricing rule.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, createdBy?: string | null, enabled?: boolean | null, id?: string | number | null, isOverride?: boolean | null, modelName?: string | null, modelPattern?: string[] | null, orgId?: string | number | null, pricing?: {} | null, provider?: string | null, sourceId?: string | number | null, syncedAt?: string | null, unit?: string | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.pricing.list",
+      "shortPath": "pricing.list",
+      "description": "List pricing rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "isOverride",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ items?: JsonValue[] | null, limit?: number | string | null, offset?: number | string | null, total?: number | string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.pricing.listUnmappedLlmModels",
+      "shortPath": "pricing.listUnmappedLlmModels",
+      "description": "List unmapped models.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ items?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.prometheus.query",
+      "shortPath": "prometheus.query",
+      "description": "Prometheus instant query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "infos",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.prometheus.queryRange",
+      "shortPath": "prometheus.queryRange",
+      "description": "Prometheus range query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "step",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timeout",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "infos",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.promote.indexMaterializedPaths",
+      "shortPath": "promote.indexMaterializedPaths",
+      "description": "Index materialized paths.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ dryRun?: boolean, signal: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ indexed?: JsonValue[] | null, skipped?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.promote.listPromotedPaths",
+      "shortPath": "promote.listPromotedPaths",
+      "description": "List promoted paths.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signal",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "promoted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "indexes",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.promote.promotePaths",
+      "shortPath": "promote.promotePaths",
+      "description": "Promote paths.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ context: string, indexes?: { fieldDataType?: string | bool | float64 | int64 | number | \"\", granularity?: number, type?: string }[], path: string, promote?: boolean, signal: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.queries.preview",
+      "shortPath": "queries.preview",
+      "description": "Query range preview.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "verbose",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ compositeQuery: { queries: { type: string, spec: { name?: string, query?: string, signal?: string, limit?: number, cursor?: string } }[] }, end: number, formatOptions?: { fillGaps?: boolean, formatTableResultForUI?: boolean }, noCache?: boolean, requestType?: scalar | time_series | raw | trace | heatmap | distribution, schemaVersion?: string, start: number, variables?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ compositeQuery?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.queries.queryVariableValues",
+      "shortPath": "queries.queryVariableValues",
+      "description": "Query variable values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ query: string, variables?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ variableValues?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.queries.range",
+      "shortPath": "queries.range",
+      "description": "Query logs, traces or metrics in a time window using a builder query, PromQL or ClickHouse SQL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ compositeQuery: { queries: { type: string, spec: { name?: string, query?: string, signal?: string, limit?: number, cursor?: string } }[] }, end: number, formatOptions?: { fillGaps?: boolean, formatTableResultForUI?: boolean }, noCache?: boolean, requestType?: scalar | time_series | raw | trace | heatmap | distribution, schemaVersion?: string, start: number, variables?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ data?: { results?: { queryName?: string | null, nextCursor?: string | null, rows?: { timestamp?: string | null, data?: Record<string, JsonValue> | null }[] | null, columns?: JsonValue[] | null, data?: JsonValue[] | null, aggregations?: JsonValue[] | null }[] | null } | null, meta?: { rowsScanned?: number | string | null, bytesScanned?: number | string | null, durationMs?: number | string | null, stepIntervals?: Record<string, number | string> | null } | null, type?: string | null, warning?: { url?: string | null } | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.queries.replaceVariables",
+      "shortPath": "queries.replaceVariables",
+      "description": "Replace variables.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ compositeQuery?: { queries?: Record<string, JsonValue>[] | null }, end?: number, formatOptions?: { fillGaps?: boolean, formatTableResultForUI?: boolean }, noCache?: boolean, requestType?: scalar | time_series | raw | raw_stream | trace | heatmap | distribution, schemaVersion?: string, start?: number, variables?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ compositeQuery?: {} | null, end?: number | string | null, formatOptions?: {} | null, noCache?: boolean | null, requestType?: string | null, schemaVersion?: string | null, start?: number | string | null, variables?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.quickFilter.getQuickFilters",
+      "shortPath": "quickFilter.getQuickFilters",
+      "description": "Get a source's quick filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, filters?: JsonValue[] | null, id?: string | number | null, orgId?: string | number | null, source?: string | null, updatedAt?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.quickFilter.listQuickFilters",
+      "shortPath": "quickFilter.listQuickFilters",
+      "description": "List quick filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null }[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.quickFilter.updateQuickFilters",
+      "shortPath": "quickFilter.updateQuickFilters",
+      "description": "Update quick filters. Replaces the current configuration. Include all settings to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.roles.create",
+      "shortPath": "roles.create",
+      "description": "Create role.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ description?: string, name: string, transactionGroups?: { objectGroup: { resource: { kind: anonymous | organization | role | serviceaccount | user | notification-channel | route-policy | apdex-setting | auth-domain | auth-client | session | cloud-integration | cloud-integration-service | integration | dashboard | public-dashboard | ingestion-key | ingestion-limit | log-pipeline | user-preference | org-preference | quick-filter | ttl-setting | rule | planned-maintenance | saved-view | trace-funnel | factor-password | factor-api-key | license | subscription | deployment-host | logs | traces | metrics | audit-logs | meter-metrics | logs-field | traces-field | metrics-field | llm-pricing-rule, type: user | serviceaccount | anonymous | role | organization | metaresource | telemetryresource }, selectors: string[] }, relation: create | read | update | delete | list | assignee | attach | detach }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.roles.delete",
+      "shortPath": "roles.delete",
+      "description": "Delete role.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.roles.get",
+      "shortPath": "roles.get",
+      "description": "Get role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, description?: string | null, id?: string | number | null, name?: string | null, orgId?: string | number | null, transactionGroups?: JsonValue[] | null, type?: string | null, updatedAt?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "List roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ description?: string | null, id?: string | number | null, name?: string | null, type?: string | null }[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.roles.update",
+      "shortPath": "roles.update",
+      "description": "Update role. Replaces the current configuration. Include all settings to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ description: string, transactionGroups: { objectGroup: { resource: { kind: anonymous | organization | role | serviceaccount | user | notification-channel | route-policy | apdex-setting | auth-domain | auth-client | session | cloud-integration | cloud-integration-service | integration | dashboard | public-dashboard | ingestion-key | ingestion-limit | log-pipeline | user-preference | org-preference | quick-filter | ttl-setting | rule | planned-maintenance | saved-view | trace-funnel | factor-password | factor-api-key | license | subscription | deployment-host | logs | traces | metrics | audit-logs | meter-metrics | logs-field | traces-field | metrics-field | llm-pricing-rule, type: user | serviceaccount | anonymous | role | organization | metaresource | telemetryresource }, selectors: string[] }, relation: create | read | update | delete | list | assignee | attach | detach }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.routePolicies.createRoutePolicy",
+      "shortPath": "routePolicies.createRoutePolicy",
+      "description": "Create route policy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ channels: string[] | null, description?: string, expression: string, kind?: rule | policy, name: string, tags?: string[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ channels?: string[] | null, createdAt?: string | null, createdBy?: string | null, description?: string | null, expression?: string | null, id?: string | number | null, kind?: string | null, name?: string | null, tags?: string[] | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.routePolicies.deleteRoutePolicy",
+      "shortPath": "routePolicies.deleteRoutePolicy",
+      "description": "Delete route policy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.routePolicies.getAll",
+      "shortPath": "routePolicies.getAll",
+      "description": "List route policies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ description?: string | null, id?: string | number | null, name?: string | null, tags?: JsonValue | null }[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.routePolicies.getRoutePolicy",
+      "shortPath": "routePolicies.getRoutePolicy",
+      "description": "Get route policy by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ channels?: string[] | null, createdAt?: string | null, createdBy?: string | null, description?: string | null, expression?: string | null, id?: string | number | null, kind?: string | null, name?: string | null, tags?: string[] | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.routePolicies.updateRoutePolicy",
+      "shortPath": "routePolicies.updateRoutePolicy",
+      "description": "Update route policy. Replaces the current configuration. Include all settings to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ channels: string[] | null, description?: string, expression: string, kind?: rule | policy, name: string, tags?: string[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ channels?: string[] | null, createdAt?: string | null, createdBy?: string | null, description?: string | null, expression?: string | null, id?: string | number | null, kind?: string | null, name?: string | null, tags?: string[] | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.rules.clone",
+      "shortPath": "rules.clone",
+      "description": "Clone alert rule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ alert?: string | null, alertType?: string | null, annotations?: Record<string, JsonValue> | null, condition?: {} | null, createdAt?: string | null, createdBy?: string | null, description?: string | null, disabled?: boolean | null, evaluation?: Record<string, JsonValue> | null, id?: string | number | null, labels?: Record<string, JsonValue> | null, notificationSettings?: {} | null, ruleType?: string | null, schemaVersion?: string | null, state?: string | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.rules.create",
+      "shortPath": "rules.create",
+      "description": "Create alert rule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ alert: string, alertType: METRIC_BASED_ALERT | TRACES_BASED_ALERT | LOGS_BASED_ALERT | EXCEPTIONS_BASED_ALERT | AI_TRACES_BASED_ALERT, annotations?: Record<string, JsonValue>, condition: { absentFor?: number, alertOnAbsent?: boolean, compositeQuery: { panelType: value | table | graph, queries: Record<string, JsonValue>[] | null, queryType: builder | clickhouse_sql | promql, unit?: string }, requireMinPoints?: boolean, requiredNumPoints?: number, seasonality?: hourly | daily | weekly, selectedQueryName: string, thresholds: { kind: basic, spec: { channels?: JsonValue | null, matchType: 1 | 2 | 3 | 4 | 5 | avg | sum | at_least_once | all_the_times | on_average | in_total | last, name: string, op: 1 | 2 | 3 | 4 | 5 | above | below | equal | not_equal | above_or_equal | below_or_equal | outside_bounds, recoveryTarget?: number | null, target: number | null, targetUnit?: string }[] | null } }, description?: string, disabled?: boolean, evaluation: { kind: rolling | cumulative, spec: { evalWindow: string, frequency: string } } | { kind: rolling | cumulative, spec: { frequency: string, schedule: { day?: number | null, hour?: number | null, minute?: number | null, type: hourly | daily | weekly | monthly, weekday?: number | null }, timezone: string } }, labels?: Record<string, JsonValue>, notificationSettings: { groupBy?: string[] | null, newGroupEvalDelay?: string, renotify?: { alertStates?: (inactive | pending | recovering | firing | nodata | disabled)[] | null, enabled?: boolean, interval?: string }, usePolicy?: boolean }, ruleType: threshold_rule | promql_rule | anomaly_rule, schemaVersion: v2alpha1 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ alert?: string | null, alertType?: string | null, annotations?: Record<string, JsonValue> | null, condition?: {} | null, createdAt?: string | null, createdBy?: string | null, description?: string | null, disabled?: boolean | null, evaluation?: Record<string, JsonValue> | null, id?: string | number | null, labels?: Record<string, JsonValue> | null, notificationSettings?: {} | null, ruleType?: string | null, schemaVersion?: string | null, state?: string | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.rules.createRuleView",
+      "shortPath": "rules.createRuleView",
+      "description": "Create rule saved view.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { order?: asc | desc, query?: string, sort?: updated_at | created_at | name | state | thresholds, states?: string[], version: string }, name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, data?: {} | null, id?: string | number | null, name?: string | null, orgId?: string | number | null, updatedAt?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.rules.delete",
+      "shortPath": "rules.delete",
+      "description": "Delete alert rule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.rules.deleteRuleView",
+      "shortPath": "rules.deleteRuleView",
+      "description": "Delete rule saved view.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.rules.get",
+      "shortPath": "rules.get",
+      "description": "Get alert rule by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ alert?: string | null, alertType?: string | null, annotations?: Record<string, JsonValue> | null, condition?: {} | null, createdAt?: string | null, createdBy?: string | null, description?: string | null, disabled?: boolean | null, evaluation?: Record<string, JsonValue> | null, id?: string | number | null, labels?: Record<string, JsonValue> | null, notificationSettings?: {} | null, ruleType?: string | null, schemaVersion?: string | null, state?: string | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.rules.getRuleHistoryFilterKeys",
+      "shortPath": "rules.getRuleHistoryFilterKeys",
+      "description": "Get rule history filter keys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "signal",
+            "optional": true,
+            "type": "traces | logs | metrics | \"\""
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "audit | meter | \"\""
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "startUnixMilli",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "endUnixMilli",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fieldContext",
+            "optional": true,
+            "type": "metric | log | span | trace | resource | scope | attribute | body | \"\""
+          },
+          {
+            "key": "fieldDataType",
+            "optional": true,
+            "type": "string | bool | float64 | int64 | number | \"\""
+          },
+          {
+            "key": "metricName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metricNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ complete?: boolean | null, keys?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.rules.getRuleHistoryFilterValues",
+      "shortPath": "rules.getRuleHistoryFilterValues",
+      "description": "Get rule history filter values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "signal",
+            "optional": true,
+            "type": "traces | logs | metrics | \"\""
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "audit | meter | \"\""
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "startUnixMilli",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "endUnixMilli",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fieldContext",
+            "optional": true,
+            "type": "metric | log | span | trace | resource | scope | attribute | body | \"\""
+          },
+          {
+            "key": "fieldDataType",
+            "optional": true,
+            "type": "string | bool | float64 | int64 | number | \"\""
+          },
+          {
+            "key": "metricName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metricNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "existingQuery",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ complete?: boolean | null, values?: {} | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.rules.getRuleHistoryOverallStatus",
+      "shortPath": "rules.getRuleHistoryOverallStatus",
+      "description": "Get rule overall status timeline.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ state?: string | null }[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.rules.getRuleHistoryStats",
+      "shortPath": "rules.getRuleHistoryStats",
+      "description": "Get rule history stats.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ currentAvgResolutionTime?: number | string | null, currentAvgResolutionTimeSeries?: { labels?: JsonValue | null } | null, currentTriggersSeries?: { labels?: JsonValue | null } | null, pastAvgResolutionTime?: number | string | null, pastAvgResolutionTimeSeries?: { labels?: JsonValue | null } | null, pastTriggersSeries?: { labels?: JsonValue | null } | null, totalCurrentTriggers?: number | string | null, totalPastTriggers?: number | string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.rules.getRuleHistoryTimeline",
+      "shortPath": "rules.getRuleHistoryTimeline",
+      "description": "Get rule history timeline.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "inactive | pending | recovering | firing | nodata | disabled"
+          },
+          {
+            "key": "filterExpression",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ items?: JsonValue[] | null, nextCursor?: string | null, total?: number | string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.rules.getRuleHistoryTopContributors",
+      "shortPath": "rules.getRuleHistoryTopContributors",
+      "description": "Get top contributors to rule firing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ labels?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.rules.list",
+      "shortPath": "rules.list",
+      "description": "List alert rules (v3).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "states",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "updated_at | created_at | name | state | thresholds"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ labels?: JsonValue[] | null, reservedKeywords?: string[] | null, rules: JsonValue[], total?: number | string | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.rules.listRuleViews",
+      "shortPath": "rules.listRuleViews",
+      "description": "List rule saved views.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ views?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.rules.patch",
+      "shortPath": "rules.patch",
+      "description": "Apply a partial change to a rule. Disabling it stops notifications.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ alert?: string, alertType?: METRIC_BASED_ALERT | TRACES_BASED_ALERT | LOGS_BASED_ALERT | EXCEPTIONS_BASED_ALERT | AI_TRACES_BASED_ALERT, annotations?: Record<string, JsonValue>, condition?: { absentFor?: number, alertOnAbsent?: boolean, compositeQuery: { panelType: value | table | graph, queries: Record<string, JsonValue>[] | null, queryType: builder | clickhouse_sql | promql, unit?: string }, requireMinPoints?: boolean, requiredNumPoints?: number, seasonality?: hourly | daily | weekly, selectedQueryName: string, thresholds: { kind: basic, spec: { channels?: JsonValue | null, matchType: 1 | 2 | 3 | 4 | 5 | avg | sum | at_least_once | all_the_times | on_average | in_total | last, name: string, op: 1 | 2 | 3 | 4 | 5 | above | below | equal | not_equal | above_or_equal | below_or_equal | outside_bounds, recoveryTarget?: number | null, target: number | null, targetUnit?: string }[] | null } }, description?: string, disabled?: boolean, evaluation?: { kind: rolling | cumulative, spec: { evalWindow: string, frequency: string } } | { kind: rolling | cumulative, spec: { frequency: string, schedule: { day?: number | null, hour?: number | null, minute?: number | null, type: hourly | daily | weekly | monthly, weekday?: number | null }, timezone: string } }, labels?: Record<string, JsonValue>, notificationSettings?: { groupBy?: string[] | null, newGroupEvalDelay?: string, renotify?: { alertStates?: (inactive | pending | recovering | firing | nodata | disabled)[] | null, enabled?: boolean, interval?: string }, usePolicy?: boolean }, ruleType?: threshold_rule | promql_rule | anomaly_rule, schemaVersion?: v2alpha1 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ alert?: string | null, alertType?: string | null, annotations?: Record<string, JsonValue> | null, condition?: {} | null, createdAt?: string | null, createdBy?: string | null, description?: string | null, disabled?: boolean | null, evaluation?: Record<string, JsonValue> | null, id?: string | number | null, labels?: Record<string, JsonValue> | null, notificationSettings?: {} | null, ruleType?: string | null, schemaVersion?: string | null, state?: string | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.rules.test",
+      "shortPath": "rules.test",
+      "description": "Send a test notification for this rule to its configured receivers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ alert: string, alertType: METRIC_BASED_ALERT | TRACES_BASED_ALERT | LOGS_BASED_ALERT | EXCEPTIONS_BASED_ALERT | AI_TRACES_BASED_ALERT, annotations?: Record<string, JsonValue>, condition: { absentFor?: number, alertOnAbsent?: boolean, compositeQuery: { panelType: value | table | graph, queries: Record<string, JsonValue>[] | null, queryType: builder | clickhouse_sql | promql, unit?: string }, requireMinPoints?: boolean, requiredNumPoints?: number, seasonality?: hourly | daily | weekly, selectedQueryName: string, thresholds: { kind: basic, spec: { channels?: JsonValue | null, matchType: 1 | 2 | 3 | 4 | 5 | avg | sum | at_least_once | all_the_times | on_average | in_total | last, name: string, op: 1 | 2 | 3 | 4 | 5 | above | below | equal | not_equal | above_or_equal | below_or_equal | outside_bounds, recoveryTarget?: number | null, target: number | null, targetUnit?: string }[] | null } }, description?: string, disabled?: boolean, evaluation: { kind: rolling | cumulative, spec: { evalWindow: string, frequency: string } } | { kind: rolling | cumulative, spec: { frequency: string, schedule: { day?: number | null, hour?: number | null, minute?: number | null, type: hourly | daily | weekly | monthly, weekday?: number | null }, timezone: string } }, labels?: Record<string, JsonValue>, notificationSettings: { groupBy?: string[] | null, newGroupEvalDelay?: string, renotify?: { alertStates?: (inactive | pending | recovering | firing | nodata | disabled)[] | null, enabled?: boolean, interval?: string }, usePolicy?: boolean }, ruleType: threshold_rule | promql_rule | anomaly_rule, schemaVersion: v2alpha1 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ alertCount?: number | string | null, message?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.rules.update",
+      "shortPath": "rules.update",
+      "description": "Update alert rule. Replaces the current configuration. Include all settings to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ alert: string, alertType: METRIC_BASED_ALERT | TRACES_BASED_ALERT | LOGS_BASED_ALERT | EXCEPTIONS_BASED_ALERT | AI_TRACES_BASED_ALERT, annotations?: Record<string, JsonValue>, condition: { absentFor?: number, alertOnAbsent?: boolean, compositeQuery: { panelType: value | table | graph, queries: Record<string, JsonValue>[] | null, queryType: builder | clickhouse_sql | promql, unit?: string }, requireMinPoints?: boolean, requiredNumPoints?: number, seasonality?: hourly | daily | weekly, selectedQueryName: string, thresholds: { kind: basic, spec: { channels?: JsonValue | null, matchType: 1 | 2 | 3 | 4 | 5 | avg | sum | at_least_once | all_the_times | on_average | in_total | last, name: string, op: 1 | 2 | 3 | 4 | 5 | above | below | equal | not_equal | above_or_equal | below_or_equal | outside_bounds, recoveryTarget?: number | null, target: number | null, targetUnit?: string }[] | null } }, description?: string, disabled?: boolean, evaluation: { kind: rolling | cumulative, spec: { evalWindow: string, frequency: string } } | { kind: rolling | cumulative, spec: { frequency: string, schedule: { day?: number | null, hour?: number | null, minute?: number | null, type: hourly | daily | weekly | monthly, weekday?: number | null }, timezone: string } }, labels?: Record<string, JsonValue>, notificationSettings: { groupBy?: string[] | null, newGroupEvalDelay?: string, renotify?: { alertStates?: (inactive | pending | recovering | firing | nodata | disabled)[] | null, enabled?: boolean, interval?: string }, usePolicy?: boolean }, ruleType: threshold_rule | promql_rule | anomaly_rule, schemaVersion: v2alpha1 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.rules.updateRuleView",
+      "shortPath": "rules.updateRuleView",
+      "description": "Update rule saved view. Replaces the current configuration. Include all settings to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { order?: asc | desc, query?: string, sort?: updated_at | created_at | name | state | thresholds, states?: string[], version: string }, name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, data?: {} | null, id?: string | number | null, name?: string | null, orgId?: string | number | null, updatedAt?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.savedViews.create",
+      "shortPath": "savedViews.create",
+      "description": "Create saved view.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ generateName?: boolean, name?: string, schemaVersion: v2, source: traces | logs | metrics | meter | ai_observability | audit, spec: { display?: { color?: string, fontSize?: string, format?: string, maxLines?: number }, displayName: string, panelType: value | graph | table | list | trace, queries: Record<string, JsonValue>[], requestType: scalar | time_series | raw | raw_stream | trace | heatmap | distribution, selectedFields?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.savedViews.delete",
+      "shortPath": "savedViews.delete",
+      "description": "Delete saved view.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.savedViews.get",
+      "shortPath": "savedViews.get",
+      "description": "Get saved view.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, createdBy?: string | null, id?: string | number | null, name?: string | null, schemaVersion?: string | null, source?: string | null, spec?: {} | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.savedViews.list",
+      "shortPath": "savedViews.list",
+      "description": "List saved views.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "traces | logs | metrics | meter | ai_observability | audit"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.savedViews.update",
+      "shortPath": "savedViews.update",
+      "description": "Update saved view. Replaces the current configuration. Include all settings to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ schemaVersion: v2, source: traces | logs | metrics | meter | ai_observability | audit, spec: { display?: { color?: string, fontSize?: string, format?: string, maxLines?: number }, displayName: string, panelType: value | graph | table | list | trace, queries: Record<string, JsonValue>[], requestType: scalar | time_series | raw | raw_stream | trace | heatmap | distribution, selectedFields?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.serviceAccounts.create",
+      "shortPath": "serviceAccounts.create",
+      "description": "Create service account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.serviceAccounts.createServiceAccountRole",
+      "shortPath": "serviceAccounts.createServiceAccountRole",
+      "description": "Create service account role.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ roleId: string | number, serviceAccountId: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.serviceAccounts.delete",
+      "shortPath": "serviceAccounts.delete",
+      "description": "Deletes a service account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.serviceAccounts.deleteServiceAccountRole",
+      "shortPath": "serviceAccounts.deleteServiceAccountRole",
+      "description": "Delete service account role.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.serviceAccounts.get",
+      "shortPath": "serviceAccounts.get",
+      "description": "Gets a service account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, email?: string | null, id?: string | number | null, name?: string | null, orgId?: string | number | null, serviceAccountRoles?: JsonValue[] | null, status?: string | null, updatedAt?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.serviceAccounts.getServiceAccountRole",
+      "shortPath": "serviceAccounts.getServiceAccountRole",
+      "description": "Get service account role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, id?: string | number | null, role?: { description?: string | null, id?: string | number | null, name?: string | null, type?: string | null } | null, roleId?: string | number | null, serviceAccountId?: string | number | null, updatedAt?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.serviceAccounts.getServiceAccountRoles",
+      "shortPath": "serviceAccounts.getServiceAccountRoles",
+      "description": "Gets service account roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ description?: string | null, id?: string | number | null, name?: string | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.serviceAccounts.list",
+      "shortPath": "serviceAccounts.list",
+      "description": "List service accounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "created_at | updated_at | name"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ reservedKeywords?: string[] | null, serviceAccounts: JsonValue[], total?: number | string | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.serviceAccounts.me",
+      "shortPath": "serviceAccounts.me",
+      "description": "Verify a service account key and get the current account and its roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.serviceAccounts.update",
+      "shortPath": "serviceAccounts.update",
+      "description": "Updates a service account. Replaces the current configuration. Include all settings to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.spanMappers.create",
+      "shortPath": "spanMappers.create",
+      "description": "Create a span mapper.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ config: { sources: { context: attribute | resource, enabled: boolean, key: string, operation: move | copy, origin?: user | system, priority: number }[] | null }, enabled?: boolean, fieldContext: attribute | resource, name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ config?: {} | null, createdAt?: string | null, createdBy?: string | null, enabled?: boolean | null, fieldContext?: string | null, groupId?: string | number | null, id?: string | number | null, name?: string | null, origin?: string | null, updatedAt?: string | null, updatedBy?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.spanMappers.createSpanMapperGroup",
+      "shortPath": "spanMappers.createSpanMapperGroup",
+      "description": "Create a span attribute mapping group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ condition: { attributes: { enabled: boolean, origin?: user | system, value: string }[] | null, resource: { enabled: boolean, origin?: user | system, value: string }[] | null } | null, enabled?: boolean, name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ condition?: {} | null, createdAt?: string | null, createdBy?: string | null, enabled?: boolean | null, id?: string | number | null, name?: string | null, orgId?: string | number | null, origin?: string | null, updatedAt?: string | null, updatedBy?: string | null, version?: number | string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.spanMappers.delete",
+      "shortPath": "spanMappers.delete",
+      "description": "Delete a span mapper.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "mapperId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.spanMappers.deleteSpanMapperGroup",
+      "shortPath": "spanMappers.deleteSpanMapperGroup",
+      "description": "Delete a span attribute mapping group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.spanMappers.list",
+      "shortPath": "spanMappers.list",
+      "description": "List span mappers for a group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ items?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.spanMappers.listSpanMapperGroups",
+      "shortPath": "spanMappers.listSpanMapperGroups",
+      "description": "List span attribute mapping groups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ items?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.spanMappers.test",
+      "shortPath": "spanMappers.test",
+      "description": "Test span mappers against sample spans.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ groups: { condition: { attributes: { enabled: boolean, origin?: user | system, value: string }[] | null, resource: { enabled: boolean, origin?: user | system, value: string }[] | null } | null, enabled?: boolean, mappers?: { config: { sources: JsonValue | null }, enabled?: boolean, fieldContext: attribute | resource, name: string }[] | null, name: string }[] | null, spans: { attributes?: Record<string, JsonValue> | null, resource?: Record<string, JsonValue> | null }[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ collectorLogs?: string[] | null, spans?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.spanMappers.update",
+      "shortPath": "spanMappers.update",
+      "description": "Update a span mapper.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "mapperId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ config?: { sources: { context: attribute | resource, enabled: boolean, key: string, operation: move | copy, origin?: user | system, priority: number }[] | null }, enabled?: boolean | null, fieldContext?: attribute | resource }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.spanMappers.updateSpanMapperGroup",
+      "shortPath": "spanMappers.updateSpanMapperGroup",
+      "description": "Update a span attribute mapping group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ condition?: { attributes: { enabled: boolean, origin?: user | system, value: string }[] | null, resource: { enabled: boolean, origin?: user | system, value: string }[] | null } | null, enabled?: boolean | null, name?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.stats.get",
+      "shortPath": "stats.get",
+      "description": "Get stats.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.subscriptions.create",
+      "shortPath": "subscriptions.create",
+      "description": "Create a subscription.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ redirectURL?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.subscriptions.get",
+      "shortPath": "subscriptions.get",
+      "description": "Get the subscription.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ billingPeriodEnd?: number | string | null, billingPeriodStart?: number | string | null, details?: {} | null, discount?: number | string | null, subscriptionStatus?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.subscriptions.update",
+      "shortPath": "subscriptions.update",
+      "description": "Request a billing portal link. Open data.redirectURL to manage the subscription.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ redirectURL?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.traces.getFlamegraph",
+      "shortPath": "traces.getFlamegraph",
+      "description": "Get flamegraph view for a trace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traceID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ selectFields?: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string }[], selectedSpanId?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ endTimestampMillis?: number | string | null, hasMore?: boolean | null, spans?: JsonValue[] | null, startTimestampMillis?: number | string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.traces.getSpan",
+      "shortPath": "traces.getSpan",
+      "description": "Get span of a trace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traceID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "spanID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ attributes?: Record<string, JsonValue> | null, db_name?: string | null, db_operation?: string | null, duration_nano?: number | string | null, events?: JsonValue[] | null, external_http_method?: string | null, external_http_url?: string | null, has_error?: boolean | null, http_host?: string | null, http_method?: string | null, http_url?: string | null, kind_string?: string | null, name?: string | null, parent_span_id?: string | number | null, references?: JsonValue[] | null, resource?: Record<string, JsonValue> | null, response_status_code?: string | null, scope?: { name?: string | null } | null, span_id?: string | number | null, status_code_string?: string | null, status_message?: string | null, time_unix?: number | string | null, trace_id?: string | number | null, trace_state?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.traces.getTraceAggregations",
+      "shortPath": "traces.getTraceAggregations",
+      "description": "Get aggregations for a trace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traceID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ aggregations: { aggregation: span_count | execution_time_percentage | duration, field: { description?: string, fieldContext?: metric | log | span | trace | resource | scope | attribute | body | \"\", fieldDataType?: string | bool | float64 | int64 | number | \"\", name: string, signal?: traces | logs | metrics | \"\", unit?: string } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ aggregations?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.traces.getTraceHighlights",
+      "shortPath": "traces.getTraceHighlights",
+      "description": "Get highlights of a trace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traceID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "views",
+            "optional": true,
+            "type": "(error_origins | unmarked_failures | time_spent | ai_usage | links)[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ aiUsage?: {} | null, errorOrigins?: {} | null, links?: {} | null, services?: JsonValue[] | null, timeSpent?: {} | null, unmarkedFailures?: {} | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.traces.getTraceSummary",
+      "shortPath": "traces.getTraceSummary",
+      "description": "Get summary for a trace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traceID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ ai?: {} | null, endTimestampMillis?: number | string | null, hasMissingSpans?: boolean | null, rootServiceEntryPoint?: string | null, rootServiceName?: string | null, rootSpanStatusCode?: string | null, startTimestampMillis?: number | string | null, totalErrorSpansCount?: number | string | null, totalSpansCount?: number | string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.traces.getTraceThread",
+      "shortPath": "traces.getTraceThread",
+      "description": "Get thread view for a trace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traceID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "spanId",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ nextCursor?: string | null, prevCursor?: string | null, spans?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.traces.getWaterfall",
+      "shortPath": "traces.getWaterfall",
+      "description": "Get waterfall view for a trace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traceID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ selectedSpanId?: string | number, uncollapsedSpans?: string[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ endTimestampMillis?: number | string | null, hasMissingSpans?: boolean | null, hasMore?: boolean | null, rootServiceEntryPoint?: string | null, rootServiceName?: string | null, spans?: JsonValue[] | null, startTimestampMillis?: number | string | null, totalErrorSpansCount?: number | string | null, totalSpansCount?: number | string | null, uncollapsedSpans?: string[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.traces.listTraceSpanAncestors",
+      "shortPath": "traces.listTraceSpanAncestors",
+      "description": "List ancestors of a span.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traceID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "spanID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "error_origins | unmarked_failures | time_spent | ai_usage | links"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "selectFields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ items?: JsonValue[] | null, total?: number | string | null, warnings?: string[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.traces.listTraceSpanChildren",
+      "shortPath": "traces.listTraceSpanChildren",
+      "description": "List children of a span.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traceID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "spanID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "error_origins | unmarked_failures | time_spent | ai_usage | links"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "selectFields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ items?: JsonValue[] | null, total?: number | string | null, warnings?: string[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.traces.listTraceSpanDescendants",
+      "shortPath": "traces.listTraceSpanDescendants",
+      "description": "List descendants of a span.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traceID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "spanID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "error_origins | unmarked_failures | time_spent | ai_usage | links"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "selectFields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ items?: JsonValue[] | null, total?: number | string | null, warnings?: string[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.traces.listTraceSpans",
+      "shortPath": "traces.listTraceSpans",
+      "description": "List spans of a trace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traceID",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "error_origins | unmarked_failures | time_spent | ai_usage | links"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "selectFields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ items?: JsonValue[] | null, total?: number | string | null, warnings?: string[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.users.create",
+      "shortPath": "users.create",
+      "description": "Create user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ displayName?: string, email: string, frontendBaseUrl?: string, userRoles?: { id: string | number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.users.createUserRole",
+      "shortPath": "users.createUserRole",
+      "description": "Create user role.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ roleId: string | number, userId: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Delete user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.users.deleteUserRole",
+      "shortPath": "users.deleteUserRole",
+      "description": "Delete user role.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "signoz.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get user by user id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, displayName?: string | null, email?: string | null, id?: string | number | null, isRoot?: boolean | null, orgId?: string | number | null, status?: string | null, updatedAt?: string | null, userRoles?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.users.getRolesByUserId",
+      "shortPath": "users.getRolesByUserId",
+      "description": "Get user roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ description?: string | null, id?: string | number | null, name?: string | null, type?: string | null }[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.users.getUserRole",
+      "shortPath": "users.getUserRole",
+      "description": "Get user role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ createdAt?: string | null, id?: string | number | null, role?: { description?: string | null, id?: string | number | null, name?: string | null, type?: string | null } | null, roleId?: string | number | null, updatedAt?: string | null, userId?: string | number | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.users.getUsersByRoleId",
+      "shortPath": "users.getUsersByRoleId",
+      "description": "Get users by role id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null }[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.users.list",
+      "shortPath": "users.list",
+      "description": "List users (v3).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "created_at | email | name | updated_at"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ reservedKeywords?: string[] | null, total?: number | string | null, users?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "signoz.api.users.update",
+      "shortPath": "users.update",
+      "description": "Change the display name of an existing user.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ displayName: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

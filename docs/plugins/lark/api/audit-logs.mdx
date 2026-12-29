@@ -1,0 +1,237 @@
+---
+title: "Lark API: Audit Logs"
+sidebarTitle: "Audit Logs"
+description: "Lark API reference for Audit Logs: 3 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`auditLogs.list`
+
+Get behavior audit log. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:audit_info:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.auditLogs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `latest` | `number` | No | Log time range: end time. Format: Second-level timestamp. Default: at this moment. The difference between the start and end dates cannot exceed 30 days |
+| `oldest` | `number` | No | Log time range: starting time. Format: Second-level timestamp. Default value: 30 days ago at this moment. The difference between the start and end dates cannot exceed 30 days |
+| `event_name` | `string` | No | Behavioral audit event name, such ascreate_doc. For names of optional events, see List of enumerated values |
+| `operator_type` | `user \| bot` | No | Filter Operator: Operator type. Used in conjunction with operator_value, this item is required when filling in operator_value Values: `user`: user; `bot`: [Currently not open] Use bot_id to identify users |
+| `operator_value` | `string` | No | Operator value |
+| `event_module` | `number` | No | Behavioral audit event module. For the event modules of behavioral audit, see List of enumerated values |
+| `page_token` | `string` | No | Paging token. If this parameter has no value during the initial request, it indicates to traverse from the beginning. When returned has_more is true, new page_token will be returned. Recalling this API and passing in this page_token will obtain the data of next page |
+| `page_size` | `number` | No | Paging size |
+| `user_type` | `0 \| 1 \| 2` | No | User type Values: `0`: anyone on the internet; `1`: users within the organization; `2`: users outside the organization |
+| `object_type` | `number` | No | Action object type, see List of enumerated values. When you fill in object_value, this field is required. |
+| `object_value` | `string` | No | Object value. When you fill in object_type, this field is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether more data exists |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `items` | `object[] \| null` | No | Behavioral audit log array |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event_id?: string | null,
+  unique_id?: string | null,
+  event_name?: string | null,
+  department_ids?: string[] | null,
+  event_module?: number | null,
+  operator_type?: number | null,
+  operator_value?: string | null,
+  objects?: {
+    object_type?: string | null,
+    object_value?: string | null,
+    object_name?: string | null,
+    object_owner?: string | null,
+    object_detail?: {
+    } | null
+  }[] | null,
+  recipients?: {
+    recipient_type?: string | null,
+    recipient_value?: string | null,
+    recipient_detail?: {
+    } | null
+  }[] | null,
+  event_time?: number | null,
+  ip?: string | null,
+  operator_app?: string | null,
+  audit_context?: {
+    terminal_type?: number | null,
+    ios_context?: {
+    } | null,
+    pc_context?: {
+    } | null,
+    web_context?: {
+    } | null,
+    android_context?: {
+    } | null
+  } | null,
+  extend?: {
+  } | null,
+  operator_app_name?: string | null,
+  common_drawers?: {
+  } | null,
+  audit_detail?: {
+  } | null,
+  operator_tenant?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listApiCalls
+
+`auditLogs.listApiCalls`
+
+Obtain OpenAPI audit log. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `security_and_compliance:audit_log.openapi_log:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.auditLogs.listApiCalls({
+	api_keys: ['POST/open-apis/authen/v1/access_token'],
+	start_time: 1610613336,
+	end_time: 1610613336,
+	app_id: 'cli_xxx',
+	page_size: 20,
+	page_token: 'xxx',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_keys` | `string[]` | No | Lark OpenAPI definition, reference: API list |
+| `start_time` | `number` | No | Starting timestamp in seconds |
+| `end_time` | `number` | No | Termination timestamp in seconds |
+| `app_id` | `string` | No | The unique identifier of the application calling OpenAPI, can be obtained by going to Developer Console &gt; Application details page &gt; Certificate and Basic Information |
+| `page_size` | `number` | No | Paging size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | OpenAPI log list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  api_key?: string | null,
+  event_time?: number | null,
+  app_id?: string | null,
+  ip?: string | null,
+  log_detail?: {
+    path?: string | null,
+    method?: string | null,
+    query_param?: string | null,
+    payload?: string | null,
+    status_code?: number | null,
+    response?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDlp
+
+`auditLogs.listDlp`
+
+export app dlp execute log. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `security_and_compliance:app_dlp_execute_log:read`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.auditLogs.listDlp({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | paging size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `hit_policy_names` | `string[]` | No | Hit strategy list |
+| `start_time` | `string` | No | Start time |
+| `end_time` | `string` | No | End time |
+| `user_id` | `string` | No | User ID |
+| `app_apply_module` | `number` | No | Application module |
+| `apply_module` | `number` | No | Application range module |
+| `actions` | `number[]` | No | Execute action list |
+| `locale` | `en-US \| zh-CN \| ja-JP` | No | locale Values: `en-US`: English; `zh-CN`: Chinese; `ja-JP`: Japanese |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Details of returned log data |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event_name?: string | null,
+  user_id?: string | null,
+  execute_time?: string | null,
+  action_name?: string | null,
+  hit_policies?: string[] | null,
+  entity_id?: string | null,
+  evidences?: {
+    keyword_hits?: string[] | null,
+    regular_hits?: string[] | null,
+    sensitive_hits?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

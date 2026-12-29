@@ -1,0 +1,240 @@
+[
+  { "id": "server.getInfo", "input": {} },
+  { "id": "metadata.listProblems", "input": {} },
+  { "id": "metadata.reload", "input": {} },
+  {
+    "id": "metadata.dropProblems",
+    "input": { "names": ["table shop.old_orders in source default"] }
+  },
+  { "id": "sources.list", "input": {} },
+  { "id": "tables.list", "input": { "search": "article" } },
+  {
+    "id": "tables.get",
+    "input": { "table": { "schema": "shop", "name": "article" } }
+  },
+  {
+    "id": "tables.track",
+    "input": { "tables": [{ "schema": "shop", "name": "article" }] }
+  },
+  {
+    "id": "tables.untrack",
+    "input": { "table": { "schema": "shop", "name": "article" } }
+  },
+  { "id": "relationships.suggest", "input": {} },
+  {
+    "id": "relationships.create",
+    "input": {
+      "table": { "schema": "shop", "name": "article" },
+      "name": "author",
+      "kind": "object",
+      "to": { "schema": "shop", "name": "author" },
+      "columns": { "author_id": "id" }
+    }
+  },
+  {
+    "id": "relationships.rename",
+    "input": {
+      "table": { "schema": "shop", "name": "article" },
+      "name": "author",
+      "newName": "writer"
+    }
+  },
+  {
+    "id": "relationships.delete",
+    "input": {
+      "table": { "schema": "shop", "name": "article" },
+      "name": "author"
+    }
+  },
+  {
+    "id": "permissions.set",
+    "input": {
+      "table": { "schema": "shop", "name": "article" },
+      "role": "editor",
+      "action": "select",
+      "rows": { "status": { "_eq": "published" } },
+      "columns": ["id", "title"],
+      "maxRows": 100
+    }
+  },
+  {
+    "id": "permissions.delete",
+    "input": {
+      "table": { "schema": "shop", "name": "article" },
+      "role": "editor",
+      "action": "delete"
+    }
+  },
+  { "id": "functions.list", "input": {} },
+  {
+    "id": "functions.track",
+    "input": { "function": { "schema": "shop", "name": "search_articles" } }
+  },
+  {
+    "id": "functions.untrack",
+    "input": { "function": { "schema": "shop", "name": "search_articles" } }
+  },
+  { "id": "remoteSchemas.list", "input": {} },
+  {
+    "id": "remoteSchemas.add",
+    "input": {
+      "name": "weather",
+      "url": "https://weather.example.org/graphql",
+      "headers": [{ "name": "Authorization", "env": "WEATHER_KEY" }]
+    }
+  },
+  { "id": "remoteSchemas.reload", "input": { "name": "weather" } },
+  { "id": "remoteSchemas.delete", "input": { "name": "weather" } },
+  { "id": "eventTriggers.list", "input": {} },
+  {
+    "id": "eventTriggers.create",
+    "input": {
+      "name": "article_added",
+      "table": { "schema": "shop", "name": "article" },
+      "webhook": "https://backend.example.org/article-added",
+      "insert": true
+    }
+  },
+  { "id": "eventTriggers.delete", "input": { "name": "article_added" } },
+  {
+    "id": "eventTriggers.listEvents",
+    "input": { "name": "article_added", "status": "pending", "limit": 10 }
+  },
+  {
+    "id": "eventTriggers.getEvent",
+    "input": { "eventId": "8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a" }
+  },
+  {
+    "id": "eventTriggers.redeliver",
+    "input": { "eventId": "8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a" }
+  },
+  {
+    "id": "eventTriggers.run",
+    "input": {
+      "name": "article_added",
+      "row": { "id": 900001, "title": "Opening hours" }
+    }
+  },
+  { "id": "cronTriggers.list", "input": {} },
+  {
+    "id": "cronTriggers.create",
+    "input": {
+      "name": "weekly_report",
+      "webhook": "https://backend.example.org/weekly-report",
+      "schedule": "0 3 * * 1"
+    }
+  },
+  { "id": "cronTriggers.delete", "input": { "name": "weekly_report" } },
+  {
+    "id": "scheduledEvents.list",
+    "input": { "type": "one_off", "status": ["scheduled"], "limit": 10 }
+  },
+  {
+    "id": "scheduledEvents.create",
+    "input": {
+      "webhook": "https://backend.example.org/remind",
+      "at": "2030-01-31T09:00:00Z",
+      "payload": { "order": 900001 }
+    }
+  },
+  {
+    "id": "scheduledEvents.delete",
+    "input": {
+      "type": "one_off",
+      "eventId": "8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a"
+    }
+  },
+  {
+    "id": "scheduledEvents.listAttempts",
+    "input": { "type": "one_off", "limit": 10 }
+  },
+  { "id": "actions.list", "input": {} },
+  { "id": "restEndpoints.list", "input": {} },
+  {
+    "id": "rows.list",
+    "input": {
+      "table": { "schema": "shop", "name": "article" },
+      "columns": ["id", "title", { "name": "author", "columns": ["name"] }],
+      "where": { "status": { "_eq": "draft" } },
+      "orderBy": [{ "column": "id", "type": "desc" }],
+      "limit": 10
+    }
+  },
+  {
+    "id": "rows.count",
+    "input": {
+      "table": { "schema": "shop", "name": "article" },
+      "where": { "status": { "_eq": "draft" } }
+    }
+  },
+  {
+    "id": "rows.insert",
+    "input": {
+      "table": { "schema": "shop", "name": "article" },
+      "rows": [{ "title": "Opening hours", "status": "draft" }],
+      "returning": ["id", "title"]
+    }
+  },
+  {
+    "id": "rows.upsert",
+    "input": {
+      "table": { "schema": "shop", "name": "author" },
+      "rows": [{ "email": "sam@example.org", "name": "Sam Example" }],
+      "match": ["email"]
+    }
+  },
+  {
+    "id": "rows.update",
+    "input": {
+      "table": { "schema": "shop", "name": "article" },
+      "where": { "id": { "_eq": 900001 } },
+      "max": 1,
+      "set": { "title": "Opening hours" },
+      "returning": ["id", "title"]
+    }
+  },
+  {
+    "id": "rows.delete",
+    "input": {
+      "table": { "schema": "shop", "name": "article" },
+      "where": { "id": { "_eq": 900001 } },
+      "max": 1
+    }
+  },
+  {
+    "id": "sql.query",
+    "input": {
+      "sql": "select status, count(*) from shop.article group by status order by 2 desc",
+      "limit": 50
+    }
+  },
+  {
+    "id": "sql.run",
+    "input": { "sql": "alter table shop.article add column subtitle text" }
+  },
+  {
+    "id": "graphql.query",
+    "input": {
+      "query": "query ($n: Int!) { article(limit: $n) { id title } }",
+      "variables": { "n": 5 }
+    }
+  },
+  {
+    "id": "graphql.mutate",
+    "input": {
+      "mutation": "mutation ($id: Int!, $title: String!) { update_article_by_pk(pk_columns: { id: $id }, _set: { title: $title }) { id title } }",
+      "variables": { "id": 900001, "title": "Opening hours" }
+    }
+  },
+  {
+    "id": "graphql.listFields",
+    "input": { "kind": "query", "search": "article" }
+  },
+  { "id": "graphql.getType", "input": { "name": "article_bool_exp" } },
+  {
+    "id": "graphql.explain",
+    "input": {
+      "query": "{ article(where: { status: { _eq: \"draft\" } }) { id } }"
+    }
+  }
+]

@@ -1,0 +1,1164 @@
+---
+title: "SamCart API: Products"
+sidebarTitle: "Products"
+description: "SamCart API reference for Products: 6 `samcart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SamCart API reference](/plugins/samcart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Create a product that is live right away, one-time or with subscription terms. It stays in test mode only while no payment processor is connected.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.products.create({ name: 'Course Bundle', product_category: 'digital', price: 4999 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Customer-facing product name. Maximum 255 characters. |
+| `product_category` | `physical \| digital` | Yes | Whether the product is a physical or digital good. Physical products collect a shipping address at checkout. |
+| `price` | `number` | Yes | Charge amount in the smallest currency unit: either 0 for a free product or at least 50. For subscriptions this is the amount of every rebill and, unless a trial is set, of the first charge too. |
+| `pay_what_you_want` | `boolean` | No | Let customers choose how much to pay, using price as the minimum. Defaults to false. |
+| `collect_tax` | `boolean` | No | Collect sales tax at checkout. Defaults to false. |
+| `description` | `string \| null` | No | Customer-facing product description. Maximum 20000 characters. |
+| `subscription` | `object \| null` | No | Subscription terms. Omit for a one-time product. |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  frequency: weekly | monthly | quarterly | yearly | custom,
+  type: recurring | limited,
+  custom_days?: number | null,
+  number_of_limited_charges?: number | null,
+  trial?: {
+    type: free | paid,
+    days: number,
+    price?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `internal_name` | `string \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `test_mode` | `boolean \| null` | No | — |
+| `product_category` | `string \| null` | No | — |
+| `pricing_type` | `string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `uses_stock` | `boolean \| null` | No | — |
+| `remaining_stock` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `sales_page_url` | `string \| null` | No | — |
+| `checkout_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `seo_title` | `string \| null` | No | — |
+| `seo_description` | `string \| null` | No | — |
+| `variant_type` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `taxes` | `boolean \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `bundled_product_ids` | `(string \| number)[] \| null` | No | — |
+| `suggested_price` | `number \| string \| null` | No | — |
+| `name_your_price_text` | `string \| null` | No | — |
+| `require_shipping_address` | `boolean \| null` | No | — |
+| `require_phone_number` | `boolean \| null` | No | — |
+| `terms_conditions_url` | `string \| null` | No | — |
+| `parent_product_id` | `string \| number \| null` | No | — |
+| `show_quantity` | `boolean \| null` | No | — |
+| `max_quantity` | `number \| string \| null` | No | — |
+| `has_coupons` | `boolean \| null` | No | — |
+| `order_bumps` | `object[] \| null` | No | — |
+| `upsells` | `object[] \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `prices` | `object[] \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  type?: string | null,
+  frequency?: string | null,
+  rebill_days?: number | string | null,
+  rebill_price?: number | string | null,
+  duration?: number | string | null,
+  trial_period_days?: number | string | null,
+  recurring_shipping?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order_bumps full type">
+
+```text
+{
+  product_id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="upsells full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  product_id?: string | number | null,
+  price?: number | string | null,
+  currency?: string | null,
+  archived?: boolean | null,
+  position?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  position?: number | string | null,
+  type?: string | null,
+  checkout_url?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  price?: number | string | null,
+  subscription?: {
+    type?: string | null,
+    frequency?: string | null,
+    rebill_days?: number | string | null,
+    rebill_price?: number | string | null,
+    duration?: number | string | null,
+    trial_period_days?: number | string | null,
+    recurring_shipping?: boolean | null
+  } | null,
+  sku?: string | null,
+  stock?: number | string | null,
+  option_values?: {
+    option?: string | null,
+    value?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+{
+  id?: string | number | null,
+  variant_id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  position?: number | string | null,
+  amount?: number | string | null,
+  currency?: string | null,
+  recommended?: boolean | null,
+  subscription?: {
+    type?: string | null,
+    frequency?: string | null,
+    rebill_days?: number | string | null,
+    rebill_price?: number | string | null,
+    duration?: number | string | null,
+    trial_period_days?: number | string | null,
+    recurring_shipping?: boolean | null
+  } | null,
+  sales?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    starts_at?: string | null,
+    ends_at?: string | null,
+    buyer_cap?: number | string | null,
+    buyers?: number | string | null,
+    remaining?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  position?: number | string | null,
+  values?: {
+    id?: string | number | null,
+    value?: string | null,
+    position?: number | string | null,
+    sku_code?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editDetails
+
+`products.editDetails`
+
+Change a product's name, internal name, SKU, description or search text. Price, link and archive state stay as they are.
+
+**Risk:** `write`
+
+```ts
+await corsair.samcart.api.products.editDetails({ id: '01J4X6ZPR0DCT9GJ4X6Z0V8Q3W', name: 'Autumn planner', seo_title: null });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | Customer-facing product name, 1 to 255 characters. |
+| `internal_name` | `string \| null` | No | Internal product name, not shown to customers. Maximum 255 characters. Null clears it. |
+| `sku` | `string \| null` | No | Stock keeping unit. Maximum 255 characters. Null clears it. |
+| `description` | `string \| null` | No | Customer-facing product description. Maximum 20000 characters. Null clears it. |
+| `seo_title` | `string \| null` | No | Title tag of the sales page. Maximum 255 characters. Null clears it. |
+| `seo_description` | `string \| null` | No | Meta description of the sales page. Maximum 1000 characters. Null clears it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `internal_name` | `string \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `test_mode` | `boolean \| null` | No | — |
+| `product_category` | `string \| null` | No | — |
+| `pricing_type` | `string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `uses_stock` | `boolean \| null` | No | — |
+| `remaining_stock` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `sales_page_url` | `string \| null` | No | — |
+| `checkout_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `seo_title` | `string \| null` | No | — |
+| `seo_description` | `string \| null` | No | — |
+| `variant_type` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `taxes` | `boolean \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `bundled_product_ids` | `(string \| number)[] \| null` | No | — |
+| `suggested_price` | `number \| string \| null` | No | — |
+| `name_your_price_text` | `string \| null` | No | — |
+| `require_shipping_address` | `boolean \| null` | No | — |
+| `require_phone_number` | `boolean \| null` | No | — |
+| `terms_conditions_url` | `string \| null` | No | — |
+| `parent_product_id` | `string \| number \| null` | No | — |
+| `show_quantity` | `boolean \| null` | No | — |
+| `max_quantity` | `number \| string \| null` | No | — |
+| `has_coupons` | `boolean \| null` | No | — |
+| `order_bumps` | `object[] \| null` | No | — |
+| `upsells` | `object[] \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `prices` | `object[] \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  type?: string | null,
+  frequency?: string | null,
+  rebill_days?: number | string | null,
+  rebill_price?: number | string | null,
+  duration?: number | string | null,
+  trial_period_days?: number | string | null,
+  recurring_shipping?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order_bumps full type">
+
+```text
+{
+  product_id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="upsells full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  product_id?: string | number | null,
+  price?: number | string | null,
+  currency?: string | null,
+  archived?: boolean | null,
+  position?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  position?: number | string | null,
+  type?: string | null,
+  checkout_url?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  price?: number | string | null,
+  subscription?: {
+    type?: string | null,
+    frequency?: string | null,
+    rebill_days?: number | string | null,
+    rebill_price?: number | string | null,
+    duration?: number | string | null,
+    trial_period_days?: number | string | null,
+    recurring_shipping?: boolean | null
+  } | null,
+  sku?: string | null,
+  stock?: number | string | null,
+  option_values?: {
+    option?: string | null,
+    value?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+{
+  id?: string | number | null,
+  variant_id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  position?: number | string | null,
+  amount?: number | string | null,
+  currency?: string | null,
+  recommended?: boolean | null,
+  subscription?: {
+    type?: string | null,
+    frequency?: string | null,
+    rebill_days?: number | string | null,
+    rebill_price?: number | string | null,
+    duration?: number | string | null,
+    trial_period_days?: number | string | null,
+    recurring_shipping?: boolean | null
+  } | null,
+  sales?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    starts_at?: string | null,
+    ends_at?: string | null,
+    buyer_cap?: number | string | null,
+    buyers?: number | string | null,
+    remaining?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  position?: number | string | null,
+  values?: {
+    id?: string | number | null,
+    value?: string | null,
+    position?: number | string | null,
+    sku_code?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`products.get`
+
+Get a single product by id (ULID). Soft-deleted products are returned with deleted set to true instead of a 404, so ids referenced by other resources always resolve. The product's variants and prices are listed with the ids a coupon's variant_id and price_id name.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.products.get({ id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `internal_name` | `string \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `test_mode` | `boolean \| null` | No | — |
+| `product_category` | `string \| null` | No | — |
+| `pricing_type` | `string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `uses_stock` | `boolean \| null` | No | — |
+| `remaining_stock` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `sales_page_url` | `string \| null` | No | — |
+| `checkout_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `seo_title` | `string \| null` | No | — |
+| `seo_description` | `string \| null` | No | — |
+| `variant_type` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `taxes` | `boolean \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `bundled_product_ids` | `(string \| number)[] \| null` | No | — |
+| `suggested_price` | `number \| string \| null` | No | — |
+| `name_your_price_text` | `string \| null` | No | — |
+| `require_shipping_address` | `boolean \| null` | No | — |
+| `require_phone_number` | `boolean \| null` | No | — |
+| `terms_conditions_url` | `string \| null` | No | — |
+| `parent_product_id` | `string \| number \| null` | No | — |
+| `show_quantity` | `boolean \| null` | No | — |
+| `max_quantity` | `number \| string \| null` | No | — |
+| `has_coupons` | `boolean \| null` | No | — |
+| `order_bumps` | `object[] \| null` | No | — |
+| `upsells` | `object[] \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `prices` | `object[] \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  type?: string | null,
+  frequency?: string | null,
+  rebill_days?: number | string | null,
+  rebill_price?: number | string | null,
+  duration?: number | string | null,
+  trial_period_days?: number | string | null,
+  recurring_shipping?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order_bumps full type">
+
+```text
+{
+  product_id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="upsells full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  product_id?: string | number | null,
+  price?: number | string | null,
+  currency?: string | null,
+  archived?: boolean | null,
+  position?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  position?: number | string | null,
+  type?: string | null,
+  checkout_url?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  price?: number | string | null,
+  subscription?: {
+    type?: string | null,
+    frequency?: string | null,
+    rebill_days?: number | string | null,
+    rebill_price?: number | string | null,
+    duration?: number | string | null,
+    trial_period_days?: number | string | null,
+    recurring_shipping?: boolean | null
+  } | null,
+  sku?: string | null,
+  stock?: number | string | null,
+  option_values?: {
+    option?: string | null,
+    value?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+{
+  id?: string | number | null,
+  variant_id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  position?: number | string | null,
+  amount?: number | string | null,
+  currency?: string | null,
+  recommended?: boolean | null,
+  subscription?: {
+    type?: string | null,
+    frequency?: string | null,
+    rebill_days?: number | string | null,
+    rebill_price?: number | string | null,
+    duration?: number | string | null,
+    trial_period_days?: number | string | null,
+    recurring_shipping?: boolean | null
+  } | null,
+  sales?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    starts_at?: string | null,
+    ends_at?: string | null,
+    buyer_cap?: number | string | null,
+    buyers?: number | string | null,
+    remaining?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  position?: number | string | null,
+  values?: {
+    id?: string | number | null,
+    value?: string | null,
+    position?: number | string | null,
+    sku_code?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+List products. Archived products are included unless filtered with the archived parameter. Soft-deleted products are never returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.products.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legacy_id` | `string \| number` | No | The record's old numeric ID from API v1 |
+| `archived` | `boolean` | No | Filter by archived state |
+| `test_mode` | `boolean` | No | Filter by test mode |
+| `product_category` | `(physical \| digital)[]` | No | Filter by product category. Several values match any of them. |
+| `pricing_type` | `(one_time \| recurring_subscription \| limited_subscription \| pwyw_one_time \| pwyw_recurring_subscription \| pwyw_limited_subscription)[]` | No | Filter by pricing type. Several values match any of them. |
+| `sku` | `string` | No | Filter by exact SKU |
+| `created_at_min` | `string` | No | Include products created at or after this ISO 8601 date |
+| `created_at_max` | `string` | No | Include products created at or before this ISO 8601 date |
+| `cursor` | `string` | No | meta.next_cursor or meta.prev_cursor from the previous page |
+| `limit` | `number` | No | Page size, between 1 and 100 |
+| `sort` | `id \| -id` | No | Sort order by product id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  internal_name?: string | null,
+  sku?: string | null,
+  archived?: boolean | null,
+  test_mode?: boolean | null,
+  product_category?: string | null,
+  pricing_type?: string | null,
+  price?: number | string | null,
+  currency?: string | null,
+  uses_stock?: boolean | null,
+  remaining_stock?: number | string | null,
+  subscription?: {
+    type?: string | null,
+    frequency?: string | null,
+    rebill_days?: number | string | null,
+    rebill_price?: number | string | null,
+    duration?: number | string | null,
+    trial_period_days?: number | string | null,
+    recurring_shipping?: boolean | null
+  } | null,
+  sales_page_url?: string | null,
+  checkout_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  slug?: string | null,
+  seo_title?: string | null,
+  seo_description?: string | null,
+  variant_type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_cursor?: string | null,
+  prev_cursor?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setOptions
+
+`products.setOptions`
+
+Replace a product's options, such as Size and Color. An option or value you leave out is removed together with its variants. Up to 3 options and 100 combinations. A reply with error saved_not_loaded means they were saved: read the product, don't send them again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.products.setOptions({
+	id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W',
+	options: [{
+		name: 'Autumn sale',
+		values: [{ value: 'example' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `options` | `object[]` | Yes | — |
+| `new_variants_status` | `draft \| active` | No | Status of the variants this call creates |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | number | null,
+  name: string,
+  values: {
+    id?: string | number | null,
+    value: string,
+    sku_code?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `internal_name` | `string \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `test_mode` | `boolean \| null` | No | — |
+| `product_category` | `string \| null` | No | — |
+| `pricing_type` | `string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `uses_stock` | `boolean \| null` | No | — |
+| `remaining_stock` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `sales_page_url` | `string \| null` | No | — |
+| `checkout_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `seo_title` | `string \| null` | No | — |
+| `seo_description` | `string \| null` | No | — |
+| `variant_type` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `taxes` | `boolean \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `bundled_product_ids` | `(string \| number)[] \| null` | No | — |
+| `suggested_price` | `number \| string \| null` | No | — |
+| `name_your_price_text` | `string \| null` | No | — |
+| `require_shipping_address` | `boolean \| null` | No | — |
+| `require_phone_number` | `boolean \| null` | No | — |
+| `terms_conditions_url` | `string \| null` | No | — |
+| `parent_product_id` | `string \| number \| null` | No | — |
+| `show_quantity` | `boolean \| null` | No | — |
+| `max_quantity` | `number \| string \| null` | No | — |
+| `has_coupons` | `boolean \| null` | No | — |
+| `order_bumps` | `object[] \| null` | No | — |
+| `upsells` | `object[] \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `prices` | `object[] \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  type?: string | null,
+  frequency?: string | null,
+  rebill_days?: number | string | null,
+  rebill_price?: number | string | null,
+  duration?: number | string | null,
+  trial_period_days?: number | string | null,
+  recurring_shipping?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order_bumps full type">
+
+```text
+{
+  product_id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="upsells full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  product_id?: string | number | null,
+  price?: number | string | null,
+  currency?: string | null,
+  archived?: boolean | null,
+  position?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  position?: number | string | null,
+  type?: string | null,
+  checkout_url?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  price?: number | string | null,
+  subscription?: {
+    type?: string | null,
+    frequency?: string | null,
+    rebill_days?: number | string | null,
+    rebill_price?: number | string | null,
+    duration?: number | string | null,
+    trial_period_days?: number | string | null,
+    recurring_shipping?: boolean | null
+  } | null,
+  sku?: string | null,
+  stock?: number | string | null,
+  option_values?: {
+    option?: string | null,
+    value?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+{
+  id?: string | number | null,
+  variant_id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  position?: number | string | null,
+  amount?: number | string | null,
+  currency?: string | null,
+  recommended?: boolean | null,
+  subscription?: {
+    type?: string | null,
+    frequency?: string | null,
+    rebill_days?: number | string | null,
+    rebill_price?: number | string | null,
+    duration?: number | string | null,
+    trial_period_days?: number | string | null,
+    recurring_shipping?: boolean | null
+  } | null,
+  sales?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    starts_at?: string | null,
+    ends_at?: string | null,
+    buyer_cap?: number | string | null,
+    buyers?: number | string | null,
+    remaining?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  position?: number | string | null,
+  values?: {
+    id?: string | number | null,
+    value?: string | null,
+    position?: number | string | null,
+    sku_code?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Change a product's price, link, archive state, test mode or wording. Changing slug breaks the old link. Archiving takes the product off sale.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.products.update({ id: '01J4X6ZPR0DCT9GJ4X6Z0V8Q3W', archived: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | Customer-facing product name, 1 to 255 characters. |
+| `internal_name` | `string \| null` | No | Internal product name, not shown to customers. Maximum 255 characters. Null clears it. |
+| `sku` | `string \| null` | No | Stock keeping unit. Maximum 255 characters. Null clears it. |
+| `description` | `string \| null` | No | Customer-facing product description. Maximum 20000 characters. Null clears it. |
+| `seo_title` | `string \| null` | No | Title tag of the sales page. Maximum 255 characters. Null clears it. |
+| `seo_description` | `string \| null` | No | Meta description of the sales page. Maximum 1000 characters. Null clears it. |
+| `slug` | `string` | No | URL slug used in the sales page and checkout URLs. Lowercase letters, digits and hyphens only, up to 1000 characters, unique within the marketplace. |
+| `archived` | `boolean` | No | Archive or unarchive the product. Unarchiving is refused with slug_taken when another live product in the marketplace already uses this product's slug; send a new slug in the same request to unarchive it under that one. |
+| `price` | `number` | No | Charge amount in the smallest currency unit: either 0 or between 50 and 99999999. Not accepted for subscription products. For pay-what-you-want products it is the minimum a customer can enter. |
+| `test_mode` | `boolean` | No | True puts the product in test mode, where checkouts are not charged; false makes it live. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `internal_name` | `string \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `test_mode` | `boolean \| null` | No | — |
+| `product_category` | `string \| null` | No | — |
+| `pricing_type` | `string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `uses_stock` | `boolean \| null` | No | — |
+| `remaining_stock` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `sales_page_url` | `string \| null` | No | — |
+| `checkout_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `seo_title` | `string \| null` | No | — |
+| `seo_description` | `string \| null` | No | — |
+| `variant_type` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `taxes` | `boolean \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `bundled_product_ids` | `(string \| number)[] \| null` | No | — |
+| `suggested_price` | `number \| string \| null` | No | — |
+| `name_your_price_text` | `string \| null` | No | — |
+| `require_shipping_address` | `boolean \| null` | No | — |
+| `require_phone_number` | `boolean \| null` | No | — |
+| `terms_conditions_url` | `string \| null` | No | — |
+| `parent_product_id` | `string \| number \| null` | No | — |
+| `show_quantity` | `boolean \| null` | No | — |
+| `max_quantity` | `number \| string \| null` | No | — |
+| `has_coupons` | `boolean \| null` | No | — |
+| `order_bumps` | `object[] \| null` | No | — |
+| `upsells` | `object[] \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `prices` | `object[] \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  type?: string | null,
+  frequency?: string | null,
+  rebill_days?: number | string | null,
+  rebill_price?: number | string | null,
+  duration?: number | string | null,
+  trial_period_days?: number | string | null,
+  recurring_shipping?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order_bumps full type">
+
+```text
+{
+  product_id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="upsells full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  product_id?: string | number | null,
+  price?: number | string | null,
+  currency?: string | null,
+  archived?: boolean | null,
+  position?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  position?: number | string | null,
+  type?: string | null,
+  checkout_url?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  price?: number | string | null,
+  subscription?: {
+    type?: string | null,
+    frequency?: string | null,
+    rebill_days?: number | string | null,
+    rebill_price?: number | string | null,
+    duration?: number | string | null,
+    trial_period_days?: number | string | null,
+    recurring_shipping?: boolean | null
+  } | null,
+  sku?: string | null,
+  stock?: number | string | null,
+  option_values?: {
+    option?: string | null,
+    value?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="prices full type">
+
+```text
+{
+  id?: string | number | null,
+  variant_id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  position?: number | string | null,
+  amount?: number | string | null,
+  currency?: string | null,
+  recommended?: boolean | null,
+  subscription?: {
+    type?: string | null,
+    frequency?: string | null,
+    rebill_days?: number | string | null,
+    rebill_price?: number | string | null,
+    duration?: number | string | null,
+    trial_period_days?: number | string | null,
+    recurring_shipping?: boolean | null
+  } | null,
+  sales?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    starts_at?: string | null,
+    ends_at?: string | null,
+    buyer_cap?: number | string | null,
+    buyers?: number | string | null,
+    remaining?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  position?: number | string | null,
+  values?: {
+    id?: string | number | null,
+    value?: string | null,
+    position?: number | string | null,
+    sku_code?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

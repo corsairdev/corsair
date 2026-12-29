@@ -1,0 +1,692 @@
+---
+title: "JobTread API: Comments"
+sidebarTitle: "Comments"
+description: "JobTread API reference for Comments: 7 `jobtread.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [JobTread API reference](/plugins/jobtread/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Posts a comment on a job, task, document or other record. The visibility settings decide whether customers and vendors see it, and the people in assignees are notified. Automations set up in JobTread can run and may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.comments.create({ message: 'Tile arrives Tuesday' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignees` | `object[]` | No | — |
+| `files` | `object[]` | No | — |
+| `isPinned` | `boolean` | No | Pin this comment to the top |
+| `isReply` | `boolean` | No | Set to true to post message as reaction/like. Use an emoji as the message for best effect. |
+| `isVisibleToAll` | `boolean \| null` | No | — |
+| `isVisibleToCustomerRoles` | `boolean \| null` | No | — |
+| `isVisibleToInternalRoles` | `boolean \| null` | No | — |
+| `isVisibleToVendorRoles` | `boolean \| null` | No | — |
+| `message` | `string` | Yes | — |
+| `name` | `string \| null` | No | Message subject |
+| `parentCommentId` | `string \| null` | No | A JobTread id |
+| `targetId` | `string \| null` | No | The record this action should affect or where the action should occur |
+| `targetType` | `file \| dailyLog \| timeEntry \| task \| document \| job \| account \| organization \| comment \| null` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+(
+  {
+    membershipId: string
+  } | {
+    roleId: string
+  } | {
+    accountType?: customer | vendor | null,
+    emailAddress: string,
+    name: string,
+    phoneNumber?: string | null
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+(
+  {
+    name: string,
+    uploadRequestId: string
+  } | {
+    _type: commentFile | file,
+    annotatedUploadRequestId?: string | null,
+    id: string,
+    name?: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `isPinned` | `boolean \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `isVisibleToCustomerRoles` | `boolean \| null` | No | — |
+| `isVisibleToVendorRoles` | `boolean \| null` | No | — |
+| `job` | `object \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `dailyLog` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dailyLog full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInternal
+
+`comments.createInternal`
+
+Posts a comment that only the internal team can see. Nobody is assigned. Automations set up in JobTread can run and may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.comments.createInternal({ message: 'Tile arrives Tuesday' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | No | — |
+| `isPinned` | `boolean` | No | Pin this comment to the top |
+| `isReply` | `boolean` | No | Set to true to post message as reaction/like. Use an emoji as the message for best effect. |
+| `message` | `string` | Yes | — |
+| `name` | `string \| null` | No | Message subject |
+| `parentCommentId` | `string \| null` | No | A JobTread id |
+| `targetId` | `string \| null` | No | The record this action should affect or where the action should occur |
+| `targetType` | `file \| dailyLog \| timeEntry \| task \| document \| job \| account \| organization \| comment \| null` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(
+  {
+    name: string,
+    uploadRequestId: string
+  } | {
+    _type: commentFile | file,
+    annotatedUploadRequestId?: string | null,
+    id: string,
+    name?: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `isPinned` | `boolean \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `isVisibleToCustomerRoles` | `boolean \| null` | No | — |
+| `isVisibleToVendorRoles` | `boolean \| null` | No | — |
+| `job` | `object \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `dailyLog` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dailyLog full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Deletes a comment, with its replies unless preserveChildren is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.comments.delete({ id: '22NSid9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+| `preserveChildren` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`comments.get`
+
+Returns a comment by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.comments.get({ id: '22NSrec5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `isPinned` | `boolean \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `isVisibleToCustomerRoles` | `boolean \| null` | No | — |
+| `isVisibleToVendorRoles` | `boolean \| null` | No | — |
+| `job` | `object \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `dailyLog` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dailyLog full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`comments.list`
+
+Lists comments of an organization, a job, a customer or vendor, a document or a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.comments.list({ organizationId: '22NSpar3', size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | No | A JobTread id |
+| `jobId` | `string` | No | A JobTread id |
+| `accountId` | `string` | No | A JobTread id |
+| `documentId` | `string` | No | A JobTread id |
+| `taskId` | `string` | No | A JobTread id |
+| `size` | `number` | No | — |
+| `page` | `string` | No | nextPage from the last reply |
+| `where` | `JsonValue` | No | A filter, such as ["name","=","Smith"] |
+| `sortBy` | `object[]` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  field: string | string[],
+  order?: asc | asc nulls first | desc | desc nulls last
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `nextPage` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  message?: string | null,
+  createdAt?: string | null,
+  isPinned?: boolean | null,
+  targetType?: string | null,
+  isVisibleToCustomerRoles?: boolean | null,
+  isVisibleToVendorRoles?: boolean | null,
+  job?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  account?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  task?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  document?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  dailyLog?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markUnread
+
+`comments.markUnread`
+
+Marks a comment as unread for you.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.comments.markUnread({ id: '22NSid9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`comments.update`
+
+Edits a comment or who can see it. Automations set up in JobTread can run and may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.comments.update({ id: '22NSid9q', name: 'Smith Residence' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+| `files` | `object[]` | No | — |
+| `isPinned` | `boolean` | No | — |
+| `isVisibleToAll` | `boolean` | No | — |
+| `isVisibleToCustomerRoles` | `boolean` | No | — |
+| `isVisibleToInternalRoles` | `boolean` | No | — |
+| `isVisibleToVendorRoles` | `boolean` | No | — |
+| `message` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(
+  {
+    name: string,
+    uploadRequestId: string
+  } | {
+    _type: commentFile | file,
+    annotatedUploadRequestId?: string | null,
+    id: string,
+    name?: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `isPinned` | `boolean \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `isVisibleToCustomerRoles` | `boolean \| null` | No | — |
+| `isVisibleToVendorRoles` | `boolean \| null` | No | — |
+| `job` | `object \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `dailyLog` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dailyLog full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

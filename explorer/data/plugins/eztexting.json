@@ -1,0 +1,2918 @@
+{
+  "id": "eztexting",
+  "displayName": "EZ Texting",
+  "description": "Send and schedule texts, read replies and delivery reports, and manage contacts, groups, templates and keywords in EZ Texting.",
+  "npmPackageName": "@corsair-dev/eztexting",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 54,
+    "webhooks": 3,
+    "db": 0
+  },
+  "category": "chat",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "key_id"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "key_id": {
+        "label": "API key ID",
+        "required": true,
+        "placeholder": "ezk_0a1b2c3d4e5f"
+      },
+      "api_key": {
+        "label": "API key secret",
+        "required": true,
+        "placeholder": "Your key secret"
+      }
+    },
+    "check": {
+      "op": "credits.get"
+    }
+  },
+  "api": [
+    {
+      "path": "eztexting.api.blocks.create",
+      "shortPath": "blocks.create",
+      "description": "Stop all texts to phone numbers, as if they had replied STOP.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phoneNumbers",
+            "optional": false,
+            "type": "string[]",
+            "description": "Phone numbers as 11 digits"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.contactFields.create",
+      "shortPath": "contactFields.create",
+      "description": "Create a custom contact field.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Field name"
+          },
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string",
+            "description": "Name people see. Without spaces it is the key in values."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "Kind of field, as contactFields.list shows it, such as Date"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.contactFields.list",
+      "shortPath": "contactFields.list",
+      "description": "List contact fields. Ask for the next page until one comes back empty.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 0"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "10 | 20 | 50 | 100 | 200",
+            "description": "Results per page. Default 20."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field and direction, such as created,desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ id?: string | null, name?: string | null, label?: string | null, type?: string | null, editable?: boolean | null, createdAt?: string | null, updatedAt?: string | null }[]"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalElements",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfElements",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.contactFields.remove",
+      "shortPath": "contactFields.remove",
+      "description": "Delete a contact field with its values on every contact.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.contactFields.update",
+      "shortPath": "contactFields.update",
+      "description": "Rename a contact field. Its tag and its key in values change too. Templates that use the old tag send a blank until you change them.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Field name"
+          },
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string",
+            "description": "Name people see. Without spaces it is the key in values."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "Kind of field, as contactFields.list shows it, such as Date"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Read a contact by phone number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phoneNumber",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number as 11 digits, such as 15551234567"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phoneNumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom1",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom2",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom3",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom4",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom5",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "values",
+            "optional": true,
+            "type": "Record<string, string | null> | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "optOut",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, note?: string | null, contactsCount?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List contacts, with filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 0"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "10 | 20 | 50 | 100 | 200",
+            "description": "Results per page. Default 20."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field and direction, such as created,desc. Fields: createdAt, firstName, lastName, phoneNumber or email"
+          },
+          {
+            "key": "phoneNumber",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the phone number"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the first name"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the last name"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the email address"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "How the contact was added: Unknown, WebInterface, Upload, WebWidget, API or Keyword"
+          },
+          {
+            "key": "optOut",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only people who opted out (true) or did not (false)"
+          },
+          {
+            "key": "groupName",
+            "optional": true,
+            "type": "string",
+            "description": "Part of a group name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ phoneNumber?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, note?: string | null, custom1?: string | null, custom2?: string | null, custom3?: string | null, custom4?: string | null, custom5?: string | null, source?: number | null, values?: Record<string, string | null> | null, createdAt?: string | null, updatedAt?: string | null, optOut?: boolean | null, groups?: { id?: string | null, name?: string | null, note?: string | null, contactsCount?: number | null }[] | null }[]"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalElements",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfElements",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.contacts.remove",
+      "shortPath": "contacts.remove",
+      "description": "Delete a contact.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phoneNumber",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number as 11 digits, such as 15551234567"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.contacts.save",
+      "shortPath": "contacts.save",
+      "description": "Add a contact, or change the one with this phone number. Get their agreement before you text them. Adding it to a group or setting a date can start a workflow that texts them. The account's automations may message the customer. To take someone out of a group, use groups.removeContacts. The reference does not say if details you leave out are kept, so send the ones you want to keep.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phoneNumber",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number as 11 digits, such as 15551234567"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string",
+            "description": "First name"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string",
+            "description": "Last name"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Notes"
+          },
+          {
+            "key": "custom1",
+            "optional": true,
+            "type": "string",
+            "description": "Custom value 1"
+          },
+          {
+            "key": "custom2",
+            "optional": true,
+            "type": "string",
+            "description": "Custom value 2"
+          },
+          {
+            "key": "custom3",
+            "optional": true,
+            "type": "string",
+            "description": "Custom value 3"
+          },
+          {
+            "key": "custom4",
+            "optional": true,
+            "type": "string",
+            "description": "Custom value 4"
+          },
+          {
+            "key": "custom5",
+            "optional": true,
+            "type": "string",
+            "description": "Custom value 5"
+          },
+          {
+            "key": "values",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Custom fields by label without spaces, such as LastVisit. Dates as MM-dd-yyyy."
+          },
+          {
+            "key": "groupIdsAdd",
+            "optional": true,
+            "type": "string[]",
+            "description": "Groups to add to"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.contacts.saveMany",
+      "shortPath": "contacts.saveMany",
+      "description": "Add or change several contacts by phone number. Adding them to a group or setting a date can start a workflow that texts them. The account's automations may message the customer. The reference does not say if details you leave out are kept, so send the ones you want to keep.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contacts",
+            "optional": false,
+            "type": "{ phoneNumber: string, firstName?: string, lastName?: string, email?: string, note?: string, custom1?: string, custom2?: string, custom3?: string, custom4?: string, custom5?: string, values?: Record<string, string> }[]",
+            "description": "Contacts to create or update"
+          },
+          {
+            "key": "groupIdsAdd",
+            "optional": true,
+            "type": "string[]",
+            "description": "Groups to add to"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.conversations.archive",
+      "shortPath": "conversations.archive",
+      "description": "Archive a conversation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userNumber",
+            "optional": false,
+            "type": "string",
+            "description": "Your EZ Texting number, as 11 digits"
+          },
+          {
+            "key": "contactNumber",
+            "optional": false,
+            "type": "string",
+            "description": "The contact's number, as 11 digits"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.conversations.list",
+      "shortPath": "conversations.list",
+      "description": "List conversations with their last message and unread count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 0"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "10 | 20 | 50 | 100 | 200",
+            "description": "Results per page. Default 20."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field and direction, such as created,desc. Fields: created or contactNumber"
+          },
+          {
+            "key": "unread",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only unread (true) or read (false)"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Your number the conversation is with"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only archived (true) or open (false) ones"
+          },
+          {
+            "key": "optType",
+            "optional": true,
+            "type": "string",
+            "description": "optIn, optOut or none"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the contact's name, number or last message"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ userNumber?: string | null, contactNumber?: string | null, contactName?: string | null, lastMessage?: { inbound?: boolean | null, message?: string | null, mediaUrl?: string | null, sentAt?: string | null } | null, unreadCount?: number | null, optIn?: boolean | null, optOut?: boolean | null, archived?: boolean | null }[]"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalElements",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfElements",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.conversations.listMessages",
+      "shortPath": "conversations.listMessages",
+      "description": "List the messages between one of your numbers and a contact. It leaves them unread.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userNumber",
+            "optional": false,
+            "type": "string",
+            "description": "Your EZ Texting number, as 11 digits"
+          },
+          {
+            "key": "contactNumber",
+            "optional": false,
+            "type": "string",
+            "description": "The contact's number, as 11 digits"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 0"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "10 | 20 | 50 | 100 | 200",
+            "description": "Results per page. Default 20."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field and direction, such as created,desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ id?: string | null, userNumber?: string | null, contactNumber?: string | null, inbound?: boolean | null, message?: string | null, mediaUrl?: string | null, sentAt?: string | null, optIn?: boolean | null, optOut?: boolean | null, status?: string | null, deliveryState?: string | null, type?: string | null, group?: boolean | null, messageGroupId?: string | null }[]"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalElements",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfElements",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.conversations.markRead",
+      "shortPath": "conversations.markRead",
+      "description": "Mark messages as read. The other person isn't told.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idList",
+            "optional": false,
+            "type": "string[]",
+            "description": "IDs of single messages, from messages.list or conversations.listMessages. A message ID from messages.send does nothing here."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.conversations.markUnread",
+      "shortPath": "conversations.markUnread",
+      "description": "Mark messages as unread.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idList",
+            "optional": false,
+            "type": "string[]",
+            "description": "IDs of single messages, from messages.list or conversations.listMessages. A message ID from messages.send does nothing here."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.conversations.restore",
+      "shortPath": "conversations.restore",
+      "description": "Take a conversation out of the archive.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userNumber",
+            "optional": false,
+            "type": "string",
+            "description": "Your EZ Texting number, as 11 digits"
+          },
+          {
+            "key": "contactNumber",
+            "optional": false,
+            "type": "string",
+            "description": "The contact's number, as 11 digits"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.credits.buy",
+      "shortPath": "credits.buy",
+      "description": "Buy credits. It charges the card on file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number",
+            "description": "Amount of credits to purchase"
+          },
+          {
+            "key": "couponCode",
+            "optional": true,
+            "type": "string",
+            "description": "Coupon code"
+          },
+          {
+            "key": "creditCardLastFour",
+            "optional": false,
+            "type": "string",
+            "description": "Last 4 digits of the card on file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "planCredits",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "anytimeCredits",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "boughtCredits",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "startingBalance",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalCredits",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.credits.get",
+      "shortPath": "credits.get",
+      "description": "Read how many credits are left.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "planCredits",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "anytimeCredits",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalCredits",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.groups.addContacts",
+      "shortPath": "groups.addContacts",
+      "description": "Add contacts to a group by phone number. It can start a workflow that texts them. The account's automations may message the customer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "phoneNumbers",
+            "optional": false,
+            "type": "string[]",
+            "description": "Phone numbers as 11 digits"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "eztexting.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Create a contact group, with the numbers or groups to put in it. The account's automations may message the customer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The group name, max length 25 chars"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Notes related to contact group"
+          },
+          {
+            "key": "phoneNumbers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Phone numbers to put in it, as 11 digits"
+          },
+          {
+            "key": "groupIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Groups whose contacts go into this one"
+          },
+          {
+            "key": "strictValidation",
+            "optional": true,
+            "type": "boolean",
+            "description": "true refuses the call when any number is wrong. false skips wrong numbers without telling you."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Read one contact group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contactsCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List contact groups with their size.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 0"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "10 | 20 | 50 | 100 | 200",
+            "description": "Results per page. Default 20."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field and direction, such as created,desc. Fields: created, name or id"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ id?: string | null, name?: string | null, note?: string | null, contactsCount?: number | null }[]"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalElements",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfElements",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.groups.remove",
+      "shortPath": "groups.remove",
+      "description": "Delete a contact group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.groups.removeContacts",
+      "shortPath": "groups.removeContacts",
+      "description": "Take contacts out of a group by phone number.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "phoneNumbers",
+            "optional": false,
+            "type": "string[]",
+            "description": "Phone numbers as 11 digits"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "eztexting.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Change the name and note of a contact group. Send both, so neither is lost.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The group name, max length 25 chars"
+          },
+          {
+            "key": "note",
+            "optional": false,
+            "type": "string",
+            "description": "Notes related to contact group"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.keywords.acquire",
+      "shortPath": "keywords.acquire",
+      "description": "Take a free keyword. It charges the card on file when your plan has none left.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyword",
+            "optional": false,
+            "type": "string",
+            "description": "The keyword, such as JOIN"
+          },
+          {
+            "key": "creditCardLastFour",
+            "optional": false,
+            "type": "string",
+            "description": "Last 4 digits of the card on file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.keywords.buy",
+      "shortPath": "keywords.buy",
+      "description": "Buy a keyword with the card on file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyword",
+            "optional": false,
+            "type": "string",
+            "description": "The keyword, such as JOIN"
+          },
+          {
+            "key": "creditCardLastFour",
+            "optional": false,
+            "type": "string",
+            "description": "Last 4 digits of the card on file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.keywords.check",
+      "shortPath": "keywords.check",
+      "description": "Check whether a keyword is free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyword",
+            "optional": false,
+            "type": "string",
+            "description": "The keyword, such as JOIN"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "available",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.keywords.get",
+      "shortPath": "keywords.get",
+      "description": "Read a keyword with its settings. Keys in an address show as ***.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyword",
+            "optional": false,
+            "type": "string",
+            "description": "The keyword, such as JOIN"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doubleOptInEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "doubleOptInMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "joinMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "forwardEmails",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "forwardUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contactGroupIds",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.keywords.list",
+      "shortPath": "keywords.list",
+      "description": "List your keywords, the words people text to opt in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 0"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "10 | 20 | 50 | 100 | 200",
+            "description": "Results per page. Default 20."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field and direction, such as created,desc. Fields: createdAt or keyword"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ id?: number | null, keyword?: string | null }[]"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalElements",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfElements",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.keywords.release",
+      "shortPath": "keywords.release",
+      "description": "Give up a keyword. People can no longer opt in with it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyword",
+            "optional": false,
+            "type": "string",
+            "description": "The keyword, such as JOIN"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.keywords.update",
+      "shortPath": "keywords.update",
+      "description": "Change what a keyword does: the text people get back, who is told and which groups they join. Fields you leave out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyword",
+            "optional": false,
+            "type": "string",
+            "description": "The keyword, such as JOIN"
+          },
+          {
+            "key": "doubleOptInEnabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Ask people to confirm before they are opted in"
+          },
+          {
+            "key": "doubleOptInMessage",
+            "optional": true,
+            "type": "string",
+            "description": "Text that asks them to confirm"
+          },
+          {
+            "key": "joinMessage",
+            "optional": true,
+            "type": "string",
+            "description": "Text people get after they opt in"
+          },
+          {
+            "key": "forwardEmails",
+            "optional": true,
+            "type": "string[]",
+            "description": "Email addresses told about each opt-in"
+          },
+          {
+            "key": "forwardUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Address told about each opt-in"
+          },
+          {
+            "key": "contactGroupIds",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Groups people join"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.media.create",
+      "shortPath": "media.create",
+      "description": "Copy a picture, video or audio file of up to 5 MB from a public address, for use in messages.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mediaUrl",
+            "optional": false,
+            "type": "string",
+            "description": "Public address of a picture, video or audio file of up to 5 MB"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uploadAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.media.get",
+      "shortPath": "media.get",
+      "description": "Read one media file with its address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uploadAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.media.list",
+      "shortPath": "media.list",
+      "description": "List picture, video and audio files.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 0"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "10 | 20 | 50 | 100 | 200",
+            "description": "Results per page. Default 20."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field and direction, such as created,desc"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "image, video or audio"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ id?: string | null, name?: string | null, type?: string | null, url?: string | null, uploadAt?: string | null }[]"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalElements",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfElements",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.media.remove",
+      "shortPath": "media.remove",
+      "description": "Delete a media file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.messageReports.get",
+      "shortPath": "messageReports.get",
+      "description": "Read how many people a send reached, bounced for, or got a reply from, with link clicks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Message ID from messages.send"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delivery",
+            "optional": false,
+            "type": "Record<string, { label?: string | null, data?: number | null, percentage?: number | null } | null>"
+          },
+          {
+            "key": "engagement",
+            "optional": true,
+            "type": "Record<string, { label?: string | null, data?: number | null, percentage?: number | null } | null> | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ longUrl?: string | null, shortUrl?: string | null, clicks?: number | null, clickRate?: number | null, total?: number | null, detailed?: Record<string, { hits?: number | null, lastDate?: string | null } | null>[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.messageReports.listClicks",
+      "shortPath": "messageReports.listClicks",
+      "description": "List the people who clicked a link, or didn't.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Message ID from messages.send"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 0"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "10 | 20 | 50 | 100 | 200",
+            "description": "Results per page. Default 20."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field and direction, such as created,desc"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "clicked | not_clicked",
+            "description": "Which people to list"
+          },
+          {
+            "key": "fullUrl",
+            "optional": false,
+            "type": "string",
+            "description": "The full link"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ phoneNumber?: string | null, firstName?: string | null, lastName?: string | null, lastDate?: string | null }[]"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalElements",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfElements",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.messageReports.listDelivery",
+      "shortPath": "messageReports.listDelivery",
+      "description": "List the people with one delivery result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Message ID from messages.send"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 0"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "10 | 20 | 50 | 100 | 200",
+            "description": "Results per page. Default 20."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field and direction, such as created,desc"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "delivered | bounced | queued | not_sent",
+            "description": "Which people to list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ phoneNumber?: string | null, firstName?: string | null, lastName?: string | null, lastDate?: string | null }[]"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalElements",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfElements",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.messageReports.listEngagement",
+      "shortPath": "messageReports.listEngagement",
+      "description": "List the people who replied, opted out or did nothing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Message ID from messages.send"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 0"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "10 | 20 | 50 | 100 | 200",
+            "description": "Results per page. Default 20."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field and direction, such as created,desc"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "replied | opted_out | no_action",
+            "description": "Which people to list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ phoneNumber?: string | null, firstName?: string | null, lastName?: string | null, lastDate?: string | null }[]"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalElements",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfElements",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.messages.get",
+      "shortPath": "messages.get",
+      "description": "Read a send by its message ID, with its recipients and the credits it used.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Message ID from messages.send"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, note?: string | null, contactsCount?: number | null }[] | null"
+          },
+          {
+            "key": "contacts",
+            "optional": true,
+            "type": "{ phoneNumber?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, note?: string | null, custom1?: string | null, custom2?: string | null, custom3?: string | null, custom4?: string | null, custom5?: string | null, source?: number | null, values?: Record<string, string | null> | null, createdAt?: string | null, updatedAt?: string | null, optOut?: boolean | null, groups?: { id?: string | null, name?: string | null, note?: string | null, contactsCount?: number | null }[] | null }[] | null"
+          },
+          {
+            "key": "recipientsCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "fromNumber",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sentOn",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "List messages, sent and received. Filter by messageId to get one send with its replies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 0"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "10 | 20 | 50 | 100 | 200",
+            "description": "Results per page. Default 20."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field and direction, such as created,desc. Fields: created or id"
+          },
+          {
+            "key": "userNumber",
+            "optional": true,
+            "type": "string",
+            "description": "Your number, as 11 digits"
+          },
+          {
+            "key": "contactNumber",
+            "optional": true,
+            "type": "string",
+            "description": "The contact's number, as 11 digits"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string",
+            "description": "Message ID from messages.send"
+          },
+          {
+            "key": "unread",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only unread (true) or read (false)"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include deleted messages"
+          },
+          {
+            "key": "pending",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include messages not sent yet"
+          },
+          {
+            "key": "incoming",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only received (true) or sent (false) ones"
+          },
+          {
+            "key": "textQuery",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the message"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only group sends (true) or single ones (false)"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "sms or mms"
+          },
+          {
+            "key": "optType",
+            "optional": true,
+            "type": "string",
+            "description": "optIn, optOut or none"
+          },
+          {
+            "key": "deliveryState",
+            "optional": true,
+            "type": "string",
+            "description": "Delivery states, separated by commas, such as DELIVERED,NOT_DELIVERED"
+          },
+          {
+            "key": "sentAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Sent after this time, such as 2026-11-05T00:00:00Z"
+          },
+          {
+            "key": "sentBefore",
+            "optional": true,
+            "type": "string",
+            "description": "Sent before this time, such as 2026-11-05T00:00:00Z"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ id?: string | null, userNumber?: string | null, contactNumber?: string | null, inbound?: boolean | null, message?: string | null, mediaUrl?: string | null, sentAt?: string | null, optIn?: boolean | null, optOut?: boolean | null, status?: string | null, deliveryState?: string | null, type?: string | null, group?: boolean | null, messageGroupId?: string | null }[]"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalElements",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfElements",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.messages.listScheduled",
+      "shortPath": "messages.listScheduled",
+      "description": "List the IDs of messages that are scheduled and not sent yet.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 0"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "10 | 20 | 50 | 100 | 200",
+            "description": "Results per page. Default 20."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field and direction, such as created,desc"
+          },
+          {
+            "key": "sentAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Sent after this day, as MM-dd-yyyy"
+          },
+          {
+            "key": "sentBefore",
+            "optional": true,
+            "type": "string",
+            "description": "Sent before this day, as MM-dd-yyyy"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ id?: number | null }[]"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalElements",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfElements",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.messages.remove",
+      "shortPath": "messages.remove",
+      "description": "Delete sends by message ID. One that is scheduled is cancelled.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "(string | number)[]",
+            "description": "Message IDs from messages.send"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Send or schedule a text or MMS to numbers, groups or both. It uses credits, and can trigger an automatic refill to the card on file. A 201 means accepted, not delivered. Read the result with messageReports.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Text of the message"
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string",
+            "description": "Your business name, shown in brackets before the text"
+          },
+          {
+            "key": "sendAt",
+            "optional": true,
+            "type": "string",
+            "description": "When to send, with a time zone offset, such as 2027-11-20T09:00:00-08:00. Left out, it goes now."
+          },
+          {
+            "key": "mediaFileId",
+            "optional": true,
+            "type": "string",
+            "description": "File from media.create to attach"
+          },
+          {
+            "key": "mediaUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Public address of a picture, video or audio file of up to 5 MB"
+          },
+          {
+            "key": "messageTemplateId",
+            "optional": true,
+            "type": "string",
+            "description": "Template to use"
+          },
+          {
+            "key": "fromNumber",
+            "optional": true,
+            "type": "string",
+            "description": "Your number to send from. Needed only when you have several."
+          },
+          {
+            "key": "toNumbers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Phone numbers to text, as 11 digits"
+          },
+          {
+            "key": "groupIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Contact groups to text"
+          },
+          {
+            "key": "strictValidation",
+            "optional": true,
+            "type": "boolean",
+            "description": "true refuses the call when any number is wrong. false skips wrong numbers without telling you."
+          },
+          {
+            "key": "messageType",
+            "optional": true,
+            "type": "SMS | MMS",
+            "description": "SMS or MMS. Left out, EZ Texting picks, and long texts go as MMS for 3 credits."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.templates.create",
+      "shortPath": "templates.create",
+      "description": "Create a message template. ${FirstName} and other field names in the text are filled in for each person.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Message template name"
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string",
+            "description": "Your business name, shown in brackets before the text"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "Text of the message"
+          },
+          {
+            "key": "mediaFileId",
+            "optional": true,
+            "type": "string",
+            "description": "File from media.create to attach"
+          },
+          {
+            "key": "mediaFileUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Public address of a file to attach"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Read one message template.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mediaFile",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, type?: string | null, url?: string | null, uploadAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List message templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 0"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "10 | 20 | 50 | 100 | 200",
+            "description": "Results per page. Default 20."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field and direction, such as created,desc"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "The exact name"
+          },
+          {
+            "key": "nameContains",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ id?: string | null, name?: string | null, companyName?: string | null, message?: string | null, mediaFile?: { id?: string | null, name?: string | null, type?: string | null, url?: string | null, uploadAt?: string | null } | null }[]"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalElements",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfElements",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.templates.remove",
+      "shortPath": "templates.remove",
+      "description": "Delete a message template.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "Change a message template. Send the values you want to keep too.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Message template name"
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string",
+            "description": "Your business name, shown in brackets before the text"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "Text of the message"
+          },
+          {
+            "key": "mediaFileId",
+            "optional": true,
+            "type": "string",
+            "description": "File from media.create to attach"
+          },
+          {
+            "key": "mediaFileUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Public address of a file to attach"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "eztexting.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send events of one type to an HTTPS address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "inbound_text.received | keyword.opt_in | contact.created",
+            "description": "Which event to send"
+          },
+          {
+            "key": "callbackUrl",
+            "optional": false,
+            "type": "string",
+            "description": "HTTPS address that gets the events"
+          },
+          {
+            "key": "secret",
+            "optional": true,
+            "type": "string",
+            "description": "Random text of 32 or more characters. EZ Texting signs events with it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Read one webhook. The signing secret is left out. Keys in an address show as ***.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "callbackUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "insecureSsl",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List webhooks. Signing secrets are left out. Keys in an address show as ***.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 0"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "10 | 20 | 50 | 100 | 200",
+            "description": "Results per page. Default 20."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field and direction, such as created,desc. Fields: created"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ id?: string | null, type?: string | null, callbackUrl?: string | null, insecureSsl?: boolean | null }[]"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalElements",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberOfElements",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eztexting.api.webhooks.remove",
+      "shortPath": "webhooks.remove",
+      "description": "Delete a webhook. Its address gets no more events.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "eztexting.webhooks.contacts.created",
+      "shortPath": "contacts.created",
+      "description": "A contact was added, in any way.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "contact.created"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "contactNumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userNumber",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "receivedAt",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ text: string | null, mediaUrl: string | null, replyToId: string | null, optIn: boolean | null, optOut: boolean | null }"
+          },
+          {
+            "key": "keyword",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "{ firstName: string | null, lastName: string | null, email: string | null, source: string | null, optOut: boolean | null, groups?: { id: string | null, name: string | null }[] | null, createdAt: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ kind: contact.created, deliveryId: string | null, contactNumber: string, userNumber: string | null, receivedAt: string | null, message?: { text: string | null, mediaUrl: string | null, replyToId: string | null, optIn: boolean | null, optOut: boolean | null }, keyword: string | null, contact?: { firstName: string | null, lastName: string | null, email: string | null, source: string | null, optOut: boolean | null, groups?: { id: string | null, name: string | null }[] | null, createdAt: string | null } }",
+      "usageExample": "eztexting({\n    webhookHooks: {\n        contacts: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "eztexting.webhooks.keywords.optedIn",
+      "shortPath": "keywords.optedIn",
+      "description": "Someone texted a keyword and is opted in.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "keyword.opt_in"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "contactNumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userNumber",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "receivedAt",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ text: string | null, mediaUrl: string | null, replyToId: string | null, optIn: boolean | null, optOut: boolean | null }"
+          },
+          {
+            "key": "keyword",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "{ firstName: string | null, lastName: string | null, email: string | null, source: string | null, optOut: boolean | null, groups?: { id: string | null, name: string | null }[] | null, createdAt: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ kind: keyword.opt_in, deliveryId: string | null, contactNumber: string, userNumber: string | null, receivedAt: string | null, message?: { text: string | null, mediaUrl: string | null, replyToId: string | null, optIn: boolean | null, optOut: boolean | null }, keyword: string | null, contact?: { firstName: string | null, lastName: string | null, email: string | null, source: string | null, optOut: boolean | null, groups?: { id: string | null, name: string | null }[] | null, createdAt: string | null } }",
+      "usageExample": "eztexting({\n    webhookHooks: {\n        keywords: {\n            optedIn: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "eztexting.webhooks.messages.received",
+      "shortPath": "messages.received",
+      "description": "Someone texted one of your numbers, also with STOP, HELP or a keyword.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "inbound_text.received"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "contactNumber",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userNumber",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "receivedAt",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ text: string | null, mediaUrl: string | null, replyToId: string | null, optIn: boolean | null, optOut: boolean | null }"
+          },
+          {
+            "key": "keyword",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "{ firstName: string | null, lastName: string | null, email: string | null, source: string | null, optOut: boolean | null, groups?: { id: string | null, name: string | null }[] | null, createdAt: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ kind: inbound_text.received, deliveryId: string | null, contactNumber: string, userNumber: string | null, receivedAt: string | null, message?: { text: string | null, mediaUrl: string | null, replyToId: string | null, optIn: boolean | null, optOut: boolean | null }, keyword: string | null, contact?: { firstName: string | null, lastName: string | null, email: string | null, source: string | null, optOut: boolean | null, groups?: { id: string | null, name: string | null }[] | null, createdAt: string | null } }",
+      "usageExample": "eztexting({\n    webhookHooks: {\n        messages: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

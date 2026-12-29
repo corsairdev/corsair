@@ -1,0 +1,689 @@
+---
+title: "Dotdigital API: Data Firehose"
+sidebarTitle: "Data Firehose"
+description: "Dotdigital API reference for Data Firehose: 5 `dotdigital.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dataFirehose.create`
+
+Send account events to a storage bucket or file server from now on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.dataFirehose.create({
+	events: [{ eventType: 'email.click' }],
+	frequency: 'daily',
+	target: {
+		platform: 'amazonS3',
+		configuration: {
+			bucketName: 'dataPool1',
+			regionEndpoint: 'eu-central-1',
+			folderPath: 'events/test',
+			addAccountIdToPath: true,
+		},
+		authentication: { authType: 'sas', accessKey: 'key123123', secretAccessKey: 'some-secret' },
+	},
+	alertsConfiguration: { alertChannels: 'email', email: 'hi@emailsim.io' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | The events you want included in your data flow. |
+| `frequency` | `daily \| hourly \| fifteenMinutes` | Yes | The frequency of the data sync. |
+| `target` | `object` | Yes | The target platform to send data to. |
+| `alertsConfiguration` | `object` | Yes | Alert options to use if we detect issues with the subscription. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+(
+  {
+    eventType: email.click | email.open | email.send | email.view | email.doubleOptIn | email.unsubscribed | email.ispComplained | landingPage.view | page.view | pushNotification.error | pushNotification.send | sms.click | sms.send | sms.unsubscribed | sms.delivered | sms.reply | transactional.click | transactional.open | campaign.send | email.reply | interaction.pushClick | interaction.socialShare | sms.remove | transactional.emailCampaignSend
+  } | {
+    eventType: email.failed,
+    filters?: (hardBounced | softBounced | mailBlocked)[]
+  } | {
+    eventType: transactional.emailFailed,
+    filters?: (hardBounced | softBounced | mailBlocked)[]
+  } | {
+    eventType: sms.failed,
+    filters?: (failed | expired | deleted | softBounced | hardBounced | skipped)[]
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  platform: amazonS3,
+  configuration: {
+    bucketName: string,
+    regionEndpoint: string,
+    folderPath: string,
+    addAccountIdToPath: boolean
+  },
+  authentication: {
+    authType: sas,
+    accessKey: string,
+    secretAccessKey: string
+  }
+} | {
+  platform: azureBlobStorage,
+  configuration: {
+    folderPath: string,
+    accountName: string,
+    containerName: string,
+    addAccountIdToPath: boolean
+  },
+  authentication: {
+    authType: oAuth2,
+    tenantId: string | number,
+    clientId: string | number,
+    clientSecret: string
+  }
+} | {
+  platform: azureBlobStorage,
+  configuration: {
+    folderPath: string,
+    accountName: string,
+    containerName: string,
+    addAccountIdToPath: boolean
+  },
+  authentication: {
+    authType: sasToken,
+    sasToken: string
+  }
+} | {
+  platform: ftps,
+  configuration: {
+    folderPath: string,
+    port: number,
+    host: string,
+    addAccountIdToPath: boolean
+  },
+  authentication: {
+    authType: password,
+    username: string,
+    password: string
+  }
+} | {
+  platform: googleCloudStorage,
+  configuration: {
+    folderPath: string,
+    bucketName: string,
+    addAccountIdToPath: boolean
+  },
+  authentication: {
+    type: string,
+    projectId: string | number,
+    privateKeyId: string | number,
+    privateKey: string,
+    clientEmail: string,
+    clientId: string | number,
+    authUri: string,
+    tokenUri: string,
+    authProviderX509CertUrl: string,
+    clientX509CertUrl: string,
+    universeDomain: string
+  }
+} | {
+  platform: sftp,
+  configuration: {
+    folderPath: string,
+    port: number,
+    host: string,
+    addAccountIdToPath: boolean
+  },
+  authentication: {
+    authType: password,
+    username: string,
+    password: string
+  }
+} | {
+  platform: sftp,
+  configuration: {
+    folderPath: string,
+    port: number,
+    host: string,
+    addAccountIdToPath: boolean
+  },
+  authentication: {
+    authType: privateKey,
+    username: string,
+    privateKey: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="alertsConfiguration full type">
+
+```text
+{
+  alertChannels: none
+} | {
+  alertChannels: inApp
+} | {
+  alertChannels: email,
+  email: string
+} | {
+  alertChannels: emailAndInApp,
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `frequency` | `string \| number \| boolean \| null` | No | — |
+| `target` | `object \| null` | No | — |
+| `alertsConfiguration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+(
+  {
+    eventType?: string | number | boolean | null
+  } | {
+    eventType?: string | number | boolean | null,
+    filters?: (string | number | boolean)[] | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  platform?: string | number | boolean | null,
+  configuration?: {
+    bucketName?: string | number | boolean | null,
+    regionEndpoint?: string | number | boolean | null,
+    folderPath?: string | number | boolean | null,
+    addAccountIdToPath?: boolean | number | string | null
+  } | null
+} | {
+  platform?: string | number | boolean | null,
+  configuration?: {
+    folderPath?: string | number | boolean | null,
+    accountName?: string | number | boolean | null,
+    containerName?: string | number | boolean | null,
+    addAccountIdToPath?: boolean | number | string | null
+  } | null
+} | {
+  platform?: string | number | boolean | null,
+  configuration?: {
+    folderPath?: string | number | boolean | null,
+    port?: number | string | null,
+    host?: string | number | boolean | null,
+    addAccountIdToPath?: boolean | number | string | null
+  } | null
+} | {
+  platform?: string | number | boolean | null,
+  configuration?: {
+    folderPath?: string | number | boolean | null,
+    bucketName?: string | number | boolean | null,
+    addAccountIdToPath?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="alertsConfiguration full type">
+
+```text
+{
+  alertChannels?: string | number | boolean | null
+} | {
+  alertChannels?: string | number | boolean | null,
+  email?: string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dataFirehose.delete`
+
+Delete a Data Firehose configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.dataFirehose.delete({ id: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Data Firehose configuration id to delete |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`dataFirehose.get`
+
+Get a Data Firehose configuration, without its storage login.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.dataFirehose.get({ id: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Data Firehose configuration id to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `frequency` | `string \| number \| boolean \| null` | No | — |
+| `target` | `object \| null` | No | — |
+| `alertsConfiguration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+(
+  {
+    eventType?: string | number | boolean | null
+  } | {
+    eventType?: string | number | boolean | null,
+    filters?: (string | number | boolean)[] | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  platform?: string | number | boolean | null,
+  configuration?: {
+    bucketName?: string | number | boolean | null,
+    regionEndpoint?: string | number | boolean | null,
+    folderPath?: string | number | boolean | null,
+    addAccountIdToPath?: boolean | number | string | null
+  } | null
+} | {
+  platform?: string | number | boolean | null,
+  configuration?: {
+    folderPath?: string | number | boolean | null,
+    accountName?: string | number | boolean | null,
+    containerName?: string | number | boolean | null,
+    addAccountIdToPath?: boolean | number | string | null
+  } | null
+} | {
+  platform?: string | number | boolean | null,
+  configuration?: {
+    folderPath?: string | number | boolean | null,
+    port?: number | string | null,
+    host?: string | number | boolean | null,
+    addAccountIdToPath?: boolean | number | string | null
+  } | null
+} | {
+  platform?: string | number | boolean | null,
+  configuration?: {
+    folderPath?: string | number | boolean | null,
+    bucketName?: string | number | boolean | null,
+    addAccountIdToPath?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="alertsConfiguration full type">
+
+```text
+{
+  alertChannels?: string | number | boolean | null
+} | {
+  alertChannels?: string | number | boolean | null,
+  email?: string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`dataFirehose.setStatus`
+
+Turn a Data Firehose configuration on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.dataFirehose.setStatus({ id: '1234', newStatus: 'enabled' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Data Firehose configuration id you want to update. |
+| `newStatus` | `enabled \| disabled` | Yes | The new status for the configuration. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`dataFirehose.update`
+
+Change where and which account events are sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.dataFirehose.update({
+	id: '1234',
+	events: [{ eventType: 'email.click' }],
+	frequency: 'daily',
+	target: {
+		platform: 'amazonS3',
+		configuration: {
+			bucketName: 'dataPool1',
+			regionEndpoint: 'eu-central-1',
+			folderPath: 'events/test',
+			addAccountIdToPath: true,
+		},
+		authentication: { authType: 'sas', accessKey: 'key123123', secretAccessKey: 'some-secret' },
+	},
+	alertsConfiguration: { alertChannels: 'email', email: 'hi@emailsim.io' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Data Firehose configuration id you want to update. |
+| `events` | `object[]` | Yes | The events you want included in your data flow. |
+| `frequency` | `daily \| hourly \| fifteenMinutes` | Yes | The frequency of the data sync. |
+| `target` | `object` | Yes | The target platform to send data to. |
+| `alertsConfiguration` | `object` | Yes | Alert options to use if we detect issues with the subscription. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+(
+  {
+    eventType: email.click | email.open | email.send | email.view | email.doubleOptIn | email.unsubscribed | email.ispComplained | landingPage.view | page.view | pushNotification.error | pushNotification.send | sms.click | sms.send | sms.unsubscribed | sms.delivered | sms.reply | transactional.click | transactional.open | campaign.send | email.reply | interaction.pushClick | interaction.socialShare | sms.remove | transactional.emailCampaignSend
+  } | {
+    eventType: email.failed,
+    filters?: (hardBounced | softBounced | mailBlocked)[]
+  } | {
+    eventType: transactional.emailFailed,
+    filters?: (hardBounced | softBounced | mailBlocked)[]
+  } | {
+    eventType: sms.failed,
+    filters?: (failed | expired | deleted | softBounced | hardBounced | skipped)[]
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  platform: amazonS3,
+  configuration: {
+    bucketName: string,
+    regionEndpoint: string,
+    folderPath: string,
+    addAccountIdToPath: boolean
+  },
+  authentication: {
+    authType: sas,
+    accessKey: string,
+    secretAccessKey: string
+  }
+} | {
+  platform: azureBlobStorage,
+  configuration: {
+    folderPath: string,
+    accountName: string,
+    containerName: string,
+    addAccountIdToPath: boolean
+  },
+  authentication: {
+    authType: oAuth2,
+    tenantId: string | number,
+    clientId: string | number,
+    clientSecret: string
+  }
+} | {
+  platform: azureBlobStorage,
+  configuration: {
+    folderPath: string,
+    accountName: string,
+    containerName: string,
+    addAccountIdToPath: boolean
+  },
+  authentication: {
+    authType: sasToken,
+    sasToken: string
+  }
+} | {
+  platform: ftps,
+  configuration: {
+    folderPath: string,
+    port: number,
+    host: string,
+    addAccountIdToPath: boolean
+  },
+  authentication: {
+    authType: password,
+    username: string,
+    password: string
+  }
+} | {
+  platform: googleCloudStorage,
+  configuration: {
+    folderPath: string,
+    bucketName: string,
+    addAccountIdToPath: boolean
+  },
+  authentication: {
+    type: string,
+    projectId: string | number,
+    privateKeyId: string | number,
+    privateKey: string,
+    clientEmail: string,
+    clientId: string | number,
+    authUri: string,
+    tokenUri: string,
+    authProviderX509CertUrl: string,
+    clientX509CertUrl: string,
+    universeDomain: string
+  }
+} | {
+  platform: sftp,
+  configuration: {
+    folderPath: string,
+    port: number,
+    host: string,
+    addAccountIdToPath: boolean
+  },
+  authentication: {
+    authType: password,
+    username: string,
+    password: string
+  }
+} | {
+  platform: sftp,
+  configuration: {
+    folderPath: string,
+    port: number,
+    host: string,
+    addAccountIdToPath: boolean
+  },
+  authentication: {
+    authType: privateKey,
+    username: string,
+    privateKey: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="alertsConfiguration full type">
+
+```text
+{
+  alertChannels: none
+} | {
+  alertChannels: inApp
+} | {
+  alertChannels: email,
+  email: string
+} | {
+  alertChannels: emailAndInApp,
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `frequency` | `string \| number \| boolean \| null` | No | — |
+| `target` | `object \| null` | No | — |
+| `alertsConfiguration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+(
+  {
+    eventType?: string | number | boolean | null
+  } | {
+    eventType?: string | number | boolean | null,
+    filters?: (string | number | boolean)[] | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  platform?: string | number | boolean | null,
+  configuration?: {
+    bucketName?: string | number | boolean | null,
+    regionEndpoint?: string | number | boolean | null,
+    folderPath?: string | number | boolean | null,
+    addAccountIdToPath?: boolean | number | string | null
+  } | null
+} | {
+  platform?: string | number | boolean | null,
+  configuration?: {
+    folderPath?: string | number | boolean | null,
+    accountName?: string | number | boolean | null,
+    containerName?: string | number | boolean | null,
+    addAccountIdToPath?: boolean | number | string | null
+  } | null
+} | {
+  platform?: string | number | boolean | null,
+  configuration?: {
+    folderPath?: string | number | boolean | null,
+    port?: number | string | null,
+    host?: string | number | boolean | null,
+    addAccountIdToPath?: boolean | number | string | null
+  } | null
+} | {
+  platform?: string | number | boolean | null,
+  configuration?: {
+    folderPath?: string | number | boolean | null,
+    bucketName?: string | number | boolean | null,
+    addAccountIdToPath?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="alertsConfiguration full type">
+
+```text
+{
+  alertChannels?: string | number | boolean | null
+} | {
+  alertChannels?: string | number | boolean | null,
+  email?: string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

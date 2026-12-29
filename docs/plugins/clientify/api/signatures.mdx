@@ -1,0 +1,213 @@
+---
+title: "Clientify API: Signatures"
+sidebarTitle: "Signatures"
+description: "Clientify API reference for Signatures: 3 `clientify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Clientify API reference](/plugins/clientify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`signatures.get`
+
+Read one document that was sent for signature.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.signatures.get({ document_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `number \| string` | Yes | A unique integer value identifying this signature. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `status_display` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `total_signers` | `number \| string \| null` | No | — |
+| `completed_signers` | `number \| string \| null` | No | — |
+| `owner` | `Record<string, string \| number \| string> \| null` | No | — |
+| `signature_deadline` | `string \| null` | No | — |
+| `date_all_signed` | `string \| null` | No | — |
+| `rejected_on_date` | `string \| null` | No | — |
+| `signers` | `object[] \| null` | No | — |
+| `contacts` | `Record<string, string \| number \| string \| null>[] \| null` | No | — |
+| `companies` | `Record<string, string \| number \| string \| null>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signers full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  email?: string | null,
+  contact_id?: number | string | null,
+  contact?: Record<string, string | number | string | null> | null,
+  company_id?: number | string | null,
+  company?: Record<string, string | number | string | null> | null,
+  status?: string | null,
+  signed_on_date?: string | null,
+  rejected_on_date?: string | null,
+  reason_rejection?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDownload
+
+`signatures.getDownload`
+
+Get links to the signed PDF of a finished document and to its certificate. They work for 5 minutes, for anybody who has them.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.signatures.getDownload({ document_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `number \| string` | Yes | A unique integer value identifying this signature. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `signature_mode` | `string \| null` | No | — |
+| `expires_in` | `number \| string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `document` | `object \| null` | No | — |
+| `certificate` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  url?: string | null,
+  filename?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="certificate full type">
+
+```text
+{
+  url?: string | null,
+  filename?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`signatures.list`
+
+List the documents that were sent for signature, with their status.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.signatures.list({ page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company` | `number` | No | Filter by the CRM company ID of a signer's contact. |
+| `contact` | `number` | No | Filter by a signer's CRM contact ID. |
+| `ordering` | `string` | No | Order by 'created' or 'title'. Prefix with '-' for descending. Default: '-created'. |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `search` | `string` | No | Case-insensitive search on the document title. |
+| `status` | `completed \| draft \| expired \| in_progress \| rejected \| unsigned` | No | Filter by document status. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  status?: string | null,
+  status_display?: string | null,
+  created?: string | null,
+  total_signers?: number | string | null,
+  completed_signers?: number | string | null,
+  owner?: Record<string, string | number | string> | null,
+  signature_deadline?: string | null,
+  date_all_signed?: string | null,
+  rejected_on_date?: string | null,
+  signers?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null,
+    contact_id?: number | string | null,
+    contact?: Record<string, string | number | string | null> | null,
+    company_id?: number | string | null,
+    company?: Record<string, string | number | string | null> | null,
+    status?: string | null,
+    signed_on_date?: string | null,
+    rejected_on_date?: string | null,
+    reason_rejection?: string | null
+  }[] | null,
+  contacts?: Record<string, string | number | string | null>[] | null,
+  companies?: Record<string, string | number | string | null>[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

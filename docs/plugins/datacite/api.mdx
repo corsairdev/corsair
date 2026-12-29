@@ -1,0 +1,3326 @@
+---
+title: "DataCite API reference"
+sidebarTitle: "API"
+description: "API reference for the DataCite plugin in Corsair: every `datacite.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### check
+
+`account.check`
+
+Check production repository credentials through the authenticated MDS API. Discard the DOI list.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.account.check({});
+```
+
+**Input:** _empty object_
+
+Verifies authentication with the [repository-only MDS read](https://support.datacite.org/reference/list-all-dois). The plugin cancels the response stream after checking the status and media type.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## Clients
+
+### get
+
+`clients.get`
+
+Read one repository and its public relationships.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.clients.get({ clientId: 'datacite.datacite' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: clients,
+  attributes: {
+    name: string,
+    symbol?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    website?: string | null,
+    rorId?: string | null,
+    description?: string | null,
+    software?: string | null,
+    clientType?: string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`clients.search`
+
+Search repositories by name, provider, creation year or software.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.clients.search({ size: 1, page: 1, query: 'DataCite' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page number. The first 10,000 records are available by page number. |
+| `size` | `number` | No | Records per page, normally 25. Set to zero for totals. |
+| `query` | `string` | No | — |
+| `year` | `number` | No | — |
+| `sort` | `relevance \| name \| -name \| created \| -created` | No | — |
+| `providerId` | `string` | No | — |
+| `software` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: clients,
+  attributes: {
+    name: string,
+    symbol?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    website?: string | null,
+    rorId?: string | null,
+    description?: string | null,
+    software?: string | null,
+    clientType?: string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number | string,
+  totalPages?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Dois
+
+### activities
+
+`dois.activities`
+
+Inspect the public change history of a DOI, including changes to its URL and metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.dois.activities({ doi: '10.5438/jwvf-8a66', size: 10, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doi` | `string` | Yes | Bare DataCite DOI including the registered prefix. |
+| `page` | `number` | No | One-based page number. The first 10,000 records are available by page number. |
+| `size` | `number` | No | Records per page, normally 25. Set to zero for totals. |
+
+Use the [provenance history](https://support.datacite.org/docs/tracking-provenance) to inspect metadata versions, changes and the responsible repository or member.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: activities,
+  attributes: {
+    prov:wasGeneratedBy?: string | null,
+    prov:generatedAtTime: string,
+    prov:wasDerivedFrom: string,
+    prov:wasAttributedTo?: string | null,
+    action: create | update | delete,
+    version: number | string,
+    changes?: Record<string, JsonValue[]> | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number | string,
+  totalPages?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`dois.create`
+
+Permanently register a new DOI with complete metadata. The publish event also makes its metadata public.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.datacite.api.dois.create({
+	prefix: '10.5438',
+	event: 'publish',
+	metadata: {
+		creators: [{ name: 'Coastal Survey', nameType: 'Organizational' }],
+		titles: [{ title: 'Coastal observations' }],
+		publisher: 'Coastal Survey',
+		publicationYear: 2025,
+		types: { resourceTypeGeneral: 'Dataset' },
+		url: 'https://example.org/datasets/coast',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doi` | `string` | No | Full DOI. Omit when supplying a prefix. |
+| `prefix` | `string` | No | Repository prefix for automatic suffix generation. |
+| `event` | `register \| publish` | Yes | — |
+| `metadata` | `object` | Yes | — |
+
+Creates a permanent DOI in one call. Supply exactly one of doi and prefix. Set event to register for a resolving DOI with non-public metadata or publish to make the metadata findable.
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  contentUrl?: string[],
+  language?: string,
+  version?: string,
+  sizes?: string[],
+  formats?: string[],
+  contributors?: {
+    name: string,
+    nameType?: Personal | Organizational,
+    givenName?: string,
+    familyName?: string,
+    lang?: string,
+    nameIdentifiers?: {
+      nameIdentifier: string,
+      nameIdentifierScheme: string,
+      schemeUri?: string
+    }[],
+    affiliation?: (string | {
+      name: string,
+      affiliationIdentifier?: string,
+      affiliationIdentifierScheme?: string,
+      schemeUri?: string
+    })[],
+    contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other
+  }[],
+  subjects?: {
+    subject: string,
+    subjectScheme?: string,
+    classificationCode?: string,
+    valueUri?: string,
+    schemeUri?: string,
+    lang?: string
+  }[],
+  dates?: {
+    date: string,
+    dateInformation?: string | null,
+    dateType: Accepted | Available | Copyrighted | Collected | Coverage | Created | Issued | Submitted | Updated | Valid | Withdrawn | Other
+  }[],
+  alternateIdentifiers?: {
+    alternateIdentifier: string,
+    alternateIdentifierType: string
+  }[],
+  relatedIdentifiers?: {
+    relatedIdentifier: string,
+    relatedIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id,
+    relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other,
+    resourceTypeGeneral?: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other | null,
+    relatedMetadataScheme?: string,
+    schemeUri?: string,
+    schemeType?: string | null,
+    relationTypeInformation?: string
+  }[],
+  relatedItems?: {
+    relatedItemType: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other,
+    relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other,
+    relatedItemIdentifier?: {
+      relatedItemIdentifier: string,
+      relatedItemIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id,
+      relatedMetadataScheme?: string,
+      schemeURI?: string,
+      schemeType?: string
+    },
+    relationTypeInformation?: string,
+    creators?: {
+      name: string,
+      nameType?: Personal | Organizational,
+      givenName?: string,
+      familyName?: string
+    }[],
+    contributors?: {
+      name: string,
+      nameType?: Personal | Organizational,
+      givenName?: string,
+      familyName?: string,
+      contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other
+    }[],
+    titles?: {
+      title: string,
+      lang?: string,
+      titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other
+    }[],
+    publisher?: string,
+    publicationYear?: number | string,
+    volume?: string,
+    issue?: string,
+    number?: string,
+    numberType?: Article | Chapter | Report | Other,
+    firstPage?: string,
+    lastPage?: string,
+    edition?: string
+  }[],
+  rightsList?: {
+    rights: string,
+    rightsUri?: string,
+    rightsIdentifier?: string,
+    rightsIdentifierScheme?: string,
+    schemeUri?: string,
+    lang?: string
+  }[],
+  descriptions?: {
+    description: string,
+    lang?: string,
+    descriptionType: Abstract | Methods | SeriesInformation | TableOfContents | TechnicalInfo | Other
+  }[],
+  geoLocations?: {
+    geoLocationPlace?: string,
+    geoLocationPoint?: {
+      pointLatitude: number,
+      pointLongitude: number
+    },
+    geoLocationBox?: {
+      westBoundLongitude: number,
+      eastBoundLongitude: number,
+      southBoundLatitude: number,
+      northBoundLatitude: number
+    },
+    geoLocationPolygon?: {
+      polygonPoint: {
+        pointLatitude: number,
+        pointLongitude: number
+      },
+      inPolygonPoint?: {
+        pointLatitude: number,
+        pointLongitude: number
+      }
+    }[]
+  }[],
+  fundingReferences?: {
+    funderName: string,
+    funderIdentifier?: string,
+    funderIdentifierType?: Crossref Funder ID | GRID | ISNI | ROR | Other,
+    schemeUri?: string,
+    awardNumber?: string,
+    awardUri?: string,
+    awardTitle?: string
+  }[],
+  creators: {
+    name: string,
+    nameType?: Personal | Organizational,
+    givenName?: string,
+    familyName?: string,
+    lang?: string,
+    nameIdentifiers?: {
+      nameIdentifier: string,
+      nameIdentifierScheme: string,
+      schemeUri?: string
+    }[],
+    affiliation?: (string | {
+      name: string,
+      affiliationIdentifier?: string,
+      affiliationIdentifierScheme?: string,
+      schemeUri?: string
+    })[]
+  }[],
+  titles: {
+    title: string,
+    lang?: string,
+    titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other
+  }[],
+  publisher: string | {
+    name: string,
+    lang?: string,
+    publisherIdentifier?: string,
+    publisherIdentifierScheme?: string,
+    schemeUri?: string
+  },
+  publicationYear: number | string,
+  types: {
+    resourceTypeGeneral: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other,
+    resourceType?: string
+  },
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `errors` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: dois,
+  attributes: {
+    doi: string,
+    prefix?: string | null,
+    suffix?: string | null,
+    url?: string | null,
+    publicationYear?: number | string | null,
+    state: draft | registered | findable,
+    publisher?: string | {
+      name?: string | null,
+      publisherIdentifier?: string | null
+    } | null,
+    creators?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    contributors?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    titles?: {
+      title: string,
+      lang?: string | null,
+      titleType?: string | null
+    }[] | null,
+    subjects?: {
+      subject?: string | null,
+      subjectScheme?: string | null
+    }[] | null,
+    descriptions?: {
+      description?: string | null,
+      descriptionType?: string | null
+    }[] | null,
+    types?: {
+      resourceTypeGeneral?: string | null,
+      resourceType?: string | null,
+      bibtex?: string | null,
+      citeproc?: string | null
+    } | null,
+    rightsList?: {
+      rights?: string | null,
+      rightsUri?: string | null
+    }[] | null,
+    relatedIdentifiers?: {
+      relatedIdentifier?: string | null,
+      relatedIdentifierType?: string | null,
+      relationType?: string | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      dateType?: string | null
+    }[] | null,
+    created?: string | null,
+    updated?: string | null,
+    registered?: string | null,
+    published?: string | null,
+    version?: string | null,
+    language?: string | null,
+    citationCount?: number | string | null,
+    viewCount?: number | string | null,
+    downloadCount?: number | string | null,
+    referenceCount?: number | string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createDraft
+
+`dois.createDraft`
+
+Reserve a draft DOI without registering it. Supply either a full DOI or an assigned prefix for a random suffix.
+
+**Risk:** `write`
+
+```ts
+await corsair.datacite.api.dois.createDraft({
+	prefix: '10.5438',
+	metadata: {
+		titles: [{ title: 'Coastal observations' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doi` | `string` | No | Full DOI. Omit when supplying a prefix. |
+| `prefix` | `string` | No | Repository prefix for automatic suffix generation. |
+| `metadata` | `object` | No | Supply only the fields to replace. Each array replaces that entire property. |
+
+Omit metadata to reserve a name. Supply exactly one of doi and prefix. The examples use sample identifiers. Replace them with your own production values.
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  contentUrl?: string[],
+  language?: string,
+  version?: string,
+  sizes?: string[],
+  formats?: string[],
+  contributors?: {
+    name: string,
+    nameType?: Personal | Organizational,
+    givenName?: string,
+    familyName?: string,
+    lang?: string,
+    nameIdentifiers?: {
+      nameIdentifier: string,
+      nameIdentifierScheme: string,
+      schemeUri?: string
+    }[],
+    affiliation?: (string | {
+      name: string,
+      affiliationIdentifier?: string,
+      affiliationIdentifierScheme?: string,
+      schemeUri?: string
+    })[],
+    contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other
+  }[],
+  subjects?: {
+    subject: string,
+    subjectScheme?: string,
+    classificationCode?: string,
+    valueUri?: string,
+    schemeUri?: string,
+    lang?: string
+  }[],
+  dates?: {
+    date: string,
+    dateInformation?: string | null,
+    dateType: Accepted | Available | Copyrighted | Collected | Coverage | Created | Issued | Submitted | Updated | Valid | Withdrawn | Other
+  }[],
+  alternateIdentifiers?: {
+    alternateIdentifier: string,
+    alternateIdentifierType: string
+  }[],
+  relatedIdentifiers?: {
+    relatedIdentifier: string,
+    relatedIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id,
+    relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other,
+    resourceTypeGeneral?: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other | null,
+    relatedMetadataScheme?: string,
+    schemeUri?: string,
+    schemeType?: string | null,
+    relationTypeInformation?: string
+  }[],
+  relatedItems?: {
+    relatedItemType: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other,
+    relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other,
+    relatedItemIdentifier?: {
+      relatedItemIdentifier: string,
+      relatedItemIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id,
+      relatedMetadataScheme?: string,
+      schemeURI?: string,
+      schemeType?: string
+    },
+    relationTypeInformation?: string,
+    creators?: {
+      name: string,
+      nameType?: Personal | Organizational,
+      givenName?: string,
+      familyName?: string
+    }[],
+    contributors?: {
+      name: string,
+      nameType?: Personal | Organizational,
+      givenName?: string,
+      familyName?: string,
+      contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other
+    }[],
+    titles?: {
+      title: string,
+      lang?: string,
+      titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other
+    }[],
+    publisher?: string,
+    publicationYear?: number | string,
+    volume?: string,
+    issue?: string,
+    number?: string,
+    numberType?: Article | Chapter | Report | Other,
+    firstPage?: string,
+    lastPage?: string,
+    edition?: string
+  }[],
+  rightsList?: {
+    rights: string,
+    rightsUri?: string,
+    rightsIdentifier?: string,
+    rightsIdentifierScheme?: string,
+    schemeUri?: string,
+    lang?: string
+  }[],
+  descriptions?: {
+    description: string,
+    lang?: string,
+    descriptionType: Abstract | Methods | SeriesInformation | TableOfContents | TechnicalInfo | Other
+  }[],
+  geoLocations?: {
+    geoLocationPlace?: string,
+    geoLocationPoint?: {
+      pointLatitude: number,
+      pointLongitude: number
+    },
+    geoLocationBox?: {
+      westBoundLongitude: number,
+      eastBoundLongitude: number,
+      southBoundLatitude: number,
+      northBoundLatitude: number
+    },
+    geoLocationPolygon?: {
+      polygonPoint: {
+        pointLatitude: number,
+        pointLongitude: number
+      },
+      inPolygonPoint?: {
+        pointLatitude: number,
+        pointLongitude: number
+      }
+    }[]
+  }[],
+  fundingReferences?: {
+    funderName: string,
+    funderIdentifier?: string,
+    funderIdentifierType?: Crossref Funder ID | GRID | ISNI | ROR | Other,
+    schemeUri?: string,
+    awardNumber?: string,
+    awardUri?: string,
+    awardTitle?: string
+  }[],
+  creators?: {
+    name: string,
+    nameType?: Personal | Organizational,
+    givenName?: string,
+    familyName?: string,
+    lang?: string,
+    nameIdentifiers?: {
+      nameIdentifier: string,
+      nameIdentifierScheme: string,
+      schemeUri?: string
+    }[],
+    affiliation?: (string | {
+      name: string,
+      affiliationIdentifier?: string,
+      affiliationIdentifierScheme?: string,
+      schemeUri?: string
+    })[]
+  }[],
+  titles?: {
+    title: string,
+    lang?: string,
+    titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other
+  }[],
+  publisher?: string | {
+    name: string,
+    lang?: string,
+    publisherIdentifier?: string,
+    publisherIdentifierScheme?: string,
+    schemeUri?: string
+  },
+  publicationYear?: number | string,
+  types?: {
+    resourceTypeGeneral: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other,
+    resourceType?: string
+  },
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `errors` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: dois,
+  attributes: {
+    doi: string,
+    prefix?: string | null,
+    suffix?: string | null,
+    url?: string | null,
+    publicationYear?: number | string | null,
+    state: draft | registered | findable,
+    publisher?: string | {
+      name?: string | null,
+      publisherIdentifier?: string | null
+    } | null,
+    creators?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    contributors?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    titles?: {
+      title: string,
+      lang?: string | null,
+      titleType?: string | null
+    }[] | null,
+    subjects?: {
+      subject?: string | null,
+      subjectScheme?: string | null
+    }[] | null,
+    descriptions?: {
+      description?: string | null,
+      descriptionType?: string | null
+    }[] | null,
+    types?: {
+      resourceTypeGeneral?: string | null,
+      resourceType?: string | null,
+      bibtex?: string | null,
+      citeproc?: string | null
+    } | null,
+    rightsList?: {
+      rights?: string | null,
+      rightsUri?: string | null
+    }[] | null,
+    relatedIdentifiers?: {
+      relatedIdentifier?: string | null,
+      relatedIdentifierType?: string | null,
+      relationType?: string | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      dateType?: string | null
+    }[] | null,
+    created?: string | null,
+    updated?: string | null,
+    registered?: string | null,
+    published?: string | null,
+    version?: string | null,
+    language?: string | null,
+    citationCount?: number | string | null,
+    viewCount?: number | string | null,
+    downloadCount?: number | string | null,
+    referenceCount?: number | string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteDraft
+
+`dois.deleteDraft`
+
+Permanently delete a draft record. DataCite refuses to delete registered or findable DOIs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.datacite.api.dois.deleteDraft({ doi: '10.5438/q5e8-9585' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doi` | `string` | Yes | Bare DataCite DOI including the registered prefix. |
+
+Only drafts can be deleted. A successful [deletion](https://support.datacite.org/reference/delete_dois-id) returns HTTP 204.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### get
+
+`dois.get`
+
+Read a findable DOI, its creators, resource type, related identifiers, rights and usage counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.dois.get({ doi: '10.5438/0012', affiliation: true, publisher: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doi` | `string` | Yes | Bare DataCite DOI including the registered prefix. |
+| `publisher` | `boolean` | No | Return structured publisher metadata when available. |
+| `affiliation` | `boolean` | No | Include affiliation identifiers. |
+| `enriched` | `boolean` | No | — |
+
+Set publisher and affiliation to true to retrieve structured publisher and affiliation identifiers where deposited.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: dois,
+  attributes: {
+    doi: string,
+    prefix?: string | null,
+    suffix?: string | null,
+    url?: string | null,
+    publicationYear?: number | string | null,
+    state?: string | null,
+    publisher?: string | {
+      name?: string | null,
+      publisherIdentifier?: string | null
+    } | null,
+    creators?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    contributors?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    titles?: {
+      title: string,
+      lang?: string | null,
+      titleType?: string | null
+    }[] | null,
+    subjects?: {
+      subject?: string | null,
+      subjectScheme?: string | null
+    }[] | null,
+    descriptions?: {
+      description?: string | null,
+      descriptionType?: string | null
+    }[] | null,
+    types?: {
+      resourceTypeGeneral?: string | null,
+      resourceType?: string | null,
+      bibtex?: string | null,
+      citeproc?: string | null
+    } | null,
+    rightsList?: {
+      rights?: string | null,
+      rightsUri?: string | null
+    }[] | null,
+    relatedIdentifiers?: {
+      relatedIdentifier?: string | null,
+      relatedIdentifierType?: string | null,
+      relationType?: string | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      dateType?: string | null
+    }[] | null,
+    created?: string | null,
+    updated?: string | null,
+    registered?: string | null,
+    published?: string | null,
+    version?: string | null,
+    language?: string | null,
+    citationCount?: number | string | null,
+    viewCount?: number | string | null,
+    downloadCount?: number | string | null,
+    referenceCount?: number | string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getMember
+
+`dois.getMember`
+
+Read a DOI using repository credentials, including drafts and registered records.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.dois.getMember({ doi: '10.5438/q5e8-9585', publisher: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doi` | `string` | Yes | Bare DataCite DOI including the registered prefix. |
+| `publisher` | `boolean` | No | Return structured publisher metadata when available. |
+| `affiliation` | `boolean` | No | Include affiliation identifiers. |
+| `enriched` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `errors` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: dois,
+  attributes: {
+    doi: string,
+    prefix?: string | null,
+    suffix?: string | null,
+    url?: string | null,
+    publicationYear?: number | string | null,
+    state: draft | registered | findable,
+    publisher?: string | {
+      name?: string | null,
+      publisherIdentifier?: string | null
+    } | null,
+    creators?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    contributors?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    titles?: {
+      title: string,
+      lang?: string | null,
+      titleType?: string | null
+    }[] | null,
+    subjects?: {
+      subject?: string | null,
+      subjectScheme?: string | null
+    }[] | null,
+    descriptions?: {
+      description?: string | null,
+      descriptionType?: string | null
+    }[] | null,
+    types?: {
+      resourceTypeGeneral?: string | null,
+      resourceType?: string | null,
+      bibtex?: string | null,
+      citeproc?: string | null
+    } | null,
+    rightsList?: {
+      rights?: string | null,
+      rightsUri?: string | null
+    }[] | null,
+    relatedIdentifiers?: {
+      relatedIdentifier?: string | null,
+      relatedIdentifierType?: string | null,
+      relationType?: string | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      dateType?: string | null
+    }[] | null,
+    created?: string | null,
+    updated?: string | null,
+    registered?: string | null,
+    published?: string | null,
+    version?: string | null,
+    language?: string | null,
+    citationCount?: number | string | null,
+    viewCount?: number | string | null,
+    downloadCount?: number | string | null,
+    referenceCount?: number | string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### hide
+
+`dois.hide`
+
+Hide a findable DOI from public discovery. Its registered name continues to resolve.
+
+**Risk:** `write`
+
+```ts
+await corsair.datacite.api.dois.hide({ doi: '10.5438/q5e8-9585' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doi` | `string` | Yes | Bare DataCite DOI including the registered prefix. |
+
+Moves a findable DOI to registered state. The landing page still resolves. Publish again to restore discovery.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `errors` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: dois,
+  attributes: {
+    doi: string,
+    prefix?: string | null,
+    suffix?: string | null,
+    url?: string | null,
+    publicationYear?: number | string | null,
+    state: draft | registered | findable,
+    publisher?: string | {
+      name?: string | null,
+      publisherIdentifier?: string | null
+    } | null,
+    creators?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    contributors?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    titles?: {
+      title: string,
+      lang?: string | null,
+      titleType?: string | null
+    }[] | null,
+    subjects?: {
+      subject?: string | null,
+      subjectScheme?: string | null
+    }[] | null,
+    descriptions?: {
+      description?: string | null,
+      descriptionType?: string | null
+    }[] | null,
+    types?: {
+      resourceTypeGeneral?: string | null,
+      resourceType?: string | null,
+      bibtex?: string | null,
+      citeproc?: string | null
+    } | null,
+    rightsList?: {
+      rights?: string | null,
+      rightsUri?: string | null
+    }[] | null,
+    relatedIdentifiers?: {
+      relatedIdentifier?: string | null,
+      relatedIdentifierType?: string | null,
+      relationType?: string | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      dateType?: string | null
+    }[] | null,
+    created?: string | null,
+    updated?: string | null,
+    registered?: string | null,
+    published?: string | null,
+    version?: string | null,
+    language?: string | null,
+    citationCount?: number | string | null,
+    viewCount?: number | string | null,
+    downloadCount?: number | string | null,
+    referenceCount?: number | string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### publish
+
+`dois.publish`
+
+Make a draft or registered DOI publicly findable, including a previously hidden DOI. Registration is permanent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.datacite.api.dois.publish({ doi: '10.5438/q5e8-9585' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doi` | `string` | Yes | Bare DataCite DOI including the registered prefix. |
+| `metadata` | `object` | No | Supply only the fields to replace. Each array replaces that entire property. |
+
+Publishes a draft or makes a hidden registered DOI findable again. Include metadata to complete missing fields in the same request.
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  contentUrl?: string[],
+  language?: string,
+  version?: string,
+  sizes?: string[],
+  formats?: string[],
+  contributors?: {
+    name: string,
+    nameType?: Personal | Organizational,
+    givenName?: string,
+    familyName?: string,
+    lang?: string,
+    nameIdentifiers?: {
+      nameIdentifier: string,
+      nameIdentifierScheme: string,
+      schemeUri?: string
+    }[],
+    affiliation?: (string | {
+      name: string,
+      affiliationIdentifier?: string,
+      affiliationIdentifierScheme?: string,
+      schemeUri?: string
+    })[],
+    contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other
+  }[],
+  subjects?: {
+    subject: string,
+    subjectScheme?: string,
+    classificationCode?: string,
+    valueUri?: string,
+    schemeUri?: string,
+    lang?: string
+  }[],
+  dates?: {
+    date: string,
+    dateInformation?: string | null,
+    dateType: Accepted | Available | Copyrighted | Collected | Coverage | Created | Issued | Submitted | Updated | Valid | Withdrawn | Other
+  }[],
+  alternateIdentifiers?: {
+    alternateIdentifier: string,
+    alternateIdentifierType: string
+  }[],
+  relatedIdentifiers?: {
+    relatedIdentifier: string,
+    relatedIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id,
+    relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other,
+    resourceTypeGeneral?: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other | null,
+    relatedMetadataScheme?: string,
+    schemeUri?: string,
+    schemeType?: string | null,
+    relationTypeInformation?: string
+  }[],
+  relatedItems?: {
+    relatedItemType: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other,
+    relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other,
+    relatedItemIdentifier?: {
+      relatedItemIdentifier: string,
+      relatedItemIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id,
+      relatedMetadataScheme?: string,
+      schemeURI?: string,
+      schemeType?: string
+    },
+    relationTypeInformation?: string,
+    creators?: {
+      name: string,
+      nameType?: Personal | Organizational,
+      givenName?: string,
+      familyName?: string
+    }[],
+    contributors?: {
+      name: string,
+      nameType?: Personal | Organizational,
+      givenName?: string,
+      familyName?: string,
+      contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other
+    }[],
+    titles?: {
+      title: string,
+      lang?: string,
+      titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other
+    }[],
+    publisher?: string,
+    publicationYear?: number | string,
+    volume?: string,
+    issue?: string,
+    number?: string,
+    numberType?: Article | Chapter | Report | Other,
+    firstPage?: string,
+    lastPage?: string,
+    edition?: string
+  }[],
+  rightsList?: {
+    rights: string,
+    rightsUri?: string,
+    rightsIdentifier?: string,
+    rightsIdentifierScheme?: string,
+    schemeUri?: string,
+    lang?: string
+  }[],
+  descriptions?: {
+    description: string,
+    lang?: string,
+    descriptionType: Abstract | Methods | SeriesInformation | TableOfContents | TechnicalInfo | Other
+  }[],
+  geoLocations?: {
+    geoLocationPlace?: string,
+    geoLocationPoint?: {
+      pointLatitude: number,
+      pointLongitude: number
+    },
+    geoLocationBox?: {
+      westBoundLongitude: number,
+      eastBoundLongitude: number,
+      southBoundLatitude: number,
+      northBoundLatitude: number
+    },
+    geoLocationPolygon?: {
+      polygonPoint: {
+        pointLatitude: number,
+        pointLongitude: number
+      },
+      inPolygonPoint?: {
+        pointLatitude: number,
+        pointLongitude: number
+      }
+    }[]
+  }[],
+  fundingReferences?: {
+    funderName: string,
+    funderIdentifier?: string,
+    funderIdentifierType?: Crossref Funder ID | GRID | ISNI | ROR | Other,
+    schemeUri?: string,
+    awardNumber?: string,
+    awardUri?: string,
+    awardTitle?: string
+  }[],
+  creators?: {
+    name: string,
+    nameType?: Personal | Organizational,
+    givenName?: string,
+    familyName?: string,
+    lang?: string,
+    nameIdentifiers?: {
+      nameIdentifier: string,
+      nameIdentifierScheme: string,
+      schemeUri?: string
+    }[],
+    affiliation?: (string | {
+      name: string,
+      affiliationIdentifier?: string,
+      affiliationIdentifierScheme?: string,
+      schemeUri?: string
+    })[]
+  }[],
+  titles?: {
+    title: string,
+    lang?: string,
+    titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other
+  }[],
+  publisher?: string | {
+    name: string,
+    lang?: string,
+    publisherIdentifier?: string,
+    publisherIdentifierScheme?: string,
+    schemeUri?: string
+  },
+  publicationYear?: number | string,
+  types?: {
+    resourceTypeGeneral: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other,
+    resourceType?: string
+  },
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `errors` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: dois,
+  attributes: {
+    doi: string,
+    prefix?: string | null,
+    suffix?: string | null,
+    url?: string | null,
+    publicationYear?: number | string | null,
+    state: draft | registered | findable,
+    publisher?: string | {
+      name?: string | null,
+      publisherIdentifier?: string | null
+    } | null,
+    creators?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    contributors?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    titles?: {
+      title: string,
+      lang?: string | null,
+      titleType?: string | null
+    }[] | null,
+    subjects?: {
+      subject?: string | null,
+      subjectScheme?: string | null
+    }[] | null,
+    descriptions?: {
+      description?: string | null,
+      descriptionType?: string | null
+    }[] | null,
+    types?: {
+      resourceTypeGeneral?: string | null,
+      resourceType?: string | null,
+      bibtex?: string | null,
+      citeproc?: string | null
+    } | null,
+    rightsList?: {
+      rights?: string | null,
+      rightsUri?: string | null
+    }[] | null,
+    relatedIdentifiers?: {
+      relatedIdentifier?: string | null,
+      relatedIdentifierType?: string | null,
+      relationType?: string | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      dateType?: string | null
+    }[] | null,
+    created?: string | null,
+    updated?: string | null,
+    registered?: string | null,
+    published?: string | null,
+    version?: string | null,
+    language?: string | null,
+    citationCount?: number | string | null,
+    viewCount?: number | string | null,
+    downloadCount?: number | string | null,
+    referenceCount?: number | string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### register
+
+`dois.register`
+
+Permanently register a draft DOI without making the metadata findable. DataCite can create a missing DOI.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.datacite.api.dois.register({ doi: '10.5438/q5e8-9585' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doi` | `string` | Yes | Bare DataCite DOI including the registered prefix. |
+| `metadata` | `object` | No | Supply only the fields to replace. Each array replaces that entire property. |
+
+The existing record must have complete metadata and a landing page. Supply any missing fields in metadata with this call.
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  contentUrl?: string[],
+  language?: string,
+  version?: string,
+  sizes?: string[],
+  formats?: string[],
+  contributors?: {
+    name: string,
+    nameType?: Personal | Organizational,
+    givenName?: string,
+    familyName?: string,
+    lang?: string,
+    nameIdentifiers?: {
+      nameIdentifier: string,
+      nameIdentifierScheme: string,
+      schemeUri?: string
+    }[],
+    affiliation?: (string | {
+      name: string,
+      affiliationIdentifier?: string,
+      affiliationIdentifierScheme?: string,
+      schemeUri?: string
+    })[],
+    contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other
+  }[],
+  subjects?: {
+    subject: string,
+    subjectScheme?: string,
+    classificationCode?: string,
+    valueUri?: string,
+    schemeUri?: string,
+    lang?: string
+  }[],
+  dates?: {
+    date: string,
+    dateInformation?: string | null,
+    dateType: Accepted | Available | Copyrighted | Collected | Coverage | Created | Issued | Submitted | Updated | Valid | Withdrawn | Other
+  }[],
+  alternateIdentifiers?: {
+    alternateIdentifier: string,
+    alternateIdentifierType: string
+  }[],
+  relatedIdentifiers?: {
+    relatedIdentifier: string,
+    relatedIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id,
+    relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other,
+    resourceTypeGeneral?: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other | null,
+    relatedMetadataScheme?: string,
+    schemeUri?: string,
+    schemeType?: string | null,
+    relationTypeInformation?: string
+  }[],
+  relatedItems?: {
+    relatedItemType: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other,
+    relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other,
+    relatedItemIdentifier?: {
+      relatedItemIdentifier: string,
+      relatedItemIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id,
+      relatedMetadataScheme?: string,
+      schemeURI?: string,
+      schemeType?: string
+    },
+    relationTypeInformation?: string,
+    creators?: {
+      name: string,
+      nameType?: Personal | Organizational,
+      givenName?: string,
+      familyName?: string
+    }[],
+    contributors?: {
+      name: string,
+      nameType?: Personal | Organizational,
+      givenName?: string,
+      familyName?: string,
+      contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other
+    }[],
+    titles?: {
+      title: string,
+      lang?: string,
+      titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other
+    }[],
+    publisher?: string,
+    publicationYear?: number | string,
+    volume?: string,
+    issue?: string,
+    number?: string,
+    numberType?: Article | Chapter | Report | Other,
+    firstPage?: string,
+    lastPage?: string,
+    edition?: string
+  }[],
+  rightsList?: {
+    rights: string,
+    rightsUri?: string,
+    rightsIdentifier?: string,
+    rightsIdentifierScheme?: string,
+    schemeUri?: string,
+    lang?: string
+  }[],
+  descriptions?: {
+    description: string,
+    lang?: string,
+    descriptionType: Abstract | Methods | SeriesInformation | TableOfContents | TechnicalInfo | Other
+  }[],
+  geoLocations?: {
+    geoLocationPlace?: string,
+    geoLocationPoint?: {
+      pointLatitude: number,
+      pointLongitude: number
+    },
+    geoLocationBox?: {
+      westBoundLongitude: number,
+      eastBoundLongitude: number,
+      southBoundLatitude: number,
+      northBoundLatitude: number
+    },
+    geoLocationPolygon?: {
+      polygonPoint: {
+        pointLatitude: number,
+        pointLongitude: number
+      },
+      inPolygonPoint?: {
+        pointLatitude: number,
+        pointLongitude: number
+      }
+    }[]
+  }[],
+  fundingReferences?: {
+    funderName: string,
+    funderIdentifier?: string,
+    funderIdentifierType?: Crossref Funder ID | GRID | ISNI | ROR | Other,
+    schemeUri?: string,
+    awardNumber?: string,
+    awardUri?: string,
+    awardTitle?: string
+  }[],
+  creators?: {
+    name: string,
+    nameType?: Personal | Organizational,
+    givenName?: string,
+    familyName?: string,
+    lang?: string,
+    nameIdentifiers?: {
+      nameIdentifier: string,
+      nameIdentifierScheme: string,
+      schemeUri?: string
+    }[],
+    affiliation?: (string | {
+      name: string,
+      affiliationIdentifier?: string,
+      affiliationIdentifierScheme?: string,
+      schemeUri?: string
+    })[]
+  }[],
+  titles?: {
+    title: string,
+    lang?: string,
+    titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other
+  }[],
+  publisher?: string | {
+    name: string,
+    lang?: string,
+    publisherIdentifier?: string,
+    publisherIdentifierScheme?: string,
+    schemeUri?: string
+  },
+  publicationYear?: number | string,
+  types?: {
+    resourceTypeGeneral: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other,
+    resourceType?: string
+  },
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `errors` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: dois,
+  attributes: {
+    doi: string,
+    prefix?: string | null,
+    suffix?: string | null,
+    url?: string | null,
+    publicationYear?: number | string | null,
+    state: draft | registered | findable,
+    publisher?: string | {
+      name?: string | null,
+      publisherIdentifier?: string | null
+    } | null,
+    creators?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    contributors?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    titles?: {
+      title: string,
+      lang?: string | null,
+      titleType?: string | null
+    }[] | null,
+    subjects?: {
+      subject?: string | null,
+      subjectScheme?: string | null
+    }[] | null,
+    descriptions?: {
+      description?: string | null,
+      descriptionType?: string | null
+    }[] | null,
+    types?: {
+      resourceTypeGeneral?: string | null,
+      resourceType?: string | null,
+      bibtex?: string | null,
+      citeproc?: string | null
+    } | null,
+    rightsList?: {
+      rights?: string | null,
+      rightsUri?: string | null
+    }[] | null,
+    relatedIdentifiers?: {
+      relatedIdentifier?: string | null,
+      relatedIdentifierType?: string | null,
+      relationType?: string | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      dateType?: string | null
+    }[] | null,
+    created?: string | null,
+    updated?: string | null,
+    registered?: string | null,
+    published?: string | null,
+    version?: string | null,
+    language?: string | null,
+    citationCount?: number | string | null,
+    viewCount?: number | string | null,
+    downloadCount?: number | string | null,
+    referenceCount?: number | string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`dois.search`
+
+Search published records with field expressions, resource types, dates, repositories or citation and usage thresholds.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.dois.search({
+	size: 1,
+	query: 'climate',
+	resourceTypeId: 'dataset',
+	cursor: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page number. The first 10,000 records are available by page number. |
+| `size` | `number` | No | Records per page, normally 25. Set to zero for totals. |
+| `publisher` | `boolean` | No | Return structured publisher metadata when available. |
+| `affiliation` | `boolean` | No | Include affiliation identifiers. |
+| `enriched` | `boolean` | No | — |
+| `query` | `string` | No | Free text or a DataCite field expression, such as titles.title:climate. |
+| `cursor` | `string` | No | Use 1 to begin cursor paging. Omit page and sort. A cursor cannot be combined with size 0 (totals only). Read page[cursor] from links.next for later pages. |
+| `sort` | `relevance \| name \| -name \| created \| -created \| updated \| -updated \| published \| -published \| view-count \| -view-count \| download-count \| -download-count \| citation-count \| -citation-count` | No | — |
+| `providerId` | `string` | No | — |
+| `clientId` | `string` | No | — |
+| `prefix` | `string` | No | — |
+| `published` | `number` | No | — |
+| `registered` | `number` | No | — |
+| `created` | `number` | No | — |
+| `resourceTypeId` | `string` | No | General resource type such as dataset or software. |
+| `resourceType` | `string` | No | — |
+| `subject` | `string` | No | — |
+| `funderId` | `string` | No | — |
+| `affiliationId` | `string` | No | — |
+| `userId` | `string` | No | ORCID iD of a creator. |
+| `minCitations` | `number` | No | — |
+| `minReferences` | `number` | No | — |
+| `minViews` | `number` | No | — |
+| `minDownloads` | `number` | No | — |
+
+Use query for [field expressions](https://support.datacite.org/docs/api-queries). The userId filter accepts a creator ORCID iD.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: dois,
+  attributes: {
+    doi: string,
+    prefix?: string | null,
+    suffix?: string | null,
+    url?: string | null,
+    publicationYear?: number | string | null,
+    state?: string | null,
+    publisher?: string | {
+      name?: string | null,
+      publisherIdentifier?: string | null
+    } | null,
+    creators?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    contributors?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    titles?: {
+      title: string,
+      lang?: string | null,
+      titleType?: string | null
+    }[] | null,
+    subjects?: {
+      subject?: string | null,
+      subjectScheme?: string | null
+    }[] | null,
+    descriptions?: {
+      description?: string | null,
+      descriptionType?: string | null
+    }[] | null,
+    types?: {
+      resourceTypeGeneral?: string | null,
+      resourceType?: string | null,
+      bibtex?: string | null,
+      citeproc?: string | null
+    } | null,
+    rightsList?: {
+      rights?: string | null,
+      rightsUri?: string | null
+    }[] | null,
+    relatedIdentifiers?: {
+      relatedIdentifier?: string | null,
+      relatedIdentifierType?: string | null,
+      relationType?: string | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      dateType?: string | null
+    }[] | null,
+    created?: string | null,
+    updated?: string | null,
+    registered?: string | null,
+    published?: string | null,
+    version?: string | null,
+    language?: string | null,
+    citationCount?: number | string | null,
+    viewCount?: number | string | null,
+    downloadCount?: number | string | null,
+    referenceCount?: number | string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number | string,
+  totalPages?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchMember
+
+`dois.searchMember`
+
+Search the Member API with a DOI state filter. Use clientId to restrict results to a repository.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.dois.searchMember({
+	state: 'draft',
+	clientId: 'datacite.datacite',
+	size: 10,
+	cursor: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page number. The first 10,000 records are available by page number. |
+| `size` | `number` | No | Records per page, normally 25. Set to zero for totals. |
+| `publisher` | `boolean` | No | Return structured publisher metadata when available. |
+| `affiliation` | `boolean` | No | Include affiliation identifiers. |
+| `enriched` | `boolean` | No | — |
+| `query` | `string` | No | Free text or a DataCite field expression, such as titles.title:climate. |
+| `cursor` | `string` | No | Use 1 to begin cursor paging. Omit page and sort. A cursor cannot be combined with size 0 (totals only). Read page[cursor] from links.next for later pages. |
+| `sort` | `relevance \| name \| -name \| created \| -created \| updated \| -updated \| published \| -published \| view-count \| -view-count \| download-count \| -download-count \| citation-count \| -citation-count` | No | — |
+| `providerId` | `string` | No | — |
+| `clientId` | `string` | No | — |
+| `prefix` | `string` | No | — |
+| `published` | `number` | No | — |
+| `registered` | `number` | No | — |
+| `created` | `number` | No | — |
+| `resourceTypeId` | `string` | No | General resource type such as dataset or software. |
+| `resourceType` | `string` | No | — |
+| `subject` | `string` | No | — |
+| `funderId` | `string` | No | — |
+| `affiliationId` | `string` | No | — |
+| `userId` | `string` | No | ORCID iD of a creator. |
+| `minCitations` | `number` | No | — |
+| `minReferences` | `number` | No | — |
+| `minViews` | `number` | No | — |
+| `minDownloads` | `number` | No | — |
+| `state` | `draft \| registered \| findable` | No | — |
+
+Use the draft, registered or findable state filter. Supply clientId to limit the search to a repository.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: dois,
+  attributes: {
+    doi: string,
+    prefix?: string | null,
+    suffix?: string | null,
+    url?: string | null,
+    publicationYear?: number | string | null,
+    state: draft | registered | findable,
+    publisher?: string | {
+      name?: string | null,
+      publisherIdentifier?: string | null
+    } | null,
+    creators?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    contributors?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    titles?: {
+      title: string,
+      lang?: string | null,
+      titleType?: string | null
+    }[] | null,
+    subjects?: {
+      subject?: string | null,
+      subjectScheme?: string | null
+    }[] | null,
+    descriptions?: {
+      description?: string | null,
+      descriptionType?: string | null
+    }[] | null,
+    types?: {
+      resourceTypeGeneral?: string | null,
+      resourceType?: string | null,
+      bibtex?: string | null,
+      citeproc?: string | null
+    } | null,
+    rightsList?: {
+      rights?: string | null,
+      rightsUri?: string | null
+    }[] | null,
+    relatedIdentifiers?: {
+      relatedIdentifier?: string | null,
+      relatedIdentifierType?: string | null,
+      relationType?: string | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      dateType?: string | null
+    }[] | null,
+    created?: string | null,
+    updated?: string | null,
+    registered?: string | null,
+    published?: string | null,
+    version?: string | null,
+    language?: string | null,
+    citationCount?: number | string | null,
+    viewCount?: number | string | null,
+    downloadCount?: number | string | null,
+    referenceCount?: number | string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number | string,
+  totalPages?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`dois.update`
+
+Replace selected DOI metadata properties or its landing page. A missing DOI may be created as a draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.datacite.api.dois.update({
+	doi: '10.5438/q5e8-9585',
+	metadata: { url: 'https://example.org/datasets/coast', version: '2' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doi` | `string` | Yes | Bare DataCite DOI including the registered prefix. |
+| `metadata` | `object` | Yes | Supply only the fields to replace. Each array replaces that entire property. |
+
+Each supplied property replaces its previous value. Send the full desired array or an empty array to clear an optional list. See the [update examples](https://support.datacite.org/docs/updating-metadata-with-the-rest-api).
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  contentUrl?: string[],
+  language?: string,
+  version?: string,
+  sizes?: string[],
+  formats?: string[],
+  contributors?: {
+    name: string,
+    nameType?: Personal | Organizational,
+    givenName?: string,
+    familyName?: string,
+    lang?: string,
+    nameIdentifiers?: {
+      nameIdentifier: string,
+      nameIdentifierScheme: string,
+      schemeUri?: string
+    }[],
+    affiliation?: (string | {
+      name: string,
+      affiliationIdentifier?: string,
+      affiliationIdentifierScheme?: string,
+      schemeUri?: string
+    })[],
+    contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other
+  }[],
+  subjects?: {
+    subject: string,
+    subjectScheme?: string,
+    classificationCode?: string,
+    valueUri?: string,
+    schemeUri?: string,
+    lang?: string
+  }[],
+  dates?: {
+    date: string,
+    dateInformation?: string | null,
+    dateType: Accepted | Available | Copyrighted | Collected | Coverage | Created | Issued | Submitted | Updated | Valid | Withdrawn | Other
+  }[],
+  alternateIdentifiers?: {
+    alternateIdentifier: string,
+    alternateIdentifierType: string
+  }[],
+  relatedIdentifiers?: {
+    relatedIdentifier: string,
+    relatedIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id,
+    relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other,
+    resourceTypeGeneral?: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other | null,
+    relatedMetadataScheme?: string,
+    schemeUri?: string,
+    schemeType?: string | null,
+    relationTypeInformation?: string
+  }[],
+  relatedItems?: {
+    relatedItemType: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other,
+    relationType: IsCitedBy | Cites | IsSupplementTo | IsSupplementedBy | IsContinuedBy | Continues | IsDescribedBy | Describes | HasMetadata | IsMetadataFor | HasVersion | IsVersionOf | IsNewVersionOf | IsPreviousVersionOf | IsPartOf | HasPart | IsPublishedIn | IsReferencedBy | References | IsDocumentedBy | Documents | IsCompiledBy | Compiles | IsVariantFormOf | IsOriginalFormOf | IsIdenticalTo | IsReviewedBy | Reviews | IsDerivedFrom | IsSourceOf | IsRequiredBy | Requires | IsObsoletedBy | Obsoletes | IsCollectedBy | Collects | IsTranslationOf | HasTranslation | Other,
+    relatedItemIdentifier?: {
+      relatedItemIdentifier: string,
+      relatedItemIdentifierType: ARK | arXiv | bibcode | CSTR | DOI | EAN13 | EISSN | Handle | IGSN | ISBN | ISSN | ISTC | LISSN | LSID | PMID | PURL | RAiD | RRID | SWHID | UPC | URL | URN | w3id,
+      relatedMetadataScheme?: string,
+      schemeURI?: string,
+      schemeType?: string
+    },
+    relationTypeInformation?: string,
+    creators?: {
+      name: string,
+      nameType?: Personal | Organizational,
+      givenName?: string,
+      familyName?: string
+    }[],
+    contributors?: {
+      name: string,
+      nameType?: Personal | Organizational,
+      givenName?: string,
+      familyName?: string,
+      contributorType: ContactPerson | DataCollector | DataCurator | DataManager | Distributor | Editor | HostingInstitution | Producer | ProjectLeader | ProjectManager | ProjectMember | RegistrationAgency | RegistrationAuthority | RelatedPerson | Researcher | ResearchGroup | RightsHolder | Sponsor | Supervisor | Translator | WorkPackageLeader | Other
+    }[],
+    titles?: {
+      title: string,
+      lang?: string,
+      titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other
+    }[],
+    publisher?: string,
+    publicationYear?: number | string,
+    volume?: string,
+    issue?: string,
+    number?: string,
+    numberType?: Article | Chapter | Report | Other,
+    firstPage?: string,
+    lastPage?: string,
+    edition?: string
+  }[],
+  rightsList?: {
+    rights: string,
+    rightsUri?: string,
+    rightsIdentifier?: string,
+    rightsIdentifierScheme?: string,
+    schemeUri?: string,
+    lang?: string
+  }[],
+  descriptions?: {
+    description: string,
+    lang?: string,
+    descriptionType: Abstract | Methods | SeriesInformation | TableOfContents | TechnicalInfo | Other
+  }[],
+  geoLocations?: {
+    geoLocationPlace?: string,
+    geoLocationPoint?: {
+      pointLatitude: number,
+      pointLongitude: number
+    },
+    geoLocationBox?: {
+      westBoundLongitude: number,
+      eastBoundLongitude: number,
+      southBoundLatitude: number,
+      northBoundLatitude: number
+    },
+    geoLocationPolygon?: {
+      polygonPoint: {
+        pointLatitude: number,
+        pointLongitude: number
+      },
+      inPolygonPoint?: {
+        pointLatitude: number,
+        pointLongitude: number
+      }
+    }[]
+  }[],
+  fundingReferences?: {
+    funderName: string,
+    funderIdentifier?: string,
+    funderIdentifierType?: Crossref Funder ID | GRID | ISNI | ROR | Other,
+    schemeUri?: string,
+    awardNumber?: string,
+    awardUri?: string,
+    awardTitle?: string
+  }[],
+  creators?: {
+    name: string,
+    nameType?: Personal | Organizational,
+    givenName?: string,
+    familyName?: string,
+    lang?: string,
+    nameIdentifiers?: {
+      nameIdentifier: string,
+      nameIdentifierScheme: string,
+      schemeUri?: string
+    }[],
+    affiliation?: (string | {
+      name: string,
+      affiliationIdentifier?: string,
+      affiliationIdentifierScheme?: string,
+      schemeUri?: string
+    })[]
+  }[],
+  titles?: {
+    title: string,
+    lang?: string,
+    titleType?: AlternativeTitle | Subtitle | TranslatedTitle | Other
+  }[],
+  publisher?: string | {
+    name: string,
+    lang?: string,
+    publisherIdentifier?: string,
+    publisherIdentifierScheme?: string,
+    schemeUri?: string
+  },
+  publicationYear?: number | string,
+  types?: {
+    resourceTypeGeneral: Audiovisual | Award | Book | BookChapter | Collection | ComputationalNotebook | ConferencePaper | ConferenceProceeding | DataPaper | Dataset | Dissertation | Event | Image | Instrument | InteractiveResource | Journal | JournalArticle | Model | OutputManagementPlan | PeerReview | PhysicalObject | Poster | Preprint | Presentation | Project | Report | Service | Software | Sound | Standard | StudyRegistration | Text | Workflow | Other,
+    resourceType?: string
+  },
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `errors` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: dois,
+  attributes: {
+    doi: string,
+    prefix?: string | null,
+    suffix?: string | null,
+    url?: string | null,
+    publicationYear?: number | string | null,
+    state: draft | registered | findable,
+    publisher?: string | {
+      name?: string | null,
+      publisherIdentifier?: string | null
+    } | null,
+    creators?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    contributors?: {
+      name?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      nameType?: string | null,
+      nameIdentifiers?: {
+        nameIdentifier?: string | null,
+        nameIdentifierScheme?: string | null,
+        schemeUri?: string | null
+      }[] | null,
+      affiliation?: (string | {
+        name?: string | null,
+        affiliationIdentifier?: string | null
+      })[] | null
+    }[] | null,
+    titles?: {
+      title: string,
+      lang?: string | null,
+      titleType?: string | null
+    }[] | null,
+    subjects?: {
+      subject?: string | null,
+      subjectScheme?: string | null
+    }[] | null,
+    descriptions?: {
+      description?: string | null,
+      descriptionType?: string | null
+    }[] | null,
+    types?: {
+      resourceTypeGeneral?: string | null,
+      resourceType?: string | null,
+      bibtex?: string | null,
+      citeproc?: string | null
+    } | null,
+    rightsList?: {
+      rights?: string | null,
+      rightsUri?: string | null
+    }[] | null,
+    relatedIdentifiers?: {
+      relatedIdentifier?: string | null,
+      relatedIdentifierType?: string | null,
+      relationType?: string | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      dateType?: string | null
+    }[] | null,
+    created?: string | null,
+    updated?: string | null,
+    registered?: string | null,
+    published?: string | null,
+    version?: string | null,
+    language?: string | null,
+    citationCount?: number | string | null,
+    viewCount?: number | string | null,
+    downloadCount?: number | string | null,
+    referenceCount?: number | string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Prefixes
+
+### clients
+
+`prefixes.clients`
+
+Find prefix assignments for a repository or identify linked repositories by prefix.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.prefixes.clients({ size: 1, prefix: '10.5438' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page number. The first 10,000 records are available by page number. |
+| `size` | `number` | No | Records per page, normally 25. Set to zero for totals. |
+| `prefix` | `string` | No | — |
+| `clientId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: client-prefixes,
+  attributes: {
+    created?: string | null,
+    updated?: string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number | string,
+  totalPages?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`prefixes.get`
+
+Read one DOI prefix and its public relationships.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.prefixes.get({ prefix: '10.5438' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefix` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: prefixes,
+  attributes: {
+    prefix?: string | null,
+    created?: string | null,
+    updated?: string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`prefixes.list`
+
+List DOI prefixes by creation year and repository assignment.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.prefixes.list({ size: 1, year: 2024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page number. The first 10,000 records are available by page number. |
+| `size` | `number` | No | Records per page, normally 25. Set to zero for totals. |
+| `year` | `number` | No | — |
+| `state` | `with-repository \| without-repository \| unassigned` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: prefixes,
+  attributes: {
+    prefix?: string | null,
+    created?: string | null,
+    updated?: string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number | string,
+  totalPages?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### providers
+
+`prefixes.providers`
+
+Find prefix assignments for a member or consortium or identify linked members by prefix.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.prefixes.providers({ size: 1, prefix: '10.5438' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page number. The first 10,000 records are available by page number. |
+| `size` | `number` | No | Records per page, normally 25. Set to zero for totals. |
+| `prefix` | `string` | No | — |
+| `providerId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: provider-prefixes,
+  attributes: {
+    created?: string | null,
+    updated?: string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number | string,
+  totalPages?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Providers
+
+### get
+
+`providers.get`
+
+Read one member or consortium and its public relationships.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.providers.get({ providerId: 'datacite' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providerId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: providers,
+  attributes: {
+    name: string,
+    symbol?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    website?: string | null,
+    rorId?: string | null,
+    region?: string | null,
+    country?: string | null,
+    memberType?: string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`providers.search`
+
+Search member organizations by name, consortium or creation year.
+
+**Risk:** `read`
+
+```ts
+await corsair.datacite.api.providers.search({ size: 1, page: 1, query: 'DataCite' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | One-based page number. The first 10,000 records are available by page number. |
+| `size` | `number` | No | Records per page, normally 25. Set to zero for totals. |
+| `query` | `string` | No | — |
+| `year` | `number` | No | — |
+| `sort` | `relevance \| name \| -name \| created \| -created` | No | — |
+| `consortiumId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: providers,
+  attributes: {
+    name: string,
+    symbol?: string | null,
+    created?: string | null,
+    updated?: string | null,
+    website?: string | null,
+    rorId?: string | null,
+    region?: string | null,
+    country?: string | null,
+    memberType?: string | null
+  },
+  relationships?: Record<string, {
+    data?: {
+      id: string,
+      type: string
+    } | {
+      id: string,
+      type: string
+    }[] | null
+  }> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total: number | string,
+  totalPages?: number | string | null,
+  page?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  related?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

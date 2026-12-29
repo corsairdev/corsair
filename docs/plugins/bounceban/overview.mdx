@@ -1,0 +1,119 @@
+---
+title: "BounceBan plugin"
+sidebarTitle: "Overview"
+description: "Verify email addresses and manage BounceBan bulk tasks, results and credits."
+---
+
+Use **BounceBan** through Corsair: one client, typed API calls.
+
+Generate a key in API Settings. A single submission costs one credit. For `queue` or `verifying`, poll by ID up to ten times in the five minutes after the first pending response. When `try_again_at` is absent, wait 30 seconds before the first poll, then poll at 60, 90, 120, 150, 180, 210, 240, 270 and 300 seconds. If the provider gives a `try_again_at` Unix timestamp, skip scheduled polls before it. Stop when a result arrives or the five-minute window ends. Never resubmit a pending address. With `cautious` permissions, `bulk.create`, `bulk.upload`, `bulk.stop` and `bulk.delete` require approval. Without a permission mode they run without prompting. When `retrieve_all` is set to `1`, BounceBan ignores `cursor` and `page_size`. Results expire after 90 days. Store the API key on the account. The key option works only when the SDK confirms default tenant scope with no account selected. Older SDKs require a stored key.
+
+**What you get:**
+
+- 11 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/bounceban better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/bounceban better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/bounceban better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/bounceban better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { bounceban } from '@corsair-dev/bounceban';
+
+export const corsair = createCorsair({
+	plugins: [
+		bounceban(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `bounceban({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'bounceban',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get the verification credit balance and request limits**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bounceban.api.account.get({});
+```
+
+
+**Submit a bulk verification task for one credit per address**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bounceban.api.bulk.create({
+	emails: ['reader@example.org'],
+});
+```
+
+
+See the full list on the [API](/plugins/bounceban/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/bounceban/api">
+    Every `bounceban.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

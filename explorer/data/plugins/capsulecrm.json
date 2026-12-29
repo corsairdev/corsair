@@ -10,6 +10,7 @@
     "webhooks": 0,
     "db": 9
   },
+  "category": "crm",
   "auth": [
     {
       "authType": "api_key",
@@ -29,6 +30,16 @@
       ]
     }
   ],
+  "connect": {
+    "fields": {
+      "subdomain": {
+        "optional": true
+      }
+    },
+    "check": {
+      "op": "users.getCurrent"
+    }
+  },
   "api": [
     {
       "path": "capsulecrm.api.activityTypes.get",
@@ -133,25 +144,34 @@
     {
       "path": "capsulecrm.api.attachments.upload",
       "shortPath": "attachments.upload",
-      "description": "Upload an attachment and receive a token",
+      "description": "Upload an attachment (file: a public URL, or {base64} for a small one; up to 25 MB) and receive a token",
       "riskLevel": "write",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "filename",
-            "optional": false,
-            "type": "string"
-          },
-          {
-            "key": "contentType",
-            "optional": false,
-            "type": "string"
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file, up to 25 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too. Give this or contentBase64."
           },
           {
             "key": "contentBase64",
-            "optional": false,
-            "type": "string"
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded, in place of file. Needs filename and contentType."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "With file, defaults to its own name."
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string",
+            "description": "With file, defaults to its own type."
           }
         ]
       },
@@ -3084,6 +3104,11 @@
           "field": "id",
           "type": "number",
           "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        },
+        {
+          "field": "type",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
         },
         {
           "field": "firstName",

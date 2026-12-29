@@ -1,0 +1,273 @@
+---
+title: "Inngest API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Inngest API reference for Webhooks: 3 `inngest.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Inngest API reference](/plugins/inngest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a webhook that turns HTTP calls into events. The reply holds its address, which other calls don't show again. Anyone who has it can send events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.webhooks.create({
+	env: 'production',
+	body: {
+		name: 'Payments',
+		transform: 'function transform(evt, headers = {}, queryParams = {}, raw = \'\') { return { name: \'payments/received\', data: evt }; }',
+		eventFilter: {
+			events: ['payments/received'],
+			filter: 'ALLOW',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `env` | `string` | Yes | The environment or branch name, such as production or staging. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  eventFilter?: {
+    events?: string[],
+    filter?: ALLOW | DENY
+  },
+  name: string,
+  response?: string,
+  transform?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  environment?: string | null,
+  eventFilter?: {
+    events?: (string | null)[] | null,
+    filter?: string | null
+  } | null,
+  id?: string | number | null,
+  name?: string | null,
+  response?: string | null,
+  transform?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the webhooks that turn HTTP calls into events. Their addresses are left out, because anyone who has one can send events.
+
+**Risk:** `read`
+
+```ts
+await corsair.inngest.api.webhooks.list({ env: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Pagination cursor from previous response |
+| `limit` | `number` | No | Number of webhooks to return per page (min: 1, max: 100). Default 20. |
+| `env` | `string` | Yes | The environment or branch name, such as production or staging. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  environment?: string | null,
+  eventFilter?: {
+    events?: (string | null)[] | null,
+    filter?: string | null
+  } | null,
+  id?: string | number | null,
+  name?: string | null,
+  response?: string | null,
+  transform?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore?: boolean | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a webhook's name, transform or response function. Fields you leave out stay. An empty response removes the custom response.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inngest.api.webhooks.update({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	env: 'production',
+	body: { name: 'Payments', transform: 'function transform(evt, headers = {}, queryParams = {}, raw = \'\') { return { name: \'payments/received\', data: evt }; }' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the webhook to update |
+| `env` | `string` | Yes | The environment or branch name, such as production or staging. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  response?: string,
+  transform?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  environment?: string | null,
+  eventFilter?: {
+    events?: (string | null)[] | null,
+    filter?: string | null
+  } | null,
+  id?: string | number | null,
+  name?: string | null,
+  response?: string | null,
+  transform?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cachedUntil?: string | null,
+  fetchedAt?: string | null,
+  timeRange?: {
+    from?: string | null,
+    until?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

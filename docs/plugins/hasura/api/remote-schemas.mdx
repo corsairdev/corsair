@@ -1,0 +1,160 @@
+---
+title: "Hasura API: Remote Schemas"
+sidebarTitle: "Remote Schemas"
+description: "Hasura API reference for Remote Schemas: 4 `hasura.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hasura API reference](/plugins/hasura/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`remoteSchemas.add`
+
+Joins another GraphQL service to this Hasura. By default every role can use all of it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hasura.api.remoteSchemas.add({
+	name: 'weather',
+	url: 'https://weather.example.org/graphql',
+	headers: [{ name: 'Authorization', env: 'WEATHER_KEY' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `url` | `string` | Yes | Address of its GraphQL API. An environment variable of Hasura can stand in it, such as &#123;&#123;WEATHER&#125;&#125;/graphql |
+| `headers` | `object[]` | No | Headers Hasura sends along. A secret is best kept in an environment variable of Hasura and named in env |
+| `comment` | `string` | No | What it is for |
+| `timeoutSeconds` | `number` | No | Seconds Hasura waits for an answer. Left out, 60 |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  name: string,
+  value?: string,
+  env?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## delete
+
+`remoteSchemas.delete`
+
+Takes a GraphQL service out of this Hasura, with its permissions. Apps that use it break. The service itself stays.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hasura.api.remoteSchemas.delete({ name: 'weather' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the service, from remoteSchemas.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## list
+
+`remoteSchemas.list`
+
+Lists the GraphQL services joined to this Hasura. Header values and the paths of addresses are left out, because they can hold keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.remoteSchemas.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remoteSchemas` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="remoteSchemas full type">
+
+```text
+{
+  name: string,
+  url?: string | number | null,
+  comment?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reload
+
+`remoteSchemas.reload`
+
+Has Hasura read a joined GraphQL service again, so that its new fields show up. metadata.listProblems shows whether it works.
+
+**Risk:** `write`
+
+```ts
+await corsair.hasura.api.remoteSchemas.reload({ name: 'weather' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the service, from remoteSchemas.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

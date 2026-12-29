@@ -1,0 +1,1146 @@
+---
+title: "LangSmith API reference"
+sidebarTitle: "API"
+description: "API reference for the LangSmith plugin in Corsair: every `langsmith.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Annotation Queues
+
+### get
+
+`annotationQueues.get`
+
+Get annotation queue settings
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.annotationQueues.get({ queue_id: '018e4c7e-a9fb-7ef0-a5b6-6ea3a82e9328' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queue_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `tenant_id` | `string` | Yes | — |
+| `queue_type` | `single \| pairwise` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `total_runs` | `number \| string \| null` | No | — |
+| `rubric_keys` | `string[] \| null` | No | — |
+| `default_dataset` | `string \| null` | No | — |
+| `num_reviewers_per_item` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`annotationQueues.list`
+
+Find annotation queues and their sizes
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.annotationQueues.list({ limit: 10, assigned_to_me: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `name` | `string` | No | — |
+| `name_contains` | `string` | No | — |
+| `sort_by_desc` | `boolean` | No | — |
+| `ids` | `string[]` | No | — |
+| `dataset_id` | `string` | No | — |
+| `queue_type` | `single \| pairwise` | No | — |
+| `assigned_to_me` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  tenant_id: string,
+  queue_type: single | pairwise,
+  description?: string | null,
+  total_runs?: number | string | null,
+  rubric_keys?: string[] | null,
+  default_dataset?: string | null,
+  num_reviewers_per_item?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Datasets
+
+### create
+
+`datasets.create`
+
+Create an evaluation dataset
+
+**Risk:** `write`
+
+```ts
+await corsair.langsmith.api.datasets.create({ name: 'Support', data_type: 'kv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `data_type` | `kv \| llm \| chat` | No | — |
+| `inputs_schema_definition` | `Record<string, JsonValue>` | No | — |
+| `outputs_schema_definition` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `tenant_id` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `data_type` | `kv \| llm \| chat \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+| `example_count` | `number \| string \| null` | No | — |
+| `session_count` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### diff
+
+`datasets.diff`
+
+Compare example membership between versions
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.datasets.diff({ dataset_id: '918add90-34db-4ff6-a194-630f41228fa3', from_version: 'baseline', to_version: 'release' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+| `from_version` | `string` | Yes | — |
+| `to_version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `examples_modified` | `string[]` | Yes | — |
+| `examples_added` | `string[]` | Yes | — |
+| `examples_removed` | `string[]` | Yes | — |
+
+
+
+---
+
+### get
+
+`datasets.get`
+
+Inspect a dataset
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.datasets.get({ dataset_id: '918add90-34db-4ff6-a194-630f41228fa3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `tenant_id` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `data_type` | `kv \| llm \| chat \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+| `example_count` | `number \| string \| null` | No | — |
+| `session_count` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### getVersion
+
+`datasets.getVersion`
+
+Look up a dataset version by tag or timestamp
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.datasets.getVersion({ dataset_id: '918add90-34db-4ff6-a194-630f41228fa3', tag: 'release' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+| `as_of` | `string` | No | — |
+| `tag` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `as_of` | `string` | Yes | — |
+| `tags` | `string[] \| null` | No | — |
+
+
+
+---
+
+### list
+
+`datasets.list`
+
+List datasets by name or data type
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.datasets.list({
+	limit: 10,
+	offset: 0,
+	data_type: ['kv', 'chat'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `name` | `string` | No | — |
+| `name_contains` | `string` | No | — |
+| `sort_by_desc` | `boolean` | No | — |
+| `data_type` | `(kv \| llm \| chat)[]` | No | — |
+| `id` | `string[]` | No | — |
+| `tag_value_id` | `string[]` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  tenant_id: string,
+  description?: string | null,
+  data_type?: kv | llm | chat | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  example_count?: number | string | null,
+  session_count?: number | string | null,
+  metadata?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### splits
+
+`datasets.splits`
+
+List dataset split names
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.datasets.splits({ dataset_id: '918add90-34db-4ff6-a194-630f41228fa3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+| `as_of` | `string` | No | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+### update
+
+`datasets.update`
+
+Edit a dataset name, description or metadata
+
+**Risk:** `write`
+
+```ts
+await corsair.langsmith.api.datasets.update({ dataset_id: '918add90-34db-4ff6-a194-630f41228fa3', name: 'Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `tenant_id` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `data_type` | `kv \| llm \| chat \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+| `example_count` | `number \| string \| null` | No | — |
+| `session_count` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### versions
+
+`datasets.versions`
+
+Search version history for a dataset
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.datasets.versions({ dataset_id: '918add90-34db-4ff6-a194-630f41228fa3', limit: 5, search: 'release' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `search` | `string` | No | — |
+| `example` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  as_of: string,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Examples
+
+### count
+
+`examples.count`
+
+Count examples matching the given filters
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.examples.count({ dataset: '918add90-34db-4ff6-a194-630f41228fa3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | No | — |
+| `id` | `string[]` | No | — |
+| `splits` | `string[]` | No | — |
+| `as_of` | `string` | No | — |
+| `full_text_contains` | `string[]` | No | — |
+| `filter` | `string` | No | — |
+
+
+
+**Output:** `number`
+
+
+---
+
+### create
+
+`examples.create`
+
+Add inputs and reference outputs to a dataset
+
+**Risk:** `write`
+
+```ts
+await corsair.langsmith.api.examples.create({
+	dataset_id: '918add90-34db-4ff6-a194-630f41228fa3',
+	inputs: { question: 'Hours?' },
+	outputs: { answer: 'Weekdays' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+| `inputs` | `Record<string, JsonValue>` | Yes | — |
+| `outputs` | `Record<string, JsonValue>` | No | — |
+| `metadata` | `Record<string, JsonValue>` | No | — |
+| `split` | `string \| string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `dataset_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `inputs` | `Record<string, JsonValue>` | Yes | — |
+| `outputs` | `Record<string, JsonValue> \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+| `source_run_id` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`examples.get`
+
+Read one dataset example
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.examples.get({ example_id: '018e4c7e-a9fb-7ef0-a5b6-6ea3a82e9328' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `example_id` | `string` | Yes | — |
+| `dataset` | `string` | No | — |
+| `as_of` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `dataset_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `inputs` | `Record<string, JsonValue>` | Yes | — |
+| `outputs` | `Record<string, JsonValue> \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+| `source_run_id` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`examples.list`
+
+List examples by dataset, split and filter
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.examples.list({
+	dataset: '918add90-34db-4ff6-a194-630f41228fa3',
+	splits: ['train', 'test'],
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | No | — |
+| `id` | `string[]` | No | — |
+| `splits` | `string[]` | No | — |
+| `as_of` | `string` | No | — |
+| `full_text_contains` | `string[]` | No | — |
+| `filter` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  dataset_id: string,
+  name?: string | null,
+  inputs: Record<string, JsonValue>,
+  outputs?: Record<string, JsonValue> | null,
+  metadata?: Record<string, JsonValue> | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  source_run_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Feedback
+
+### create
+
+`feedback.create`
+
+Record feedback without extending trace retention
+
+**Risk:** `write`
+
+```ts
+await corsair.langsmith.api.feedback.create({
+	session_id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+	run_id: '018e4c7e-a9fb-7ef0-a5b6-6ea3a82e9329',
+	key: 'correct',
+	score: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `run_id` | `string` | No | — |
+| `key` | `string` | Yes | — |
+| `score` | `number \| boolean \| null` | No | — |
+| `value` | `number \| boolean \| string \| Record<string, JsonValue> \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `session_id` | `string \| null` | No | — |
+| `run_id` | `string \| null` | No | — |
+| `trace_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+| `score` | `number \| boolean \| null` | No | — |
+| `value` | `number \| boolean \| string \| Record<string, JsonValue> \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`feedback.get`
+
+Read a feedback score and comment
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.feedback.get({ feedback_id: '018e4c7e-a9fb-7ef0-a5b6-6ea3a82e9328' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedback_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `session_id` | `string \| null` | No | — |
+| `run_id` | `string \| null` | No | — |
+| `trace_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+| `score` | `number \| boolean \| null` | No | — |
+| `value` | `number \| boolean \| string \| Record<string, JsonValue> \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`feedback.list`
+
+List feedback by run, session or key
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.feedback.list({
+	session: ['f47ac10b-58cc-4372-a567-0e02b2c3d479'],
+	key: ['correct'],
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `run` | `string[]` | No | — |
+| `session` | `string[]` | No | — |
+| `key` | `string[]` | No | — |
+| `has_score` | `boolean` | No | — |
+| `has_comment` | `boolean` | No | — |
+| `min_created_at` | `string` | No | — |
+| `max_created_at` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  key: string,
+  session_id?: string | null,
+  run_id?: string | null,
+  trace_id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  score?: number | boolean | null,
+  value?: number | boolean | string | Record<string, JsonValue> | null,
+  comment?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`feedback.update`
+
+Revise a feedback score, value or comment
+
+**Risk:** `write`
+
+```ts
+await corsair.langsmith.api.feedback.update({ feedback_id: '018e4c7e-a9fb-7ef0-a5b6-6ea3a82e9328', score: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedback_id` | `string` | Yes | — |
+| `score` | `number \| boolean \| null` | No | — |
+| `value` | `number \| boolean \| string \| Record<string, JsonValue> \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `session_id` | `string \| null` | No | — |
+| `run_id` | `string \| null` | No | — |
+| `trace_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+| `score` | `number \| boolean \| null` | No | — |
+| `value` | `number \| boolean \| string \| Record<string, JsonValue> \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+
+
+
+---
+
+## Projects
+
+### create
+
+`projects.create`
+
+Create a tracing project
+
+**Risk:** `write`
+
+```ts
+await corsair.langsmith.api.projects.create({ name: 'Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `default_dataset_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `tenant_id` | `string` | Yes | — |
+| `type` | `PROJECT \| EXPERIMENT \| AGENT` | Yes | — |
+| `start_time` | `string` | Yes | — |
+| `end_time` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `reference_dataset_id` | `string \| null` | No | — |
+| `default_dataset_id` | `string \| null` | No | — |
+| `run_count` | `number \| string \| null` | No | — |
+| `total_tokens` | `number \| string \| null` | No | — |
+| `error_rate` | `number \| string \| null` | No | — |
+| `latency_p50` | `number \| string \| null` | No | — |
+| `latency_p99` | `number \| string \| null` | No | — |
+| `total_cost` | `number \| string \| null` | No | — |
+| `last_run_start_time` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`projects.delete`
+
+Delete a project including associated traces and feedback
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langsmith.api.projects.delete({ session_id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### get
+
+`projects.get`
+
+Get tracing project details and optional statistics
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.projects.get({ session_id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479', include_stats: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `include_stats` | `boolean` | No | — |
+| `stats_start_time` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `tenant_id` | `string` | Yes | — |
+| `type` | `PROJECT \| EXPERIMENT \| AGENT` | Yes | — |
+| `start_time` | `string` | Yes | — |
+| `end_time` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `reference_dataset_id` | `string \| null` | No | — |
+| `default_dataset_id` | `string \| null` | No | — |
+| `run_count` | `number \| string \| null` | No | — |
+| `total_tokens` | `number \| string \| null` | No | — |
+| `error_rate` | `number \| string \| null` | No | — |
+| `latency_p50` | `number \| string \| null` | No | — |
+| `latency_p99` | `number \| string \| null` | No | — |
+| `total_cost` | `number \| string \| null` | No | — |
+| `last_run_start_time` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`projects.list`
+
+List projects and experiments with optional statistics
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.projects.list({
+	name_contains: 'Support +',
+	type: ['PROJECT'],
+	page_size: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `name_contains` | `string` | No | — |
+| `id` | `string[]` | No | — |
+| `type` | `(PROJECT \| EXPERIMENT \| AGENT)[]` | No | — |
+| `reference_dataset_id` | `string[]` | No | — |
+| `include_stats` | `boolean` | No | — |
+| `cursor` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name: string,
+  tenant_id: string,
+  type: PROJECT | EXPERIMENT | AGENT,
+  start_time: string,
+  end_time?: string | null,
+  description?: string | null,
+  reference_dataset_id?: string | null,
+  default_dataset_id?: string | null,
+  run_count?: number | string | null,
+  total_tokens?: number | string | null,
+  error_rate?: number | string | null,
+  latency_p50?: number | string | null,
+  latency_p99?: number | string | null,
+  total_cost?: number | string | null,
+  last_run_start_time?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`projects.update`
+
+Rename or describe a tracing project
+
+**Risk:** `write`
+
+```ts
+await corsair.langsmith.api.projects.update({ session_id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479', name: 'Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `tenant_id` | `string` | Yes | — |
+| `type` | `PROJECT \| EXPERIMENT \| AGENT` | Yes | — |
+| `start_time` | `string` | Yes | — |
+| `end_time` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `reference_dataset_id` | `string \| null` | No | — |
+| `default_dataset_id` | `string \| null` | No | — |
+| `run_count` | `number \| string \| null` | No | — |
+| `total_tokens` | `number \| string \| null` | No | — |
+| `error_rate` | `number \| string \| null` | No | — |
+| `latency_p50` | `number \| string \| null` | No | — |
+| `latency_p99` | `number \| string \| null` | No | — |
+| `total_cost` | `number \| string \| null` | No | — |
+| `last_run_start_time` | `string \| null` | No | — |
+
+
+
+---
+
+## Runs
+
+### get
+
+`runs.get`
+
+Get selected run fields in a project
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.runs.get({
+	run_id: '018e4c7e-a9fb-7ef0-a5b6-6ea3a82e9329',
+	project_id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+	selects: ['NAME', 'STATUS'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `selects` | `(ID \| NAME \| STATUS \| RUN_TYPE \| START_TIME \| END_TIME \| PROJECT_ID \| TRACE_ID \| LATENCY_SECONDS \| TOTAL_TOKENS \| TOTAL_COST \| INPUTS \| OUTPUTS \| IS_ROOT \| TAGS)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `project_id` | `string \| null` | No | — |
+| `trace_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `run_type` | `string \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `end_time` | `string \| null` | No | — |
+| `latency_seconds` | `number \| string \| null` | No | — |
+| `total_tokens` | `number \| string \| null` | No | — |
+| `total_cost` | `number \| string \| null` | No | — |
+| `is_root` | `boolean \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `inputs` | `Record<string, JsonValue> \| null` | No | — |
+| `outputs` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+### query
+
+`runs.query`
+
+Query a page of runs with selected fields
+
+**Risk:** `read`
+
+```ts
+await corsair.langsmith.api.runs.query({
+	project_ids: ['f47ac10b-58cc-4372-a567-0e02b2c3d479'],
+	selects: ['NAME', 'STATUS'],
+	page_size: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_ids` | `string[]` | No | — |
+| `reference_dataset_id` | `string` | No | — |
+| `ids` | `string[]` | No | — |
+| `trace_id` | `string` | No | — |
+| `run_type` | `TOOL \| CHAIN \| LLM \| RETRIEVER \| EMBEDDING \| PROMPT \| PARSER` | No | — |
+| `has_error` | `boolean` | No | — |
+| `is_root` | `boolean` | No | — |
+| `filter` | `string` | No | — |
+| `trace_filter` | `string` | No | — |
+| `tree_filter` | `string` | No | — |
+| `min_start_time` | `string` | No | — |
+| `max_start_time` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `selects` | `(ID \| NAME \| STATUS \| RUN_TYPE \| START_TIME \| END_TIME \| PROJECT_ID \| TRACE_ID \| LATENCY_SECONDS \| TOTAL_TOKENS \| TOTAL_COST \| INPUTS \| OUTPUTS \| IS_ROOT \| TAGS)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  project_id?: string | null,
+  trace_id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  run_type?: string | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  latency_seconds?: number | string | null,
+  total_tokens?: number | string | null,
+  total_cost?: number | string | null,
+  is_root?: boolean | null,
+  tags?: string[] | null,
+  inputs?: Record<string, JsonValue> | null,
+  outputs?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

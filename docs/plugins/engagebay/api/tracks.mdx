@@ -1,0 +1,264 @@
+---
+title: "EngageBay API: Tracks"
+sidebarTitle: "Tracks"
+description: "EngageBay API reference for Tracks: 4 `engagebay.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [EngageBay API reference](/plugins/engagebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tracks.create`
+
+Create a deal track with its milestones, in the order you give them.
+
+**Risk:** `write`
+
+```ts
+await corsair.engagebay.api.tracks.create({
+	body: {
+		name: 'Renewals',
+		milestones: [{
+			labelName: 'Upcoming',
+			labelActualName: 'Upcoming_Actual',
+			probability: 0.2,
+			color: '#e2e0e0',
+		}, {
+			labelName: 'Renewed',
+			labelActualName: 'Renewed_Actual',
+			probability: 1,
+			color: '#a6dca2',
+			isWon: true,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  milestones: {
+    labelName: string,
+    labelActualName: string,
+    probability: number | string,
+    color?: string,
+    isWon?: boolean,
+    isLost?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `milestones` | `object[] \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `updated_time` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="milestones full type">
+
+```text
+{
+  labelName?: string | null,
+  labelActualName?: string | null,
+  isWon?: boolean | null,
+  isLost?: boolean | null,
+  color?: string | null,
+  probability?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tracks.get`
+
+Read one deal track with its milestones.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.tracks.get({ id: 5676424065187840 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `milestones` | `object[] \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `updated_time` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="milestones full type">
+
+```text
+{
+  labelName?: string | null,
+  labelActualName?: string | null,
+  isWon?: boolean | null,
+  isLost?: boolean | null,
+  color?: string | null,
+  probability?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tracks.list`
+
+List the deal tracks (pipelines) with their milestones. Two tracks can have a milestone of the same name.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.tracks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  name?: string | null,
+  milestones?: {
+    labelName?: string | null,
+    labelActualName?: string | null,
+    isWon?: boolean | null,
+    isLost?: boolean | null,
+    color?: string | null,
+    probability?: number | string | null
+  }[] | null,
+  isDefault?: boolean | null,
+  created_time?: number | string | null,
+  updated_time?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tracks.update`
+
+Rename a deal track or change its milestones. A list of milestones replaces the saved one: take it from tracks.get and keep every milestone that has deals. EngageBay does not say what happens to the deals of one that is missing. The plugin reads it first and sends it back whole, because EngageBay does not say what happens to fields that are left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.engagebay.api.tracks.update({
+	body: { id: 5729175541383168, name: 'Renewals' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: number | string,
+  name?: string,
+  milestones?: {
+    labelName: string,
+    labelActualName: string,
+    probability: number | string,
+    color?: string,
+    isWon?: boolean,
+    isLost?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `milestones` | `object[] \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `updated_time` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="milestones full type">
+
+```text
+{
+  labelName?: string | null,
+  labelActualName?: string | null,
+  isWon?: boolean | null,
+  isLost?: boolean | null,
+  color?: string | null,
+  probability?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

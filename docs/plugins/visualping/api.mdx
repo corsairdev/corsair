@@ -1,0 +1,1633 @@
+---
+title: "Visualping API reference"
+sidebarTitle: "API"
+description: "API reference for the Visualping plugin in Corsair: every `visualping.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Find the current account, organization and available workspaces.
+
+**Risk:** `read`
+
+```ts
+await corsair.visualping.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | — |
+| `locale` | `string \| null` | No | — |
+| `timeZone` | `string \| null` | No | — |
+| `organisation` | `object \| null` | No | — |
+| `workspaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organisation full type">
+
+```text
+{
+  id: number,
+  name: string,
+  timeZone?: string | null,
+  role?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workspaces full type">
+
+```text
+{
+  id: number,
+  name: string,
+  timeZone?: string | null,
+  role?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Jobs
+
+### bulkCreate
+
+`jobs.bulkCreate`
+
+Create multiple monitors with shared settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.visualping.api.jobs.bulkCreate({
+	body: {
+		workspaceId: 2,
+		settings: { interval: '1440' },
+		jobs: [{ url: 'https://example.org/pricing' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  workspaceId?: number,
+  initToBlank?: boolean,
+  settings: {
+    description?: string,
+    mode?: VISUAL | TEXT | WEB | ALL,
+    active?: boolean,
+    interval?: string,
+    trigger?: string,
+    crop?: {
+      x: number,
+      y: number,
+      width: number,
+      height: number
+    },
+    proxy_id?: number,
+    xpath?: string,
+    keyword_action?: string,
+    keywords?: string,
+    disable_js?: boolean,
+    enable_cookies_and_ad_blocker?: boolean,
+    preactions?: {
+      active: boolean,
+      actions: {
+        action: string,
+        selector: string,
+        value?: string
+      }[]
+    },
+    advanced_schedule?: {
+      start_time: number,
+      stop_time: number,
+      active_days: number[]
+    },
+    notification?: {
+      enableSmsAlert?: boolean,
+      enableEmailAlert?: boolean,
+      onlyImportantAlerts?: boolean,
+      config?: {
+        webhook?: {
+          url: string,
+          active: boolean,
+          notificationType: string,
+          channels?: string[]
+        },
+        slack?: {
+          url: string,
+          active: boolean,
+          notificationType: string,
+          channels?: string[]
+        },
+        teams?: {
+          url: string,
+          active: boolean,
+          notificationType: string,
+          channels?: string[]
+        },
+        discord?: {
+          url: string,
+          active: boolean,
+          notificationType: string,
+          channels?: string[]
+        },
+        slack_app?: {
+          url: string,
+          active: boolean,
+          notificationType: string,
+          channels?: string[]
+        },
+        google_chat?: {
+          url: string,
+          active: boolean,
+          notificationType: string,
+          channels?: string[]
+        },
+        google_sheets?: {
+          url: string,
+          active: boolean,
+          notificationType: string,
+          channels?: string[]
+        }
+      }
+    },
+    retention_policy?: string,
+    alert_on_error?: {
+      threshold: number
+    } | {
+      never: true
+    } | {
+      change_baseline: true
+    } | null,
+    labelIds?: number[],
+    summalyzer?: {
+      importantDefinitionType: custom,
+      importantDefinition: string
+    } | {
+      importantDefinitionType: default | none
+    }
+  },
+  jobs: {
+    description?: string,
+    mode?: VISUAL | TEXT | WEB | ALL,
+    active?: boolean,
+    interval?: string,
+    trigger?: string,
+    crop?: {
+      x: number,
+      y: number,
+      width: number,
+      height: number
+    },
+    proxy_id?: number,
+    xpath?: string,
+    keyword_action?: string,
+    keywords?: string,
+    disable_js?: boolean,
+    enable_cookies_and_ad_blocker?: boolean,
+    preactions?: {
+      active: boolean,
+      actions: {
+        action: string,
+        selector: string,
+        value?: string
+      }[]
+    },
+    advanced_schedule?: {
+      start_time: number,
+      stop_time: number,
+      active_days: number[]
+    },
+    notification?: {
+      enableSmsAlert?: boolean,
+      enableEmailAlert?: boolean,
+      onlyImportantAlerts?: boolean,
+      config?: {
+        webhook?: {
+          url: string,
+          active: boolean,
+          notificationType: string,
+          channels?: string[]
+        },
+        slack?: {
+          url: string,
+          active: boolean,
+          notificationType: string,
+          channels?: string[]
+        },
+        teams?: {
+          url: string,
+          active: boolean,
+          notificationType: string,
+          channels?: string[]
+        },
+        discord?: {
+          url: string,
+          active: boolean,
+          notificationType: string,
+          channels?: string[]
+        },
+        slack_app?: {
+          url: string,
+          active: boolean,
+          notificationType: string,
+          channels?: string[]
+        },
+        google_chat?: {
+          url: string,
+          active: boolean,
+          notificationType: string,
+          channels?: string[]
+        },
+        google_sheets?: {
+          url: string,
+          active: boolean,
+          notificationType: string,
+          channels?: string[]
+        }
+      }
+    },
+    retention_policy?: string,
+    alert_on_error?: {
+      threshold: number
+    } | {
+      never: true
+    } | {
+      change_baseline: true
+    } | null,
+    labelIds?: number[],
+    summalyzer?: {
+      importantDefinitionType: custom,
+      importantDefinition: string
+    } | {
+      importantDefinitionType: default | none
+    },
+    url: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 201 \| 204` | Yes | — |
+
+
+
+---
+
+### bulkCreateFromPreset
+
+`jobs.bulkCreateFromPreset`
+
+Create up to 1,000 monitors from a business preset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.visualping.api.jobs.bulkCreateFromPreset({
+	body: {
+		workspaceId: 2,
+		savedJobSettingsId: 4,
+		jobs: [{ url: 'https://example.org/pricing' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  workspaceId: number,
+  savedJobSettingsId?: number,
+  jobs: {
+    url: string,
+    description?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobIds` | `number[]` | Yes | — |
+
+
+
+---
+
+### create
+
+`jobs.create`
+
+Schedule a monitor with optional webhook notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.visualping.api.jobs.create({
+	body: {
+		workspaceId: 2,
+		url: 'https://example.org/pricing',
+		description: 'Pricing',
+		interval: '1440',
+		notification: {
+			config: {
+				webhook: { url: 'https://example.org/alerts', active: true, notificationType: 'webhook' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  mode?: VISUAL | TEXT | WEB | ALL,
+  active?: boolean,
+  interval?: string,
+  trigger?: string,
+  crop?: {
+    x: number,
+    y: number,
+    width: number,
+    height: number
+  },
+  proxy_id?: number,
+  xpath?: string,
+  keyword_action?: string,
+  keywords?: string,
+  disable_js?: boolean,
+  enable_cookies_and_ad_blocker?: boolean,
+  preactions?: {
+    active: boolean,
+    actions: {
+      action: string,
+      selector: string,
+      value?: string
+    }[]
+  },
+  advanced_schedule?: {
+    start_time: number,
+    stop_time: number,
+    active_days: number[]
+  },
+  notification?: {
+    enableSmsAlert?: boolean,
+    enableEmailAlert?: boolean,
+    onlyImportantAlerts?: boolean,
+    config?: {
+      webhook?: {
+        url: string,
+        active: boolean,
+        notificationType: string,
+        channels?: string[]
+      },
+      slack?: {
+        url: string,
+        active: boolean,
+        notificationType: string,
+        channels?: string[]
+      },
+      teams?: {
+        url: string,
+        active: boolean,
+        notificationType: string,
+        channels?: string[]
+      },
+      discord?: {
+        url: string,
+        active: boolean,
+        notificationType: string,
+        channels?: string[]
+      },
+      slack_app?: {
+        url: string,
+        active: boolean,
+        notificationType: string,
+        channels?: string[]
+      },
+      google_chat?: {
+        url: string,
+        active: boolean,
+        notificationType: string,
+        channels?: string[]
+      },
+      google_sheets?: {
+        url: string,
+        active: boolean,
+        notificationType: string,
+        channels?: string[]
+      }
+    }
+  },
+  retention_policy?: string,
+  alert_on_error?: {
+    threshold: number
+  } | {
+    never: true
+  } | {
+    change_baseline: true
+  } | null,
+  labelIds?: number[],
+  summalyzer?: {
+    importantDefinitionType: custom,
+    importantDefinition: string
+  } | {
+    importantDefinitionType: default | none
+  },
+  url: string,
+  workspaceId?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobid` | `number \| string` | Yes | — |
+
+
+
+---
+
+### createFromPreset
+
+`jobs.createFromPreset`
+
+Create a business monitor from a preset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.visualping.api.jobs.createFromPreset({
+	body: {
+		workspaceId: 2,
+		url: 'https://example.org/pricing',
+		description: 'Pricing',
+		savedJobSettingsId: 4,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  description?: string,
+  workspaceId: number,
+  savedJobSettingsId?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobid` | `number \| string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`jobs.delete`
+
+Remove a monitor and stop future checks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.visualping.api.jobs.delete({ jobId: 3, workspaceId: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `number \| string` | Yes | — |
+| `workspaceId` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 201 \| 204` | Yes | — |
+
+
+
+---
+
+### get
+
+`jobs.get`
+
+Read one monitor with its check history and change summaries.
+
+**Risk:** `read`
+
+```ts
+await corsair.visualping.api.jobs.get({ jobId: 3, workspaceId: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `number \| string` | Yes | — |
+| `workspaceId` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `interval` | `number \| string \| null` | No | — |
+| `runs` | `number \| null` | No | — |
+| `error_count` | `number \| null` | No | — |
+| `in_progress` | `boolean \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | — |
+| `last_run` | `string \| null` | No | — |
+| `next_run` | `string \| null` | No | — |
+| `history` | `object[] \| null` | No | — |
+| `changes` | `object[] \| null` | No | — |
+| `labelIds` | `number[] \| null` | No | — |
+| `alert_on_error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="history full type">
+
+```text
+{
+  created: string,
+  mode?: string | null,
+  PercentDifference?: number | null,
+  notification_send?: boolean | null,
+  initial?: boolean | null,
+  englishSummary?: string | null,
+  analyzerAlertTriggered?: boolean | null,
+  diff?: {
+    nodePercentDiff?: number | null,
+    areaPercentDiff?: number | null,
+    wordPercentDiff?: number | null,
+    pixelPercentDiff?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="changes full type">
+
+```text
+{
+  created: string,
+  mode?: string | null,
+  PercentDifference?: number | null,
+  notification_send?: boolean | null,
+  initial?: boolean | null,
+  englishSummary?: string | null,
+  analyzerAlertTriggered?: boolean | null,
+  diff?: {
+    nodePercentDiff?: number | null,
+    areaPercentDiff?: number | null,
+    wordPercentDiff?: number | null,
+    pixelPercentDiff?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="alert_on_error full type">
+
+```text
+{
+  threshold: number
+} | {
+  never: true
+} | {
+  change_baseline: true
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### launch
+
+`jobs.launch`
+
+Estimate credits or launch immediate checks with dryRun set to false.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.visualping.api.jobs.launch({
+	body: {
+		workspaceId: 2,
+		jobIds: [3],
+		dryRun: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  workspaceId?: number,
+  restartSchedule?: boolean,
+  dryRun: boolean,
+  jobId: number
+} | {
+  workspaceId?: number,
+  restartSchedule?: boolean,
+  dryRun: boolean,
+  jobIds: number[]
+} | {
+  workspaceId: number,
+  restartSchedule?: boolean,
+  dryRun: boolean,
+  allJobs: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `neededCredits` | `number` | Yes | — |
+| `userCredits` | `number` | Yes | — |
+| `enoughCredits` | `boolean` | Yes | — |
+
+
+
+---
+
+### list
+
+`jobs.list`
+
+List monitors by workspace, status, keyword or label.
+
+**Risk:** `read`
+
+```ts
+await corsair.visualping.api.jobs.list({
+	workspaceId: 2,
+	pageIndex: 0,
+	pageSize: 20,
+	sortBy: ['id_asc'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | No | — |
+| `pageIndex` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `activeFilter` | `(0 \| 1)[]` | No | — |
+| `modeFilter` | `(VISUAL \| TEXT \| WEB \| ALL)[]` | No | — |
+| `frequencyFilter` | `string[]` | No | — |
+| `hasAdvancedScheduleFilter` | `0 \| 1` | No | — |
+| `eventFilter` | `changed \| changedImportant \| errored \| checked` | No | — |
+| `dateFilter` | `string` | No | — |
+| `dateFilterStart` | `string` | No | — |
+| `fullTextSearchFilter` | `string` | No | — |
+| `labelsFilter` | `number[]` | No | — |
+| `sortBy` | `(id_asc \| id_desc \| created_asc \| created_desc \| lastrun_asc \| lastrun_desc \| active_first \| inactive_first \| frequency_asc \| frequency_desc \| alphabetical_asc \| alphabetical_desc \| last_diff_detected_asc \| last_diff_detected_desc)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | — |
+| `totalPages` | `number` | Yes | — |
+| `totalJobs` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  id: number | string,
+  description?: string | null,
+  mode?: string | null,
+  active?: boolean | null,
+  interval?: number | string | null,
+  runs?: number | null,
+  error_count?: number | null,
+  in_progress?: boolean | null,
+  scheduled_at?: string | null,
+  last_run?: string | null,
+  next_run?: string | null,
+  history?: {
+    created: string,
+    mode?: string | null,
+    PercentDifference?: number | null,
+    notification_send?: boolean | null,
+    initial?: boolean | null,
+    englishSummary?: string | null,
+    analyzerAlertTriggered?: boolean | null,
+    diff?: {
+      nodePercentDiff?: number | null,
+      areaPercentDiff?: number | null,
+      wordPercentDiff?: number | null,
+      pixelPercentDiff?: number | null
+    } | null
+  }[] | null,
+  changes?: {
+    created: string,
+    mode?: string | null,
+    PercentDifference?: number | null,
+    notification_send?: boolean | null,
+    initial?: boolean | null,
+    englishSummary?: string | null,
+    analyzerAlertTriggered?: boolean | null,
+    diff?: {
+      nodePercentDiff?: number | null,
+      areaPercentDiff?: number | null,
+      wordPercentDiff?: number | null,
+      pixelPercentDiff?: number | null
+    } | null
+  }[] | null,
+  labelIds?: number[] | null,
+  alert_on_error?: {
+    threshold: number
+  } | {
+    never: true
+  } | {
+    change_baseline: true
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`jobs.update`
+
+Edit monitoring rules, pause a monitor or update notification delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.visualping.api.jobs.update({
+	jobId: 3,
+	body: { workspaceId: 2, active: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  mode?: VISUAL | TEXT | WEB | ALL,
+  active?: boolean,
+  interval?: string,
+  trigger?: string,
+  crop?: {
+    x: number,
+    y: number,
+    width: number,
+    height: number
+  },
+  proxy_id?: number,
+  xpath?: string,
+  keyword_action?: string,
+  keywords?: string,
+  disable_js?: boolean,
+  enable_cookies_and_ad_blocker?: boolean,
+  preactions?: {
+    active: boolean,
+    actions: {
+      action: string,
+      selector: string,
+      value?: string
+    }[]
+  },
+  advanced_schedule?: {
+    start_time: number,
+    stop_time: number,
+    active_days: number[]
+  },
+  notification?: {
+    enableSmsAlert?: boolean,
+    enableEmailAlert?: boolean,
+    onlyImportantAlerts?: boolean,
+    config?: {
+      webhook?: {
+        url: string,
+        active: boolean,
+        notificationType: string,
+        channels?: string[]
+      },
+      slack?: {
+        url: string,
+        active: boolean,
+        notificationType: string,
+        channels?: string[]
+      },
+      teams?: {
+        url: string,
+        active: boolean,
+        notificationType: string,
+        channels?: string[]
+      },
+      discord?: {
+        url: string,
+        active: boolean,
+        notificationType: string,
+        channels?: string[]
+      },
+      slack_app?: {
+        url: string,
+        active: boolean,
+        notificationType: string,
+        channels?: string[]
+      },
+      google_chat?: {
+        url: string,
+        active: boolean,
+        notificationType: string,
+        channels?: string[]
+      },
+      google_sheets?: {
+        url: string,
+        active: boolean,
+        notificationType: string,
+        channels?: string[]
+      }
+    }
+  },
+  retention_policy?: string,
+  alert_on_error?: {
+    threshold: number
+  } | {
+    never: true
+  } | {
+    change_baseline: true
+  } | null,
+  labelIds?: number[],
+  summalyzer?: {
+    importantDefinitionType: custom,
+    importantDefinition: string
+  } | {
+    importantDefinitionType: default | none
+  },
+  url?: string,
+  workspaceId?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 201 \| 204` | Yes | — |
+
+
+
+---
+
+## Labels
+
+### assign
+
+`labels.assign`
+
+Add or remove labels on multiple monitors.
+
+**Risk:** `write`
+
+```ts
+await corsair.visualping.api.labels.assign({
+	body: {
+		organisationId: 1,
+		jobIds: [3],
+		addLabelIds: [5],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organisationId: number,
+  jobIds: number[],
+  addLabelIds?: number[],
+  removeLabelIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 201 \| 204` | Yes | — |
+
+
+
+---
+
+### create
+
+`labels.create`
+
+Create organization labels using temporary negative IDs.
+
+**Risk:** `write`
+
+```ts
+await corsair.visualping.api.labels.create({
+	body: {
+		organisationId: 1,
+		labels: [{ id: -1, name: 'Pricing', color: '#FFFAEB' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organisationId: number,
+  labels: {
+    name: string,
+    color: string,
+    emoji?: string,
+    id: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 201 \| 204` | Yes | — |
+
+
+
+---
+
+### delete
+
+`labels.delete`
+
+Delete one organization label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.visualping.api.labels.delete({
+	body: { organisationId: 1, id: 5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organisationId: number,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 201 \| 204` | Yes | — |
+
+
+
+---
+
+### list
+
+`labels.list`
+
+Find labels and optional job counts for the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.visualping.api.labels.list({ organisationId: 1, computeUsage: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisationId` | `number` | Yes | — |
+| `sortBy` | `alphabetical_asc \| alphabetical_desc` | No | — |
+| `computeUsage` | `0 \| 1` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name: string,
+  color?: string | null,
+  emoji?: string | null,
+  numOfJobsLabeled?: number | null
+}[] | {
+  labels: {
+    id: number,
+    name: string,
+    color?: string | null,
+    emoji?: string | null,
+    numOfJobsLabeled?: number | null
+  }[]
+} | {
+  items: {
+    id: number,
+    name: string,
+    color?: string | null,
+    emoji?: string | null,
+    numOfJobsLabeled?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`labels.update`
+
+Rename or recolor existing organization labels.
+
+**Risk:** `write`
+
+```ts
+await corsair.visualping.api.labels.update({
+	body: {
+		organisationId: 1,
+		labels: [{ id: 5, name: 'Pricing', color: '#FFFAEB' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organisationId: number,
+  labels: {
+    name: string,
+    color: string,
+    emoji?: string,
+    id: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 201 \| 204` | Yes | — |
+
+
+
+---
+
+## Presets
+
+### create
+
+`presets.create`
+
+Save reusable monitor settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.visualping.api.presets.create({
+	body: {
+		organisationId: 1,
+		settings: {
+			name: 'Weekly',
+			settings: { interval: '10080' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organisationId: number,
+  settings: {
+    name: string,
+    settings: {
+      description?: string,
+      mode?: VISUAL | TEXT | WEB | ALL,
+      active?: boolean,
+      interval?: string,
+      trigger?: string,
+      crop?: {
+        x: number,
+        y: number,
+        width: number,
+        height: number
+      },
+      proxy_id?: number,
+      xpath?: string,
+      keyword_action?: string,
+      keywords?: string,
+      disable_js?: boolean,
+      enable_cookies_and_ad_blocker?: boolean,
+      preactions?: {
+        active: boolean,
+        actions: {
+          action: string,
+          selector: string,
+          value?: string
+        }[]
+      },
+      advanced_schedule?: {
+        start_time: number,
+        stop_time: number,
+        active_days: number[]
+      },
+      notification?: {
+        enableSmsAlert?: boolean,
+        enableEmailAlert?: boolean,
+        onlyImportantAlerts?: boolean,
+        config?: {
+          webhook?: {
+            url: string,
+            active: boolean,
+            notificationType: string,
+            channels?: string[]
+          },
+          slack?: {
+            url: string,
+            active: boolean,
+            notificationType: string,
+            channels?: string[]
+          },
+          teams?: {
+            url: string,
+            active: boolean,
+            notificationType: string,
+            channels?: string[]
+          },
+          discord?: {
+            url: string,
+            active: boolean,
+            notificationType: string,
+            channels?: string[]
+          },
+          slack_app?: {
+            url: string,
+            active: boolean,
+            notificationType: string,
+            channels?: string[]
+          },
+          google_chat?: {
+            url: string,
+            active: boolean,
+            notificationType: string,
+            channels?: string[]
+          },
+          google_sheets?: {
+            url: string,
+            active: boolean,
+            notificationType: string,
+            channels?: string[]
+          }
+        }
+      },
+      retention_policy?: string,
+      alert_on_error?: {
+        threshold: number
+      } | {
+        never: true
+      } | {
+        change_baseline: true
+      } | null,
+      labelIds?: number[],
+      summalyzer?: {
+        importantDefinitionType: custom,
+        importantDefinition: string
+      } | {
+        importantDefinitionType: default | none
+      }
+    },
+    defaultForWorkspaces?: number[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `savedJobSettingsId` | `number` | Yes | — |
+
+
+
+---
+
+### delete
+
+`presets.delete`
+
+Delete a saved preset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.visualping.api.presets.delete({
+	savedJobSettingsId: 4,
+	body: { organisationId: 1, savedJobSettingsId: 4 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `savedJobSettingsId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organisationId: number,
+  savedJobSettingsId: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 201 \| 204` | Yes | — |
+
+
+
+---
+
+### list
+
+`presets.list`
+
+List saved monitor settings for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.visualping.api.presets.list({ organisationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisationId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  name: string,
+  created?: string | null,
+  defaultForWorkspaces?: number[] | null,
+  settings?: {
+    interval?: string | null,
+    mode?: string | null,
+    trigger?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### toggleDefault
+
+`presets.toggleDefault`
+
+Toggle the default preset for a workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.visualping.api.presets.toggleDefault({
+	savedJobSettingsId: 4,
+	body: { organisationId: 1, savedJobSettingsId: 4, workspaceId: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `savedJobSettingsId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organisationId: number,
+  savedJobSettingsId: number,
+  workspaceId: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 201 \| 204` | Yes | — |
+
+
+
+---
+
+## Reports
+
+### activity
+
+`reports.activity`
+
+Read recent checks with comboId set to the negative workspace ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.visualping.api.reports.activity({
+	body: {
+		workspaceId: 2,
+		scope: { comboId: -2 },
+		level: 'allChecks',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  workspaceId: number,
+  scope: {
+    comboId: number
+  },
+  includeErrors?: boolean,
+  level?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  jobId: number,
+  description?: string | null,
+  screenshotLogCreated?: string | null,
+  changeDetectionLevel?: string | null,
+  notificationSent?: boolean | null,
+  aiOutput?: {
+    changeSummary?: string | null,
+    changeIsImportant?: boolean | null,
+    changeIsImportantReason?: string | null
+  } | null,
+  matchedKeywords?: string[] | null,
+  errorLabel?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

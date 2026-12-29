@@ -1,0 +1,3623 @@
+{
+  "id": "mathpix",
+  "displayName": "Mathpix",
+  "description": "Recognize equations, handwriting and documents, convert Mathpix Markdown and track OCR usage.",
+  "npmPackageName": "@corsair-dev/mathpix",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 43,
+    "webhooks": 3,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "app_id", "region"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Mathpix app_key",
+        "required": true
+      },
+      "app_id": {
+        "label": "Mathpix app_id",
+        "required": true
+      },
+      "region": {
+        "label": "Processing region (global or eu)",
+        "optional": true,
+        "placeholder": "global",
+        "example": "eu"
+      }
+    },
+    "check": {
+      "op": "usage.get",
+      "args": {
+        "group_by": "usage_type",
+        "timespan": "month"
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "mathpix.api.batches.get",
+      "shortPath": "batches.get",
+      "description": "Get a JSON file with partial or complete recognition results. Wait about one second per five images between polls.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "complete",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "processed",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.batches.submit",
+      "shortPath": "batches.submit",
+      "description": "Start a legacy OCR batch of as many images as fit in 5 MB of JSON. Mathpix bills each image separately from $0.002 ($0.005 above 12 text rows). Poll batches.get. Prefer images.queue for new integrations.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ improve_mathpix?: boolean }"
+          },
+          {
+            "key": "rm_spaces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rm_fonts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_eqn_arrays",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_equation_tags",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_chemistry",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_smiles",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_itemize",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_lstlisting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullwidth_punctuation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "numbers_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_inline_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "math_display_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "alphabets_allowed",
+            "optional": true,
+            "type": "Record<string, boolean>"
+          },
+          {
+            "key": "include_page_info",
+            "optional": true,
+            "type": "boolean | string[]"
+          },
+          {
+            "key": "formats",
+            "optional": true,
+            "type": "(text | data | html | latex_styled | latex_simplified | text_display | latex_normal | latex_list | mathml | asciimath | wolfram)[]"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "include_detected_alphabets",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_blue_hsv_filter",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_document_layout",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_line_data",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_lines_json",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_word_data",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_inchi",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_braces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_fonts_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "auto_rotate_confidence_threshold",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "confidence_threshold",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "confidence_rate_threshold",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "{ top_left_x: number, top_left_y: number, width: number, height: number }"
+          },
+          {
+            "key": "data_options",
+            "optional": true,
+            "type": "{ include_svg?: boolean, include_table_html?: boolean, include_latex?: boolean, include_tsv?: boolean, include_asciimath?: boolean, include_mathml?: boolean, include_sub_math?: boolean }"
+          },
+          {
+            "key": "ocr_behavior",
+            "optional": true,
+            "type": "text | latex"
+          },
+          {
+            "key": "urls",
+            "optional": false,
+            "type": "Record<string, string | { url: string, metadata?: { improve_mathpix?: boolean }, rm_spaces?: boolean, rm_fonts?: boolean, idiomatic_eqn_arrays?: boolean, include_equation_tags?: boolean, include_chemistry?: boolean, include_smiles?: boolean, disable_itemize?: boolean, disable_lstlisting?: boolean, fullwidth_punctuation?: boolean | null, numbers_default_to_math?: boolean, math_inline_delimiters?: [string, string], math_display_delimiters?: [string, string], alphabets_allowed?: Record<string, boolean>, include_page_info?: boolean | string[], formats?: (text | data | html | latex_styled | latex_simplified | text_display | latex_normal | latex_list | mathml | asciimath | wolfram)[], tags?: string[], include_detected_alphabets?: boolean, enable_blue_hsv_filter?: boolean, enable_document_layout?: boolean, include_line_data?: boolean, include_lines_json?: boolean, include_word_data?: boolean, include_inchi?: boolean, idiomatic_braces?: boolean, math_fonts_default_to_math?: boolean, auto_rotate_confidence_threshold?: number, confidence_threshold?: number, confidence_rate_threshold?: number, region?: { top_left_x: number, top_left_y: number, width: number, height: number }, data_options?: { include_svg?: boolean, include_table_html?: boolean, include_latex?: boolean, include_tsv?: boolean, include_asciimath?: boolean, include_mathml?: boolean, include_sub_math?: boolean }, ocr_behavior?: text | latex }>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.conversions.delete",
+      "shortPath": "conversions.delete",
+      "description": "Permanently delete stored input and converted results from Mathpix. Save needed files first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversion_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conversion_status",
+            "optional": true,
+            "type": "Record<string, { status: string, error_info?: { id: string } | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.conversions.download",
+      "shortPath": "conversions.download",
+      "description": "Download a result as a file. If pending, check conversions.get before retrying. Request LaTeX with assets as tex.zip.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversion_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string } | { status: pending, retryAfterMs?: number }"
+      }
+    },
+    {
+      "path": "mathpix.api.conversions.get",
+      "shortPath": "conversions.get",
+      "description": "Check processing status. Wait for the requested format to complete independently of the overall status. Also accepts a pdf_id as conversion_id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversion_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conversion_status",
+            "optional": true,
+            "type": "Record<string, { status: string, error_info?: { id: string } | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.conversions.submit",
+      "shortPath": "conversions.submit",
+      "description": "Convert Mathpix Markdown text or a file object to requested formats on your API plan. Poll conversions.get for each format before downloading.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mmd",
+            "optional": false,
+            "type": "string | string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }"
+          },
+          {
+            "key": "formats",
+            "optional": false,
+            "type": "Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx, boolean>"
+          },
+          {
+            "key": "conversion_options",
+            "optional": true,
+            "type": "Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, Record<string, JsonValue>>"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ improve_mathpix?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversion_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.documents.delete",
+      "shortPath": "documents.delete",
+      "description": "Permanently delete the uploaded document and all OCR and conversion results.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pdf_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conversion_status",
+            "optional": true,
+            "type": "Record<string, { status: string, error_info?: { id: string } | null }> | null"
+          },
+          {
+            "key": "pdf_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "num_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "num_pages_completed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "percent_done",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "deleted_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.documents.download",
+      "shortPath": "documents.download",
+      "description": "Download a result as a file. If pending, check documents.get before retrying. Request LaTeX with assets as tex.zip. Use lines.json in place of deprecated lines.mmd.json.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pdf_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf | mmd | lines.json | lines.mmd.json"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string } | { status: pending, retryAfterMs?: number }"
+      }
+    },
+    {
+      "path": "mathpix.api.documents.get",
+      "shortPath": "documents.get",
+      "description": "Check processing status. Wait for the requested format to complete independently of the overall status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pdf_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conversion_status",
+            "optional": true,
+            "type": "Record<string, { status: string, error_info?: { id: string } | null }> | null"
+          },
+          {
+            "key": "pdf_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "num_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "num_pages_completed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "percent_done",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "deleted_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.documents.stream",
+      "shortPath": "documents.stream",
+      "description": "Save the page event stream as a file for a document submitted with streaming enabled. Pages may arrive out of order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pdf_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.documents.submit",
+      "shortPath": "documents.submit",
+      "description": "Submit PDF, Word, PowerPoint or ebook OCR. First tier costs $0.005 per page. Poll documents.get, then documents.download.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ improve_mathpix?: boolean }"
+          },
+          {
+            "key": "rm_spaces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rm_fonts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_eqn_arrays",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_equation_tags",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_chemistry",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_smiles",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_itemize",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_lstlisting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullwidth_punctuation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "numbers_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_inline_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "math_display_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "alphabets_allowed",
+            "optional": true,
+            "type": "Record<string, boolean>"
+          },
+          {
+            "key": "include_page_info",
+            "optional": true,
+            "type": "boolean | string[]"
+          },
+          {
+            "key": "conversion_formats",
+            "optional": true,
+            "type": "Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, boolean>"
+          },
+          {
+            "key": "conversion_options",
+            "optional": true,
+            "type": "Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, Record<string, JsonValue>>"
+          },
+          {
+            "key": "include_chemistry_as_image",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_page_breaks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_hyperlinks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_footnotes",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "auto_number_sections",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "remove_section_numbering",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "preserve_section_numbering",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "page_ranges",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "streaming",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pdf_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.documents.submitUrl",
+      "shortPath": "documents.submitUrl",
+      "description": "Submit PDF, Word, PowerPoint or ebook OCR. First tier costs $0.005 per page. Poll documents.get, then documents.download.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ improve_mathpix?: boolean }"
+          },
+          {
+            "key": "rm_spaces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rm_fonts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_eqn_arrays",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_equation_tags",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_chemistry",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_smiles",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_itemize",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_lstlisting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullwidth_punctuation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "numbers_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_inline_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "math_display_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "alphabets_allowed",
+            "optional": true,
+            "type": "Record<string, boolean>"
+          },
+          {
+            "key": "include_page_info",
+            "optional": true,
+            "type": "boolean | string[]"
+          },
+          {
+            "key": "conversion_formats",
+            "optional": true,
+            "type": "Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, boolean>"
+          },
+          {
+            "key": "conversion_options",
+            "optional": true,
+            "type": "Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, Record<string, JsonValue>>"
+          },
+          {
+            "key": "include_chemistry_as_image",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_page_breaks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_hyperlinks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_footnotes",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "auto_number_sections",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "remove_section_numbering",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "preserve_section_numbering",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "page_ranges",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "streaming",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pdf_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.documents.submitWithCallback",
+      "shortPath": "documents.submitWithCallback",
+      "description": "Submit PDF, Word, PowerPoint or ebook OCR. First tier costs $0.005 per page. Poll documents.get, then documents.download. Sends document status to the specified callback.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "inline",
+        "type": "{ file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, metadata?: { improve_mathpix?: boolean }, rm_spaces?: boolean, rm_fonts?: boolean, idiomatic_eqn_arrays?: boolean, include_equation_tags?: boolean, include_chemistry?: boolean, include_smiles?: boolean, disable_itemize?: boolean, disable_lstlisting?: boolean, fullwidth_punctuation?: boolean | null, numbers_default_to_math?: boolean, math_inline_delimiters?: [string, string], math_display_delimiters?: [string, string], alphabets_allowed?: Record<string, boolean>, include_page_info?: boolean | string[], conversion_formats?: Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, boolean>, conversion_options?: Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, Record<string, JsonValue>>, include_chemistry_as_image?: boolean, include_page_breaks?: boolean, include_hyperlinks?: boolean, include_footnotes?: boolean, auto_number_sections?: boolean, remove_section_numbering?: boolean, preserve_section_numbering?: boolean, page_ranges?: string, streaming?: boolean, callback_url: string, callback_events?: (file.completed | file.error | job.completed)[] } | { url: string, metadata?: { improve_mathpix?: boolean }, rm_spaces?: boolean, rm_fonts?: boolean, idiomatic_eqn_arrays?: boolean, include_equation_tags?: boolean, include_chemistry?: boolean, include_smiles?: boolean, disable_itemize?: boolean, disable_lstlisting?: boolean, fullwidth_punctuation?: boolean | null, numbers_default_to_math?: boolean, math_inline_delimiters?: [string, string], math_display_delimiters?: [string, string], alphabets_allowed?: Record<string, boolean>, include_page_info?: boolean | string[], conversion_formats?: Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, boolean>, conversion_options?: Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, Record<string, JsonValue>>, include_chemistry_as_image?: boolean, include_page_breaks?: boolean, include_hyperlinks?: boolean, include_footnotes?: boolean, auto_number_sections?: boolean, remove_section_numbering?: boolean, preserve_section_numbering?: boolean, page_ranges?: string, streaming?: boolean, callback_url: string, callback_events?: (file.completed | file.error | job.completed)[] }"
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pdf_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Permanently delete stored input and converted results from Mathpix. Save needed files first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.files.deliver",
+      "shortPath": "files.deliver",
+      "description": "Write OCR outputs to connected storage. Existing objects with matching names may be replaced. First Files API tier costs $0.0015 per page. Poll files.get before files.download.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "destination_uri",
+            "optional": false,
+            "type": "string | string"
+          },
+          {
+            "key": "destination_basename",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "s3_region",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "image_output_mode",
+            "optional": true,
+            "type": "local"
+          },
+          {
+            "key": "source_uri",
+            "optional": false,
+            "type": "string | string"
+          },
+          {
+            "key": "custom_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_ranges",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ improve_mathpix?: boolean }"
+          },
+          {
+            "key": "rm_spaces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rm_fonts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_eqn_arrays",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_equation_tags",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_chemistry",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_smiles",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_itemize",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_lstlisting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullwidth_punctuation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "numbers_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_inline_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "math_display_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "alphabets_allowed",
+            "optional": true,
+            "type": "Record<string, boolean>"
+          },
+          {
+            "key": "include_page_info",
+            "optional": true,
+            "type": "boolean | string[]"
+          },
+          {
+            "key": "conversion_formats",
+            "optional": true,
+            "type": "Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, boolean>"
+          },
+          {
+            "key": "conversion_options",
+            "optional": true,
+            "type": "Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, Record<string, JsonValue>>"
+          },
+          {
+            "key": "include_chemistry_as_image",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_page_breaks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_hyperlinks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_footnotes",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "auto_number_sections",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "remove_section_numbering",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "preserve_section_numbering",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.files.download",
+      "shortPath": "files.download",
+      "description": "Download a result as a file. If pending, check files.get before retrying. Request LaTeX with assets as tex.zip. Use lines.json in place of deprecated lines.mmd.json.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "docx | html | html.zip | latex.pdf | md | md.zip | mmd.zip | pdf | pptx | tex.zip | xlsx | mmd.overlay.pdf | mmd | lines.json | lines.mmd.json"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string } | { status: pending, retryAfterMs?: number }"
+      }
+    },
+    {
+      "path": "mathpix.api.files.get",
+      "shortPath": "files.get",
+      "description": "Check processing status. Wait for the requested format to complete independently of the overall status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formats",
+            "optional": true,
+            "type": "Record<string, string> | null"
+          },
+          {
+            "key": "num_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "num_pages_completed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "percent_done",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "destination_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "destination_basename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.files.submitUri",
+      "shortPath": "files.submitUri",
+      "description": "Submit one public HTTPS or connected bucket URI. To add files to a job, use jobs.submit. Pass idempotencyKey to avoid a repeated charge. First Files API tier costs $0.0015 per page. Poll files.get before files.download.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source_uri",
+            "optional": false,
+            "type": "string | string"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_ranges",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ improve_mathpix?: boolean }"
+          },
+          {
+            "key": "rm_spaces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rm_fonts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_eqn_arrays",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_equation_tags",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_chemistry",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_smiles",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_itemize",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_lstlisting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullwidth_punctuation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "numbers_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_inline_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "math_display_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "alphabets_allowed",
+            "optional": true,
+            "type": "Record<string, boolean>"
+          },
+          {
+            "key": "include_page_info",
+            "optional": true,
+            "type": "boolean | string[]"
+          },
+          {
+            "key": "conversion_formats",
+            "optional": true,
+            "type": "Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, boolean>"
+          },
+          {
+            "key": "conversion_options",
+            "optional": true,
+            "type": "Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, Record<string, JsonValue>>"
+          },
+          {
+            "key": "include_chemistry_as_image",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_page_breaks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_hyperlinks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_footnotes",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "auto_number_sections",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "remove_section_numbering",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "preserve_section_numbering",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.files.submitWithCallback",
+      "shortPath": "files.submitWithCallback",
+      "description": "Send document status to the specified callback. First Files API tier costs $0.0015 per page. Poll files.get before files.download.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "inline",
+        "type": "{ callback_url: string, callback_events?: (file.completed | file.error | job.completed)[], source_uri: string | string, custom_id?: string, filename?: string, page_ranges?: string, metadata?: { improve_mathpix?: boolean }, rm_spaces?: boolean, rm_fonts?: boolean, idiomatic_eqn_arrays?: boolean, include_equation_tags?: boolean, include_chemistry?: boolean, include_smiles?: boolean, disable_itemize?: boolean, disable_lstlisting?: boolean, fullwidth_punctuation?: boolean | null, numbers_default_to_math?: boolean, math_inline_delimiters?: [string, string], math_display_delimiters?: [string, string], alphabets_allowed?: Record<string, boolean>, include_page_info?: boolean | string[], conversion_formats?: Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, boolean>, conversion_options?: Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, Record<string, JsonValue>>, include_chemistry_as_image?: boolean, include_page_breaks?: boolean, include_hyperlinks?: boolean, include_footnotes?: boolean, auto_number_sections?: boolean, remove_section_numbering?: boolean, preserve_section_numbering?: boolean, job_id?: string, idempotencyKey?: string } | { file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, metadata?: { improve_mathpix?: boolean }, rm_spaces?: boolean, rm_fonts?: boolean, idiomatic_eqn_arrays?: boolean, include_equation_tags?: boolean, include_chemistry?: boolean, include_smiles?: boolean, disable_itemize?: boolean, disable_lstlisting?: boolean, fullwidth_punctuation?: boolean | null, numbers_default_to_math?: boolean, math_inline_delimiters?: [string, string], math_display_delimiters?: [string, string], alphabets_allowed?: Record<string, boolean>, include_page_info?: boolean | string[], conversion_formats?: Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, boolean>, conversion_options?: Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, Record<string, JsonValue>>, include_chemistry_as_image?: boolean, include_page_breaks?: boolean, include_hyperlinks?: boolean, include_footnotes?: boolean, auto_number_sections?: boolean, remove_section_numbering?: boolean, preserve_section_numbering?: boolean, page_ranges?: string, callback_url: string, callback_events?: (file.completed | file.error | job.completed)[] }"
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a document for asynchronous processing. First Files API tier costs $0.0015 per page. Poll files.get before files.download.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ improve_mathpix?: boolean }"
+          },
+          {
+            "key": "rm_spaces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rm_fonts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_eqn_arrays",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_equation_tags",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_chemistry",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_smiles",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_itemize",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_lstlisting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullwidth_punctuation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "numbers_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_inline_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "math_display_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "alphabets_allowed",
+            "optional": true,
+            "type": "Record<string, boolean>"
+          },
+          {
+            "key": "include_page_info",
+            "optional": true,
+            "type": "boolean | string[]"
+          },
+          {
+            "key": "conversion_formats",
+            "optional": true,
+            "type": "Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, boolean>"
+          },
+          {
+            "key": "conversion_options",
+            "optional": true,
+            "type": "Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, Record<string, JsonValue>>"
+          },
+          {
+            "key": "include_chemistry_as_image",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_page_breaks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_hyperlinks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_footnotes",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "auto_number_sections",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "remove_section_numbering",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "preserve_section_numbering",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "page_ranges",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.images.queue",
+      "shortPath": "images.queue",
+      "description": "Queue non-interactive OCR for $0.002 per image at the first tier ($0.005 above 12 rows). Find the result by tag with results.images. Mathpix may keep the image to improve its service, and a queued image can’t opt out. Use images.recognize for private images.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "src",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ improve_mathpix?: true }"
+          },
+          {
+            "key": "rm_spaces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rm_fonts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_eqn_arrays",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_equation_tags",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_chemistry",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_smiles",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_itemize",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_lstlisting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullwidth_punctuation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "numbers_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_inline_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "math_display_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "alphabets_allowed",
+            "optional": true,
+            "type": "Record<string, boolean>"
+          },
+          {
+            "key": "include_page_info",
+            "optional": true,
+            "type": "boolean | string[]"
+          },
+          {
+            "key": "formats",
+            "optional": true,
+            "type": "(text | latex_styled | html | data)[]"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "include_detected_alphabets",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_blue_hsv_filter",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_document_layout",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_line_data",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_lines_json",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_word_data",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_inchi",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_braces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_fonts_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "auto_rotate_confidence_threshold",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "confidence_threshold",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "confidence_rate_threshold",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "{ top_left_x: number, top_left_y: number, width: number, height: number }"
+          },
+          {
+            "key": "data_options",
+            "optional": true,
+            "type": "{ include_svg?: boolean, include_table_html?: boolean, include_latex?: boolean, include_tsv?: boolean, include_asciimath?: boolean, include_mathml?: boolean, include_sub_math?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.images.recognize",
+      "shortPath": "images.recognize",
+      "description": "Recognize printed or handwritten text, equations and tables. Returns a JSON file. Metered at $0.002 per image at the first tier, or the $0.005 page rate above 12 rows. Mathpix may keep the input to improve its service. Set metadata.improve_mathpix to false to opt out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ improve_mathpix?: boolean }"
+          },
+          {
+            "key": "rm_spaces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rm_fonts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_eqn_arrays",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_equation_tags",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_chemistry",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_smiles",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_itemize",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_lstlisting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullwidth_punctuation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "numbers_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_inline_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "math_display_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "alphabets_allowed",
+            "optional": true,
+            "type": "Record<string, boolean>"
+          },
+          {
+            "key": "include_page_info",
+            "optional": true,
+            "type": "boolean | string[]"
+          },
+          {
+            "key": "formats",
+            "optional": true,
+            "type": "(text | latex_styled | html | data)[]"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "include_detected_alphabets",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_blue_hsv_filter",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_document_layout",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_line_data",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_lines_json",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_word_data",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_inchi",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_braces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_fonts_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "auto_rotate_confidence_threshold",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "confidence_threshold",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "confidence_rate_threshold",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "{ top_left_x: number, top_left_y: number, width: number, height: number }"
+          },
+          {
+            "key": "data_options",
+            "optional": true,
+            "type": "{ include_svg?: boolean, include_table_html?: boolean, include_latex?: boolean, include_tsv?: boolean, include_asciimath?: boolean, include_mathml?: boolean, include_sub_math?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "confidence",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.images.recognizeUrl",
+      "shortPath": "images.recognizeUrl",
+      "description": "Have Mathpix fetch an HTTPS image. Recognize printed or handwritten text, equations and tables. Returns a JSON file. Metered at $0.002 per image at the first tier, or the $0.005 page rate above 12 rows. Mathpix may keep the input to improve its service. Set metadata.improve_mathpix to false to opt out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "src",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ improve_mathpix?: boolean }"
+          },
+          {
+            "key": "rm_spaces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rm_fonts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_eqn_arrays",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_equation_tags",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_chemistry",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_smiles",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_itemize",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_lstlisting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullwidth_punctuation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "numbers_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_inline_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "math_display_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "alphabets_allowed",
+            "optional": true,
+            "type": "Record<string, boolean>"
+          },
+          {
+            "key": "include_page_info",
+            "optional": true,
+            "type": "boolean | string[]"
+          },
+          {
+            "key": "formats",
+            "optional": true,
+            "type": "(text | latex_styled | html | data)[]"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "include_detected_alphabets",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_blue_hsv_filter",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_document_layout",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_line_data",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_lines_json",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_word_data",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_inchi",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_braces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_fonts_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "auto_rotate_confidence_threshold",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "confidence_threshold",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "confidence_rate_threshold",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "{ top_left_x: number, top_left_y: number, width: number, height: number }"
+          },
+          {
+            "key": "data_options",
+            "optional": true,
+            "type": "{ include_svg?: boolean, include_table_html?: boolean, include_latex?: boolean, include_tsv?: boolean, include_asciimath?: boolean, include_mathml?: boolean, include_sub_math?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "confidence",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.jobs.deliver",
+      "shortPath": "jobs.deliver",
+      "description": "Start OCR on up to 200,000 documents. Mathpix bills each document by page at $0.0015 per page in the first tier. An existing job_id appends files to that job. Use per-file custom_id for deduplication. Check jobs.get and jobs.listFiles. Destination files may be overwritten. An optional callback receives status after jobs.finalize.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ improve_mathpix?: boolean }"
+          },
+          {
+            "key": "rm_spaces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rm_fonts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_eqn_arrays",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_equation_tags",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_chemistry",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_smiles",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_itemize",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_lstlisting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullwidth_punctuation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "numbers_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_inline_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "math_display_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "alphabets_allowed",
+            "optional": true,
+            "type": "Record<string, boolean>"
+          },
+          {
+            "key": "include_page_info",
+            "optional": true,
+            "type": "boolean | string[]"
+          },
+          {
+            "key": "conversion_formats",
+            "optional": true,
+            "type": "Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, boolean>"
+          },
+          {
+            "key": "conversion_options",
+            "optional": true,
+            "type": "Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, Record<string, JsonValue>>"
+          },
+          {
+            "key": "include_chemistry_as_image",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_page_breaks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_hyperlinks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_footnotes",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "auto_number_sections",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "remove_section_numbering",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "preserve_section_numbering",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "callback_events",
+            "optional": true,
+            "type": "(file.completed | file.error | job.completed)[]"
+          },
+          {
+            "key": "image_output_mode",
+            "optional": true,
+            "type": "local"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ source_uri: string | string, custom_id?: string, filename?: string, page_ranges?: string, destination_uri?: string | string, destination_basename?: string, s3_region?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.jobs.finalize",
+      "shortPath": "jobs.finalize",
+      "description": "Permanently close the job to submissions and allow its completion notification. Poll jobs.get while outstanding files finish.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "finalized_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Check batch counts and failed files. A completed job can include failures.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "files_completed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "files_errored",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "num_pages_sent",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "num_pages_completed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "finalized_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.jobs.getFile",
+      "shortPath": "jobs.getFile",
+      "description": "Look up the file_id and processing state by your own job and file identifiers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "custom_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formats",
+            "optional": true,
+            "type": "Record<string, string> | null"
+          },
+          {
+            "key": "num_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "num_pages_completed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "percent_done",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "destination_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "destination_basename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "List processing jobs in a JSON file. Pass next_page_token as paging_state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paging_state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.jobs.listFiles",
+      "shortPath": "jobs.listFiles",
+      "description": "List file IDs and processing states as a JSON file. Return next_page_token as paging_state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paging_state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "pending | completed | error"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.jobs.submit",
+      "shortPath": "jobs.submit",
+      "description": "Start OCR on up to 200,000 documents. Mathpix bills each document by page at $0.0015 per page in the first tier. An existing job_id appends files to that job. Use per-file custom_id for deduplication. Check jobs.get and jobs.listFiles.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ improve_mathpix?: boolean }"
+          },
+          {
+            "key": "rm_spaces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rm_fonts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_eqn_arrays",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_equation_tags",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_chemistry",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_smiles",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_itemize",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_lstlisting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullwidth_punctuation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "numbers_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_inline_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "math_display_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "alphabets_allowed",
+            "optional": true,
+            "type": "Record<string, boolean>"
+          },
+          {
+            "key": "include_page_info",
+            "optional": true,
+            "type": "boolean | string[]"
+          },
+          {
+            "key": "conversion_formats",
+            "optional": true,
+            "type": "Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, boolean>"
+          },
+          {
+            "key": "conversion_options",
+            "optional": true,
+            "type": "Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, Record<string, JsonValue>>"
+          },
+          {
+            "key": "include_chemistry_as_image",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_page_breaks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_hyperlinks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_footnotes",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "auto_number_sections",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "remove_section_numbering",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "preserve_section_numbering",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ source_uri: string | string, custom_id?: string, filename?: string, page_ranges?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.notifications.configure",
+      "shortPath": "notifications.configure",
+      "description": "Fetch or initialize the signing key and save it to the selected stored account without exposing it. Supply the self-hosted SDK callback_url on each submission. Corsair Cloud cannot receive these events yet.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "saved",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "previous_secret_expires_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.notifications.rotate",
+      "shortPath": "notifications.rotate",
+      "description": "Replace the application signing key for every consumer and save it locally. Other receivers need the new key within 24 hours. Force ends the grace period.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "force",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "saved",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "previous_secret_expires_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.notifications.test",
+      "shortPath": "notifications.test",
+      "description": "Send a signed test file.completed notification with a zero file ID to the HTTPS receiver.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callback_url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "response_code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.results.documents",
+      "shortPath": "results.documents",
+      "description": "Download a page of PDF IDs, timestamps and statuses as JSON. Increment page until count is below per_page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "app_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.results.images",
+      "shortPath": "results.images",
+      "description": "Download a page of OCR history as JSON. Records with improve_mathpix disabled are absent. Increment page until count is below per_page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "app_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text_display",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "latex_styled",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_printed",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_handwritten",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "contains_table",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "contains_chemistry",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "contains_diagram",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "contains_triangle",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "contains_algorithm",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.storage.delete",
+      "shortPath": "storage.delete",
+      "description": "Remove storage access for the group. Pending submissions that depend on this bucket can fail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data_source_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data_source_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.storage.identities",
+      "shortPath": "storage.identities",
+      "description": "Get Mathpix storage identities and the non-secret external ID used to grant access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aws",
+            "optional": false,
+            "type": "{ trust_account_id: string, external_id: string }"
+          },
+          {
+            "key": "azure",
+            "optional": false,
+            "type": "{ app_id: string, tenant_id: string }"
+          },
+          {
+            "key": "gcp",
+            "optional": false,
+            "type": "{ service_account_email: string, external_id: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.storage.list",
+      "shortPath": "storage.list",
+      "description": "List bucket registrations and IDs for the account group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data_sources",
+            "optional": false,
+            "type": "{ data_source_id: string, name?: string | null, provider: string, bucket: string, region?: string | null, auth_method: string, created_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.storage.register",
+      "shortPath": "storage.register",
+      "description": "Register a bucket using an AWS role, Azure AD or Google service account. Enables access to the granted storage for your group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "inline",
+        "type": "{ name?: string, bucket: string, region?: string, endpoint?: string, provider: aws, auth_method: iam_role, provider_specific_details: { iam_role_arn: string, aws_external_id: string } } | { name?: string, bucket: string, region?: string, endpoint?: string, provider: azure, auth_method: azure_ad, provider_specific_details: { azure_tenant_id: string, storage_account: string } } | { name?: string, bucket: string, region?: string, endpoint?: string, provider: gcp, auth_method: service_account, provider_specific_details: { gcp_project_id: string, target_sa_email: string } }"
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data_source_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.storage.test",
+      "shortPath": "storage.test",
+      "description": "Probe read and write access in the registered bucket. The write check can create a temporary object.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data_source_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "checks",
+            "optional": false,
+            "type": "{ read: boolean, write?: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.strokes.recognize",
+      "shortPath": "strokes.recognize",
+      "description": "Recognize digital ink from matching x and y coordinate arrays, one array per stroke. Returns a JSON file. First tier costs $0.002 per request. Mathpix may keep the input to improve its service. Set metadata.improve_mathpix to false to opt out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "strokes",
+            "optional": false,
+            "type": "{ x: number[][], y: number[][] }"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ improve_mathpix?: boolean }"
+          },
+          {
+            "key": "rm_spaces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rm_fonts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_eqn_arrays",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_equation_tags",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_chemistry",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_smiles",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_itemize",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_lstlisting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fullwidth_punctuation",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "numbers_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_inline_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "math_display_delimiters",
+            "optional": true,
+            "type": "[string, string]"
+          },
+          {
+            "key": "alphabets_allowed",
+            "optional": true,
+            "type": "Record<string, boolean>"
+          },
+          {
+            "key": "include_page_info",
+            "optional": true,
+            "type": "boolean | string[]"
+          },
+          {
+            "key": "formats",
+            "optional": true,
+            "type": "(text | latex_styled | html | data)[]"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "include_detected_alphabets",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_blue_hsv_filter",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enable_document_layout",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_line_data",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_lines_json",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_word_data",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_inchi",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "idiomatic_braces",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "math_fonts_default_to_math",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "auto_rotate_confidence_threshold",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "confidence_threshold",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "confidence_rate_threshold",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "{ top_left_x: number, top_left_y: number, width: number, height: number }"
+          },
+          {
+            "key": "data_options",
+            "optional": true,
+            "type": "{ include_svg?: boolean, include_table_html?: boolean, include_latex?: boolean, include_tsv?: boolean, include_asciimath?: boolean, include_mathml?: boolean, include_sub_math?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "confidence",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.tokens.create",
+      "shortPath": "tokens.create",
+      "description": "Issue a temporary client credential for billable image or stroke requests. Creation is free. The token is returned only here. With a stroke session, expiry cannot exceed 300 seconds.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "include_strokes_session_id",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "app_token_expires_at",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "strokes_session_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mathpix.api.usage.get",
+      "shortPath": "usage.get",
+      "description": "Download usage counts grouped by type, request hash or application as JSON. Use month for monthly totals.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group_by",
+            "optional": false,
+            "type": "usage_type | request_args_hash | app_id"
+          },
+          {
+            "key": "timespan",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "mathpix.webhooks.file.completed",
+      "shortPath": "file.completed",
+      "description": "Self-hosted SDK only. A document and its requested formats have finished. Check individual format states before downloading.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "file.completed"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "completed"
+          },
+          {
+            "key": "num_pages",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num_pages_completed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "formats",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "destination_uri",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "destination_basename",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ file_id: string, job_id?: string, custom_id?: string, event: file.completed, status: completed }",
+      "usageExample": "mathpix({\n    webhookHooks: {\n        file: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "mathpix.webhooks.file.error",
+      "shortPath": "file.error",
+      "description": "Self-hosted SDK only. OCR failed for a document. Look up the file ID for details.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "file.error"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "error"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "num_pages",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num_pages_completed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "error_info",
+            "optional": true,
+            "type": "{ id: string, message: string }"
+          }
+        ]
+      },
+      "responseType": "{ file_id: string, job_id?: string, custom_id?: string, event: file.error, status: error, error?: string }",
+      "usageExample": "mathpix({\n    webhookHooks: {\n        file: {\n            error: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "mathpix.webhooks.job.completed",
+      "shortPath": "job.completed",
+      "description": "Self-hosted SDK only. A finalized batch finished. Inspect jobs.get for failure counts.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "job.completed"
+          },
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "completed"
+          },
+          {
+            "key": "file_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "files_completed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "files_errored",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num_pages_sent",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num_pages_completed",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "responseType": "{ event: job.completed, job_id: string, status: completed }",
+      "usageExample": "mathpix({\n    webhookHooks: {\n        job: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

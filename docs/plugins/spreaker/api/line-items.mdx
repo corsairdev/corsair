@@ -1,0 +1,700 @@
+---
+title: "Spreaker API: Line Items"
+sidebarTitle: "Line Items"
+description: "Spreaker API reference for Line Items: 8 `spreaker.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Spreaker API reference](/plugins/spreaker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`lineItems.clone`
+
+Clone settings and targeting without copying audio. Upload the new creative separately.
+
+**Risk:** `write`
+
+```ts
+await corsair.spreaker.api.lineItems.clone({ lineitem_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineitem_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineitem` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lineitem full type">
+
+```text
+{
+  lineitem_id: string | number,
+  name?: string | null,
+  campaign_id?: string | number | null,
+  active?: boolean | null,
+  price_amount?: number | string | null,
+  goal_impressions?: number | string | null,
+  audio_ad_url?: string | null,
+  start_date?: string | null,
+  end_date?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countries
+
+`lineItems.countries`
+
+Retrieve Available Targeting Countries.
+
+**Risk:** `read`
+
+```ts
+await corsair.spreaker.api.lineItems.countries({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code: string,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`lineItems.create`
+
+Create an ad line item. Setting active can start paid delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spreaker.api.lineItems.create({
+	campaign_id: 9036,
+	name: 'Lineitem',
+	active: false,
+	audio_ad_file: { filename: 'episode.mp3', contentType: 'audio/mpeg', base64: 'SUQz' },
+	start_date: '2026-05-25 14:00:00',
+	end_date: '2026-06-30 14:00:00',
+	goal_impressions: 1000,
+	goal_pacing: 'PACED',
+	price_amount: 10,
+	priority_id: 50,
+	frequency_cap: [{ type: 'IMPS_PER_DOWNLOAD', value: 1 }],
+	target_ads_type: [{
+		type: 'INCLUDE',
+		matcher: 'ONE_OF',
+		value: ['preroll', 'midroll'],
+	}],
+	target_geo: [{
+		type: 'INCLUDE',
+		matcher: 'EQUAL',
+		value: { country: 'US', region: 'NY' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `audio_ad_file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `priority_id` | `number \| string` | Yes | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+| `goal_impressions` | `number \| string` | Yes | — |
+| `goal_pacing` | `string` | Yes | — |
+| `price_amount` | `number \| string` | Yes | — |
+| `active` | `boolean` | No | — |
+| `third_party_impression_urls` | `string` | No | — |
+| `frequency_cap` | `object[]` | No | — |
+| `target_geo` | `object[]` | No | — |
+| `target_ads_type` | `object[]` | No | — |
+| `target_midroll_position` | `object[]` | No | — |
+| `target_user_ids` | `object[]` | No | — |
+| `target_show_ids` | `object[]` | No | — |
+| `target_episode_ids` | `object[]` | No | — |
+| `target_content_pubdate` | `object[]` | No | — |
+| `target_content_age` | `object[]` | No | — |
+| `target_category_ids` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="audio_ad_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
+<Accordion title="frequency_cap full type">
+
+```text
+{
+  type: string,
+  value: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="target_geo full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="target_ads_type full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="target_midroll_position full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="target_user_ids full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="target_show_ids full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="target_episode_ids full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="target_content_pubdate full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="target_content_age full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="target_category_ids full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineitem` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lineitem full type">
+
+```text
+{
+  lineitem_id: string | number,
+  name?: string | null,
+  campaign_id?: string | number | null,
+  active?: boolean | null,
+  price_amount?: number | string | null,
+  goal_impressions?: number | string | null,
+  audio_ad_url?: string | null,
+  start_date?: string | null,
+  end_date?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`lineItems.delete`
+
+Delete a Line Item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spreaker.api.lineItems.delete({ lineitem_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineitem_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`lineItems.get`
+
+Retrieve a Single Line Item.
+
+**Risk:** `read`
+
+```ts
+await corsair.spreaker.api.lineItems.get({ lineitem_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineitem_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineitem` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lineitem full type">
+
+```text
+{
+  lineitem_id: string | number,
+  name?: string | null,
+  campaign_id?: string | number | null,
+  active?: boolean | null,
+  price_amount?: number | string | null,
+  goal_impressions?: number | string | null,
+  audio_ad_url?: string | null,
+  start_date?: string | null,
+  end_date?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`lineItems.list`
+
+Retrieve the Line Item List.
+
+**Risk:** `read`
+
+```ts
+await corsair.spreaker.api.lineItems.list({ limit: 3, campaign_id: 9036 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `last_id` | `string \| number` | No | — |
+| `campaign_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_url` | `string \| null` | No | — |
+| `prev_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  lineitem_id: string | number,
+  name?: string | null,
+  campaign_id?: string | number | null,
+  active?: boolean | null,
+  price_amount?: number | string | null,
+  goal_impressions?: number | string | null,
+  audio_ad_url?: string | null,
+  start_date?: string | null,
+  end_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`lineItems.rename`
+
+Rename a line item without changing delivery or price.
+
+**Risk:** `write`
+
+```ts
+await corsair.spreaker.api.lineItems.rename({ lineitem_id: 1, name: 'Summer radio' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineitem_id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineitem` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lineitem full type">
+
+```text
+{
+  lineitem_id: string | number,
+  name?: string | null,
+  campaign_id?: string | number | null,
+  active?: boolean | null,
+  price_amount?: number | string | null,
+  goal_impressions?: number | string | null,
+  audio_ad_url?: string | null,
+  start_date?: string | null,
+  end_date?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`lineItems.update`
+
+Edit a line item. Can replace the creative, change pricing or targeting, or start and stop paid delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spreaker.api.lineItems.update({
+	lineitem_id: 1,
+	name: 'New Lineitem Name',
+	goal_pacing: 'ASAP',
+	goal_impressions: 1000,
+	price_amount: 8,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineitem_id` | `string \| number` | Yes | — |
+| `campaign_id` | `number \| string` | No | — |
+| `name` | `string` | No | — |
+| `audio_ad_file` | `string \| object` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `priority_id` | `number \| string` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `goal_impressions` | `number \| string` | No | — |
+| `goal_pacing` | `string` | No | — |
+| `price_amount` | `number \| string` | No | — |
+| `active` | `boolean` | No | — |
+| `third_party_impression_urls` | `string` | No | — |
+| `frequency_cap` | `object[]` | No | — |
+| `target_geo` | `object[]` | No | — |
+| `target_ads_type` | `object[]` | No | — |
+| `target_midroll_position` | `object[]` | No | — |
+| `target_user_ids` | `object[]` | No | — |
+| `target_show_ids` | `object[]` | No | — |
+| `target_episode_ids` | `object[]` | No | — |
+| `target_content_pubdate` | `object[]` | No | — |
+| `target_content_age` | `object[]` | No | — |
+| `target_category_ids` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="audio_ad_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
+<Accordion title="frequency_cap full type">
+
+```text
+{
+  type: string,
+  value: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="target_geo full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="target_ads_type full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="target_midroll_position full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="target_user_ids full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="target_show_ids full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="target_episode_ids full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="target_content_pubdate full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="target_content_age full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="target_category_ids full type">
+
+```text
+{
+  type: string,
+  matcher: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineitem` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lineitem full type">
+
+```text
+{
+  lineitem_id: string | number,
+  name?: string | null,
+  campaign_id?: string | number | null,
+  active?: boolean | null,
+  price_amount?: number | string | null,
+  goal_impressions?: number | string | null,
+  audio_ad_url?: string | null,
+  start_date?: string | null,
+  end_date?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

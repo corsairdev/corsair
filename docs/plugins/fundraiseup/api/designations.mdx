@@ -1,0 +1,524 @@
+---
+title: "Fundraise Up API: Designations"
+sidebarTitle: "Designations"
+description: "Fundraise Up API reference for Designations: 8 `fundraiseup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fundraise Up API reference](/plugins/fundraiseup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`designations.create`
+
+Create a designation with a name and an optional code. Donors see it only after a campaign offers it.
+
+**Risk:** `write`
+
+```ts
+await corsair.fundraiseup.api.designations.create({
+	idempotency_key: '11111111-2222-4333-8444-555555555555',
+	body: { name: 'School meals', code: 'MEALS', livemode: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Unique to this create, up to 255 characters. Repeat the call with the same key after a timeout and Fundraise Up returns the first result. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  code?: string | null,
+  livemode: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `is_default` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`designations.createMany`
+
+Create up to 100 designations. Each item gets its own result, so check for errors when status is partial.
+
+**Risk:** `write`
+
+```ts
+await corsair.fundraiseup.api.designations.createMany({
+	idempotency_key: '11111111-2222-4333-8444-555555555555',
+	body: {
+		items: [{ name: 'School meals', code: 'MEALS' }, { name: 'Books' }],
+		livemode: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Unique to this create, up to 255 characters. Repeat the call with the same key after a timeout and Fundraise Up returns the first result. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: {
+    name: string,
+    code?: string | null
+  }[],
+  livemode: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  designation?: {
+    account?: {
+      code?: string | null,
+      id?: string | number | null,
+      name?: string | null
+    } | null,
+    code?: string | null,
+    created_at?: string | null,
+    id?: string | number | null,
+    is_default?: boolean | null,
+    name?: string | null,
+    updated_at?: string | null
+  } | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`designations.get`
+
+Get one designation.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundraiseup.api.designations.get({ id: 'EABCDEFG', livemode: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the designation, formatted as E[A-Z\\d]&#123;7&#125;. |
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `is_default` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`designations.list`
+
+List designations (the funds and programs a gift can go to), including those from a parent account. Pass the last ID as starting_after for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundraiseup.api.designations.list({
+	livemode: true,
+	limit: 25,
+	created: { gte: '2026-12-01T00:00:00Z' },
+	campaign: 'FUNABCDE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+| `starting_after` | `string` | No | A cursor for pagination. Returns records older than the specified object ID. |
+| `ending_before` | `string` | No | A cursor for pagination. Returns records newer than the specified object ID. |
+| `limit` | `number` | No | This parameter specifies the number of records to display per page, ranging from 1 to 100 |
+| `created` | `object` | No | A range with gt, gte, lt or lte, such as &#123;"gte":"2026-12-01T00:00:00Z"&#125;. |
+| `campaign` | `string` | No | The ID of the campaign to filter by. Returns designations assigned to the specified campaign. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    code?: string | null,
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  code?: string | null,
+  created_at?: string | null,
+  id?: string | number | null,
+  is_default?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`designations.remove`
+
+Delete a designation. Fundraise Up refuses the default one and any in use by donations, plans, campaigns or gift catalogs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.designations.remove({ id: 'EABCDEFG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the designation, formatted as E[A-Z\\d]&#123;7&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## removeMany
+
+`designations.removeMany`
+
+Delete up to 100 designations. Each item gets its own result, and any in use are refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.designations.removeMany({
+	body: {
+		items: [{ id: 'EABCDEFG' }],
+		livemode: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: {
+    id: string | number
+  }[],
+  livemode: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`designations.update`
+
+Rename a designation or change its code. Null clears the code.
+
+**Risk:** `write`
+
+```ts
+await corsair.fundraiseup.api.designations.update({
+	id: 'EABCDEFG',
+	body: { name: 'School meals fund', code: null, livemode: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the designation, formatted as E[A-Z\\d]&#123;7&#125;. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code?: string | null,
+  livemode: boolean,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `is_default` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`designations.updateMany`
+
+Rename or recode up to 100 designations. Each item gets its own result, so check for errors when status is partial.
+
+**Risk:** `write`
+
+```ts
+await corsair.fundraiseup.api.designations.updateMany({
+	body: {
+		items: [{ id: 'EABCDEFG', name: 'School meals' }],
+		livemode: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: {
+    id: string | number,
+    code?: string | null,
+    name?: string
+  }[],
+  livemode: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  designation?: {
+    account?: {
+      code?: string | null,
+      id?: string | number | null,
+      name?: string | null
+    } | null,
+    code?: string | null,
+    created_at?: string | null,
+    id?: string | number | null,
+    is_default?: boolean | null,
+    name?: string | null,
+    updated_at?: string | null
+  } | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

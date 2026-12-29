@@ -1,0 +1,353 @@
+---
+title: "Lark API: Meetings"
+sidebarTitle: "Meetings"
+description: "Lark API reference for Meetings: 6 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## end
+
+`meetings.end`
+
+End a meeting. Ends an ongoing meeting. The meeting ends for everyone in it. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `vc:meeting`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.meetings.end({ meeting_id: '6911188411932033028' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_id` | `string` | Yes | Meeting ID (Unique identifier of a video conference, generated after the conference is started) |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`meetings.get`
+
+Obtain meeting details. Obtains the detailed data of a meeting. Scopes (any one): `vc:meeting:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.meetings.get({ meeting_id: '6911188411932033028' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `with_participants` | `boolean` | No | Indicates whether the participant list is required |
+| `with_meeting_ability` | `boolean` | No | Indicates whether individual statistics is required in the meeting (only for tenant_access_token) |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `meeting_id` | `string` | Yes | Meeting ID (Unique identifier of a video conference, generated after the conference is started) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting` | `object \| null` | No | Meeting data |
+
+<AccordionGroup>
+<Accordion title="meeting full type">
+
+```text
+{
+  id?: string | null,
+  topic?: string | null,
+  url?: string | null,
+  meeting_no?: string | null,
+  create_time?: string | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  host_user?: {
+    id?: string | null,
+    user_type?: number | null
+  } | null,
+  status?: number | null,
+  participant_count?: string | null,
+  participant_count_accumulated?: string | null,
+  participants?: {
+    id?: string | null,
+    first_join_time?: string | null,
+    final_leave_time?: string | null,
+    in_meeting_duration?: string | null,
+    user_type?: number | null,
+    is_host?: boolean | null,
+    is_cohost?: boolean | null,
+    is_external?: boolean | null,
+    status?: number | null
+  }[] | null,
+  ability?: {
+    use_video?: boolean | null,
+    use_audio?: boolean | null,
+    use_share_screen?: boolean | null,
+    use_follow_screen?: boolean | null,
+    use_recording?: boolean | null,
+    use_pstn?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`meetings.invite`
+
+Invite participants. Invites participants to a meeting. Lark calls the users into the meeting. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `vc:meeting`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.meetings.invite({
+	meeting_id: '6911188411932033028',
+	invitees: [{ id: 'ou_3ec3f6a28a0d08c45d895276e8e5e19b', user_type: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `meeting_id` | `string` | Yes | Meeting ID (Unique identifier of a video conference, generated after the conference is started) |
+| `invitees` | `object[]` | Yes | List of invited users [Up to 10 people can be invited at one time] |
+
+<AccordionGroup>
+<Accordion title="invitees full type">
+
+```text
+{
+  id?: string,
+  user_type?: 1 | 2 | 3 | 4 | 5 | 6 | 7
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_results` | `object[] \| null` | No | Invitation result |
+
+<AccordionGroup>
+<Accordion title="invite_results full type">
+
+```text
+{
+  id?: string | null,
+  user_type?: number | null,
+  status?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByNumber
+
+`meetings.listByNumber`
+
+List meetings of same meeting number. Obtains the meeting brief list associated with the meeting number for a specified time period (within 90 days). Scopes (any one): `vc:meeting:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.meetings.listByNumber({ meeting_no: '123456789', start_time: '1608888867', end_time: '1608888867' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_no` | `string` | Yes | 9-digit meeting number |
+| `start_time` | `string` | Yes | Query start time (unix time in sec) |
+| `end_time` | `string` | Yes | Query end time (unix time in sec) |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `meeting_briefs` | `object[] \| null` | No | Meeting brief list |
+
+<AccordionGroup>
+<Accordion title="meeting_briefs full type">
+
+```text
+{
+  id?: string | null,
+  topic?: string | null,
+  url?: string | null,
+  meeting_no?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeParticipants
+
+`meetings.removeParticipants`
+
+Remove participants. Removes participants from a meeting. The participants are removed from the meeting. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `vc:meeting`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.meetings.removeParticipants({
+	meeting_id: '6911188411932033028',
+	kickout_users: [{ id: 'ou_3ec3f6a28a0d08c45d895276e8e5e19b', user_type: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `meeting_id` | `string` | Yes | Meeting ID |
+| `kickout_users` | `object[]` | Yes | List of users to be removed |
+
+<AccordionGroup>
+<Accordion title="kickout_users full type">
+
+```text
+{
+  id?: string,
+  user_type?: 1 | 2 | 3 | 4 | 5 | 6 | 7
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kickout_results` | `object[] \| null` | No | Removal result |
+
+<AccordionGroup>
+<Accordion title="kickout_results full type">
+
+```text
+{
+  id?: string | null,
+  user_type?: number | null,
+  result?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setHost
+
+`meetings.setHost`
+
+Set meeting host. Sets a host for a meeting. It changes who controls the meeting. Scopes (any one): `vc:meeting`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.meetings.setHost({
+	meeting_id: '6911188411932033028',
+	host_user: { id: 'ou_3ec3f6a28a0d08c45d895276e8e5e19b', user_type: 1 },
+	old_host_user: { id: 'ou_3ec3f6a28a0d08c45d895276e8e5e19b', user_type: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `meeting_id` | `string` | Yes | Meeting ID (Unique identifier of a video conference, generated after the conference is started) |
+| `host_user` | `object` | Yes | The user to be set as the host |
+| `old_host_user` | `object` | No | Current host (CAS concurrency security: If this field is inconsistent with the current host in the meeting, the setting will fail. Try again by using the latest returned data.) |
+
+<AccordionGroup>
+<Accordion title="host_user full type">
+
+```text
+{
+  id?: string,
+  user_type?: 1 | 2 | 3 | 4 | 5 | 6 | 7
+}
+```
+</Accordion>
+
+<Accordion title="old_host_user full type">
+
+```text
+{
+  id?: string,
+  user_type?: 1 | 2 | 3 | 4 | 5 | 6 | 7
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_user` | `object \| null` | No | The current host in the meeting |
+
+<AccordionGroup>
+<Accordion title="host_user full type">
+
+```text
+{
+  id?: string | null,
+  user_type?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

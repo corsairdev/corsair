@@ -1,0 +1,144 @@
+---
+title: "Nmbrs plugin"
+sidebarTitle: "Overview"
+description: "Work with Nmbrs employee records, company payroll settings, hours, leave and wage components."
+---
+
+Use **Nmbrs** through Corsair: one client, typed API calls.
+
+Bring an Nmbrs OAuth application and a developer portal subscription key. Store the subscription key as subscription_key on an OAuth connection, or set subscriptionKey for the default tenant. OAuth uses offline_access for automatic refresh. Set accessToken for a short-lived token on a local default connection. Use pageNumber and pageSize where supported, and consult pagination.totalPages before requesting the next page.
+
+Personal identity numbers and full bank account identifiers are omitted. Payroll document generation and downloads are outside this plugin.
+
+**What you get:**
+
+- 114 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/nmbrs better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/nmbrs better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/nmbrs better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/nmbrs better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { nmbrs } from '@corsair-dev/nmbrs';
+
+export const corsair = createCorsair({
+	plugins: [
+		nmbrs(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Nmbrs OAuth app.
+
+```ts
+nmbrs()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'nmbrs',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List accessible companies**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.nmbrs.api.companies.list({ pageNumber: 1 });
+```
+
+
+**Add fixed payroll hours**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.nmbrs.api.fixedHours.create({
+	employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2',
+	hourCode: 2100,
+	hours: 40,
+	costCenterId: 'aa506564-d1db-4fa8-83dc-d68db4cfcd82',
+	costUnitId: 'd8ac6afb-2ac6-43bf-9880-2d382cdace43',
+	comment: 'Regular working hours with full details',
+	endYear: 2025,
+	endPeriod: 12,
+	periodDetails: {
+		period: { year: 2025, period: 1 },
+		unprotectedMode: true,
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/nmbrs/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/nmbrs/api">
+    Every `nmbrs.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

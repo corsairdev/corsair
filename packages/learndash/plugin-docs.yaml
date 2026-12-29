@@ -1,0 +1,547 @@
+displayName: LearnDash
+domain: learndash.com
+description: 'Run LearnDash courses on your WordPress site: lessons, quizzes, enrollment, groups, grading and learner progress.'
+category: education
+readmeAuthLine: In WordPress, sign in as an administrator, open Users → Profile → Application Passwords and add one. Spaces
+  in the password are fine. LearnDash has to be version 5.0 or newer. Its REST API is on unless someone turned it off.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: Application password
+      required: true
+    username:
+      label: WordPress username
+      required: true
+      example: admin
+    site_url:
+      label: Site address
+      required: true
+      example: https://school.example.org
+  check:
+    op: account.get
+overviewNote: 'In WordPress, sign in as an administrator, open Users → Profile → Application Passwords and add one. Spaces
+  in the password are fine. LearnDash has to be version 5.0 or newer. Its REST API is on unless someone turned it off.
+
+
+  People are WordPress users, so call users.find to turn a name or email into an ID. To give someone a course, use users.addCourses,
+  or groups.addUsers when the course belongs to a group.
+
+
+  A course holds lessons, a lesson holds topics, and any of them can hold quizzes. Create the pieces first, then put them
+  in order with courses.setSteps. That call replaces the whole outline, so start from courses.getSteps.
+
+
+  The Draft operations save content nobody can see yet. Publishing, prices and access rules are separate and need approval.
+  To edit text, read it with context edit first, because only then do you get the raw text next to the finished HTML.
+
+
+  Lists show 10 records unless you set `per_page`, and return `total_pages`. Dates without an offset use the time zone of
+  the site.
+
+
+  On an older LearnDash, question edits and enrollment dates don''t work, so update it first.
+
+
+  LearnDash can''t send events itself. That takes a separate add-on, so this plugin has no webhooks.
+
+
+  [API reference](https://developers.learndash.com/learndash-rest-api-ldlms-v2)'
+examples:
+  read:
+    path: account.get
+    title: Check the connection
+    args: {}
+apiExamples:
+  courses.list:
+    args:
+      per_page: 25
+      search: bread
+      order: asc
+      orderby: title
+      status:
+      - publish
+      - draft
+      ld_course_category:
+      - 5
+      - 6
+  courses.get:
+    args:
+      id: 101
+      context: edit
+  courses.createDraft:
+    args:
+      body:
+        title: Bread basics
+        content: <p>Flour, water, salt.</p>
+        status: draft
+  courses.create:
+    args:
+      body:
+        status: publish
+        title: Bread basics
+        price_type: paynow
+        price_type_paynow_price: '49.00'
+  courses.updateContent:
+    args:
+      id: 101
+      body:
+        title: Bread basics 2
+        menu_order: 2
+  courses.update:
+    args:
+      id: 101
+      body:
+        price_type: closed
+        course_seats_limit: 20
+  courses.remove:
+    args:
+      id: 101
+      force: false
+  lessons.list:
+    args:
+      per_page: 25
+      search: bread
+      order: asc
+      orderby: title
+      course: 101
+  lessons.get:
+    args:
+      id: 101
+      context: edit
+  lessons.createDraft:
+    args:
+      body:
+        title: Mixing
+        content: <p>Mix.</p>
+        course: 101
+        status: draft
+  lessons.create:
+    args:
+      body:
+        status: publish
+        title: Mixing
+        course: 101
+  lessons.updateContent:
+    args:
+      id: 101
+      body:
+        title: Mixing 2
+        menu_order: 2
+  lessons.update:
+    args:
+      id: 101
+      body:
+        visible_type: visible_after
+        visible_after: 7
+  lessons.remove:
+    args:
+      id: 101
+      force: false
+  topics.list:
+    args:
+      per_page: 25
+      search: bread
+      order: asc
+      orderby: title
+      course: 101
+  topics.get:
+    args:
+      id: 101
+      context: edit
+  topics.createDraft:
+    args:
+      body:
+        title: Hydration
+        lesson: 201
+        course: 101
+        status: draft
+  topics.create:
+    args:
+      body:
+        status: publish
+        title: Hydration
+        lesson: 201
+  topics.updateContent:
+    args:
+      id: 101
+      body:
+        title: Hydration 2
+        menu_order: 2
+  topics.update:
+    args:
+      id: 101
+      body:
+        status: publish
+  topics.remove:
+    args:
+      id: 101
+      force: false
+  quizzes.list:
+    args:
+      per_page: 25
+      search: bread
+      order: asc
+      orderby: title
+      course: 101
+  quizzes.get:
+    args:
+      id: 101
+      context: edit
+  quizzes.createDraft:
+    args:
+      body:
+        title: Check
+        passing_percentage: 80
+        status: draft
+  quizzes.create:
+    args:
+      body:
+        status: publish
+        title: Check
+        passing_percentage: 80
+        certificate: 55
+  quizzes.updateContent:
+    args:
+      id: 101
+      body:
+        title: Check 2
+        menu_order: 2
+  quizzes.update:
+    args:
+      id: 101
+      body:
+        passing_percentage: 70
+  quizzes.remove:
+    args:
+      id: 101
+      force: false
+  questions.list:
+    args:
+      per_page: 25
+      search: bread
+      quiz: 301
+  questions.get:
+    args:
+      id: 101
+      context: edit
+  questions.createDraft:
+    args:
+      body:
+        title: Which flour?
+        quiz: 301
+        question_type: single
+        answers:
+        - _answer: Strong
+          _correct: true
+        - _answer: Plain
+          _correct: false
+        status: draft
+  questions.create:
+    args:
+      body:
+        status: publish
+        title: Which flour?
+        quiz: 301
+        question_type: essay
+        answers:
+        - _answer: ''
+          _gradedType: text
+          _gradingProgression: not-graded-none
+  questions.updateContent:
+    args:
+      id: 101
+      body:
+        title: Which flour? 2
+        menu_order: 2
+  questions.update:
+    args:
+      id: 101
+      body:
+        points_total: 3
+  questions.remove:
+    args:
+      id: 101
+  groups.list:
+    args:
+      per_page: 25
+      search: bread
+      order: asc
+      orderby: title
+  groups.get:
+    args:
+      id: 101
+      context: edit
+  groups.createDraft:
+    args:
+      body:
+        title: Autumn class
+        status: draft
+  groups.create:
+    args:
+      body:
+        status: publish
+        title: Autumn class
+        price_type: closed
+  groups.updateContent:
+    args:
+      id: 101
+      body:
+        title: Winter class
+  groups.update:
+    args:
+      id: 101
+      body:
+        group_seats_limit: 30
+  groups.remove:
+    args:
+      id: 101
+      force: false
+  courses.getSteps:
+    args:
+      id: 101
+      type: h
+  courses.listSteps:
+    args:
+      id: 101
+      type: l
+  courses.setSteps:
+    args:
+      id: 101
+      body:
+        lessons:
+        - id: 220
+          topics:
+          - id: 211
+            quizzes: []
+          quizzes: []
+        - id: 201
+          topics: []
+          quizzes:
+          - 305
+        quizzes:
+        - 301
+  courses.listUsers:
+    args:
+      id: 101
+      per_page: 25
+      context: view
+  courses.addUsers:
+    args:
+      id: 101
+      body:
+        user_ids:
+        - 55
+        - 56
+  courses.removeUsers:
+    args:
+      id: 101
+      user_ids:
+      - 55
+      - 56
+  courses.listGroups:
+    args:
+      id: 101
+      per_page: 25
+      context: view
+  courses.addGroups:
+    args:
+      id: 101
+      body:
+        group_ids:
+        - 55
+        - 56
+  courses.removeGroups:
+    args:
+      id: 101
+      group_ids:
+      - 55
+      - 56
+  courses.listPrerequisites:
+    args:
+      id: 101
+      per_page: 25
+  groups.listUsers:
+    args:
+      id: 101
+      per_page: 25
+      context: view
+  groups.addUsers:
+    args:
+      id: 101
+      body:
+        user_ids:
+        - 55
+        - 56
+  groups.removeUsers:
+    args:
+      id: 101
+      user_ids:
+      - 55
+      - 56
+  groups.listLeaders:
+    args:
+      id: 101
+      per_page: 25
+      context: view
+  groups.addLeaders:
+    args:
+      id: 101
+      body:
+        user_ids:
+        - 55
+        - 56
+  groups.removeLeaders:
+    args:
+      id: 101
+      user_ids:
+      - 55
+      - 56
+  groups.listCourses:
+    args:
+      id: 101
+      per_page: 25
+  groups.addCourses:
+    args:
+      id: 101
+      body:
+        course_ids:
+        - 55
+        - 56
+  groups.removeCourses:
+    args:
+      id: 101
+      course_ids:
+      - 55
+      - 56
+  users.listCourses:
+    args:
+      id: 101
+      per_page: 25
+      context: view
+  users.addCourses:
+    args:
+      id: 101
+      body:
+        course_ids:
+        - 55
+        - 56
+  users.removeCourses:
+    args:
+      id: 101
+      course_ids:
+      - 55
+      - 56
+  users.listGroups:
+    args:
+      id: 101
+      per_page: 25
+      context: view
+  users.addGroups:
+    args:
+      id: 101
+      body:
+        group_ids:
+        - 55
+        - 56
+  users.removeGroups:
+    args:
+      id: 101
+      group_ids:
+      - 55
+      - 56
+  users.setEnrollmentDate:
+    args:
+      id: 42
+      course: 101
+      body:
+        enrolled_at: '2026-12-01 10:00:00'
+  users.find:
+    args:
+      search: sam@example.org
+      context: edit
+      per_page: 10
+  account.get:
+    args:
+      context: edit
+  users.listCourseProgress:
+    args:
+      id: 101
+      per_page: 25
+  users.getCourseProgress:
+    args:
+      id: 101
+      course: 101
+  users.listStepProgress:
+    args:
+      id: 101
+      course: 101
+      per_page: 25
+  users.getExamProgress:
+    args:
+      id: 101
+      course: 101
+  users.listQuizProgress:
+    args:
+      id: 101
+      per_page: 25
+      quiz: 301
+  quizzes.listStatistics:
+    args:
+      quiz: 301
+      per_page: 25
+      user: 42
+      after: '2026-12-01T00:00:00'
+  quizzes.getStatistic:
+    args:
+      quiz: 301
+      statistic: 7
+  quizzes.listStatisticQuestions:
+    args:
+      quiz: 301
+      statistic: 7
+      per_page: 25
+  quizzes.getStatisticQuestion:
+    args:
+      quiz: 301
+      statistic: 7
+      id: 101
+  assignments.list:
+    args:
+      per_page: 25
+      course: 101
+      approved_status: not_approved
+  assignments.get:
+    args:
+      id: 101
+      context: edit
+  essays.list:
+    args:
+      per_page: 25
+      course: 101
+      status:
+      - not_graded
+  essays.get:
+    args:
+      id: 101
+      context: edit
+  assignments.grade:
+    args:
+      id: 101
+      body:
+        approved_status: approved
+        points_awarded: 8
+  essays.grade:
+    args:
+      id: 101
+      body:
+        points_awarded: 4
+  settings.listPriceTypes:
+    args: {}
+  settings.listProgressStatuses:
+    args: {}
+  settings.listQuestionTypes:
+    args: {}
+  settings.listProgressStatusesByType:
+    args:
+      post_type: sfwd-quiz

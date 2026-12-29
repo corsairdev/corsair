@@ -1,0 +1,258 @@
+---
+title: "Fairing API reference"
+sidebarTitle: "API"
+description: "API reference for the Fairing plugin in Corsair: every `fairing.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Questions
+
+### list
+
+`questions.list`
+
+List questions in the Question Stream. Enable include_targeting to return the configured geographic, product, and surface targeting.
+
+**Risk:** `read`
+
+```ts
+await corsair.fairing.api.questions.list({ include_targeting: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_targeting` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    allow_other?: boolean | null,
+    customer_type?: string | null,
+    frequency_type?: string | null,
+    id?: number | null,
+    inserted_at?: string | null,
+    other_placeholder?: string | null,
+    prompt?: string | null,
+    published_at?: string | null,
+    randomize_responses?: boolean | null,
+    responses?: {
+      clarification_question?: any | null,
+      id?: any | null,
+      value?: any | null
+    }[] | null,
+    submit_text?: string | null,
+    type?: string | null,
+    updated_at?: string | null,
+    targeting?: {
+      surfaces?: any[] | null,
+      geo_targeting?: {
+        option?: any | null,
+        targets?: any | null
+      } | null,
+      product_targeting?: {
+        option?: any | null,
+        product_ids?: any | null
+      } | null
+    } | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Responses
+
+### list
+
+`responses.list`
+
+List survey responses with cursor pagination. Use inserted or updated timestamps for incremental sync. Pass the last response ID as starting_after to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.fairing.api.responses.list({ inserted_at_min: '2026-05-01T00:00:00Z', starting_after: 'ENz45Kvbxru0B5X6kDN7Y', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+| `inserted_at_min` | `string` | No | — |
+| `inserted_at_max` | `string` | No | — |
+| `updated_at_min` | `string` | No | — |
+| `updated_at_max` | `string` | No | — |
+| `sort` | `inserted_at_desc \| inserted_at_asc \| updated_at_desc \| updated_at_asc` | No | — |
+| `limit` | `number` | No | — |
+| `question_id` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    available_responses?: any | null,
+    clarification_question?: boolean | null,
+    coupon_amount?: any | null,
+    coupon_code?: any | null,
+    coupon_type?: any | null,
+    customer_id?: string | null,
+    customer_order_count?: number | null,
+    id?: string | null,
+    inserted_at?: string | null,
+    landing_page_path?: any | null,
+    order_currency_code?: string | null,
+    order_id?: string | null,
+    order_number?: string | null,
+    order_platform?: string | null,
+    order_source?: string | null,
+    order_total?: string | number | null,
+    order_total_usd?: string | number | null,
+    other?: boolean | null,
+    other_response?: any | null,
+    question?: string | null,
+    question_id?: number | null,
+    question_type?: string | null,
+    referring_question?: any | null,
+    referring_question_id?: any | null,
+    referring_question_response?: any | null,
+    referring_question_response_id?: any | null,
+    referring_site?: string | null,
+    response?: string | null,
+    response_id?: number | null,
+    response_position?: number | null,
+    response_provided_at?: string | null,
+    submit_delta?: number | null,
+    updated_at?: string | null,
+    utm_campaign?: any | null,
+    utm_content?: any | null,
+    utm_medium?: any | null,
+    utm_source?: any | null,
+    utm_term?: any | null
+  }[] | null,
+  next?: string | null,
+  prev?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Sources
+
+### createMany
+
+`sources.createMany`
+
+Publish up to 100 creator and media names as choices on attribution questions. Requires approved contributor access and Advanced Attribution. The response separates accepted sources from rejected rows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fairing.api.sources.createMany({
+	body: {
+		sources: [{ name: 'MrBeast', channel: 'YouTube', channel_source_id: '@MrBeast' }, { name: 'Crime Junkie', channel: 'Podcast' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sources: {
+    name: string,
+    channel: Podcast | YouTube | Instagram | TikTok | Facebook,
+    channel_source_id?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: {
+    name?: string | null,
+    channel?: string | null,
+    channel_source_id?: string | null
+  }[] | null,
+  rejected?: {
+    source?: {
+      channel?: string | null,
+      channel_source_id?: string | null
+    } | null,
+    errors?: {
+      name?: any[] | null
+    } | null
+  }[] | null,
+  summary?: {
+    created?: number | null,
+    rejected?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,43 @@
+displayName: PubMed
+domain: pubmed.ncbi.nlm.nih.gov
+category: publicdata
+description: "Find PubMed citations, read abstracts and follow links to related research using NCBI E-utilities."
+credentialFree: true
+readmeAuthLine: Public access. No credentials are required.
+
+overviewNote: |
+  Use `pubmed()` without credentials to search [PubMed](https://pubmed.ncbi.nlm.nih.gov/) through the [NCBI E-utilities](https://www.ncbi.nlm.nih.gov/sites/books/NBK25499/). Search returns PMIDs in `esearchresult.idlist`. Pass those IDs to `articles.summarize` for metadata or `articles.fetch` for XML. Use `articles.exportText` with `rettype: "abstract"` to read abstracts when available.
+
+  Page searches with retstart and retmax. Split queries by publication date beyond 10,000 matches. Batch up to 200 IDs per fetch. To reuse a set, pass the WebEnv and QueryKey from `history.post` as WebEnv and query_key. ESearch returns these as webenv and querykey.
+
+  Follow [NCBI usage limits](https://www.ncbi.nlm.nih.gov/sites/books/NBK25497/). Requests identify Corsair with its tool name and team address. Workers sharing a temporary directory and OS user share a limit below three requests per second. Coordinate hosts with the same public IP through a single egress queue. Run jobs over 100 requests on weekends or between 9 pm and 5 am US Eastern time.
+
+  Credit the National Library of Medicine and display the [NCBI disclaimer and copyright notice](https://www.ncbi.nlm.nih.gov/home/about/policies/) wherever results appear. Abstracts may be copyrighted by publishers. NCBI does not endorse Corsair.
+examples:
+  read:
+    path: articles.search
+    title: "Search PubMed for sleep research"
+    args: {"term": "sleep", "retmax": 2}
+  write:
+    path: history.post
+    title: "Create a temporary set of citations"
+    args: {"ids": [19393038, 30242208, 29453458]}
+apiExamples:
+  articles.search:
+    args: {"term": "sleep", "retmax": 2}
+  articles.summarize:
+    args: {"ids": [31452104]}
+  articles.fetch:
+    args: {"ids": ["31452104"]}
+  articles.exportText:
+    args: {"ids": [31452104], "rettype": "uilist"}
+  articles.links:
+    args: {"ids": [31452104], "db": "pubmed", "cmd": "neighbor"}
+  database.info:
+    args: {}
+  articles.spell:
+    args: {"term": "asthmaa"}
+  articles.match:
+    args: {"citations": [{"journal": "proc natl acad sci u s a", "year": "1991", "volume": "88", "firstPage": "3248", "author": "mann bj", "key": "key1"}]}
+  history.post:
+    args: {"ids": [19393038, 30242208, 29453458]}

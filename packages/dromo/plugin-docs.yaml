@@ -1,0 +1,154 @@
+displayName: Dromo
+domain: dromo.io
+description: Manage Dromo schemas, start and track headless imports, upload files, retrieve results, and configure scheduled
+  SFTP imports.
+category: files
+readmeAuthLine: Backend license key from the Dromo dashboard.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Backend license key from the Dromo dashboard
+  check:
+    op: schemas.list
+    args: {}
+overviewNote: 'Create a backend API key in the Dromo dashboard. Keep it on the server. The connection reads saved schemas.
+  Headless imports require a paid add-on to the Enterprise plan. Scheduled SFTP imports remove files from the source server
+  after pickup. For uploads.list, use start and end as row indexes and check total_num_uploads. Start an import with a saved
+  schema or inline fields, then supply initial_data or a filename. For a file, retain the upload URL from imports.create or imports.createBatch. Status reads omit that write grant. Pass the URL and a Corsair
+  file to imports.upload. Poll imports.get until processing finishes. Imports can consume credits. Keep temporary upload and
+  download links private. For SFTP credential changes, supply secrets only through a secure server-side call. Creating a widget
+  session returns its new hydration token once.
+
+
+  See the [Dromo API reference](https://developer.dromo.io/api-reference/authentication).'
+examples:
+  read:
+    path: schemas.list
+    title: List saved import schemas and their fields.
+    args: {}
+apiExamples:
+  schemas.list:
+    args: {}
+  schemas.get:
+    args:
+      id: 0631f213-ca91-41e0-9a88-7430c7d0ca28
+  schemas.create:
+    args:
+      name: Contacts
+      fields: &id001
+      - key: birthday
+        type:
+        - date
+        - format: yyyy-MM-dd
+        label: Birthday
+      settings: &id002
+        importIdentifier: contacts
+  schemas.update:
+    args:
+      id: 0631f213-ca91-41e0-9a88-7430c7d0ca28
+      name: Contacts
+      fields: *id001
+      settings: *id002
+  schemas.delete:
+    args:
+      id: 0631f213-ca91-41e0-9a88-7430c7d0ca28
+  uploads.list:
+    args: {}
+  uploads.get:
+    args:
+      id: 94187d21-9820-420f-b08c-a80cbbf52604
+  uploads.delete:
+    args:
+      id: 94187d21-9820-420f-b08c-a80cbbf52604
+  uploads.getDownloadUrl:
+    args:
+      id: 94187d21-9820-420f-b08c-a80cbbf52604
+  imports.getDownloadUrl:
+    args:
+      id: 94187d21-9820-420f-b08c-a80cbbf52604
+  imports.list:
+    args:
+      offset: 0
+      limit: 10
+  imports.get:
+    args:
+      id: 94187d21-9820-420f-b08c-a80cbbf52604
+  imports.create:
+    args: &id003
+      original_filename: contacts.csv
+      schema_id: 0631f213-ca91-41e0-9a88-7430c7d0ca28
+  imports.createBatch:
+    args:
+      body:
+        imports:
+        - *id003
+  imports.delete:
+    args:
+      id: 94187d21-9820-420f-b08c-a80cbbf52604
+  imports.upload:
+    args:
+      upload_url: https://dromo-headless-imports-prod.s3.us-west-2.amazonaws.com/test-key-123?X-Amz-Signature=example
+      file:
+        base64: dGVzdA==
+        filename: contacts.csv
+  sftpCredentials.list:
+    args: {}
+  sftpCredentials.get:
+    args:
+      id: 94187d21-9820-420f-b08c-a80cbbf52604
+  sftpCredentials.create:
+    args:
+      body:
+        hostname: sftp.example.com
+        port: 22
+        user: importer
+        auth_type: PASSWORD
+        password: <supply securely>
+  sftpCredentials.update:
+    args:
+      id: 94187d21-9820-420f-b08c-a80cbbf52604
+      body:
+        hostname: sftp.example.com
+        port: 22
+        user: importer
+        auth_type: PASSWORD
+  sftpCredentials.delete:
+    args:
+      id: 94187d21-9820-420f-b08c-a80cbbf52604
+  sftpConnectors.list:
+    args: {}
+  sftpConnectors.get:
+    args:
+      id: 94187d21-9820-420f-b08c-a80cbbf52604
+  sftpConnectors.create:
+    args:
+      body:
+        credentials: 94187d21-9820-420f-b08c-a80cbbf52604
+        schema: 0631f213-ca91-41e0-9a88-7430c7d0ca28
+        schedule: &id004
+          type: every_n_minutes
+          minutes: 15
+        directory: /imports
+  sftpConnectors.update:
+    args:
+      id: 94187d21-9820-420f-b08c-a80cbbf52604
+      body:
+        credentials: 94187d21-9820-420f-b08c-a80cbbf52604
+        schema: 0631f213-ca91-41e0-9a88-7430c7d0ca28
+        schedule: *id004
+        directory: /imports
+  sftpConnectors.delete:
+    args:
+      id: 94187d21-9820-420f-b08c-a80cbbf52604
+  sftpCredentials.test:
+    args:
+      id: 94187d21-9820-420f-b08c-a80cbbf52604
+  sessions.create:
+    args:
+      body:
+        import_identifier: contacts
+  sessions.delete:
+    args:
+      sessionId: 94187d21-9820-420f-b08c-a80cbbf52604

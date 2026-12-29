@@ -1,0 +1,129 @@
+---
+title: "MX Technologies plugin"
+sidebarTitle: "Overview"
+description: "Connect to MX Platform API v20260929 to manage financial-data users, institutions, members, accounts, transactions, insights, verification, and personal-finance resources."
+---
+
+Use **MX Technologies** through Corsair: one client, typed API calls.
+
+Store the MX `api_key` as the account API key and the matching `client_id` in the account field of the same name. The plugin sends `Authorization: Basic base64(client_id:api_key)` and `Accept-Version: v20260929`. Select `integration` (default, `https://int-api.mx.com`) or `production` (`https://api.mx.com`) with the plugin environment option. MX requires HTTPS and IP allowlisting; product access and feature availability depend on your MX agreement. Data Exchange user/account/transaction operations require the documented `MX-3DX-TOKEN` header; grant discovery and token creation use Basic credentials only. Obtain a grant token with `dataExchange.createToken`. MX also documents an optional `X-CALLBACK-PAYLOAD` header for webhook correlation; it is omitted because webhook support is out of scope. Financial data and identifiers are not written to event logs. MX 429 responses do not include Retry-After; the plugin retries 429 responses up to twice at one-second intervals, using Retry-After if MX returns it. Downloaded statements are returned as `{ kind: binary, contentType, base64, byteLength }` and limited to 25 MiB by this client. Deleting a user is permanent and cascades to associated objects; MX soft-deletes most resources before purging them after about two weeks. Blocking an account immediately and permanently deletes most account data and prevents new data storage. This plugin implements the Platform API only, not processor-token endpoints or inbound webhook receivers.
+
+**What you get:**
+
+- 167 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/mxtechnologies better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/mxtechnologies better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/mxtechnologies better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/mxtechnologies better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { mxtechnologies } from '@corsair-dev/mxtechnologies';
+
+export const corsair = createCorsair({
+	plugins: [
+		mxtechnologies(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the MX Technologies API key before the first call: `pnpm corsair setup --plugin=mxtechnologies --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+mxtechnologies()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'mxtechnologies',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`accounts.listAccountBalancesByMonth`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mxtechnologies.api.accounts.listAccountBalancesByMonth({});
+```
+
+
+**`accounts.blockAccount`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mxtechnologies.api.accounts.blockAccount({});
+```
+
+
+See the full list on the [API](/plugins/mxtechnologies/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/mxtechnologies/api">
+    Every `mxtechnologies.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

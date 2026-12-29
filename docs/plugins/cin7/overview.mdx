@@ -1,0 +1,145 @@
+---
+title: "Cin7 Core plugin"
+sidebarTitle: "Overview"
+description: "Run inventory in Cin7 Core: products, stock, sales, purchases, production, customers, suppliers and accounts."
+---
+
+Use **Cin7 Core** through Corsair: one client, typed API calls.
+
+In Cin7 Core, open Integrations, API (inventory.dearsystems.com/ExternalAPI), add an application, and copy the Account ID and the application's key. Make one application for Corsair alone: Cin7 counts its limit of 60 calls a minute for each application, and you can take the key away without touching your other tools. Cin7 asks you to keep the key as safe as a password. A trial account works too. This is Cin7 Core, formerly DEAR. Cin7 Omni has another API.
+
+A sale or a purchase is made in steps. Start it with sales.create or purchases.create, then write its next steps: quote, order, invoice and fulfilment for a sale, and order, receipt and invoice for a purchase. Save a step as a draft first, and authorise it when it is right. The next step opens only after that.
+
+Saving a step overwrites its lines and additional charges, so read the step first and send all of them. Goods received are different: a save only adds lines, and an empty list authorises what is there. For most updates Cin7 does not say whether fields you leave out stay, so read the record, change it and send it back. Fields that Cin7 works out itself are left out for you.
+
+Lists return 100 records at a time, up to 1,000 with `Limit`. Pass the next `Page` until you have the `Total`. deals.list and discounts.list use `page` and `limit`, and return 25.
+
+**What you get:**
+
+- 339 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/cin7 better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/cin7 better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/cin7 better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/cin7 better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { cin7 } from '@corsair-dev/cin7';
+
+export const corsair = createCorsair({
+	plugins: [
+		cin7(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Cin7 Core credentials for the selected tenant and account. Supply `api_key`, `account_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+cin7()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'cin7',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the company: currency, time zone, units, lock date and defaults**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.cin7.api.account.get({});
+```
+
+
+**Add an address of your company**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.cin7.api.companyAddresses.create({
+	body: {
+		Line1: 'DEFAULT business address',
+		CitySuburb: 'DEFAULT City',
+		StateProvince: 'DEFAULT State',
+		ZipPostCode: 'DEFAULT Postcode',
+		Country: 'Russia',
+		Type: 'Business',
+		DefaultForType: true,
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/cin7/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/cin7/api">
+    Every `cin7.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

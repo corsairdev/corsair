@@ -1,0 +1,54 @@
+---
+title: "Crossref plugin"
+sidebarTitle: "Overview"
+description: "Look up scholarly works and DOI agencies, search journals, members and funders, and explore publication types, licenses and prefixes."
+---
+
+Use **Crossref** through Corsair: one client, typed API calls.
+
+Use `crossref()` for public [Crossref metadata](https://www.crossref.org/documentation/retrieve-metadata/rest-api/). No key is needed. Send a bare DOI to works.get. Check works.agency before requesting a DOI issued outside Crossref. Text and links come from depositors. Abstracts may be subject to copyright.
+
+Search within a journal, member, funder, prefix or type using its works operation. Combine query fields with a [filter expression](https://www.crossref.org/documentation/retrieve-metadata/rest-api/rest-api-filters/). Use rows of zero for counts. For deep paging start with cursor set to * and reuse message.next-cursor with the same query until fewer than the requested number of rows arrive. Cursors expire. Coordinate the [public rate limit](https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/) across processes.
+
+**What you get:**
+
+- 18 typed API operations
+
+## Setup
+
+```bash
+pnpm add corsair @corsair-dev/crossref
+```
+
+```ts
+import { createCorsair } from 'corsair';
+import { crossref } from '@corsair-dev/crossref';
+
+export const corsair = createCorsair({
+	plugins: [
+		crossref(),
+	],
+});
+```
+
+## Example API calls
+
+**Look up a DOI for its publication dates, titles, contributors, references, licenses and citation counts.**
+
+```ts
+await corsair.crossref.api.works.get({ doi: '10.1038/nature12373' });
+```
+
+
+See the full list on the [API](/plugins/crossref/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/crossref/api">
+    Every `crossref.api.*` operation with input and output types.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,996 @@
+{
+  "id": "fashn",
+  "displayName": "FASHN",
+  "description": "Check FASHN credits, run virtual try-ons and product edits, and submit image or video Agent jobs.",
+  "npmPackageName": "@corsair-dev/fashn",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 17,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "credits.get"
+    }
+  },
+  "api": [
+    {
+      "path": "fashn.api.agent.get",
+      "shortPath": "agent.get",
+      "description": "Poll a FASHN Agent run without revealing media.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "starting | in_queue | processing | completed | failed | canceled | time_out"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "{ name: string } | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fashn.api.agent.images",
+      "shortPath": "agent.images",
+      "description": "Start an experimental Agent run for images. Costs up to 24 credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "images",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "1k | 2k | 3k | 4k"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": true,
+            "type": "1:1 | 2:3 | 3:2 | 3:4 | 4:3 | 4:5 | 5:4 | 9:16 | 16:9 | 21:9"
+          },
+          {
+            "key": "return_base64",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fashn.api.agent.results",
+      "shortPath": "agent.results",
+      "description": "Reveal private media from a completed Agent run.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "completed"
+          },
+          {
+            "key": "predictions",
+            "optional": false,
+            "type": "{ id: string, tool: string, status: completed | failed, results: (string | string)[], credits_used: number }[]"
+          },
+          {
+            "key": "credits_used",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fashn.api.agent.videos",
+      "shortPath": "agent.videos",
+      "description": "Start an experimental Agent run for videos. Costs up to 480 credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "images",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "480p | 720p | 1080p"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": true,
+            "type": "16:9 | 9:16 | 4:3 | 3:4 | 1:1"
+          },
+          {
+            "key": "audio",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fashn.api.credits.get",
+      "shortPath": "credits.get",
+      "description": "Check purchased and subscription credit balances.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": false,
+            "type": "{ total: number, subscription: number, on_demand: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fashn.api.predictions.animate",
+      "shortPath": "predictions.animate",
+      "description": "Animate a still image. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "negative_prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "5 | 10"
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "480p | 720p | 1080p"
+          },
+          {
+            "key": "end_image",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fashn.api.predictions.changeBackground",
+      "shortPath": "predictions.changeBackground",
+      "description": "Replace the background from a prompt. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "1k | 2k | 4k"
+          },
+          {
+            "key": "num_images",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "png | jpeg"
+          },
+          {
+            "key": "return_base64",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "generation_mode",
+            "optional": true,
+            "type": "fast | balanced | quality"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fashn.api.predictions.createModel",
+      "shortPath": "predictions.createModel",
+      "description": "Create a fashion model from a description. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": true,
+            "type": "21:9 | 1:1 | 4:3 | 3:2 | 2:3 | 5:4 | 4:5 | 3:4 | 16:9 | 9:16"
+          },
+          {
+            "key": "image_reference",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num_images",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "1k | 2k | 4k"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "png | jpeg"
+          },
+          {
+            "key": "return_base64",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "generation_mode",
+            "optional": true,
+            "type": "fast | balanced | quality"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fashn.api.predictions.edit",
+      "shortPath": "predictions.edit",
+      "description": "Edit an image with a prompt or mask. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mask",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "image_context",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num_images",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "1k | 2k | 4k"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": true,
+            "type": "21:9 | 1:1 | 4:3 | 3:2 | 2:3 | 5:4 | 4:5 | 3:4 | 16:9 | 9:16"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "png | jpeg"
+          },
+          {
+            "key": "return_base64",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "generation_mode",
+            "optional": true,
+            "type": "fast | balanced | quality"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fashn.api.predictions.get",
+      "shortPath": "predictions.get",
+      "description": "Poll a single prediction without revealing media.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "starting | in_queue | processing | completed | failed | canceled | time_out"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "{ name: string } | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fashn.api.predictions.packshot",
+      "shortPath": "predictions.packshot",
+      "description": "Create a catalog product photo. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_image",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "image_context",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num_images",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "1k | 2k | 4k"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": true,
+            "type": "21:9 | 1:1 | 4:3 | 3:2 | 2:3 | 5:4 | 4:5 | 3:4 | 16:9 | 9:16"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "png | jpeg"
+          },
+          {
+            "key": "return_base64",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "generation_mode",
+            "optional": true,
+            "type": "fast | balanced | quality"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fashn.api.predictions.productToModel",
+      "shortPath": "predictions.productToModel",
+      "description": "Show a product on a fashion model. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_image",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "model_image",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "image_prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": true,
+            "type": "21:9 | 1:1 | 4:3 | 3:2 | 2:3 | 5:4 | 4:5 | 3:4 | 16:9 | 9:16"
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "1k | 2k | 4k"
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "png | jpeg"
+          },
+          {
+            "key": "return_base64",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "generation_mode",
+            "optional": true,
+            "type": "fast | balanced | quality"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fashn.api.predictions.reframe",
+      "shortPath": "predictions.reframe",
+      "description": "Extend a photo to a new aspect ratio. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": false,
+            "type": "21:9 | 1:1 | 4:3 | 3:2 | 2:3 | 5:4 | 4:5 | 3:4 | 16:9 | 9:16"
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num_images",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "png | jpeg"
+          },
+          {
+            "key": "return_base64",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "generation_mode",
+            "optional": true,
+            "type": "fast | balanced | quality"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fashn.api.predictions.removeBackground",
+      "shortPath": "predictions.removeBackground",
+      "description": "Remove a product background. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "return_base64",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fashn.api.predictions.results",
+      "shortPath": "predictions.results",
+      "description": "Reveal private media from a completed prediction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "completed"
+          },
+          {
+            "key": "output",
+            "optional": false,
+            "type": "(string | string)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fashn.api.predictions.tryOn",
+      "shortPath": "predictions.tryOn",
+      "description": "Run virtual try-on v1.6. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_image",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "garment_image",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "auto | tops | bottoms | one-pieces"
+          },
+          {
+            "key": "segmentation_free",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "garment_photo_type",
+            "optional": true,
+            "type": "auto | flat-lay | model"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "performance | balanced | quality"
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num_samples",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "png | jpeg"
+          },
+          {
+            "key": "return_base64",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fashn.api.predictions.tryOnMax",
+      "shortPath": "predictions.tryOnMax",
+      "description": "Run a high fidelity try-on. Spends credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_image",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "model_image",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "1k | 2k | 4k"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": true,
+            "type": "21:9 | 1:1 | 4:3 | 3:2 | 2:3 | 5:4 | 4:5 | 3:4 | 16:9 | 9:16"
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num_images",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "png | jpeg"
+          },
+          {
+            "key": "return_base64",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "generation_mode",
+            "optional": true,
+            "type": "fast | balanced | quality"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

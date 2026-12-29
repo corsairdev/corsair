@@ -1,0 +1,194 @@
+---
+title: "RescueTime API: Offline Time"
+sidebarTitle: "Offline Time"
+description: "RescueTime API reference for Offline Time: 5 `rescuetime.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RescueTime API reference](/plugins/rescuetime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`offlineTime.add`
+
+Log time away from the computer. It replaces what the computer logged at that moment. If the day already has an entry with this name, the time is added to it, so don't send it twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.offlineTime.add({
+	kind: 'meeting',
+	start_time: '2026-04-15T14:00:00-07:00',
+	duration: 5400,
+	name: 'Client Review',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `focus \| meeting \| other` | Yes | What the time was: focused work, a meeting or anything else. |
+| `start_time` | `string` | Yes | Start with a time zone, such as 2026-04-15T14:00:00-07:00. |
+| `duration` | `number` | Yes | Length in seconds. |
+| `name` | `string` | No | Name of the entry, such as Client Review. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `extra` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`offlineTime.get`
+
+Get one entry of offline time.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.offlineTime.get({ kind: 'meeting', id: '1776268800.0,Client Review' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `focus \| meeting \| other` | Yes | What the time was: focused work, a meeting or anything else. |
+| `id` | `string` | Yes | Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `extra` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`offlineTime.list`
+
+List time logged away from the computer. Today if you name no period.
+
+**Risk:** `read`
+
+```ts
+await corsair.rescuetime.api.offlineTime.list({ kind: 'focus', date: '2026-04-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `focus \| meeting \| other` | Yes | What the time was: focused work, a meeting or anything else. |
+| `date` | `string` | No | One whole day in your time zone, such as 2026-04-15. |
+| `start_time` | `string \| number` | No | Start of the period. Today if you name no period. |
+| `end_time` | `string \| number` | No | End of the period. The end of the start day if you leave it out. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  start_time?: string | number | null,
+  duration?: number | null,
+  extra?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`offlineTime.remove`
+
+Delete an offline time entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rescuetime.api.offlineTime.remove({ kind: 'focus', id: '1776268800.0,Client Review' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `focus \| meeting \| other` | Yes | What the time was: focused work, a meeting or anything else. |
+| `id` | `string` | Yes | Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`offlineTime.update`
+
+Change the length or details of an offline time entry. Details you send replace all the old ones, so read the entry first and send what should stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.rescuetime.api.offlineTime.update({ kind: 'focus', id: '1776268800.0,Client Review', duration: 3600 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `focus \| meeting \| other` | Yes | What the time was: focused work, a meeting or anything else. |
+| `id` | `string` | Yes | Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime. |
+| `duration` | `number` | No | — |
+| `extra` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `extra` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

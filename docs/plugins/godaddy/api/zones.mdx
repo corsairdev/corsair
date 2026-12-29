@@ -1,0 +1,244 @@
+---
+title: "GoDaddy API: Zones"
+sidebarTitle: "Zones"
+description: "GoDaddy API reference for Zones: 4 `godaddy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoDaddy API reference](/plugins/godaddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createRecord
+
+`zones.createRecord`
+
+Creates a new DNS record in the GoDaddy-managed zone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.zones.createRecord({
+	zone: 'example.com',
+	body: {
+		name: 'example',
+		type: 'A',
+		data: '192.0.2.1',
+		ttl: 600,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: A | AAAA | CNAME | MX | TXT | NS | SRV | SOA | CAA,
+  data: string,
+  ttl: number,
+  priority?: number,
+  service?: string,
+  port?: number,
+  weight?: number,
+  protocol?: string,
+  flag?: number,
+  tag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `string \| null` | No | — |
+| `ttl` | `number \| string \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `service` | `string \| null` | No | — |
+| `port` | `number \| string \| null` | No | — |
+| `weight` | `number \| string \| null` | No | — |
+| `protocol` | `string \| null` | No | — |
+| `flag` | `number \| string \| null` | No | — |
+| `tag` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteRecord
+
+`zones.deleteRecord`
+
+Permanently removes a DNS record from the zone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.zones.deleteRecord({ zone: 'example.com', recordId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string \| number` | Yes | — |
+| `recordId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## listRecords
+
+`zones.listRecords`
+
+Returns a paginated collection of DNS records for the zone.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.zones.listRecords({ zone: 'example.com', page: 1, pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string \| number` | Yes | — |
+| `page` | `number \| string` | No | — |
+| `pageSize` | `number` | No | — |
+| `totalRequired` | `boolean` | No | — |
+| `fields` | `string` | No | — |
+| `type` | `A \| AAAA \| CNAME \| MX \| TXT \| NS \| SRV \| SOA \| CAA` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalItems` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  recordId?: string | number,
+  ttl?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  data?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceRecord
+
+`zones.replaceRecord`
+
+Fully replaces an existing DNS record identified by recordId.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.zones.replaceRecord({
+	zone: 'example.com',
+	recordId: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		name: 'example',
+		type: 'A',
+		data: '192.0.2.1',
+		ttl: 600,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string \| number` | Yes | — |
+| `recordId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  recordId?: string | number,
+  name: string,
+  type: A | AAAA | CNAME | MX | TXT | NS | SRV | SOA | CAA,
+  data: string,
+  ttl: number,
+  priority?: number,
+  service?: string,
+  port?: number,
+  weight?: number,
+  protocol?: string,
+  flag?: number,
+  tag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `string \| null` | No | — |
+| `ttl` | `number \| string \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `service` | `string \| null` | No | — |
+| `port` | `number \| string \| null` | No | — |
+| `weight` | `number \| string \| null` | No | — |
+| `protocol` | `string \| null` | No | — |
+| `flag` | `number \| string \| null` | No | — |
+| `tag` | `string \| null` | No | — |
+
+
+
+---
+

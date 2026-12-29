@@ -1,0 +1,212 @@
+---
+title: "Social Fetch API: Jobs"
+sidebarTitle: "Jobs"
+description: "Social Fetch API reference for Jobs: 2 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobs.create`
+
+Run one GET endpoint for up to 1,000 inputs in the background. dryRun: true returns the quote for 0 credits; maxCredits approves it. Failed inputs are refunded, and a signed webhook can say when it ends. Spends credits: each input is billed at its endpoint's rate, up to maxCredits. Cost: Each input bills at its endpoint's own credit rate; a dry run (dryRun: true) returns the quote for 0 credits; the quote is held while the job runs; failed inputs are refunded.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.socialfetch.api.jobs.create({
+	endpoint: 'linkedin.data.company.get.v2',
+	items: [{ slug: 'https://www.linkedin.com/company/stripe/' }, { slug: 'https://www.linkedin.com/company/openai/' }, { slug: 'github' }],
+	maxCredits: 9,
+	idempotencyKey: 'example-request-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A key you choose for this job, such as a UUID. A retry with the same key and body returns the job the first request made, with `Idempotent-Replayed: true`, and holds nothing more. The key is kept as long as the job is (7 days); use a new key for each job. |
+| `endpoint` | `string` | Yes | The endpoint to run for every input, by its id (for example `tiktok.profile.get`). Any GET data endpoint. |
+| `items` | `object[]` | Yes | The inputs, 1 to 1,000. Each is an object of the endpoint's params, path and query alike, as you'd send them to the endpoint itself. |
+| `dryRun` | `boolean` | No | When true, checks every input and returns the quote (the most this job can cost) without running anything, for 0 credits. |
+| `maxCredits` | `number` | No | Required to run the job: the most you approve it to cost. When the quote is higher, nothing runs and nothing is charged. Send the quote a dry run returned to approve exactly that. |
+| `webhookEndpointId` | `string \| number` | No | A webhook endpoint of this workspace (see `webhookEndpoints.create`) to send a signed `job.completed` event to when the job ends. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dryRun?: boolean | null,
+  quote?: {
+    endpoint?: string | null,
+    itemCount?: number | null,
+    credits?: number | null,
+    creditsPerItem?: {
+      min?: number | null,
+      max?: number | null
+    } | null
+  } | null,
+  job?: {
+    id?: string | null,
+    endpoint?: string | null,
+    status?: string | null,
+    itemCount?: number | null,
+    progress?: {
+      done?: number | null,
+      succeeded?: number | null,
+      failed?: number | null,
+      pending?: number | null
+    } | null,
+    credits?: {
+      quoted?: number | null,
+      charged?: number | null,
+      refunded?: number | null
+    } | null,
+    webhookEndpointId?: string | null,
+    createdAt?: string | null,
+    startedAt?: string | null,
+    completedAt?: string | null,
+    expiresAt?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Get a batch job's status and progress, and its results page by page. Results are kept for 7 days. Cost: Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.jobs.get({ id: 'job_3f9a1c2e-7b4d-4e8a-9c61-0d5e2b8f7a13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The job's id. |
+| `cursor` | `string` | No | `data.page.nextCursor` from the previous page. |
+| `limit` | `number` | No | Inputs per page, 1 to 50 (20 by default). A page of large results can end sooner; follow `nextCursor`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  job?: {
+    id?: string | null,
+    endpoint?: string | null,
+    status?: string | null,
+    itemCount?: number | null,
+    progress?: {
+      done?: number | null,
+      succeeded?: number | null,
+      failed?: number | null,
+      pending?: number | null
+    } | null,
+    credits?: {
+      quoted?: number | null,
+      charged?: number | null,
+      refunded?: number | null
+    } | null,
+    webhookEndpointId?: string | null,
+    createdAt?: string | null,
+    startedAt?: string | null,
+    completedAt?: string | null,
+    expiresAt?: string | null
+  } | null,
+  items?: {
+    index?: number | null,
+    params?: {
+    } | null,
+    status?: string | null,
+    creditsCharged?: number | null,
+    ms?: number | null,
+    error?: {
+      code?: string | null,
+      message?: string | null
+    } | null,
+    data?: any | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

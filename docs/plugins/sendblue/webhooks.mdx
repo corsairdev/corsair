@@ -1,0 +1,1408 @@
+---
+title: "Sendblue webhooks"
+sidebarTitle: "Webhooks"
+description: "Sendblue incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Sendblue plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/sendblue/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `calls`
+  - `logged` (`calls.logged`)
+  - `received` (`calls.received`)
+- `messages`
+  - `received` (`messages.received`)
+  - `statusChanged` (`messages.statusChanged`)
+- `profiles`
+  - `updated` (`profiles.updated`)
+  - `updateFailed` (`profiles.updateFailed`)
+- `typing`
+  - `changed` (`typing.changed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Calls
+
+### Logged
+
+`calls.logged`
+
+A call placed from the dashboard ended.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `call_log` | Yes | — |
+| `deliveryId` | `string \| null` | Yes | — |
+| `number` | `string \| null` | Yes | — |
+| `sendblueNumber` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| number \| null` | No | — |
+| `message` | `object` | No | — |
+| `typing` | `boolean` | No | — |
+| `call` | `object` | No | — |
+| `profile` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  handle: string | null,
+  type: string | null,
+  text: string | null,
+  mediaUrl: string | null,
+  service: string | null,
+  from: string | null,
+  to: string | null,
+  groupId: string | null,
+  groupName: string | null,
+  participants?: string[] | null,
+  replyToHandle: string | null,
+  reaction?: {
+    type: string | null,
+    removed: boolean | null,
+    messageHandle: string | null
+  },
+  location?: {
+    latitude: number | null,
+    longitude: number | null,
+    accuracy: number | null,
+    altitude: number | null,
+    timestamp: string | null,
+    duration: string | null
+  } | null,
+  optedOut: boolean | null,
+  sentAt: string | null,
+  updatedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="call full type">
+
+```text
+{
+  id: string | null,
+  direction: string | null,
+  answered: boolean | null,
+  disposition: string | null,
+  duration: number | null,
+  forwardedTo: string | null,
+  recordingUrl: string | null,
+  transcript: string | null,
+  voicemail?: {
+    recordingUrl: string | null,
+    duration: number | null,
+    transcript: string | null
+  },
+  startedAt: string | null,
+  endedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  requestId: string | null,
+  firstName: string | null,
+  lastName: string | null,
+  displayName: string | null,
+  hasPhoto: boolean | null,
+  sharingEnabled: boolean | null,
+  requestedAt: string | null,
+  observedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: call_log,
+  deliveryId: string | null,
+  number: string | null,
+  sendblueNumber: string | null,
+  status: string | null,
+  errorCode?: string | number | null,
+  message?: {
+    handle: string | null,
+    type: string | null,
+    text: string | null,
+    mediaUrl: string | null,
+    service: string | null,
+    from: string | null,
+    to: string | null,
+    groupId: string | null,
+    groupName: string | null,
+    participants?: string[] | null,
+    replyToHandle: string | null,
+    reaction?: {
+      type: string | null,
+      removed: boolean | null,
+      messageHandle: string | null
+    },
+    location?: {
+      latitude: number | null,
+      longitude: number | null,
+      accuracy: number | null,
+      altitude: number | null,
+      timestamp: string | null,
+      duration: string | null
+    } | null,
+    optedOut: boolean | null,
+    sentAt: string | null,
+    updatedAt: string | null
+  },
+  typing?: boolean,
+  call?: {
+    id: string | null,
+    direction: string | null,
+    answered: boolean | null,
+    disposition: string | null,
+    duration: number | null,
+    forwardedTo: string | null,
+    recordingUrl: string | null,
+    transcript: string | null,
+    voicemail?: {
+      recordingUrl: string | null,
+      duration: number | null,
+      transcript: string | null
+    },
+    startedAt: string | null,
+    endedAt: string | null
+  },
+  profile?: {
+    requestId: string | null,
+    firstName: string | null,
+    lastName: string | null,
+    displayName: string | null,
+    hasPhoto: boolean | null,
+    sharingEnabled: boolean | null,
+    requestedAt: string | null,
+    observedAt: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sendblue({
+    webhookHooks: {
+        calls: {
+            logged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Received
+
+`calls.received`
+
+A call to one of your lines ended, answered or missed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `inbound_call` | Yes | — |
+| `deliveryId` | `string \| null` | Yes | — |
+| `number` | `string \| null` | Yes | — |
+| `sendblueNumber` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| number \| null` | No | — |
+| `message` | `object` | No | — |
+| `typing` | `boolean` | No | — |
+| `call` | `object` | No | — |
+| `profile` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  handle: string | null,
+  type: string | null,
+  text: string | null,
+  mediaUrl: string | null,
+  service: string | null,
+  from: string | null,
+  to: string | null,
+  groupId: string | null,
+  groupName: string | null,
+  participants?: string[] | null,
+  replyToHandle: string | null,
+  reaction?: {
+    type: string | null,
+    removed: boolean | null,
+    messageHandle: string | null
+  },
+  location?: {
+    latitude: number | null,
+    longitude: number | null,
+    accuracy: number | null,
+    altitude: number | null,
+    timestamp: string | null,
+    duration: string | null
+  } | null,
+  optedOut: boolean | null,
+  sentAt: string | null,
+  updatedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="call full type">
+
+```text
+{
+  id: string | null,
+  direction: string | null,
+  answered: boolean | null,
+  disposition: string | null,
+  duration: number | null,
+  forwardedTo: string | null,
+  recordingUrl: string | null,
+  transcript: string | null,
+  voicemail?: {
+    recordingUrl: string | null,
+    duration: number | null,
+    transcript: string | null
+  },
+  startedAt: string | null,
+  endedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  requestId: string | null,
+  firstName: string | null,
+  lastName: string | null,
+  displayName: string | null,
+  hasPhoto: boolean | null,
+  sharingEnabled: boolean | null,
+  requestedAt: string | null,
+  observedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: inbound_call,
+  deliveryId: string | null,
+  number: string | null,
+  sendblueNumber: string | null,
+  status: string | null,
+  errorCode?: string | number | null,
+  message?: {
+    handle: string | null,
+    type: string | null,
+    text: string | null,
+    mediaUrl: string | null,
+    service: string | null,
+    from: string | null,
+    to: string | null,
+    groupId: string | null,
+    groupName: string | null,
+    participants?: string[] | null,
+    replyToHandle: string | null,
+    reaction?: {
+      type: string | null,
+      removed: boolean | null,
+      messageHandle: string | null
+    },
+    location?: {
+      latitude: number | null,
+      longitude: number | null,
+      accuracy: number | null,
+      altitude: number | null,
+      timestamp: string | null,
+      duration: string | null
+    } | null,
+    optedOut: boolean | null,
+    sentAt: string | null,
+    updatedAt: string | null
+  },
+  typing?: boolean,
+  call?: {
+    id: string | null,
+    direction: string | null,
+    answered: boolean | null,
+    disposition: string | null,
+    duration: number | null,
+    forwardedTo: string | null,
+    recordingUrl: string | null,
+    transcript: string | null,
+    voicemail?: {
+      recordingUrl: string | null,
+      duration: number | null,
+      transcript: string | null
+    },
+    startedAt: string | null,
+    endedAt: string | null
+  },
+  profile?: {
+    requestId: string | null,
+    firstName: string | null,
+    lastName: string | null,
+    displayName: string | null,
+    hasPhoto: boolean | null,
+    sharingEnabled: boolean | null,
+    requestedAt: string | null,
+    observedAt: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sendblue({
+    webhookHooks: {
+        calls: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Messages
+
+### Received
+
+`messages.received`
+
+Someone sent you a message, a reaction or a location.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `receive` | Yes | — |
+| `deliveryId` | `string \| null` | Yes | — |
+| `number` | `string \| null` | Yes | — |
+| `sendblueNumber` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| number \| null` | No | — |
+| `message` | `object` | No | — |
+| `typing` | `boolean` | No | — |
+| `call` | `object` | No | — |
+| `profile` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  handle: string | null,
+  type: string | null,
+  text: string | null,
+  mediaUrl: string | null,
+  service: string | null,
+  from: string | null,
+  to: string | null,
+  groupId: string | null,
+  groupName: string | null,
+  participants?: string[] | null,
+  replyToHandle: string | null,
+  reaction?: {
+    type: string | null,
+    removed: boolean | null,
+    messageHandle: string | null
+  },
+  location?: {
+    latitude: number | null,
+    longitude: number | null,
+    accuracy: number | null,
+    altitude: number | null,
+    timestamp: string | null,
+    duration: string | null
+  } | null,
+  optedOut: boolean | null,
+  sentAt: string | null,
+  updatedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="call full type">
+
+```text
+{
+  id: string | null,
+  direction: string | null,
+  answered: boolean | null,
+  disposition: string | null,
+  duration: number | null,
+  forwardedTo: string | null,
+  recordingUrl: string | null,
+  transcript: string | null,
+  voicemail?: {
+    recordingUrl: string | null,
+    duration: number | null,
+    transcript: string | null
+  },
+  startedAt: string | null,
+  endedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  requestId: string | null,
+  firstName: string | null,
+  lastName: string | null,
+  displayName: string | null,
+  hasPhoto: boolean | null,
+  sharingEnabled: boolean | null,
+  requestedAt: string | null,
+  observedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: receive,
+  deliveryId: string | null,
+  number: string | null,
+  sendblueNumber: string | null,
+  status: string | null,
+  errorCode?: string | number | null,
+  message?: {
+    handle: string | null,
+    type: string | null,
+    text: string | null,
+    mediaUrl: string | null,
+    service: string | null,
+    from: string | null,
+    to: string | null,
+    groupId: string | null,
+    groupName: string | null,
+    participants?: string[] | null,
+    replyToHandle: string | null,
+    reaction?: {
+      type: string | null,
+      removed: boolean | null,
+      messageHandle: string | null
+    },
+    location?: {
+      latitude: number | null,
+      longitude: number | null,
+      accuracy: number | null,
+      altitude: number | null,
+      timestamp: string | null,
+      duration: string | null
+    } | null,
+    optedOut: boolean | null,
+    sentAt: string | null,
+    updatedAt: string | null
+  },
+  typing?: boolean,
+  call?: {
+    id: string | null,
+    direction: string | null,
+    answered: boolean | null,
+    disposition: string | null,
+    duration: number | null,
+    forwardedTo: string | null,
+    recordingUrl: string | null,
+    transcript: string | null,
+    voicemail?: {
+      recordingUrl: string | null,
+      duration: number | null,
+      transcript: string | null
+    },
+    startedAt: string | null,
+    endedAt: string | null
+  },
+  profile?: {
+    requestId: string | null,
+    firstName: string | null,
+    lastName: string | null,
+    displayName: string | null,
+    hasPhoto: boolean | null,
+    sharingEnabled: boolean | null,
+    requestedAt: string | null,
+    observedAt: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sendblue({
+    webhookHooks: {
+        messages: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`messages.statusChanged`
+
+A message you sent changed status, such as delivered or failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `outbound` | Yes | — |
+| `deliveryId` | `string \| null` | Yes | — |
+| `number` | `string \| null` | Yes | — |
+| `sendblueNumber` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| number \| null` | No | — |
+| `message` | `object` | No | — |
+| `typing` | `boolean` | No | — |
+| `call` | `object` | No | — |
+| `profile` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  handle: string | null,
+  type: string | null,
+  text: string | null,
+  mediaUrl: string | null,
+  service: string | null,
+  from: string | null,
+  to: string | null,
+  groupId: string | null,
+  groupName: string | null,
+  participants?: string[] | null,
+  replyToHandle: string | null,
+  reaction?: {
+    type: string | null,
+    removed: boolean | null,
+    messageHandle: string | null
+  },
+  location?: {
+    latitude: number | null,
+    longitude: number | null,
+    accuracy: number | null,
+    altitude: number | null,
+    timestamp: string | null,
+    duration: string | null
+  } | null,
+  optedOut: boolean | null,
+  sentAt: string | null,
+  updatedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="call full type">
+
+```text
+{
+  id: string | null,
+  direction: string | null,
+  answered: boolean | null,
+  disposition: string | null,
+  duration: number | null,
+  forwardedTo: string | null,
+  recordingUrl: string | null,
+  transcript: string | null,
+  voicemail?: {
+    recordingUrl: string | null,
+    duration: number | null,
+    transcript: string | null
+  },
+  startedAt: string | null,
+  endedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  requestId: string | null,
+  firstName: string | null,
+  lastName: string | null,
+  displayName: string | null,
+  hasPhoto: boolean | null,
+  sharingEnabled: boolean | null,
+  requestedAt: string | null,
+  observedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: outbound,
+  deliveryId: string | null,
+  number: string | null,
+  sendblueNumber: string | null,
+  status: string | null,
+  errorCode?: string | number | null,
+  message?: {
+    handle: string | null,
+    type: string | null,
+    text: string | null,
+    mediaUrl: string | null,
+    service: string | null,
+    from: string | null,
+    to: string | null,
+    groupId: string | null,
+    groupName: string | null,
+    participants?: string[] | null,
+    replyToHandle: string | null,
+    reaction?: {
+      type: string | null,
+      removed: boolean | null,
+      messageHandle: string | null
+    },
+    location?: {
+      latitude: number | null,
+      longitude: number | null,
+      accuracy: number | null,
+      altitude: number | null,
+      timestamp: string | null,
+      duration: string | null
+    } | null,
+    optedOut: boolean | null,
+    sentAt: string | null,
+    updatedAt: string | null
+  },
+  typing?: boolean,
+  call?: {
+    id: string | null,
+    direction: string | null,
+    answered: boolean | null,
+    disposition: string | null,
+    duration: number | null,
+    forwardedTo: string | null,
+    recordingUrl: string | null,
+    transcript: string | null,
+    voicemail?: {
+      recordingUrl: string | null,
+      duration: number | null,
+      transcript: string | null
+    },
+    startedAt: string | null,
+    endedAt: string | null
+  },
+  profile?: {
+    requestId: string | null,
+    firstName: string | null,
+    lastName: string | null,
+    displayName: string | null,
+    hasPhoto: boolean | null,
+    sharingEnabled: boolean | null,
+    requestedAt: string | null,
+    observedAt: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sendblue({
+    webhookHooks: {
+        messages: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Profiles
+
+### Updated
+
+`profiles.updated`
+
+A new name and photo of a line is in place.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `contact_profile.completed` | Yes | — |
+| `deliveryId` | `string \| null` | Yes | — |
+| `number` | `string \| null` | Yes | — |
+| `sendblueNumber` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| number \| null` | No | — |
+| `message` | `object` | No | — |
+| `typing` | `boolean` | No | — |
+| `call` | `object` | No | — |
+| `profile` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  handle: string | null,
+  type: string | null,
+  text: string | null,
+  mediaUrl: string | null,
+  service: string | null,
+  from: string | null,
+  to: string | null,
+  groupId: string | null,
+  groupName: string | null,
+  participants?: string[] | null,
+  replyToHandle: string | null,
+  reaction?: {
+    type: string | null,
+    removed: boolean | null,
+    messageHandle: string | null
+  },
+  location?: {
+    latitude: number | null,
+    longitude: number | null,
+    accuracy: number | null,
+    altitude: number | null,
+    timestamp: string | null,
+    duration: string | null
+  } | null,
+  optedOut: boolean | null,
+  sentAt: string | null,
+  updatedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="call full type">
+
+```text
+{
+  id: string | null,
+  direction: string | null,
+  answered: boolean | null,
+  disposition: string | null,
+  duration: number | null,
+  forwardedTo: string | null,
+  recordingUrl: string | null,
+  transcript: string | null,
+  voicemail?: {
+    recordingUrl: string | null,
+    duration: number | null,
+    transcript: string | null
+  },
+  startedAt: string | null,
+  endedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  requestId: string | null,
+  firstName: string | null,
+  lastName: string | null,
+  displayName: string | null,
+  hasPhoto: boolean | null,
+  sharingEnabled: boolean | null,
+  requestedAt: string | null,
+  observedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: contact_profile.completed,
+  deliveryId: string | null,
+  number: string | null,
+  sendblueNumber: string | null,
+  status: string | null,
+  errorCode?: string | number | null,
+  message?: {
+    handle: string | null,
+    type: string | null,
+    text: string | null,
+    mediaUrl: string | null,
+    service: string | null,
+    from: string | null,
+    to: string | null,
+    groupId: string | null,
+    groupName: string | null,
+    participants?: string[] | null,
+    replyToHandle: string | null,
+    reaction?: {
+      type: string | null,
+      removed: boolean | null,
+      messageHandle: string | null
+    },
+    location?: {
+      latitude: number | null,
+      longitude: number | null,
+      accuracy: number | null,
+      altitude: number | null,
+      timestamp: string | null,
+      duration: string | null
+    } | null,
+    optedOut: boolean | null,
+    sentAt: string | null,
+    updatedAt: string | null
+  },
+  typing?: boolean,
+  call?: {
+    id: string | null,
+    direction: string | null,
+    answered: boolean | null,
+    disposition: string | null,
+    duration: number | null,
+    forwardedTo: string | null,
+    recordingUrl: string | null,
+    transcript: string | null,
+    voicemail?: {
+      recordingUrl: string | null,
+      duration: number | null,
+      transcript: string | null
+    },
+    startedAt: string | null,
+    endedAt: string | null
+  },
+  profile?: {
+    requestId: string | null,
+    firstName: string | null,
+    lastName: string | null,
+    displayName: string | null,
+    hasPhoto: boolean | null,
+    sharingEnabled: boolean | null,
+    requestedAt: string | null,
+    observedAt: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sendblue({
+    webhookHooks: {
+        profiles: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Update Failed
+
+`profiles.updateFailed`
+
+A change to the name and photo of a line failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `contact_profile.failed` | Yes | — |
+| `deliveryId` | `string \| null` | Yes | — |
+| `number` | `string \| null` | Yes | — |
+| `sendblueNumber` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| number \| null` | No | — |
+| `message` | `object` | No | — |
+| `typing` | `boolean` | No | — |
+| `call` | `object` | No | — |
+| `profile` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  handle: string | null,
+  type: string | null,
+  text: string | null,
+  mediaUrl: string | null,
+  service: string | null,
+  from: string | null,
+  to: string | null,
+  groupId: string | null,
+  groupName: string | null,
+  participants?: string[] | null,
+  replyToHandle: string | null,
+  reaction?: {
+    type: string | null,
+    removed: boolean | null,
+    messageHandle: string | null
+  },
+  location?: {
+    latitude: number | null,
+    longitude: number | null,
+    accuracy: number | null,
+    altitude: number | null,
+    timestamp: string | null,
+    duration: string | null
+  } | null,
+  optedOut: boolean | null,
+  sentAt: string | null,
+  updatedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="call full type">
+
+```text
+{
+  id: string | null,
+  direction: string | null,
+  answered: boolean | null,
+  disposition: string | null,
+  duration: number | null,
+  forwardedTo: string | null,
+  recordingUrl: string | null,
+  transcript: string | null,
+  voicemail?: {
+    recordingUrl: string | null,
+    duration: number | null,
+    transcript: string | null
+  },
+  startedAt: string | null,
+  endedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  requestId: string | null,
+  firstName: string | null,
+  lastName: string | null,
+  displayName: string | null,
+  hasPhoto: boolean | null,
+  sharingEnabled: boolean | null,
+  requestedAt: string | null,
+  observedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: contact_profile.failed,
+  deliveryId: string | null,
+  number: string | null,
+  sendblueNumber: string | null,
+  status: string | null,
+  errorCode?: string | number | null,
+  message?: {
+    handle: string | null,
+    type: string | null,
+    text: string | null,
+    mediaUrl: string | null,
+    service: string | null,
+    from: string | null,
+    to: string | null,
+    groupId: string | null,
+    groupName: string | null,
+    participants?: string[] | null,
+    replyToHandle: string | null,
+    reaction?: {
+      type: string | null,
+      removed: boolean | null,
+      messageHandle: string | null
+    },
+    location?: {
+      latitude: number | null,
+      longitude: number | null,
+      accuracy: number | null,
+      altitude: number | null,
+      timestamp: string | null,
+      duration: string | null
+    } | null,
+    optedOut: boolean | null,
+    sentAt: string | null,
+    updatedAt: string | null
+  },
+  typing?: boolean,
+  call?: {
+    id: string | null,
+    direction: string | null,
+    answered: boolean | null,
+    disposition: string | null,
+    duration: number | null,
+    forwardedTo: string | null,
+    recordingUrl: string | null,
+    transcript: string | null,
+    voicemail?: {
+      recordingUrl: string | null,
+      duration: number | null,
+      transcript: string | null
+    },
+    startedAt: string | null,
+    endedAt: string | null
+  },
+  profile?: {
+    requestId: string | null,
+    firstName: string | null,
+    lastName: string | null,
+    displayName: string | null,
+    hasPhoto: boolean | null,
+    sharingEnabled: boolean | null,
+    requestedAt: string | null,
+    observedAt: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sendblue({
+    webhookHooks: {
+        profiles: {
+            updateFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Typing
+
+### Changed
+
+`typing.changed`
+
+Someone started or stopped typing.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `typing_indicator` | Yes | — |
+| `deliveryId` | `string \| null` | Yes | — |
+| `number` | `string \| null` | Yes | — |
+| `sendblueNumber` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| number \| null` | No | — |
+| `message` | `object` | No | — |
+| `typing` | `boolean` | No | — |
+| `call` | `object` | No | — |
+| `profile` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  handle: string | null,
+  type: string | null,
+  text: string | null,
+  mediaUrl: string | null,
+  service: string | null,
+  from: string | null,
+  to: string | null,
+  groupId: string | null,
+  groupName: string | null,
+  participants?: string[] | null,
+  replyToHandle: string | null,
+  reaction?: {
+    type: string | null,
+    removed: boolean | null,
+    messageHandle: string | null
+  },
+  location?: {
+    latitude: number | null,
+    longitude: number | null,
+    accuracy: number | null,
+    altitude: number | null,
+    timestamp: string | null,
+    duration: string | null
+  } | null,
+  optedOut: boolean | null,
+  sentAt: string | null,
+  updatedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="call full type">
+
+```text
+{
+  id: string | null,
+  direction: string | null,
+  answered: boolean | null,
+  disposition: string | null,
+  duration: number | null,
+  forwardedTo: string | null,
+  recordingUrl: string | null,
+  transcript: string | null,
+  voicemail?: {
+    recordingUrl: string | null,
+    duration: number | null,
+    transcript: string | null
+  },
+  startedAt: string | null,
+  endedAt: string | null
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  requestId: string | null,
+  firstName: string | null,
+  lastName: string | null,
+  displayName: string | null,
+  hasPhoto: boolean | null,
+  sharingEnabled: boolean | null,
+  requestedAt: string | null,
+  observedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: typing_indicator,
+  deliveryId: string | null,
+  number: string | null,
+  sendblueNumber: string | null,
+  status: string | null,
+  errorCode?: string | number | null,
+  message?: {
+    handle: string | null,
+    type: string | null,
+    text: string | null,
+    mediaUrl: string | null,
+    service: string | null,
+    from: string | null,
+    to: string | null,
+    groupId: string | null,
+    groupName: string | null,
+    participants?: string[] | null,
+    replyToHandle: string | null,
+    reaction?: {
+      type: string | null,
+      removed: boolean | null,
+      messageHandle: string | null
+    },
+    location?: {
+      latitude: number | null,
+      longitude: number | null,
+      accuracy: number | null,
+      altitude: number | null,
+      timestamp: string | null,
+      duration: string | null
+    } | null,
+    optedOut: boolean | null,
+    sentAt: string | null,
+    updatedAt: string | null
+  },
+  typing?: boolean,
+  call?: {
+    id: string | null,
+    direction: string | null,
+    answered: boolean | null,
+    disposition: string | null,
+    duration: number | null,
+    forwardedTo: string | null,
+    recordingUrl: string | null,
+    transcript: string | null,
+    voicemail?: {
+      recordingUrl: string | null,
+      duration: number | null,
+      transcript: string | null
+    },
+    startedAt: string | null,
+    endedAt: string | null
+  },
+  profile?: {
+    requestId: string | null,
+    firstName: string | null,
+    lastName: string | null,
+    displayName: string | null,
+    hasPhoto: boolean | null,
+    sharingEnabled: boolean | null,
+    requestedAt: string | null,
+    observedAt: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sendblue({
+    webhookHooks: {
+        typing: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

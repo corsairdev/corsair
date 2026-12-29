@@ -1,0 +1,660 @@
+{
+  "id": "surfe",
+  "displayName": "Surfe",
+  "description": "Search and enrich people and companies, track enrichment jobs, and manage Surfe recommendations.",
+  "npmPackageName": "@corsair-dev/surfe",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 13,
+    "webhooks": 3,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_signing_secret"
+      ]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "credits.getBalance"
+    }
+  },
+  "api": [
+    {
+      "path": "surfe.api.companies.getEnrichment",
+      "shortPath": "companies.getEnrichment",
+      "description": "Retrieve company results and status for the requested enrichment job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ description?: string | null | null, digitalPresence?: { name?: string | null | null, url?: string | null | null }[] | null, employeeCount?: number | null, externalID?: string | null | null, followersCountLinkedin?: number | null, founded?: string | null | null, hqAddress?: string | null | null, hqCountry?: string | null | null, industry?: string | null | null, ipo?: { date?: string | null | null, sharePrice?: number | null, sharePriceCurrency?: string | null | null } | null, isPublic?: boolean | null, keywords?: (string | null)[] | null, linkedInURL?: string | null | null, name?: string | null | null, parentOrganization?: { name?: string | null | null, website?: string | null | null } | null, phones?: (string | null)[] | null, revenue?: string | null | null, signals?: { funding?: { fundingRounds?: { amount?: number | null, amountCurrency?: string | null | null, announcedDate?: string | null | null, leadInvestors?: (string | null)[] | null, name?: string | null | null }[] | null, rounds?: number | null, totalRaised?: number | null } | null, hiring?: { activePostings?: number | null, departments?: { activeCount?: number | null, name?: string | null | null }[] | null, newPostingsLast30Days?: number | null } | null, leadershipChange?: { changeCount?: number | null, changes?: { date?: string | null | null, firstName?: string | null | null, lastName?: string | null | null, linkedinUrl?: string | null | null, newCompanyDomain?: string | null | null, newTitle?: string | null | null, oldCompanyDomain?: string | null | null, oldTitle?: string | null | null, type?: string | null | null }[] | null } | null } | null, status?: string | null | null, stocks?: { exchange?: string | null | null, ticker?: string | null | null }[] | null, subIndustry?: string | null | null, websites?: (string | null)[] | null }[] | null"
+          },
+          {
+            "key": "percentCompleted",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surfe.api.companies.getLeadershipChanges",
+      "shortPath": "companies.getLeadershipChanges",
+      "description": "Find recent leadership changes at a company domain, with optional pagination and leadership filters. Changes count toward the people search quota. With search credits enabled, each request costs one credit per ten changes returned, rounded up.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": false,
+            "type": "{ companyDomain: string, leadershipChange?: { changedSince?: string, types?: string[] } }",
+            "description": "CompanyLeadershipChangesFilters - The company to read and, optionally, which of its changes to return."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit - Maximum number of changes per page, must be between 1 and 200"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "PageToken - Token to retrieve the next page of changes, taken from the previous response. Send it with the same filters."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changeCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "{ date?: string | null | null, firstName?: string | null | null, lastName?: string | null | null, linkedinUrl?: string | null | null, newCompanyDomain?: string | null | null, newTitle?: string | null | null, oldCompanyDomain?: string | null | null, oldTitle?: string | null | null, type?: string | null | null }[] | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surfe.api.companies.search",
+      "shortPath": "companies.search",
+      "description": "Search companies by location, size, funding, hiring and other filters. Use the nextPageToken to continue. Search normally uses the plan allowance. With search credit charging enabled, each page consumes one credit per ten returned results, rounded up.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ countries?: string[], departmentSizes?: { department: string, from?: number, to?: number }[], domains?: string[], domainsExcluded?: string[], employeeCount?: { from?: number, to?: number }, funding?: { fundedSince?: string, maxTotalRaised?: number, minRounds?: number, minTotalRaised?: number }, hiring?: { departments?: string[], minActivePostings?: number }, industries?: string[], industriesExcluded?: string[], keywords?: string[], keywordsExcluded?: string[], leadershipChange?: { changedSince?: string, types?: string[] }, localities?: { countries?: string[], freeTexts?: string[], isExcluded?: boolean, isPrimary?: boolean, states?: { code: string, country: string }[], zipCodes?: { countryCode?: string, zipCode?: string }[] }[], naicsCodes?: number[], naicsCodesExcluded?: number[], names?: string[], revenue?: { from?: number, to?: number }, technologies?: string[], technologiesExcluded?: string[], technologyCategories?: string[], technologyCategoriesExcluded?: string[], yearFounded?: { from?: number, to?: number } }",
+            "description": "Filters - to apply to the search. The more filters uses, the more specific the search will be. If no results are found, try to remove some filters."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit - Is the maximum amount of results per page, must be between 1 and 200"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "PageToken - token to retrieve the next page of results. When provided, the filters originally used for the first page are reused and any changes to filters are ignored."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ countries?: (string | null)[] | null, domain?: string | null | null, employeeCount?: number | null, funding?: { latestRoundDate?: string | null | null, rounds?: number | null, totalRaised?: number | null } | null, hiring?: { activePostings?: number | null } | null, industries?: (string | null)[] | null, leadershipChange?: { changeCount?: number | null, latestDate?: string | null | null, latestTypes?: (string | null)[] | null } | null, naicsIndustries?: { code?: number | null, name?: string | null | null, rank?: number | null }[] | null, name?: string | null | null, revenue?: string | null | null }[] | null"
+          },
+          {
+            "key": "companyDomains",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surfe.api.companies.startEnrichment",
+      "shortPath": "companies.startEnrichment",
+      "description": "Submit company domains for asynchronous enrichment. Use the returned enrichmentID to retrieve results. Each submitted domain counts against your company quota.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companies",
+            "optional": false,
+            "type": "{ domain: string, externalID?: string }[]",
+            "description": "Companies - List of companies to enrich (maximum 500). Each company must have a domain and an optional external ID The domain must be a valid [Fully Qualified Domain Name](https://en.wikipedia.org/wiki/Fully_qualified_domain_name#Definition) or Hostname"
+          },
+          {
+            "key": "notificationOptions",
+            "optional": true,
+            "type": "{ webhookUrl?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enrichmentCallbackURL",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "enrichmentID",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surfe.api.credits.getBalance",
+      "shortPath": "credits.getBalance",
+      "description": "Check totals for email, mobile, and search credits on the connected account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "totalEmail",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalMobile",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalSearch",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surfe.api.people.getEnrichment",
+      "shortPath": "people.getEnrichment",
+      "description": "Retrieve statuses and results from a submitted people enrichment job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enrichmentID",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "people",
+            "optional": true,
+            "type": "{ city?: string | null | null, companyDomain?: string | null | null, companyName?: string | null | null, country?: string | null | null, departments?: (string | null)[] | null, email?: string | null | null, emails?: { email?: string | null | null, emailType?: string | null | null, validationStatus?: string | null | null }[] | null, externalID?: string | null | null, firstName?: string | null | null, found?: boolean | null, jobHistory?: { companyName?: string | null | null, endDate?: string | null | null, jobTitle?: string | null | null, linkedInURL?: string | null | null, startDate?: string | null | null }[] | null, jobTitle?: string | null | null, landlines?: { landline?: string | null | null, lineType?: string | null | null, validationStatus?: string | null | null }[] | null, lastName?: string | null | null, linkedInUrl?: string | null | null, location?: string | null | null, mobilePhones?: { confidenceScore?: number | null, lineType?: string | null | null, mobilePhone?: string | null | null }[] | null, seniorities?: (string | null)[] | null, state?: string | null | null, status?: string | null | null, toolErrors?: { provider?: string | null | null, type?: string | null | null }[] | null }[] | null"
+          },
+          {
+            "key": "percentCompleted",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surfe.api.people.getFilters",
+      "shortPath": "people.getFilters",
+      "description": "List the filter vocabularies accepted by People Search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ departments?: (string | null)[] | null, employeeCounts?: (string | null)[] | null, industries?: (string | null)[] | null, revenues?: (string | null)[] | null, seniorities?: (string | null)[] | null, technologies?: { categories?: (string | null)[] | null, name?: string | null | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surfe.api.people.search",
+      "shortPath": "people.search",
+      "description": "Search people by profile and company filters. Follow nextPageToken with the same search. Search normally uses the plan allowance. With search credit charging enabled, each page consumes one credit per ten returned results, rounded up.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ countries?: string[], departmentSizes?: { department: string, from?: number, to?: number }[], domains?: string[], domainsExcluded?: string[], employeeCount?: { from?: number, to?: number }, industries?: string[], industriesExcluded?: string[], keywords?: string[], keywordsExcluded?: string[], localities?: { countries?: string[], freeTexts?: string[], isExcluded?: boolean, isPrimary?: boolean, states?: { code: string, country: string }[], zipCodes?: { countryCode?: string, zipCode?: string }[] }[], naicsCodes?: number[], naicsCodesExcluded?: number[], names?: string[], revenue?: { from?: number, to?: number }, technologies?: string[], technologiesExcluded?: string[], technologyCategories?: string[], technologyCategoriesExcluded?: string[], yearFounded?: { from?: number, to?: number } }"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit - Is the maximum amount of results per page, must be between 1 and 200"
+          },
+          {
+            "key": "organizationIDMappings",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Mapping of an organization domain to its corresponding ID. Search results associated with the same organization will return this ID in the `externalID` field"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "PageToken - token to retrieve the next page of results. When provided, the filters originally used for the first page are reused and any changes to filters are ignored."
+          },
+          {
+            "key": "people",
+            "optional": true,
+            "type": "{ countries?: string[], countriesExcluded?: string[], departmentClassifications?: { department: string, subdepartments?: string[] }[], departmentClassificationsExcluded?: { department: string, subdepartments?: string[] }[], departments?: string[], exactJobTitles?: string[], jobChangePeriodInDays?: number, jobTitles?: string[], previousCompanyDomains?: string[], seniorities?: string[], states?: { code: string, country: string }[], statesExcluded?: { code: string, country: string }[] }"
+          },
+          {
+            "key": "peoplePerCompany",
+            "optional": true,
+            "type": "number",
+            "description": "PeoplePerCompany - Limits the number of people returned per company when searching by domain or name only. Valid values are between 1 and 40. For more in-depth results, search using a single domain and omit this parameter. This field is ignored if the search includes criteria beyond domain or name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "people",
+            "optional": true,
+            "type": "{ companyDomain?: string | null | null, companyName?: string | null | null, country?: string | null | null, departmentClassifications?: { department?: string | null | null, subdepartments?: (string | null)[] | null }[] | null, departments?: (string | null)[] | null, externalID?: string | null | null, firstName?: string | null | null, jobTitle?: string | null | null, lastName?: string | null | null, linkedInUrl?: string | null | null, location?: string | null | null, seniorities?: (string | null)[] | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surfe.api.people.startEnrichment",
+      "shortPath": "people.startEnrichment",
+      "description": "Submit up to 10,000 people for asynchronous enrichment. Requested work emails cost one credit per match, personal emails two and mobile matches one mobile credit. Wait for the webhook or poll people.getEnrichment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestOrigin",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "enrichmentOptions",
+            "optional": true,
+            "type": "{ acceptedEmailType?: string, skipMobileEnrichmentIfNoEmailFound?: boolean, timeoutSeconds?: number }"
+          },
+          {
+            "key": "include",
+            "optional": false,
+            "type": "{ email?: boolean, jobHistory?: boolean, linkedInUrl?: boolean, mobile?: boolean }",
+            "description": "Include - List of fields to include in the enrichment results. Must have at least one field."
+          },
+          {
+            "key": "notificationOptions",
+            "optional": true,
+            "type": "{ webhookUrl?: string }"
+          },
+          {
+            "key": "people",
+            "optional": false,
+            "type": "{ companyDomain?: string, companyName?: string, externalID?: string, firstName?: string, lastName?: string, linkedinUrl?: string }[]",
+            "description": "People - List of people to enrich. Must contain at least one person and at most 10000. Better find rates can be achieved by providing as much information as possible."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enrichmentCallbackURL",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "enrichmentID",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surfe.api.people.startReverseLookup",
+      "shortPath": "people.startReverseLookup",
+      "description": "Submit email addresses for asynchronous reverse lookup. Charges apply to each matched result. Poll people.getEnrichment with the returned ID or provide an HTTPS webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notificationOptions",
+            "optional": true,
+            "type": "{ webhookUrl?: string }"
+          },
+          {
+            "key": "people",
+            "optional": false,
+            "type": "{ email: string, externalID?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enrichmentCallbackURL",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "enrichmentID",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surfe.api.recommendations.getProfile",
+      "shortPath": "recommendations.getProfile",
+      "description": "Retrieve the ideal customer profile filters stored for an external user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "externalUserId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "icpFilters",
+            "optional": true,
+            "type": "{ companies?: { departmentSizes?: { department?: string | null | null, from?: number | null, to?: number | null }[] | null, employeeCount?: { from?: number | null, to?: number | null } | null, employeeCounts?: { from?: number | null, to?: number | null }[] | null, excludeDomains?: (string | null)[] | null, excludeIndustries?: (string | null)[] | null, excludeTechnologies?: (string | null)[] | null, includeDomains?: (string | null)[] | null, industries?: (string | null)[] | null, localities?: { countries?: (string | null)[] | null, isPrimary?: boolean | null, states?: { code?: string | null | null, countryAlpha2?: string | null | null }[] | null, zipCodes?: { countryCode?: string | null | null, zipCode?: string | null | null }[] | null }[] | null, locations?: (string | null)[] | null, primaryLocations?: (string | null)[] | null, revenue?: { from?: number | null, to?: number | null } | null, revenues?: { from?: number | null, to?: number | null }[] | null, states?: { code?: string | null | null, countryAlpha2?: string | null | null }[] | null, technologies?: (string | null)[] | null, yearFounded?: { from?: number | null, to?: number | null } | null, zipCodes?: { countryCode?: string | null | null, zipCode?: string | null | null }[] | null } | null, id?: string | null | null, people?: { countries?: (string | null)[] | null, departments?: (string | null)[] | null, exactJobTitles?: (string | null)[] | null, excludeDepartments?: (string | null)[] | null, jobChangePeriodInDays?: number | null, jobTitles?: (string | null)[] | null, previousCompanyDomains?: (string | null)[] | null, seniorities?: (string | null)[] | null, states?: { code?: string | null | null, countryAlpha2?: string | null | null }[] | null } | null, type?: string | null | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ hasMore?: boolean | null, limit?: number | null, totalAmount?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surfe.api.recommendations.list",
+      "shortPath": "recommendations.list",
+      "description": "Fetch the saved profile’s current recommendations for people and companies. Pass from and to to page through results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "externalUserId",
+            "optional": true,
+            "type": "string",
+            "description": "ExternalUserID - Optional external user ID to filter recommendations. If not provided, recommendations associated with the authenticated user will be returned."
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ from?: number, to?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ description?: string | null | null, domain?: string | null | null, employeeCount?: number | null, hqAddress?: string | null | null, hqCountry?: string | null | null, industries?: (string | null)[] | null, keywords?: (string | null)[] | null, linkedInURL?: string | null | null, locations?: { country?: string | null | null, latitude?: number | null, locality?: string | null | null, longitude?: number | null, postalCode?: string | null | null, primary?: boolean | null, region?: string | null | null, regionCode?: string | null | null, streetAddress?: string | null | null }[] | null, logo?: string | null | null, name?: string | null | null, people?: { country?: string | null | null, currentJobDescription?: string | null | null, departments?: (string | null)[] | null, firstName?: string | null | null, jobTitle?: string | null | null, lastName?: string | null | null, linkedinUrl?: string | null | null, location?: string | null | null, recommendation?: { generatedAt?: string | null | null, id?: string | null | null, reasons?: { data?: { changesAmount?: string | null | null, currentJobTitle?: string | null | null, previousJobTitle?: string | null | null } | null, description?: string | null | null, score?: number | null, shortDescription?: string | null | null, summary?: { recommendationSummary?: { statements?: (string | null)[] | null, subTitle?: string | null | null, title?: string | null | null } | null } | null, title?: string | null | null, type?: string | null | null }[] | null } | null, seniorities?: (string | null)[] | null, summary?: string | null | null }[] | null, phones?: (string | null)[] | null, recommendation?: { generatedAt?: string | null | null, id?: string | null | null, reasons?: { data?: { changesAmount?: string | null | null, currentJobTitle?: string | null | null, previousJobTitle?: string | null | null } | null, description?: string | null | null, score?: number | null, shortDescription?: string | null | null, summary?: { recommendationSummary?: { statements?: (string | null)[] | null, subTitle?: string | null | null, title?: string | null | null } | null } | null, title?: string | null | null, type?: string | null | null }[] | null } | null, size?: string | null | null, yearFounded?: number | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ from?: number | null, hasMore?: boolean | null, to?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surfe.api.recommendations.saveProfile",
+      "shortPath": "recommendations.saveProfile",
+      "description": "Create or replace an ideal customer profile for an external user. Surfe refreshes matching recommendations on its scheduled cycle.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ departmentSizes?: { department?: string, from?: number, to?: number }[], employeeCount?: { from?: number, to?: number } | null, employeeCounts?: { from?: number, to?: number }[], excludeDomains?: string[], excludeIndustries?: string[], excludeTechnologies?: string[], includeDomains?: string[], industries?: string[], localities?: { countries?: string[], isPrimary?: boolean, states?: { code?: string, countryAlpha2?: string }[], zipCodes?: { countryCode?: string, zipCode?: string }[] }[], locations?: string[], primaryLocations?: string[], revenue?: { from?: number, to?: number } | null, revenues?: { from?: number, to?: number }[], states?: { code?: string, countryAlpha2?: string }[], technologies?: string[], yearFounded?: { from?: number, to?: number }, zipCodes?: { countryCode?: string, zipCode?: string }[] }"
+          },
+          {
+            "key": "externalUserId",
+            "optional": true,
+            "type": "string",
+            "description": "ExternalUserID - Optional external user ID to associate the ICP filter with. If not provided, the ICP filter will be associated with the authenticated user."
+          },
+          {
+            "key": "people",
+            "optional": true,
+            "type": "{ countries?: string[], departments?: string[], exactJobTitles?: string[], excludeDepartments?: string[], jobChangePeriodInDays?: number, jobTitles?: string[] | null, previousCompanyDomains?: string[], seniorities?: string[], states?: { code?: string, countryAlpha2?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ departmentSizes?: { department?: string | null | null, from?: number | null, to?: number | null }[] | null, employeeCount?: { from?: number | null, to?: number | null } | null, employeeCounts?: { from?: number | null, to?: number | null }[] | null, excludeDomains?: (string | null)[] | null, excludeIndustries?: (string | null)[] | null, excludeTechnologies?: (string | null)[] | null, includeDomains?: (string | null)[] | null, industries?: (string | null)[] | null, localities?: { countries?: (string | null)[] | null, isPrimary?: boolean | null, states?: { code?: string | null | null, countryAlpha2?: string | null | null }[] | null, zipCodes?: { countryCode?: string | null | null, zipCode?: string | null | null }[] | null }[] | null, locations?: (string | null)[] | null, primaryLocations?: (string | null)[] | null, revenue?: { from?: number | null, to?: number | null } | null, revenues?: { from?: number | null, to?: number | null }[] | null, states?: { code?: string | null | null, countryAlpha2?: string | null | null }[] | null, technologies?: (string | null)[] | null, yearFounded?: { from?: number | null, to?: number | null } | null, zipCodes?: { countryCode?: string | null | null, zipCode?: string | null | null }[] | null } | null"
+          },
+          {
+            "key": "externalUserId",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "people",
+            "optional": true,
+            "type": "{ countries?: (string | null)[] | null, departments?: (string | null)[] | null, exactJobTitles?: (string | null)[] | null, excludeDepartments?: (string | null)[] | null, jobChangePeriodInDays?: number | null, jobTitles?: (string | null)[] | null, previousCompanyDomains?: (string | null)[] | null, seniorities?: (string | null)[] | null, states?: { code?: string | null | null, countryAlpha2?: string | null | null }[] | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "surfe.webhooks.events.companyCompleted",
+      "shortPath": "events.companyCompleted",
+      "description": "An individual company finished enrichment.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventType",
+            "optional": false,
+            "type": "company.enrichment.completed"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ enrichmentID: string }"
+          }
+        ]
+      },
+      "usageExample": "surfe({\n    webhookHooks: {\n        events: {\n            companyCompleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "surfe.webhooks.events.peopleBatchCompleted",
+      "shortPath": "events.peopleBatchCompleted",
+      "description": "A people enrichment job finished.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventType",
+            "optional": false,
+            "type": "person.batch-enrichment.completed"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ enrichmentID: string }"
+          }
+        ]
+      },
+      "usageExample": "surfe({\n    webhookHooks: {\n        events: {\n            peopleBatchCompleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "surfe.webhooks.events.personCompleted",
+      "shortPath": "events.personCompleted",
+      "description": "An individual person finished enrichment.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventType",
+            "optional": false,
+            "type": "person.enrichment.completed"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ enrichmentID: string }"
+          }
+        ]
+      },
+      "usageExample": "surfe({\n    webhookHooks: {\n        events: {\n            personCompleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

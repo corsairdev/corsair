@@ -1,0 +1,161 @@
+---
+title: "Commas plugin"
+sidebarTitle: "Overview"
+description: "Sell through Commas (formerly Fanbasis): checkout links, products, discount codes, subscriptions and upgrades, customers, transactions and refunds, invoices and webhooks."
+---
+
+Use **Commas** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In Commas, open Account, then API Keys, and create a key. A new key has every permission. Leave some out if you want less. A key from the Commas sandbox needs the environment set to sandbox.
+
+Commas writes amounts in two units. Checkout sessions, charges, refunds and invoices take cents. Products, subscription links and cash discounts take dollars. Replies are in dollars, apart from invoices and names that end in _cents. Each field says which one it is.
+
+It also has two ids for a product and for a customer: one in letters (NLxj6) and a number (1023864). Each field says which one it takes. checkoutSessions.get turns the letters of a product into its number, and customers.list with an email gives the number of a customer.
+
+An invoice is emailed when it is created. Charges, refunds, upgrades and cancellations happen at once. Charges and refunds take an idempotency_key: keep it when you try again, and a repeat within 10 minutes is refused. After 10 minutes the same key charges or refunds again, so look at transactions.list first. A charge is paid only when its status is succeeded.
+
+Lists show a payment by a number, and transactions.get and transactions.refund may not find it by that. They ask for the order ID (ORD-...) or the id in letters: paymentId of the event payment.succeeded.
+
+Ask for as many results as you need with per_page, and raise page until pagination.has_more is false. Products and discount codes have no pagination in the reply: go on only while data.next_page_url holds an address, and stop when it is missing or null. Invoices use limit and offset. webhooks.list takes no paging and gives all webhooks at once.
+
+Commas sends each event once and never again, so compare with transactions.list after an outage. Invoices do not exist in the sandbox.
+
+[Commas API reference](https://commasdocs.com)
+
+**What you get:**
+
+- 41 typed API operations
+- 14 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/commas better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/commas better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/commas better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/commas better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { commas } from '@corsair-dev/commas';
+
+export const corsair = createCorsair({
+	plugins: [
+		commas({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Commas credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+commas({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'commas',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List recent payments**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.commas.api.transactions.list({ per_page: 20 });
+```
+
+
+**Create a payment link**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.commas.api.checkoutSessions.create({
+	product: { title: '1-Hour Strategy Session' },
+	amount_cents: 19900,
+	type: 'onetime_reusable',
+});
+```
+
+
+See the full list on the [API](/plugins/commas/api) page.
+
+## Webhooks
+
+This plugin registers **14** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/commas/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/commas/api">
+    Every `commas.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/commas/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

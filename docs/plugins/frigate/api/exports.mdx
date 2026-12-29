@@ -1,0 +1,288 @@
+---
+title: "Frigate API: Exports"
+sidebarTitle: "Exports"
+description: "Frigate API reference for Exports: 7 `frigate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Frigate API reference](/plugins/frigate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`exports.create`
+
+Saves the recording of a camera between two times as a video that stays. It is made in the background, and exports.get tells when it is ready.
+
+**Risk:** `write`
+
+```ts
+await corsair.frigate.api.exports.create({ camera: 'example_front_door', start_time: '2027-01-15T10:00:00Z', end_time: '2027-01-15T10:02:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `camera` | `string` | Yes | Name of the camera, as cameras.list shows it |
+| `start_time` | `string` | Yes | Start of the time, such as 2027-01-15T10:00:00Z |
+| `end_time` | `string` | Yes | End of the time |
+| `name` | `string` | No | Name |
+| `case_id` | `string` | No | Case to put it into, from cases.list |
+| `source` | `recordings \| preview` | No | recordings is the full video. preview is a small one at a high speed. recordings if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`exports.delete`
+
+Deletes exports with their videos. All ids have to exist, and none may still be being made.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.frigate.api.exports.delete({
+	export_ids: ['front_door_7krb02'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_ids` | `string[]` | Yes | Ids of the exports |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`exports.get`
+
+Reads one export, and how far it is while it is being made.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.exports.get({ export_id: 'front_door_7krb02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_id` | `string` | Yes | Id of the export |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `camera` | `string \| number \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `case_id` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `progress_percent` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getVideo
+
+`exports.getVideo`
+
+Gives the video of an export, up to 25 MB.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.exports.getVideo({ export_id: 'front_door_7krb02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_id` | `string` | Yes | Id of the export |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`exports.list`
+
+Lists exports, which are videos that were saved from recordings and stay until someone deletes them.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigate.api.exports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `case_id` | `string \| null` | No | Only exports in this case, from cases.list. null gives those without one |
+| `cameras` | `string[]` | No | Only these cameras |
+| `after` | `string` | No | Only those whose recording began after that |
+| `before` | `string` | No | Only those whose recording began before that |
+| `limit` | `number` | No | Most exports to give, 50 if left out |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `exports` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="exports full type">
+
+```text
+{
+  export_id?: string | number | null,
+  name?: string | number | null,
+  camera?: string | number | null,
+  start_time?: string | number | null,
+  in_progress?: boolean | number | string | null,
+  case_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`exports.move`
+
+Puts exports into a case, or takes them out of theirs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigate.api.exports.move({
+	export_ids: ['front_door_7krb02'],
+	case_id: 'nftqukvj0zau',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_ids` | `string[]` | Yes | Ids of the exports |
+| `case_id` | `string \| null` | Yes | Case to put them into, from cases.list. null takes them out of theirs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exports` | `object[] \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="exports full type">
+
+```text
+{
+  export_id?: string | number | null,
+  name?: string | number | null,
+  camera?: string | number | null,
+  start_time?: string | number | null,
+  case_id?: string | number | null,
+  in_progress?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`exports.rename`
+
+Renames an export.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigate.api.exports.rename({ export_id: 'front_door_7krb02', name: 'Parcel at the door' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_id` | `string` | Yes | Id of the export |
+| `name` | `string` | Yes | New name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `camera` | `string \| number \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `case_id` | `string \| number \| null` | No | — |
+| `in_progress` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,119 @@
+---
+title: "impact.com API: Partner Conversions"
+sidebarTitle: "Partner Conversions"
+description: "impact.com API reference for Partner Conversions: 1 `impact.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## submit
+
+`partnerConversions.submit`
+
+Report a sale from the side of the partner, such as a card-linked offer. The brand pays for it when it is accepted. Amounts are in whole currency units, and negative ones are refused. impact.com works on it in the background and has no call for partners that shows the outcome: look for it in partnerActions.list later, and do not send it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.partnerConversions.submit({
+	body: {
+		CampaignId: 999999999,
+		ActionTrackerId: 999999999,
+		MediaPartnerId: 999999999,
+		EventDate: '2027-01-04T12:00:00Z',
+		OrderId: 'example-order-id',
+		Amount: 49.5,
+		CurrencyCode: 'USD',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ActionTrackerId: number | string,
+  CampaignId: number | string,
+  EventDate: string,
+  MediaPartnerId: number | string,
+  OrderId: number | string,
+  Amount?: number,
+  CardBin?: string,
+  CardLastFour?: string,
+  ConversionType?: CLO | clo,
+  CurrencyCode?: string,
+  CustomerCity?: string,
+  CustomerCountry?: string,
+  CustomerPostCode?: string,
+  CustomerStatus?: string,
+  DeviceMfr?: string,
+  DeviceModel?: string,
+  IpAddress?: string,
+  LocationId?: number | string,
+  LocationName?: string,
+  Note?: string,
+  PayoutAmount?: number,
+  SharedId?: number | string,
+  UserAgent?: string,
+  Items?: {
+    Sku: string,
+    Name?: string,
+    Category?: string,
+    SubCategory?: string,
+    Quantity?: number,
+    Price?: number,
+    SubTotal?: number,
+    Discount?: number,
+    DiscountRate?: number,
+    TotalDiscount?: number,
+    PromoCode?: string,
+    Brand?: string,
+    Mpn?: string,
+    DeliveryType?: string
+  }[],
+  Custom?: Record<string, string | number>,
+  SubId1?: string,
+  SubId2?: string,
+  SubId3?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `QueuedUri` | `string \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,120 @@
+---
+title: "Bouncify plugin"
+sidebarTitle: "Overview"
+description: "Verify individual addresses and manage Bouncify bulk email jobs from upload through CSV download."
+---
+
+Use **Bouncify** through Corsair: one client, typed API calls.
+
+Copy the key from the API page. Disable URL logging because Bouncify requires query authentication. Upload JSON rows, start verification unless auto_verify was enabled, poll for completion and download the CSV. If a job is ready with success false and credit_error, add credits before starting verification. Starting a job spends credits and cannot be cancelled. With cautious permissions, lists.upload, lists.start and lists.delete require approval. Without a permission mode, they run without prompting. Store the API key on the account. The key option works only when the SDK confirms default tenant scope with no account selected. Older SDKs require a stored key.
+
+**What you get:**
+
+- 7 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/bouncify better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/bouncify better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/bouncify better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/bouncify better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { bouncify } from '@corsair-dev/bouncify';
+
+export const corsair = createCorsair({
+	plugins: [
+		bouncify(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `bouncify({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'bouncify',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read remaining verification credits**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bouncify.api.account.getBalance({});
+```
+
+
+**Upload a list without starting verification**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bouncify.api.lists.upload({
+	auto_verify: 'false',
+	emails: [{ email: 'reader@example.org' }],
+});
+```
+
+
+See the full list on the [API](/plugins/bouncify/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/bouncify/api">
+    Every `bouncify.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

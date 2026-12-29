@@ -1,0 +1,88 @@
+displayName: Inoreader
+domain: inoreader.com
+description: Follow feeds, read and tag articles, and keep folders tidy in Inoreader.
+category: data
+docsUrl: https://www.inoreader.com/developers/
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: In Inoreader, open Preferences, then Developer API, and create an application with the redirect URL shown here and the access Read and write. Copy its App ID as
+    the client ID and its App key as the client secret. This needs an Inoreader Pro or Team plan.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for inoreader. Until both are enabled, use your own OAuth app.
+overviewNote: 'You need an Inoreader Pro or Team plan to make an application. Open Preferences, then Developer API, choose **New application**, set its access to **Read and
+  write**, and add the redirect URL from Corsair. The App ID is the client ID and the App key is the client secret.
+
+
+  Inoreader limits an application to 100 reads and 100 changes a day by default. The limit is shared by everyone who signs in with it. So ask for many articles at once, up
+  to 100, and use articles.listIds when you don''t need the text.
+
+
+  Feeds, folders and tags are called streams: `feed/https://example.org/rss`, `user/-/label/Tech`, or `user/-/state/com.google/starred`. feeds.list and tags.list return the
+  ones you have. articles.list reads any of them.'
+examples:
+  read:
+    path: account.get
+    title: Read the signed-in Inoreader user
+    args: {}
+  write:
+    path: feeds.follow
+    title: Follow a feed by its address
+    args:
+      feed: feed/http://feeds.arstechnica.com/arstechnica/science
+apiExamples:
+  feeds.list:
+    args:
+      team_assets: '1'
+  feeds.follow:
+    args:
+      feed: feed/http://feeds.arstechnica.com/arstechnica/science
+  feeds.followInFolder:
+    args:
+      feed: feed/http://feeds.arstechnica.com/arstechnica/science
+      title: Ars Science
+      add_folder: user/-/label/Tech
+  feeds.update:
+    args:
+      feed: feed/http://feeds.arstechnica.com/arstechnica/science
+      add_folder: user/-/label/Science
+      remove_folder: user/-/label/Tech
+  feeds.unfollow:
+    args:
+      feed: feed/http://feeds.arstechnica.com/arstechnica/science
+  articles.list:
+    args:
+      stream: feed/http://feeds.arstechnica.com/arstechnica/science
+      count: 20
+      exclude: user/-/state/com.google/read
+      annotations: '1'
+  articles.listIds:
+    args:
+      stream: user/-/state/com.google/read
+      count: 100
+      includeAllDirectStreamIds: false
+  articles.updateTags:
+    args:
+      articles:
+      - 12345678
+      - 12345679
+      add: user/-/label/test
+  articles.broadcast:
+    args:
+      article: 12345678
+  articles.markAllRead:
+    args:
+      stream: user/-/label/Tech
+      before: 1618212570
+  tags.list:
+    args:
+      counts: '1'
+  tags.rename:
+    args:
+      tag: user/-/label/Tech
+      name: Technology
+  tags.delete:
+    args:
+      tag: user/-/label/Tech
+  feedOrder.set:
+    args:
+      folder: user/-/label/MIT
+      order: 0000425D00005C9F

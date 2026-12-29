@@ -1,0 +1,280 @@
+---
+title: "Bitrix24 API: Requisite Addresses"
+sidebarTitle: "Requisite Addresses"
+description: "Bitrix24 API reference for Requisite Addresses: 5 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`requisiteAddresses.create`
+
+Adds an address to a requisite of a contact or company and returns the pair of requisiteId and typeId that identifies the address in other methods.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.requisiteAddresses.create({
+	entity: 'company',
+	fields: {
+		requisiteId: 549,
+		typeId: 6,
+		address1: 'Friedrichstraße 10',
+		city: 'Berlin',
+		postalCode: '10117',
+		country: 'Germany',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| documentcontact` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`requisiteAddresses.delete`
+
+Deletes the requisite address of the specified type. The requisite and its other addresses remain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.requisiteAddresses.delete({ entity: 'company', requisiteId: 549, typeId: 6 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| documentcontact` | Yes | — |
+| `requisiteId` | `string \| number` | Yes | — |
+| `typeId` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`requisiteAddresses.get`
+
+Retrieves the requisite address of the specified type.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.requisiteAddresses.get({
+	entity: 'company',
+	requisiteId: 549,
+	typeId: 6,
+	select: ['typeId', 'address1', 'city', 'postalCode'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| documentcontact` | Yes | — |
+| `requisiteId` | `string \| number` | Yes | — |
+| `typeId` | `string \| number` | Yes | — |
+| `select` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`requisiteAddresses.list`
+
+Retrieves the addresses of one requisite of a contact or company.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.requisiteAddresses.list({
+	entity: 'company',
+	filter: [['requisiteId', '=', 549]],
+	select: ['typeId', 'address1', 'city', 'postalCode'],
+	order: { typeId: 'asc' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| documentcontact` | Yes | — |
+| `filter` | `JsonValue[]` | Yes | — |
+| `select` | `JsonValue[]` | No | — |
+| `order` | `Record<string, JsonValue>` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  page?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  items: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`requisiteAddresses.update`
+
+Updates the fields of a requisite address. The method changes only the fields you pass.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.requisiteAddresses.update({
+	entity: 'company',
+	requisiteId: 549,
+	typeId: 6,
+	fields: { address2: 'Office 5' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| documentcontact` | Yes | — |
+| `requisiteId` | `string \| number` | Yes | — |
+| `typeId` | `string \| number` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
