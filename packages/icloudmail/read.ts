@@ -339,7 +339,10 @@ export async function summaries(
 	box: { path: string; uidValidity: string },
 ): Promise<Summary[]> {
 	if (uids.length === 0) return [];
-	const messages = await client.fetchAll(uids, SUMMARY, { uid: true });
+	// One may have been marked since the uids were asked for: a draft is saved again while it is read.
+	const messages = (await client.fetchAll(uids, SUMMARY, { uid: true })).filter(
+		(message) => !isDeleted(message),
+	);
 	await mendHeaders(client, messages);
 	const previews = new Map<number, string>();
 	// The text sits in the same part of most messages, so a few fetches cover a page.

@@ -1247,8 +1247,7 @@ describe('drafts', () => {
 	});
 
 	it('never calls a saved draft refused when its id cannot be looked up', async () => {
-		// A server may leave the new id out, and then refuse the look for it.
-		cloud.answers = { APPEND: 'OK saved' };
+		cloud.saysNewUid = false;
 		cloud.before = (command) => {
 			if (command === 'APPEND') cloud.answers.EXAMINE = 'NO [LIMIT] slow down';
 		};
@@ -1256,6 +1255,18 @@ describe('drafts', () => {
 			status: 502,
 			message: expect.stringMatching(/Look in the Drafts mailbox/),
 		});
+		expect(cloud.box('Drafts').messages).toHaveLength(1);
+	});
+
+	it('leaves out a version that is marked while the list is read', async () => {
+		const old = cloud.add('Drafts', mail({ subject: 'Plan, half' }));
+		cloud.add('Drafts', mail({ subject: 'Plan, whole' }));
+		let fetches = 0;
+		cloud.before = (command) => {
+			if (command === 'FETCH' && ++fetches === 2) old.flags.add('\\Deleted');
+		};
+		const { messages } = await api().messages.list({ mailbox: 'drafts' });
+		expect(messages.map((m) => m.subject)).toEqual(['Plan, whole']);
 	});
 
 	it('keeps a draft with nobody to send it to', async () => {
