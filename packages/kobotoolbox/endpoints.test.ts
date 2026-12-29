@@ -393,16 +393,56 @@ describe('the server of a key', () => {
 		expect(origins()).toEqual([GLOBAL, EU, EU]);
 	});
 
-	it('stays unknown when one server asks to wait and the other refuses', async () => {
-		const list = () => endpointFor('assets.list')(with_('waiting-key'), {});
-		reply(429, undefined);
-		reply(401, invalid);
-		await expect(list()).rejects.toMatchObject({ status: 429 });
-		// Nothing was remembered, so the next call asks again.
-		reply(200, { results: [] });
-		reply(200, { results: [] });
-		await list();
+	const answer = (status: number, headers: Record<string, string> = {}) =>
+		jest.spyOn(globalThis, 'fetch').mockImplementationOnce(async (url) => {
+			calls.push({ url: String(url), method: 'GET', headers, body: undefined });
+			return new Response(
+				JSON.stringify(status === 200 ? { results: [] } : invalid),
+				{ status, headers: { 'content-type': 'application/json', ...headers } },
+			);
+		});
+
+	it('is asked for again after the wait a busy server names', async () => {
+		answer(429, { 'retry-after': '0' });
+		answer(401);
+		answer(200);
+		answer(200);
+		await endpointFor('assets.list')(with_('waiting-key'), {});
 		expect(origins()).toEqual([GLOBAL, EU, GLOBAL, GLOBAL]);
+	});
+
+	it('hands on a wait that is too long to sit out, and remembers nothing', async () => {
+		const list = () => endpointFor('assets.list')(with_('blocked-key'), {});
+		answer(429, { 'retry-after': '120' });
+		answer(401);
+		await expect(list()).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 120_000,
+		});
+		expect(calls).toHaveLength(2);
+		answer(200);
+		answer(200);
+		await list();
+		expect(origins().slice(2)).toEqual([GLOBAL, GLOBAL]);
+	});
+
+	it('is found although a refused reply fails to close', async () => {
+		jest.spyOn(globalThis, 'fetch').mockImplementationOnce(async (url) => {
+			calls.push({
+				url: String(url),
+				method: 'GET',
+				headers: {},
+				body: undefined,
+			});
+			const body = new ReadableStream({
+				cancel: () => Promise.reject(new Error('connection lost')),
+			});
+			return new Response(body, { status: 401 });
+		});
+		answer(200);
+		answer(200);
+		await endpointFor('assets.list')(with_('broken-reply-key'), {});
+		expect(origins()).toEqual([GLOBAL, EU, EU]);
 	});
 
 	it('is not looked for when an origin is stored', async () => {

@@ -113,6 +113,7 @@ const hashOf = (key: string) => createHash('sha256').update(key).digest('hex');
  */
 async function findPublicServer(key: string): Promise<string> {
 	const refused: number[] = [];
+	let wait: number | undefined;
 	for (const base of PUBLIC_API_BASES) {
 		const status = await fetch(`${base}/assets/?limit=1`, {
 			headers: { Accept: 'application/json', Authorization: `Token ${key}` },
@@ -120,8 +121,10 @@ async function findPublicServer(key: string): Promise<string> {
 			credentials: 'omit',
 			signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
 		}).then(
-			async (response) => {
-				await response.body?.cancel();
+			(response) => {
+				// Only the status counts, so a body that fails to close changes nothing.
+				response.body?.cancel().catch(() => undefined);
+				if (response.status === 429) wait = retryAfter(response) ?? wait;
 				return response.status;
 			},
 			() => 0,
@@ -153,6 +156,7 @@ async function findPublicServer(key: string): Promise<string> {
 		request,
 		{ url: '/assets/', status, statusText, ok: false, body: { detail } },
 		`KoboToolbox ${status}: ${detail}`,
+		{ retryAfter: status === 429 ? wait : undefined },
 	);
 }
 
@@ -161,7 +165,11 @@ function publicServerOf(key: string): Promise<string> {
 	const known = servers.get(id);
 	if (known) return known;
 	if (servers.size >= MAX_SERVERS) servers.clear();
-	const lookup = findPublicServer(key);
+	// A bare read, so it waits out a 429 like any other, before a write too.
+	const lookup = withCappedRateLimitWaits(
+		() => findPublicServer(key),
+		KOBOTOOLBOX_RATE_LIMIT_CONFIG,
+	);
 	servers.set(id, lookup);
 	lookup.catch(() => {
 		if (servers.get(id) === lookup) servers.delete(id);
