@@ -200,6 +200,7 @@ it.each([
 					'registrants.list': { organizerKey: '1', webinarKey: '2' },
 				}[id] as never,
 			),
+			// unknown: a rejection has no declared type, and only its text is checked.
 		).catch((e: unknown) => e);
 		expect(String(error)).toContain(`${id} response${where}.`);
 		expect(String(error)).not.toMatch(/private/i);
