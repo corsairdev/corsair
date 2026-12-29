@@ -120,6 +120,7 @@ await corsair.youtube.api.videos.get({});
     tags?: string[],
     categoryId?: string,
     defaultLanguage?: string,
+    defaultAudioLanguage?: string,
     liveBroadcastContent?: string
   },
   status?: {
@@ -128,7 +129,13 @@ await corsair.youtube.api.videos.get({});
     publishAt?: string,
     license?: string,
     embeddable?: boolean,
-    publicStatsViewable?: boolean
+    publicStatsViewable?: boolean,
+    madeForKids?: boolean,
+    selfDeclaredMadeForKids?: boolean,
+    containsSyntheticMedia?: boolean
+  },
+  paidProductPlacementDetails?: {
+    hasPaidProductPlacement?: boolean
   },
   statistics?: {
     viewCount?: string,
@@ -246,6 +253,7 @@ await corsair.youtube.api.videos.getBatch({});
     tags?: string[],
     categoryId?: string,
     defaultLanguage?: string,
+    defaultAudioLanguage?: string,
     liveBroadcastContent?: string
   },
   status?: {
@@ -254,7 +262,13 @@ await corsair.youtube.api.videos.getBatch({});
     publishAt?: string,
     license?: string,
     embeddable?: boolean,
-    publicStatsViewable?: boolean
+    publicStatsViewable?: boolean,
+    madeForKids?: boolean,
+    selfDeclaredMadeForKids?: boolean,
+    containsSyntheticMedia?: boolean
+  },
+  paidProductPlacementDetails?: {
+    hasPaidProductPlacement?: boolean
   },
   statistics?: {
     viewCount?: string,
@@ -293,7 +307,7 @@ await corsair.youtube.api.videos.getBatch({});
 
 `videos.list`
 
-List videos for a channel
+List the videos of your own channel or another
 
 **Risk:** `read`
 
@@ -305,8 +319,8 @@ await corsair.youtube.api.videos.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `mine` | `boolean` | No | List videos for the authenticated user |
-| `channelId` | `string` | No | Filter by channel ID |
+| `mine` | `boolean` | No | List videos of the signed-in channel, private ones too. Used when no channelId is given. |
+| `channelId` | `string` | No | List videos of this channel |
 | `part` | `string` | No | — |
 | `pageToken` | `string` | No | — |
 | `maxResults` | `number` | No | — |
@@ -369,6 +383,7 @@ await corsair.youtube.api.videos.list({});
     tags?: string[],
     categoryId?: string,
     defaultLanguage?: string,
+    defaultAudioLanguage?: string,
     liveBroadcastContent?: string
   },
   status?: {
@@ -377,7 +392,13 @@ await corsair.youtube.api.videos.list({});
     publishAt?: string,
     license?: string,
     embeddable?: boolean,
-    publicStatsViewable?: boolean
+    publicStatsViewable?: boolean,
+    madeForKids?: boolean,
+    selfDeclaredMadeForKids?: boolean,
+    containsSyntheticMedia?: boolean
+  },
+  paidProductPlacementDetails?: {
+    hasPaidProductPlacement?: boolean
   },
   statistics?: {
     viewCount?: string,
@@ -493,6 +514,7 @@ await corsair.youtube.api.videos.listMostPopular({});
     tags?: string[],
     categoryId?: string,
     defaultLanguage?: string,
+    defaultAudioLanguage?: string,
     liveBroadcastContent?: string
   },
   status?: {
@@ -501,7 +523,13 @@ await corsair.youtube.api.videos.listMostPopular({});
     publishAt?: string,
     license?: string,
     embeddable?: boolean,
-    publicStatsViewable?: boolean
+    publicStatsViewable?: boolean,
+    madeForKids?: boolean,
+    selfDeclaredMadeForKids?: boolean,
+    containsSyntheticMedia?: boolean
+  },
+  paidProductPlacementDetails?: {
+    hasPaidProductPlacement?: boolean
   },
   statistics?: {
     viewCount?: string,
@@ -540,7 +568,7 @@ await corsair.youtube.api.videos.listMostPopular({});
 
 `videos.update`
 
-Update video metadata
+Change a video's title, description, tags, category or privacy, schedule when it goes public (publishAt), or mark it as AI-generated (containsSyntheticMedia). What you leave out stays as it is
 
 **Risk:** `write`
 
@@ -558,6 +586,15 @@ await corsair.youtube.api.videos.update({});
 | `tags` | `string[]` | No | Updated video tags |
 | `categoryId` | `string` | No | Updated category ID |
 | `privacy_status` | `string` | No | Updated privacy status (public, private, unlisted) |
+| `publishAt` | `string \| null` | No | When YouTube makes the video public, with a time zone: 2027-01-15T18:00:00Z or 2027-01-15T19:00:00+01:00. Only for a private video that was never published. null cancels the schedule. |
+| `containsSyntheticMedia` | `boolean` | No | Whether the video has realistic altered or AI-generated content |
+| `selfDeclaredMadeForKids` | `boolean` | No | Whether the video is made for kids |
+| `hasPaidProductPlacement` | `boolean` | No | Whether the video has a paid promotion, such as a sponsor |
+| `embeddable` | `boolean` | No | Whether other websites can embed the video |
+| `license` | `youtube \| creativeCommon` | No | The license of the video |
+| `publicStatsViewable` | `boolean` | No | Whether everyone sees the extended statistics |
+| `defaultLanguage` | `string` | No | Language of the title and description, e.g. en |
+| `defaultAudioLanguage` | `string` | No | Language spoken in the video, e.g. en-US |
 
 
 
@@ -570,7 +607,9 @@ await corsair.youtube.api.videos.update({});
 | `kind` | `string` | No | — |
 | `snippet` | `object` | No | — |
 | `status` | `object` | No | — |
+| `paidProductPlacementDetails` | `object` | No | — |
 | `statistics` | `object` | No | — |
+| `contentDetails` | `object` | No | — |
 
 <AccordionGroup>
 <Accordion title="snippet full type">
@@ -612,6 +651,7 @@ await corsair.youtube.api.videos.update({});
   tags?: string[],
   categoryId?: string,
   defaultLanguage?: string,
+  defaultAudioLanguage?: string,
   liveBroadcastContent?: string
 }
 ```
@@ -622,7 +662,23 @@ await corsair.youtube.api.videos.update({});
 ```text
 {
   privacyStatus?: string,
-  uploadStatus?: string
+  uploadStatus?: string,
+  publishAt?: string,
+  license?: string,
+  embeddable?: boolean,
+  publicStatsViewable?: boolean,
+  madeForKids?: boolean,
+  selfDeclaredMadeForKids?: boolean,
+  containsSyntheticMedia?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="paidProductPlacementDetails full type">
+
+```text
+{
+  hasPaidProductPlacement?: boolean
 }
 ```
 </Accordion>
@@ -632,7 +688,23 @@ await corsair.youtube.api.videos.update({});
 ```text
 {
   viewCount?: string,
-  likeCount?: string
+  likeCount?: string,
+  dislikeCount?: string,
+  favoriteCount?: string,
+  commentCount?: string
+}
+```
+</Accordion>
+
+<Accordion title="contentDetails full type">
+
+```text
+{
+  duration?: string,
+  dimension?: string,
+  definition?: string,
+  caption?: string,
+  licensedContent?: boolean
 }
 ```
 </Accordion>
@@ -646,7 +718,7 @@ await corsair.youtube.api.videos.update({});
 
 `videos.upload`
 
-Upload a video file (file: a public URL, or &#123;base64&#125; for a small one; up to 100 MB) with its title, description and privacy
+Upload a video file (file: a public URL, or &#123;base64&#125; for a small one; up to 100 MB) with its title, description and privacy. publishAt schedules when it goes public, containsSyntheticMedia marks it as AI-generated
 
 **Risk:** `write`
 
@@ -663,6 +735,16 @@ await corsair.youtube.api.videos.upload({});
 | `privacyStatus` | `public \| private \| unlisted` | Yes | Who can watch it |
 | `categoryId` | `string` | No | Video category ID. Defaults to 22 (People & Blogs). |
 | `tags` | `string[]` | No | Video tags |
+| `publishAt` | `string` | No | When YouTube makes the video public, with a time zone: 2027-01-15T18:00:00Z or 2027-01-15T19:00:00+01:00. Needs privacyStatus private. |
+| `notifySubscribers` | `boolean` | No | Whether subscribers get a notification. YouTube starts with true. |
+| `containsSyntheticMedia` | `boolean` | No | Whether the video has realistic altered or AI-generated content |
+| `selfDeclaredMadeForKids` | `boolean` | No | Whether the video is made for kids |
+| `hasPaidProductPlacement` | `boolean` | No | Whether the video has a paid promotion, such as a sponsor |
+| `embeddable` | `boolean` | No | Whether other websites can embed the video |
+| `license` | `youtube \| creativeCommon` | No | The license of the video |
+| `publicStatsViewable` | `boolean` | No | Whether everyone sees the extended statistics |
+| `defaultLanguage` | `string` | No | Language of the title and description, e.g. en |
+| `defaultAudioLanguage` | `string` | No | Language spoken in the video, e.g. en-US |
 | `file` | `string \| object` | No | The video, up to 100 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. |
 | `videoFilePath` | `object` | No | Older form of file: its s3_url is the link to the video. Use file. |
 
@@ -708,6 +790,7 @@ string | {
 | `kind` | `string` | No | — |
 | `snippet` | `object` | No | — |
 | `status` | `object` | No | — |
+| `paidProductPlacementDetails` | `object` | No | — |
 | `statistics` | `object` | No | — |
 | `contentDetails` | `object` | No | — |
 
@@ -751,6 +834,7 @@ string | {
   tags?: string[],
   categoryId?: string,
   defaultLanguage?: string,
+  defaultAudioLanguage?: string,
   liveBroadcastContent?: string
 }
 ```
@@ -765,7 +849,19 @@ string | {
   publishAt?: string,
   license?: string,
   embeddable?: boolean,
-  publicStatsViewable?: boolean
+  publicStatsViewable?: boolean,
+  madeForKids?: boolean,
+  selfDeclaredMadeForKids?: boolean,
+  containsSyntheticMedia?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="paidProductPlacementDetails full type">
+
+```text
+{
+  hasPaidProductPlacement?: boolean
 }
 ```
 </Accordion>
@@ -822,6 +918,16 @@ await corsair.youtube.api.videos.uploadMultipart({});
 | `privacyStatus` | `public \| private \| unlisted` | Yes | Who can watch it |
 | `categoryId` | `string` | No | Video category ID. Defaults to 22 (People & Blogs). |
 | `tags` | `string[]` | No | Video tags |
+| `publishAt` | `string` | No | When YouTube makes the video public, with a time zone: 2027-01-15T18:00:00Z or 2027-01-15T19:00:00+01:00. Needs privacyStatus private. |
+| `notifySubscribers` | `boolean` | No | Whether subscribers get a notification. YouTube starts with true. |
+| `containsSyntheticMedia` | `boolean` | No | Whether the video has realistic altered or AI-generated content |
+| `selfDeclaredMadeForKids` | `boolean` | No | Whether the video is made for kids |
+| `hasPaidProductPlacement` | `boolean` | No | Whether the video has a paid promotion, such as a sponsor |
+| `embeddable` | `boolean` | No | Whether other websites can embed the video |
+| `license` | `youtube \| creativeCommon` | No | The license of the video |
+| `publicStatsViewable` | `boolean` | No | Whether everyone sees the extended statistics |
+| `defaultLanguage` | `string` | No | Language of the title and description, e.g. en |
+| `defaultAudioLanguage` | `string` | No | Language spoken in the video, e.g. en-US |
 | `file` | `string \| object` | No | The video, up to 100 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. |
 | `videoFile` | `object` | No | Older form of file: its s3_url is the link to the video. Use file. |
 
@@ -908,6 +1014,7 @@ string | {
     tags?: string[],
     categoryId?: string,
     defaultLanguage?: string,
+    defaultAudioLanguage?: string,
     liveBroadcastContent?: string
   },
   status?: {
@@ -916,7 +1023,13 @@ string | {
     publishAt?: string,
     license?: string,
     embeddable?: boolean,
-    publicStatsViewable?: boolean
+    publicStatsViewable?: boolean,
+    madeForKids?: boolean,
+    selfDeclaredMadeForKids?: boolean,
+    containsSyntheticMedia?: boolean
+  },
+  paidProductPlacementDetails?: {
+    hasPaidProductPlacement?: boolean
   },
   statistics?: {
     viewCount?: string,

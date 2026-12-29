@@ -1,22 +1,34 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeYoutubeRequest } from '../client';
 import type { YoutubeEndpoints } from '../index';
-import type { YoutubeEndpointOutputs } from './types';
+import type { YoutubeEndpointInputs, YoutubeEndpointOutputs } from './types';
+
+/** Filters YouTube takes only together with type=video. */
+const VIDEO_FILTERS = [
+	'forMine',
+	'eventType',
+	'videoCaption',
+	'videoCategoryId',
+	'videoDefinition',
+	'videoDuration',
+	'videoLicense',
+] as const satisfies readonly (keyof YoutubeEndpointInputs['searchYouTube'])[];
 
 export const youtube: YoutubeEndpoints['searchYouTube'] = async (
 	ctx,
 	input,
 ) => {
+	const { part, type, ...filters } = input;
 	const response = await makeYoutubeRequest<
 		YoutubeEndpointOutputs['searchYouTube']
 	>('/search', ctx.key, {
 		method: 'GET',
 		query: {
-			q: input.q,
-			part: input.part ?? 'snippet',
-			...(input.type && { type: input.type }),
-			...(input.pageToken && { pageToken: input.pageToken }),
-			...(input.maxResults && { maxResults: input.maxResults }),
+			...filters,
+			part: part ?? 'snippet',
+			type:
+				type ??
+				(VIDEO_FILTERS.some((name) => input[name]) ? 'video' : undefined),
 		},
 	});
 
