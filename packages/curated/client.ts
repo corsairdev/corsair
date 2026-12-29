@@ -47,6 +47,8 @@ export async function curatedRequest<T>(args: {
 	path: string;
 	key: string;
 	query?: Record<string, string | undefined>;
+	/** What a 404 means for this call. */
+	notFound?: string;
 }): Promise<T> {
 	if (!args.key.trim() || /[\r\n"]/.test(args.key)) {
 		throw new AuthMissingError('curated', 'api_key');
@@ -75,12 +77,17 @@ export async function curatedRequest<T>(args: {
 			rateLimitConfig: TRANSPORT_RETRY_CONFIG,
 		});
 	} catch (error) {
-		if (error instanceof ApiError) throw withoutSecrets(error);
+		if (error instanceof ApiError)
+			throw withoutSecrets(error, args.notFound ?? NOT_FOUND);
 		throw error;
 	}
 }
 
-function withoutSecrets(error: ApiError): ApiError {
+// Curated answers 404 "Record not found" for a wrong API key and for an unknown publication alike.
+const NOT_FOUND =
+	'Record not found. Check the publication ID, and that the API key is right';
+
+function withoutSecrets(error: ApiError, notFound: string): ApiError {
 	const url = error.request.url.split('?')[0] ?? '';
 	return new ApiError(
 		{ method: error.request.method, url },
@@ -89,7 +96,7 @@ function withoutSecrets(error: ApiError): ApiError {
 			ok: false,
 			status: error.status,
 			statusText: error.statusText,
-			body: undefined,
+			body: error.status === 404 ? { error: { message: notFound } } : undefined,
 		},
 		`Curated HTTP ${error.status}`,
 		{
