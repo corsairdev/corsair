@@ -8,9 +8,9 @@ import {
 	escapeXml,
 	ICloudCalendarError,
 	idFromHref,
-	markSaved,
 	mayHaveLanded,
 	multistatus,
+	notTaken,
 	segment,
 } from './dav';
 import type { File } from './ics';
@@ -155,12 +155,17 @@ export async function changeCalendar(key: string, id: string, look: Look) {
 	};
 	// PROPPATCH answers 207 even when it refused every property.
 	const [item] = multistatus(request, await dav(key, request));
-	if (!item?.props.children.length)
+	if (item?.props.children.length) return;
+	if (!item?.refused)
 		throw new ICloudCalendarError(
-			'iCloud did not change the calendar. It may be read-only for you.',
-			'refused',
+			'iCloud did not say whether it changed the calendar. Read it before you try again.',
+			'bad_reply',
 		);
-	markSaved();
+	notTaken();
+	throw new ICloudCalendarError(
+		'iCloud did not change the calendar. It may be read-only for you.',
+		'refused',
+	);
 }
 
 export type StoredEvent = {
@@ -244,10 +249,8 @@ export async function saveEvent(
 		if (etag === null && mayHaveLanded(error)) {
 			const there = await readEvent(key, op, calendarId, id).catch(() => null);
 			try {
-				if (there && sameEvents(parseFile(there.ics), parseFile(body))) {
-					markSaved();
+				if (there && sameEvents(parseFile(there.ics), parseFile(body)))
 					return there.etag;
-				}
 			} catch {
 				// What is there can't be read, so it stays unknown whose it is.
 			}

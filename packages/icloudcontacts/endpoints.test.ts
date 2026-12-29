@@ -661,6 +661,17 @@ describe('what CodeRabbit found', () => {
 			imported: [{ name: 'New One' }],
 			failed: [],
 		});
+		// One too long to read back is in doubt, not refused, when iCloud keeps less of it.
+		icloud.queue.push((sent) =>
+			lost(true)({ ...sent, body: vcf('y', 'Long One') }),
+		);
+		const dates = Array.from({ length: 600 }, () => 'ANNIVERSARY:2001-02-03');
+		expect(
+			await api.contacts.import(one(vcf('y', 'Long One', ...dates))),
+		).toMatchObject({
+			imported: [],
+			failed: [{ name: 'Long One', contactId: expect.any(String) }],
+		});
 		// An older card under the same uid is not the one that was being written.
 		icloud.put('person-0001.vcf', vcf('person-0001', 'Older'));
 		icloud.queue.push(lost(false));

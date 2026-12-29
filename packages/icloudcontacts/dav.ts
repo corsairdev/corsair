@@ -1,6 +1,7 @@
 // The WebDAV half of iCloud: signing in, finding the account's own server, and
 // reading multistatus replies. packages/icloudcalendar has the same file for
 // CalDAV; a plugin PR can't share code between two packages.
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHmac, randomBytes } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 import { SaxesParser } from 'saxes';
@@ -26,6 +27,7 @@ const REFUSALS = {
 	internal: [500, 'Plugin Error'],
 	bad_address: [502, 'Bad Gateway'],
 	bad_reply: [502, 'Bad Gateway'],
+	unsure: [502, 'Bad Gateway'],
 	network: [504, 'No Answer'],
 } as const satisfies Record<string, readonly [number, string]>;
 
@@ -50,6 +52,38 @@ export class ICloudContactsError extends ApiError {
 			},
 			message,
 		);
+	}
+}
+
+/** The changes of the running operation that iCloud has taken, or may have. */
+const running = new AsyncLocalStorage<{ changes: number }>();
+const count = (by: 1 | -1) => {
+	const operation = running.getStore();
+	if (operation) operation.changes += by;
+};
+/** iCloud said no to a change it was sent. */
+export const notTaken = () => count(-1);
+
+/**
+ * Runs an operation, and lets no error after a change read as a refusal. After
+ * a 4xx the owner's approval is good for another try, which could make the
+ * change twice.
+ */
+export async function guarded<T>(run: () => Promise<T>): Promise<T> {
+	const operation = { changes: 0 };
+	try {
+		return await running.run(operation, run);
+	} catch (error) {
+		if (
+			operation.changes > 0 &&
+			error instanceof ApiError &&
+			!mayHaveLanded(error)
+		)
+			throw new ICloudContactsError(
+				`The change may have gone through, so check before you try again: ${error.message}`,
+				'unsure',
+			);
+		throw error;
 	}
 }
 
@@ -178,6 +212,8 @@ export async function dav(key: string, request: DavRequest): Promise<DavReply> {
 	const { op, method, body, write } = request;
 	let url = appleUrl(request.url);
 	let redirects = 0;
+	// Counted before it goes out, as an answer can get lost.
+	if (write) count(1);
 	for (let attempt = 1; ; attempt++) {
 		let response: Response;
 		let bytes: Buffer;
@@ -236,6 +272,7 @@ export async function dav(key: string, request: DavRequest): Promise<DavReply> {
 			!request.signIn &&
 			!request.headers?.['If-None-Match'] &&
 			!(await stillSignedIn(key));
+		if (write && status >= 400 && status < 500 && status !== 408) notTaken();
 		throw failure(
 			revoked ? { ...request, signIn: true } : request,
 			status,

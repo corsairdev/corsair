@@ -137,7 +137,19 @@ describe('account and calendars', () => {
 		);
 		await expect(
 			api.calendars.update({ calendarId: 'work', name: 'x' }),
-		).rejects.toThrow(/did not change/);
+		).rejects.toMatchObject({
+			status: 409,
+			message: expect.stringMatching(/did not change/),
+		});
+		// Naming no property is no answer: the change may be there.
+		icloud.queue.push(({ method }) =>
+			method === 'PROPPATCH'
+				? new Response('<multistatus xmlns="DAV:"/>', { status: 207 })
+				: null,
+		);
+		await expect(
+			api.calendars.update({ calendarId: 'work', name: 'x' }),
+		).rejects.toMatchObject({ status: 502 });
 	});
 
 	it('calendars.delete only deletes a calendar', async () => {
@@ -1191,7 +1203,7 @@ describe('what the catalog says', () => {
 			}),
 		).rejects.toMatchObject({
 			status: 502,
-			message: expect.stringMatching(/^The change was saved, /),
+			message: expect.stringMatching(/^The change may have gone through, /),
 		});
 	});
 
@@ -1254,7 +1266,7 @@ describe('what the catalog says', () => {
 			api.calendars.update({ calendarId: 'work', name: 'Office' }),
 		).rejects.toMatchObject({
 			status: 502,
-			message: expect.stringMatching(/^The change was saved, /),
+			message: expect.stringMatching(/^The change may have gone through, /),
 		});
 	});
 

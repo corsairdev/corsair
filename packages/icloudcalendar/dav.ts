@@ -35,7 +35,7 @@ const REFUSALS = {
 	bad_address: [502, 'Bad Gateway'],
 	bad_reply: [502, 'Bad Gateway'],
 	partly_deleted: [502, 'Bad Gateway'],
-	saved: [502, 'Bad Gateway'],
+	unsure: [502, 'Bad Gateway'],
 	network: [504, 'No Answer'],
 } as const satisfies Record<string, readonly [number, string]>;
 
@@ -63,12 +63,37 @@ export class ICloudCalendarError extends ApiError {
 	}
 }
 
-/** Whether iCloud has taken a change yet, for the operation that is running. */
-export const changes = new AsyncLocalStorage<{ saved: boolean }>();
-export const markSaved = () => {
-	const running = changes.getStore();
-	if (running) running.saved = true;
+/** The changes of the running operation that iCloud has taken, or may have. */
+const running = new AsyncLocalStorage<{ changes: number }>();
+const count = (by: 1 | -1) => {
+	const operation = running.getStore();
+	if (operation) operation.changes += by;
 };
+/** iCloud said no to a change it was sent. */
+export const notTaken = () => count(-1);
+
+/**
+ * Runs an operation, and lets no error after a change read as a refusal. After
+ * a 4xx the owner's approval is good for another try, which could make the
+ * change twice.
+ */
+export async function guarded<T>(run: () => Promise<T>): Promise<T> {
+	const operation = { changes: 0 };
+	try {
+		return await running.run(operation, run);
+	} catch (error) {
+		if (
+			operation.changes > 0 &&
+			error instanceof ApiError &&
+			!mayHaveLanded(error)
+		)
+			throw new ICloudCalendarError(
+				`The change may have gone through, so check before you try again: ${error.message}`,
+				'unsure',
+			);
+		throw error;
+	}
+}
 
 /** Years of a busy calendar stay well under this. Over it, the caller asks for less. */
 const MAX_REPLY_BYTES = 32 * 1024 * 1024;
@@ -221,6 +246,8 @@ export async function dav(key: string, request: DavRequest): Promise<DavReply> {
 	const { op, method, body, write } = request;
 	let url = appleUrl(request.url);
 	let redirects = 0;
+	// Counted before it goes out, as an answer can get lost.
+	if (write) count(1);
 	for (let attempt = 1; ; attempt++) {
 		let response: Response;
 		let text: string;
@@ -248,16 +275,13 @@ export async function dav(key: string, request: DavRequest): Promise<DavReply> {
 			);
 		}
 		const { status } = response;
-		if (status >= 200 && status < 300) {
-			// A 207 can say that nothing was done, so whoever reads it decides.
-			if (write && status !== 207) markSaved();
+		if (status >= 200 && status < 300)
 			return {
 				status,
 				text,
 				etag: response.headers.get('etag'),
 				url: url.href,
 			};
-		}
 		const location = response.headers.get('location');
 		if ([301, 302, 307, 308].includes(status) && location && redirects++ < 3) {
 			url = appleUrl(location, url.href);
@@ -276,6 +300,7 @@ export async function dav(key: string, request: DavRequest): Promise<DavReply> {
 		}
 		const revoked =
 			status === 403 && !request.signIn && !(await stillSignedIn(key));
+		if (write && status >= 400 && status < 500 && status !== 408) notTaken();
 		throw failure(
 			revoked ? { ...request, signIn: true } : request,
 			status,
@@ -370,6 +395,8 @@ export type DavItem = {
 	id: string;
 	/** Set when iCloud reports on the item as a whole, such as 404 for one that is gone. */
 	status?: number;
+	/** iCloud said no to the item, or to one of its properties. */
+	refused: boolean;
 	/** Only the properties iCloud answered 2xx for. */
 	props: XmlNode;
 };
@@ -411,16 +438,20 @@ export function multistatus(request: DavRequest, reply: DavReply): DavItem[] {
 				text: '',
 				children: [],
 			};
+			const status = statusCode(childText(node, 'status'));
+			let refused = (status ?? 0) >= 400;
 			for (const stat of node.children) {
 				if (stat.name !== 'propstat') continue;
 				const code = statusCode(childText(stat, 'status')) ?? 200;
 				if (code >= 200 && code < 300)
 					props.children.push(...(child(stat, 'prop')?.children ?? []));
+				else refused ||= code >= 400;
 			}
 			return {
 				href,
 				id: idFromHref(href),
-				status: statusCode(childText(node, 'status')),
+				status,
+				refused,
 				props,
 			};
 		});
