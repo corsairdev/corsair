@@ -3,6 +3,13 @@ import { processWebhook } from '../webhooks/index';
 
 const FORM = 'application/x-www-form-urlencoded';
 
+type Instance = Parameters<typeof processWebhook>[0];
+
+/** An instance made of the given plugins. */
+// `unknown` on the way: processWebhook's instance type is built from the
+// registered plugins, and these stand-ins carry only what the webhook path reads.
+const instanceOf = (plugins: object) => plugins as unknown as Instance;
+
 /** One plugin that takes every delivery and keeps what its handler was given. */
 function takesAll(received: WebhookRequest[]) {
 	return {
@@ -21,7 +28,7 @@ function takesAll(received: WebhookRequest[]) {
 async function deliver(body: string, contentType?: string) {
 	const received: WebhookRequest[] = [];
 	const result = await processWebhook(
-		{ twilio: takesAll(received) } as any,
+		instanceOf({ twilio: takesAll(received) }),
 		contentType ? { 'Content-Type': contentType } : {},
 		body,
 	);
@@ -80,8 +87,8 @@ describe('processWebhook reads a text body', () => {
 			'__proto__[bad]=1&a[__proto__][bad]=1&constructor[prototype][bad]=1&toString=x',
 			FORM,
 		);
-		expect(({} as Record<string, unknown>).bad).toBeUndefined();
-		expect((Object as unknown as Record<string, unknown>).bad).toBeUndefined();
+		expect({}).not.toHaveProperty('bad');
+		expect(Object).not.toHaveProperty('bad');
 		expect(Object.getPrototypeOf(request.payload)).toBe(Object.prototype);
 		expect(Object.hasOwn(request.payload as object, 'toString')).toBe(true);
 	});
@@ -137,13 +144,13 @@ describe('processWebhook with a matcher that throws', () => {
 	it('answers "no plugin" for text nobody can read, without logging it', async () => {
 		const handler = jest.fn();
 		const result = await processWebhook(
-			{
+			instanceOf({
 				slack: { webhooks: { a: { match: parses, handler } } },
 				airtable: {
 					pluginWebhookMatcher: parses,
 					webhooks: { a: { match: () => true, handler } },
 				},
-			} as any,
+			}),
 			{ 'content-type': 'application/json' },
 			'{oops',
 		);
@@ -155,10 +162,10 @@ describe('processWebhook with a matcher that throws', () => {
 	it('still finds the plugin the delivery is for, and logs the faulty matcher', async () => {
 		const received: WebhookRequest[] = [];
 		const result = await processWebhook(
-			{
+			instanceOf({
 				slack: { webhooks: { a: { match: parses, handler: jest.fn() } } },
 				twilio: takesAll(received),
-			} as any,
+			}),
 			{},
 			'{"a":1}',
 		);

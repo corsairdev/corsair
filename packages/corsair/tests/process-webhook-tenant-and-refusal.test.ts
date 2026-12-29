@@ -4,6 +4,7 @@ import {
 	encryptDEK,
 	generateDEK,
 } from '../core/auth/encryption';
+import { tryGetCorsairInternal } from '../core/utils/corsair-instance';
 import type { RawWebhookRequest, WebhookResponse } from '../core/webhooks';
 import { processWebhook } from '../webhooks/index';
 import { setWebhookTenantLink } from '../webhooks/tenant-links';
@@ -120,10 +121,10 @@ describe('processWebhook on a multi-tenant instance', () => {
 			await seed(database);
 			const seen: string[] = [];
 			const client = instance(database, seen);
-			const internal = (client as any)[CORSAIR_INTERNAL];
-			internal.plugins[0].pluginTenantWebhookMatcher = () => {
-				throw new TypeError('no team');
-			};
+			tryGetCorsairInternal(client)!.plugins[0]!.pluginTenantWebhookMatcher =
+				() => {
+					throw new TypeError('no team');
+				};
 			const result = await processWebhook(client, headers, {});
 			expect(result.response).toMatchObject({
 				success: false,

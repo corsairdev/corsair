@@ -34,6 +34,7 @@ function readForm(text: string): Record<string, unknown> {
 	// GitHub and Slack post JSON as a form with one field, `payload`.
 	if (Object.keys(fields).length === 1 && typeof fields.payload === 'string') {
 		try {
+			// unknown: whatever the sender put there; only a plain object is used.
 			const payload: unknown = JSON.parse(fields.payload);
 			if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
 				return payload as Record<string, unknown>;
@@ -50,6 +51,8 @@ function readForm(text: string): Record<string, unknown> {
  * its fields. Text that is neither (XML, broken JSON) comes back as it is, for
  * the plugin to read or refuse.
  */
+// unknown: every provider sends its own fields, and the plugin that takes the
+// delivery checks them.
 export function readWebhookBody(
 	text: string,
 	contentType: string | undefined,
