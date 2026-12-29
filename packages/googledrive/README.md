@@ -47,7 +47,7 @@ Handles 1 webhook event. See the reference for payloads and `webhookHooks`.
 
 ## For AI agents: `googledrivemcp`
 
-Google asks AI agents to reach Google Drive through its own MCP server. This package has a second plugin for that, which needs `corsair` 0.2.229 or newer. `googledrivemcp()` has the operations of `googledrive()` under the same names and with the same inputs, and calls `https://drivemcp.googleapis.com/mcp/v1`. Use `googledrive()` for your own interface and `googledrivemcp()` for an agent.
+Google asks AI agents to reach Google Drive through its own MCP server. This package has a second plugin for that, which needs `corsair` 0.2.230 or newer. `googledrivemcp()` has the operations of `googledrive()` under the same names and with the same inputs, and calls `https://drivemcp.googleapis.com/mcp/v1`. Use `googledrive()` for your own interface and `googledrivemcp()` for an agent.
 
 ```ts
 import { googledrivemcp } from '@corsair-dev/googledrive/mcp';
