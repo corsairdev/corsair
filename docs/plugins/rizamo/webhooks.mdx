@@ -1,0 +1,381 @@
+---
+title: "Rizamo webhooks"
+sidebarTitle: "Webhooks"
+description: "Rizamo incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Rizamo plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/rizamo/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `post`
+  - `failed` (`post.failed`)
+  - `published` (`post.published`)
+- `webhook`
+  - `test` (`webhook.test`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Post
+
+### Failed
+
+`post.failed`
+
+Every network of a post is done, and none published it. `data.failed` says why for each.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The event, the same on every retry: use it to skip one you already have. |
+| `at` | `string` | Yes | When it happened, in UTC. |
+| `actor` | `object \| null` | Yes | Who made the change. Null when Rizamo did it on its own, such as publishing at the scheduled time. |
+| `summary` | `string` | Yes | What happened, in one line for a person. |
+| `resource` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+| `type` | `post.failed` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  type: string,
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  type: post,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  status: published | partially_published | failed,
+  published: {
+    accountId: string,
+    network: string,
+    format: string,
+    url?: string | null
+  }[],
+  failed: {
+    accountId: string,
+    network: string,
+    format: string,
+    status?: failed | unknown,
+    error?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  at: string,
+  actor: {
+    type: string,
+    name: string
+  } | null,
+  summary: string,
+  resource: {
+    type: post,
+    id: string
+  },
+  data: {
+    status: published | partially_published | failed,
+    published: {
+      accountId: string,
+      network: string,
+      format: string,
+      url?: string | null
+    }[],
+    failed: {
+      accountId: string,
+      network: string,
+      format: string,
+      status?: failed | unknown,
+      error?: string | null
+    }[]
+  },
+  type: post.failed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+rizamo({
+    webhookHooks: {
+        post: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Published
+
+`post.published`
+
+Every network of a post is done, and at least one published it. `data.failed` lists the ones that did not.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The event, the same on every retry: use it to skip one you already have. |
+| `at` | `string` | Yes | When it happened, in UTC. |
+| `actor` | `object \| null` | Yes | Who made the change. Null when Rizamo did it on its own, such as publishing at the scheduled time. |
+| `summary` | `string` | Yes | What happened, in one line for a person. |
+| `resource` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+| `type` | `post.published` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  type: string,
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  type: post,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  status: published | partially_published | failed,
+  published: {
+    accountId: string,
+    network: string,
+    format: string,
+    url?: string | null
+  }[],
+  failed: {
+    accountId: string,
+    network: string,
+    format: string,
+    status?: failed | unknown,
+    error?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  at: string,
+  actor: {
+    type: string,
+    name: string
+  } | null,
+  summary: string,
+  resource: {
+    type: post,
+    id: string
+  },
+  data: {
+    status: published | partially_published | failed,
+    published: {
+      accountId: string,
+      network: string,
+      format: string,
+      url?: string | null
+    }[],
+    failed: {
+      accountId: string,
+      network: string,
+      format: string,
+      status?: failed | unknown,
+      error?: string | null
+    }[]
+  },
+  type: post.published
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+rizamo({
+    webhookHooks: {
+        post: {
+            published: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Webhook
+
+### Test
+
+`webhook.test`
+
+The test delivery Rizamo sends when asked. Nothing changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The event, the same on every retry: use it to skip one you already have. |
+| `at` | `string` | Yes | When it happened, in UTC. |
+| `actor` | `object \| null` | Yes | Who made the change. Null when Rizamo did it on its own, such as publishing at the scheduled time. |
+| `summary` | `string` | Yes | What happened, in one line for a person. |
+| `type` | `webhook.test` | Yes | — |
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  type: string,
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  type: webhook_endpoint,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  at: string,
+  actor: {
+    type: string,
+    name: string
+  } | null,
+  summary: string,
+  type: webhook.test,
+  resource: {
+    type: webhook_endpoint,
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+rizamo({
+    webhookHooks: {
+        webhook: {
+            test: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
