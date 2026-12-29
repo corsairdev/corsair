@@ -1,6 +1,7 @@
 // The two connections iCloud Mail has: IMAP to read and file messages, SMTP to
 // send them. Each operation opens its own, does its work and closes it, because
 // the host may freeze between calls and one process serves many people.
+import type { Socket } from 'node:net';
 import { Readable } from 'node:stream';
 import { ApiError } from 'corsair/http';
 import type { ImapFlow, ImapFlowError } from 'imapflow';
@@ -351,6 +352,48 @@ export function withImap<T>(
 	});
 }
 
+/** Opens a plain connection to a server, by whatever way the host likes. */
+export type OpenConnection = (server: {
+	host: string;
+	port: number;
+}) => Promise<Socket>;
+
+let openSmtp: OpenConnection | null = null;
+
+/**
+ * Has this process reach iCloud's outgoing server through a connection of the
+ * host's own, such as a proxy's. Apple takes mail from a cloud provider's
+ * addresses and then returns most of it as refused (550 HM108), so a host that
+ * runs there needs another address to send from. The plugin starts TLS inside
+ * the connection and checks Apple's certificate, so whoever carries it sees
+ * neither the login nor the mail. `null` goes back to connecting directly.
+ */
+export function sendMailThrough(open: OpenConnection | null) {
+	openSmtp = open;
+}
+
+/** The host's own connection to the SMTP server, or undefined to connect directly. */
+async function carried(op: string, ms: number): Promise<Socket | undefined> {
+	if (!openSmtp) return undefined;
+	const open = openSmtp;
+	const { host, port } = servers.smtp;
+	// Within a promise, so that a function that throws outright has only failed to open.
+	const opening = (async () => open({ host, port }))();
+	const socket = await within(Math.min(CONNECT_MS, ms), opening).catch(
+		() => undefined,
+	);
+	if (socket) return socket;
+	// One that opens after all has nobody left to use it.
+	opening.then(
+		(late) => late.destroy(),
+		() => {},
+	);
+	throw new ICloudMailError(
+		`Could not reach iCloud Mail during ${op}.${NOT_SENT} Try again.`,
+		'not_sent',
+	);
+}
+
 export type Sent = { rejected: string[] };
 
 /** Hands a finished message to iCloud for delivery. */
@@ -362,17 +405,27 @@ export async function sendRaw(
 	/** Time left of the call. */
 	left = CALL_MS,
 ): Promise<Sent> {
-	if (left < CALL_MS - LAST_SEND_MS)
-		throw new ICloudMailError(
-			`iCloud Mail was too slow for ${op}.${NOT_SENT} Try again.`,
-			'not_sent',
-		);
 	const { email, password } = readLogin(key);
 	const { default: SMTPConnection } = await import(
 		'nodemailer/lib/smtp-connection'
 	);
+	const spare = left - (CALL_MS - LAST_SEND_MS);
+	const asked = Date.now();
+	const socket = spare < 0 ? undefined : await carried(op, spare);
+	const took = Date.now() - asked;
+	if (took > spare) {
+		socket?.destroy();
+		throw new ICloudMailError(
+			`iCloud Mail was too slow for ${op}.${NOT_SENT} Try again.`,
+			'not_sent',
+		);
+	}
+	left -= took;
 	const connection = new SMTPConnection({
 		...servers.smtp,
+		...(socket
+			? { connection: socket, tls: { servername: servers.smtp.host } }
+			: {}),
 		connectionTimeout: CONNECT_MS,
 		greetingTimeout: CONNECT_MS,
 		socketTimeout: SILENCE_MS,

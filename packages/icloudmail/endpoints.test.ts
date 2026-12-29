@@ -1,5 +1,10 @@
+import { execFileSync } from 'node:child_process';
+import type { AddressInfo, Socket } from 'node:net';
+import { connect, createServer } from 'node:net';
+import { createSecureContext, TLSSocket } from 'node:tls';
 import { createCorsair } from 'corsair/core';
-import { servers } from './connection';
+import type { OpenConnection } from './connection';
+import { packLogin, sendMailThrough, sendRaw, servers } from './connection';
 import { EMAIL, FakeICloud, PASSWORD } from './fake-icloud';
 import { icloudmail } from './index';
 
@@ -766,6 +771,143 @@ BEGIN:VCALENDAR
 		expect(cloud.delivered[0]?.raw).toMatch(
 			/text\/calendar;[^:]*method=REQUEST/,
 		);
+	});
+
+	describe('through a connection of the host', () => {
+		afterEach(() => sendMailThrough(null));
+		const send = () =>
+			api().messages.send({ to: 'bo@example.com', subject: 'Hi', text: 'x' });
+
+		it('sends through it, and never around it', async () => {
+			const { port } = servers.smtp;
+			const asked: Parameters<OpenConnection>[0][] = [];
+			// Nothing listens there, so only the host's connection can work.
+			servers.smtp.port = 1;
+			sendMailThrough(async (server) => {
+				asked.push(server);
+				return connect(port, '127.0.0.1');
+			});
+			await expect(send()).resolves.toMatchObject({ savedToSent: true });
+			expect(asked).toEqual([{ host: '127.0.0.1', port: 1 }]);
+			expect(cloud.delivered).toHaveLength(1);
+		});
+
+		it('says that nothing was sent when it does not open', async () => {
+			sendMailThrough(() => Promise.reject(new Error('proxy secret-token')));
+			const error = await send().catch((e: Error) => e);
+			expect(error).toMatchObject({
+				status: 429,
+				message: expect.stringContaining('Nothing was sent'),
+			});
+			expect(JSON.stringify(error)).not.toContain('secret-token');
+			expect(cloud.delivered).toHaveLength(0);
+		});
+
+		it('leaves a draft free to send again when it throws outright', async () => {
+			const { messageId } = await api().drafts.create({
+				to: 'bo@example.com',
+				text: 'Once',
+			});
+			sendMailThrough(() => {
+				throw new Error('no proxy');
+			});
+			await expect(api().drafts.send({ messageId })).rejects.toMatchObject({
+				status: 429,
+			});
+			sendMailThrough(null);
+			await api().drafts.send({ messageId });
+			expect(cloud.delivered).toHaveLength(1);
+		});
+
+		it('waits for it no longer than the call has time', async () => {
+			let asked = 0;
+			sendMailThrough(() => {
+				asked++;
+				return new Promise(() => {});
+			});
+			const within = (left: number) =>
+				sendRaw(
+					packLogin({ email: EMAIL, password: PASSWORD }),
+					'messages.send',
+					{ from: EMAIL, to: ['bo@example.com'] },
+					Buffer.from('Subject: Hi\r\n\r\nx'),
+					left,
+				);
+			const start = Date.now();
+			await expect(within(10_200)).rejects.toThrow('Nothing was sent');
+			expect(Date.now() - start).toBeLessThan(2_000);
+			expect(asked).toBe(1);
+			await expect(within(1_000)).rejects.toThrow('too slow');
+			expect(asked).toBe(1);
+		});
+
+		it.each([
+			['shows a certificate nobody vouches for', true, 429],
+			['offers no encryption', false, 400],
+		])('gives the login to no server that %s', async (_, encrypts, status) => {
+			const heard: string[] = [];
+			let named: string | undefined;
+			// Made here and gone after: a key in the repository would look like a leak.
+			const pem = execFileSync(
+				'openssl',
+				[
+					...['req', '-x509', '-nodes', '-newkey', 'rsa:2048', '-days', '1'],
+					...['-subj', '/CN=smtp.mail.me.com', '-keyout', '-', '-out', '-'],
+				],
+				{ encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+			);
+			const open: Socket[] = [];
+			const secureContext = createSecureContext({ key: pem, cert: pem });
+			const server = createServer((socket) => {
+				open.push(socket);
+				socket.on('error', () => {});
+				socket.write('220 hello\r\n');
+				const talk = (to: Socket, offer: string) => (line: Buffer) => {
+					heard.push(String(line).trim());
+					if (/^STARTTLS/.test(String(line))) {
+						if (!encrypts) return void to.write('502 not here\r\n');
+						socket.removeAllListeners('data');
+						socket.write('220 go on\r\n');
+						const safe = new TLSSocket(socket, {
+							isServer: true,
+							secureContext,
+							SNICallback: (name, done) => {
+								named = name;
+								done(null, secureContext);
+							},
+						});
+						safe.on('error', () => {});
+						safe.on('data', talk(safe, ''));
+					} else if (/^EHLO/.test(String(line)))
+						to.write(`250-hello\r\n${offer}250 AUTH PLAIN\r\n`);
+					else to.write('235 2.7.0 welcome\r\n');
+				};
+				socket.on('data', talk(socket, encrypts ? '250-STARTTLS\r\n' : ''));
+			}).listen(0, '127.0.0.1');
+			await new Promise((ready) => server.once('listening', ready));
+			Object.assign(servers.smtp, { host: real.smtp.host, requireTLS: true });
+			sendMailThrough(async () =>
+				connect((server.address() as AddressInfo).port, '127.0.0.1'),
+			);
+			const error = await send().catch((e: Error) => e);
+			for (const socket of open) socket.destroy();
+			server.close();
+			// Both below 500: nothing went out, and an approval is given back.
+			expect(error).toMatchObject({ status });
+			expect(heard.join('\n')).toMatch(/^EHLO/);
+			expect(heard.join('\n')).not.toMatch(/AUTH|MAIL FROM/);
+			if (encrypts) {
+				expect(heard).toContain('STARTTLS');
+				expect(named).toBe('smtp.mail.me.com');
+			}
+		});
+
+		it('connects directly again when it is taken away', async () => {
+			sendMailThrough(() => Promise.reject(new Error('gone')));
+			sendMailThrough(null);
+			await send();
+			expect(cloud.delivered).toHaveLength(1);
+		});
 	});
 
 	it('does not call a busy server a wrong password', async () => {
