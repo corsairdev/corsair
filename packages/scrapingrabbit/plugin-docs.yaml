@@ -1,0 +1,60 @@
+displayName: ScrapingRabbit
+description: Read public web data as JSON, from YouTube transcripts and TikTok or Instagram profiles to Google results and Google Maps places and reviews.
+domain: scrapingrabbit.com
+category: web
+docsUrl: https://scrapingrabbit.com/docs
+connect:
+  key_help:
+    url: https://scrapingrabbit.com/dashboard/keys
+    label: Create a key in ScrapingRabbit
+    steps: Sign in, create an API key and paste it here. Keys start with sr_live_. New accounts get 1,000 free credits.
+  fields:
+    api_key: { required: true, placeholder: sr_live_… }
+  check:
+    op: account.credits
+overviewNote: |
+  - **Credits.** Each successful call costs 10 credits, and `google.searchLight` costs 25. Failed calls and "not found" are free. An empty result still counts as a successful call. `account.credits` is free.
+  - **Rate limit.** Plans allow 10 (free) to 300 calls a minute. A 429 is thrown at once instead of being retried, because the daily credit limit you can set also answers 429 and lasts until midnight UTC. `error.retryAfter` holds the wait in milliseconds.
+  - **Slow sources.** Most calls take a few seconds. A Google search, place or reviews call can take up to 70 seconds, and a failed one is tried once more, so an error can take about 2.5 minutes to arrive.
+  - **Nothing is stored.** Every call reads the public page as it is now, and no result is written to your database.
+examples:
+  read:
+    path: youtube.transcript
+    title: Get the transcript of a video
+    args:
+      url: https://www.youtube.com/watch?v=iG9CE55wbtY
+      format: text
+apiNotes:
+  youtube.transcript: A transcript exists only when the video has captions. For a long video, send `format` text with `max_chars`, then pass `nextOffset` back as `offset` until it is missing. Each page is one call.
+  google.searchLight: Organic results only, without ads or answer boxes. Raise `page` up to 3 for more. `resolved_url` is null for the results whose link Google did not open in time.
+  google.mapsSearch: Raise `page` while `has_more` is true. Name the area in `query`, so every page is about the same place.
+  google.mapsPlace: Send exactly one of `query`, `data_id` or `url`.
+  google.mapsReviews: Send `data_id` or `url`. For more reviews, repeat the call with `next_page_token` until it is null.
+apiExamples:
+  account.credits:
+    args: {}
+  youtube.transcript:
+    args:
+      url: https://www.youtube.com/watch?v=iG9CE55wbtY
+      format: text
+      max_chars: 5000
+  tiktok.profile:
+    args:
+      username: natgeo
+  instagram.profile:
+    args:
+      username: nasa
+  google.searchLight:
+    args:
+      query: nasa artemis program
+      country: us
+  google.mapsSearch:
+    args:
+      query: museums in washington dc
+  google.mapsPlace:
+    args:
+      query: Eiffel Tower Paris
+  google.mapsReviews:
+    args:
+      data_id: "0x47e66e2964e34e2d:0x8ddca9ee380ef7e0"
+      sort: newest
