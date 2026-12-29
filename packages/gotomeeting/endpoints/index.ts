@@ -12,6 +12,44 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
+// Where a reply differs from GoTo's docs: the field and the types, never a value.
+function difference(error: z.ZodError): string {
+	const path: PropertyKey[] = [];
+	let issue = error.issues[0];
+	let expected: string[] = [];
+	while (issue) {
+		path.push(...issue.path);
+		if (issue.code !== 'invalid_union') break;
+		// GoTo has several forms for some replies. Take the one this reply comes
+		// closest to: it got past the outer type, then has the fewest differences.
+		const forms = issue.errors.filter((form) => form.length > 0);
+		const outer = (form: (typeof forms)[number]) =>
+			form[0]?.path.length ? 0 : 1;
+		const [closest] = [...forms].sort(
+			(a, b) => outer(a) - outer(b) || a.length - b.length,
+		);
+		if (!closest) break;
+		// Forms that fail at the same place each accept something there. Name it all.
+		const place = (form: (typeof forms)[number]) => form[0]?.path.join('.');
+		expected = forms.flatMap((form) =>
+			form[0]?.code === 'invalid_type' &&
+			place(form) === place(closest) &&
+			(outer(closest) || form.length === closest.length)
+				? [form[0].expected]
+				: [],
+		);
+		issue = closest[0];
+	}
+	if (!issue) return '';
+	let reason = issue.message.replace(/^Invalid input: /, '');
+	if (expected.length > 1)
+		reason = reason.replace(
+			/^expected \w+/,
+			'expected ' + expected.join(' or '),
+		);
+	return (path.length ? ' at ' + path.join('.') : '') + ': ' + reason;
+}
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<GoToMeetingContext, Input<K>, Output<K>> {
@@ -45,7 +83,9 @@ function operation<K extends Id>(
 			throw new Error(
 				'Invalid or empty GoToMeeting ' +
 					id +
-					' response.' +
+					' response' +
+					difference(output.error) +
+					'.' +
 					(riskLevel === 'read' ? '' : ' Check the outcome before retrying.'),
 			);
 		// The schema selected by this ID validated the result, but indexing widened the union.

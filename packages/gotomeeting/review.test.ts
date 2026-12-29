@@ -154,3 +154,60 @@ it.each(['webinars.create', 'webinars.schedule'] as const)(
 		expect(accepts({ ...sequence, recurrencePattern: 'yearly' })).toBe(false);
 	},
 );
+
+it.each([
+	[
+		'meetings.upcoming',
+		[{ subject: 'Private plan', passwordRequired: false }],
+		' at 0.passwordRequired: expected string, received boolean',
+	],
+	['meetings.upcoming', null, ': expected array, received null'],
+	[
+		'meetings.upcoming',
+		[{ meetingId: { private: 'Private plan' } }],
+		' at 0.meetingId: expected string or number, received object',
+	],
+	// GoTo has two forms for these. The one the reply comes closest to counts.
+	[
+		'registrants.list',
+		{ data: [{ email: 123, lastName: 'Private' }] },
+		' at data.0.email: expected string, received number',
+	],
+	[
+		'meetings.get',
+		[{ duration: '60', passwordRequired: false }],
+		' at 0.passwordRequired: expected string, received boolean',
+	],
+	[
+		'meetings.get',
+		[{ duration: {} }],
+		' at 0.duration: expected number or string, received object',
+	],
+	[
+		'registrants.list',
+		'Private',
+		': expected array or object, received string',
+	],
+] as const)(
+	'names the field where a reply to %s differs, not its value',
+	async (id, body, where) => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json(body));
+		const [group, name] = id.split('.') as ['meetings', 'get'];
+		const error = await Promise.resolve(
+			// Only the key and the arguments are read here.
+			endpoints[group][name](
+				{ key: 'k' } as never,
+				{
+					'meetings.upcoming': {},
+					'meetings.get': { meetingId: '1' },
+					'registrants.list': { organizerKey: '1', webinarKey: '2' },
+				}[id] as never,
+			),
+			// unknown: a rejection has no declared type, and only its text is checked.
+		).catch((e: unknown) => e);
+		expect(String(error)).toContain(`${id} response${where}.`);
+		expect(String(error)).not.toMatch(/private/i);
+	},
+);
