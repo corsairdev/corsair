@@ -230,6 +230,7 @@ describe('SmugMug endpoint schemas', () => {
 	});
 
 	// Replies recorded from the live API on 2026-12-29, cut to what is checked.
+	// `unknown` values because each resource has its own fields.
 	const reply = (Response: Record<string, unknown>) => ({
 		Response: { Uri: '/api/v2/test', ...Response },
 		Code: 200,

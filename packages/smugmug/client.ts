@@ -150,6 +150,7 @@ const OAUTH_PROBLEMS: Record<string, string> = {
 
 /** Which of the four values SmugMug refused. Nothing else of its reply is repeated, as that can hold the person's data. */
 function refusedValue(error: ApiError): string | undefined {
+	// `unknown` because the reply comes from outside; it is used only as a string.
 	const message: unknown =
 		error.body && typeof error.body === 'object' && 'Message' in error.body
 			? error.body.Message

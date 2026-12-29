@@ -35,6 +35,8 @@ export const SmugMugDeleteResponseSchema = z.union([
 	z.undefined(),
 ]);
 
+// `unknown` here and below because these look at raw replies, before anything
+// about their shape is known.
 const isObject = (item: unknown) =>
 	typeof item === 'object' && item !== null && !Array.isArray(item);
 

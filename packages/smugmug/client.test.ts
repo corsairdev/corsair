@@ -17,6 +17,7 @@ const key = JSON.stringify(credentials);
 
 afterEach(() => jest.restoreAllMocks());
 
+// `unknown` values because each case sends another reply body.
 const answers = (status: number, body: Record<string, unknown>) => {
 	const calls: { url: string; authorization: string | null }[] = [];
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (resource, init) => {
