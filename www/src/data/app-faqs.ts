@@ -1,6 +1,6 @@
 import type { IntegrationFaqItem } from '@/lib/integration-page.types';
 
-/** Questions people ask about the app's MCP server, by app id. Slack and GitHub checked 16 Dec 2026; Apollo and LinkedIn 22 Dec 2026; Splitwise 15 Dec 2026; Linear, Gmail, Outlook, Google Sheets, QuickBooks and Squarespace 28 Dec 2026. */
+/** Questions people ask about the app's MCP server, by app id. Slack and GitHub checked 16 Dec 2026; Apollo and LinkedIn 22 Dec 2026; Splitwise 15 Dec 2026; Linear, Gmail, Outlook, Google Sheets, QuickBooks and Squarespace 28 Dec 2026; Openverse 30 Dec 2026. */
 export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 	slack: [
 		{
@@ -345,6 +345,14 @@ export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 			question: 'Can an AI agent refund a payment or cancel a subscription?',
 			answer:
 				'Yes. Through Corsair your agent can do both, and it can also send invoices and make payouts. Put Stripe on a link in Cautious mode and it asks you before each of these. In Read mode it can only look.',
+		},
+	],
+	openverse: [
+		{
+			id: 'commercial-use',
+			question: 'Can I use Openverse music and images in commercial work?',
+			answer:
+				"Often, but check each work. Openverse finds openly licensed images, music and sounds on other sites, and each work has its own license. Your agent can search only for works that allow commercial use and changes, and each result shows the license and a credit line to copy. For a video, look at the license twice: Creative Commons counts music under a video as a new version of the track. A license marked ND doesn't allow that, and one marked SA asks you to share the video under the same license. Openverse doesn't verify licenses, so open the work's own page before you publish.",
 		},
 	],
 };
