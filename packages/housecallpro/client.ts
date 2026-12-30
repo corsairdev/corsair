@@ -99,13 +99,17 @@ async function send(
 	}
 }
 
+/** What a caller gets when a change went through and its reply says nothing. */
+export const UNREAD =
+	'Housecall Pro accepted the request, but its reply has no details. Read the record before you send the change again.';
+
 async function decode<T>(
 	response: Response,
 	method: Method,
 	parse: (body: Buffer) => T,
 	key: string,
 	emptyStatus?: number,
-): Promise<T | { status: number }> {
+): Promise<T | { status: number; note?: string }> {
 	try {
 		if (!response.ok) {
 			const wait = retryDelay(response);
@@ -135,9 +139,14 @@ async function decode<T>(
 			await response.body?.cancel().catch(() => {});
 			return { status: response.status };
 		}
-		return parse(await read(response, 32 * 1024 * 1024));
+		const reply = parse(await read(response, 32 * 1024 * 1024));
+		if (reply === null) throw new Error('Empty Housecall Pro response');
+		return reply;
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
+		// The change is made. An error here would make the caller send it twice.
+		if (response.ok && method !== 'GET')
+			return { status: response.status, note: UNREAD };
 		throw new Error(
 			'Housecall Pro did not return a valid response. Check the account before resubmitting a change.',
 		);

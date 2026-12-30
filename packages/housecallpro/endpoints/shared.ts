@@ -200,13 +200,13 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 		const parsed = input.safeParse(args);
 		if (!parsed.success) throw inputError('Housecall Pro', input, parsed.error);
 		const reply = await run(ctx, parsed.data);
-		const wrong = refusals(output, reply);
+		// A change that went through is never reported as failed over its reply:
+		// the caller would send it again, and may message the customer twice.
+		const wrong = riskLevel === 'read' ? refusals(output, reply) : [];
 		if (wrong.length)
-			throw new Error(
-				`Invalid Housecall Pro response at ${wrong.join(', ')}. Check the account before resubmitting a change.`,
-			);
-		// Every required part passed. An optional field keeps what Housecall Pro sent,
-		// so its type here says what the docs promise.
+			throw new Error(`Invalid Housecall Pro response at ${wrong.join(', ')}.`);
+		// The reply of a change, and an optional field of any reply, keep what
+		// Housecall Pro sent, so the type here says what the docs promise.
 		return reply as z.output<O>;
 	};
 	return { endpoint, input, output, description, riskLevel };
