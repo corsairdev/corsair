@@ -96,18 +96,16 @@ const metadata = z.record(z.string(), z.unknown());
 /** Fields every paid request takes. The model's own settings pass through as written. */
 const paid = {
 	model: modelId,
-	max_cost: usd
-		.optional()
-		.describe(
-			'The most this request may cost, in US dollars. A request that could cost more is refused before any charge (400 max_cost_too_low).',
-		),
+	max_cost: usd.describe(
+		'Required: the most this request may cost, in US dollars. quotes.create gives it as max_cost_usd. A request that could cost more is refused before any charge (400 max_cost_too_low).',
+	),
 	quote_id: z
 		.string()
 		.min(1)
 		.max(200)
 		.optional()
 		.describe(
-			'A quote from quotes.create (valid 15 minutes). To cap the bill, also send its max_cost_usd as max_cost: a request is never billed above the max_cost it was sent with.',
+			'A quote from quotes.create (valid 15 minutes). Send its max_cost_usd as max_cost: a request is never billed above the max_cost it was sent with.',
 		),
 	provider: z
 		.strictObject({
@@ -128,6 +126,7 @@ const idem = {
 		.string()
 		.min(1)
 		.max(255)
+		.regex(/^[\x21-\x7e]+$/, 'letters, digits and signs only, without spaces')
 		.optional()
 		.describe(
 			'Send the same value within 24 hours to resend a request safely: MartLLM answers with the first job instead of making a second one. A fresh one is made when left out.',

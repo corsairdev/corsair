@@ -155,12 +155,14 @@ it('makes a fresh Idempotency-Key for every job left without one', async () => {
 	await api.music.create({
 		model: 'minimax/minimax-music-3-0',
 		prompt: 'calm piano',
+		max_cost: 1,
 	});
 	const a = sent(first).headers.get('idempotency-key');
 	const second = respond({ ...queued, kind: 'music' }, 202);
 	await api.music.create({
 		model: 'minimax/minimax-music-3-0',
 		prompt: 'calm piano',
+		max_cost: 1,
 	});
 	const b = sent(second).headers.get('idempotency-key');
 	expect(a).toMatch(/^[0-9a-f-]{36}$/);
@@ -176,6 +178,7 @@ it('refuses validate on a create call (the price check is quotes.create)', async
 			prompt: 'x',
 			// @ts-expect-error validate is not a create option
 			validate: true,
+			max_cost: 1,
 		}),
 	).rejects.toThrow(/validate/);
 	await expect(
@@ -183,6 +186,7 @@ it('refuses validate on a create call (the price check is quotes.create)', async
 			model: 'vidu/viduq3-turbo-text-to-video',
 			prompt: 'x',
 			callback_url: 'http://example.com/hook',
+			max_cost: 1,
 		}),
 	).rejects.toThrow(/callback_url/);
 	expect(mock).not.toHaveBeenCalled();
@@ -209,19 +213,25 @@ it('answers pictures in the reply, or the job at once with callback_url', async 
 		model: 'venice/z-image-turbo',
 		prompt: 'a red apple',
 		callback_url: 'https://example.com/hooks/martllm',
+		max_cost: 1,
 	});
 	expect(job).toMatchObject({ status: 'queued', kind: 'image' });
 });
 
 it('needs a source picture to edit', async () => {
 	await expect(
-		api.images.edit({ model: 'google/nano-banana-pro-edit', prompt: 'sunset' }),
+		api.images.edit({
+			model: 'google/nano-banana-pro-edit',
+			prompt: 'sunset',
+			max_cost: 1,
+		}),
 	).rejects.toThrow(/image/);
 	const mock = respond({ created: 1, data: [{ url: 'https://x.test/a.png' }] });
 	await api.images.edit({
 		model: 'google/nano-banana-pro-edit',
 		prompt: 'sunset',
 		image: 'https://example.com/skyline.png',
+		max_cost: 1,
 	});
 	expect(sent(mock).url.pathname).toBe('/v1/images/edits');
 });
@@ -358,6 +368,7 @@ it('names the idempotency_key to resend a job with when no answer came', async (
 			model: 'vidu/viduq3-turbo-text-to-video',
 			prompt: 'x',
 			idempotency_key: 'retry-7',
+			max_cost: 1,
 		})
 		.catch(rejection)) as Error;
 	expect(error.message).toContain('idempotency_key "retry-7"');
@@ -365,7 +376,11 @@ it('names the idempotency_key to resend a job with when no answer came', async (
 		.spyOn(globalThis, 'fetch')
 		.mockRejectedValueOnce(new Error('socket hang up'));
 	const fresh = (await api.music
-		.create({ model: 'minimax/minimax-music-3-0', prompt: 'calm piano' })
+		.create({
+			model: 'minimax/minimax-music-3-0',
+			prompt: 'calm piano',
+			max_cost: 1,
+		})
 		.catch(rejection)) as Error;
 	const made = sent(mock).headers.get('idempotency-key');
 	expect(made).toMatch(/^[0-9a-f-]{36}$/);
@@ -381,12 +396,17 @@ it('refuses idempotency_key on pictures and warns that a resend can bill twice',
 			prompt: 'a red apple',
 			// @ts-expect-error pictures take no idempotency key
 			idempotency_key: 'k',
+			max_cost: 1,
 		}),
 	).rejects.toThrow(/idempotency_key/);
 	expect(mock).not.toHaveBeenCalled();
 	mock.mockRejectedValueOnce(new Error('socket hang up'));
 	const error = (await api.images
-		.generate({ model: 'venice/z-image-turbo', prompt: 'a red apple' })
+		.generate({
+			model: 'venice/z-image-turbo',
+			prompt: 'a red apple',
+			max_cost: 1,
+		})
 		.catch(rejection)) as Error;
 	expect(error.message).toMatch(/no idempotency_key/);
 	expect(error.message).toMatch(/second picture/);
@@ -400,7 +420,11 @@ it('names the job and the key when a paid answer is cut off or off-shape', async
 		}),
 	);
 	const cut = (await api.videos
-		.create({ model: 'vidu/viduq3-turbo-text-to-video', prompt: 'x' })
+		.create({
+			model: 'vidu/viduq3-turbo-text-to-video',
+			prompt: 'x',
+			max_cost: 1,
+		})
 		.catch(rejection)) as Error;
 	const made = sent(mock).headers.get('idempotency-key');
 	expect(cut.message).toContain('could not be read');
@@ -408,7 +432,11 @@ it('names the job and the key when a paid answer is cut off or off-shape', async
 	expect(cut.message).toContain(`idempotency_key "${made}"`);
 	respond({ id: jobId, status: 'strange' }, 202);
 	const odd = (await api.models3d
-		.create({ model: 'meshy/meshy-6-text-to-3d', prompt: 'a chair' })
+		.create({
+			model: 'meshy/meshy-6-text-to-3d',
+			prompt: 'a chair',
+			max_cost: 1,
+		})
 		.catch(rejection)) as Error;
 	expect(odd.message).toContain('response');
 	expect(odd.message).toContain(`job ${jobId}`);
@@ -421,7 +449,11 @@ it('names the key to resend with after a server error, and keeps its status', as
 		{ 'Retry-After': '7' },
 	);
 	const error = (await api.videos
-		.create({ model: 'vidu/viduq3-turbo-text-to-video', prompt: 'x' })
+		.create({
+			model: 'vidu/viduq3-turbo-text-to-video',
+			prompt: 'x',
+			max_cost: 1,
+		})
 		.catch(rejection)) as ApiError;
 	const made = sent(mock).headers.get('idempotency-key');
 	expect(error).toMatchObject({ status: 502, retryAfter: 7000 });
@@ -431,13 +463,21 @@ it('names the key to resend with after a server error, and keeps its status', as
 
 	respond({ error: { code: 'bad', message: 'Down.' } }, 500);
 	const picture = (await api.images
-		.generate({ model: 'venice/z-image-turbo', prompt: 'a red apple' })
+		.generate({
+			model: 'venice/z-image-turbo',
+			prompt: 'a red apple',
+			max_cost: 1,
+		})
 		.catch(rejection)) as ApiError;
 	expect(picture.message).toMatch(/second picture/);
 
 	respond({ error: { code: 'insufficient_credits', message: 'Low.' } }, 402);
 	const refused = (await api.videos
-		.create({ model: 'vidu/viduq3-turbo-text-to-video', prompt: 'x' })
+		.create({
+			model: 'vidu/viduq3-turbo-text-to-video',
+			prompt: 'x',
+			max_cost: 1,
+		})
 		.catch(rejection)) as ApiError;
 	expect(refused.message).not.toMatch(/may have started/);
 });
@@ -450,6 +490,77 @@ it('reads a picture job', async () => {
 	});
 	expect(sent(mock).init.method).toBe('GET');
 	expect(sent(mock).url.pathname).toBe(`/v1/images/generations/${jobId}`);
+});
+
+it('keeps the job id when the answer breaks off', async () => {
+	const part = new TextEncoder().encode(`{"id":"${jobId}","status":"queu`);
+	let sentPart = false;
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(
+			new ReadableStream({
+				pull(controller) {
+					if (sentPart) return controller.error(new Error('reset'));
+					sentPart = true;
+					controller.enqueue(part);
+				},
+			}),
+			{ status: 202 },
+		),
+	);
+	const error = (await api.videos
+		.create({
+			model: 'vidu/viduq3-turbo-text-to-video',
+			prompt: 'x',
+			max_cost: 1,
+		})
+		.catch(rejection)) as Error;
+	expect(error.message).toContain('the connection ended early');
+	expect(error.message).toContain(`job ${jobId}`);
+});
+
+it('never quotes an answer it cannot parse', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response('customer_private_note'));
+	const error = (await api.account.balance({}).catch(rejection)) as Error;
+	expect(error.message).toContain('it is not valid JSON');
+	expect(error.message).not.toContain('customer');
+});
+
+it('sends no paid call without max_cost, and no key a header cannot hold', async () => {
+	const mock = jest.spyOn(globalThis, 'fetch');
+	mock.mockClear();
+	const ask = { model: 'minimax/minimax-music-3-0', prompt: 'calm piano' };
+	for (const wrong of [
+		ask,
+		{ ...ask, max_cost: 1, idempotency_key: 'a\nb' },
+		{ ...ask, max_cost: 1, idempotency_key: '🎵' },
+		{ ...ask, max_cost: 1, idempotency_key: '  ' },
+	])
+		await expect(api.music.create(wrong as never)).rejects.toMatchObject({
+			status: 400,
+		});
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('lends the factory webhook secret only to a default login without its own key', async () => {
+	const build = createKeyBuilder({ webhookSecret: 'whsec_factory' });
+	const own = { tenantId: 'default', hasExplicitAccount: false };
+	const stored = { get_api_key: async () => 'mart_own' };
+	await expect(build(own, 'webhook')).resolves.toBe('whsec_factory');
+	await expect(build({ ...own, keys: stored }, 'webhook')).resolves.toBe('');
+	await expect(build({ ...own, tenantId: 'other' }, 'webhook')).resolves.toBe(
+		'',
+	);
+	await expect(
+		build(
+			{
+				...own,
+				keys: { ...stored, get_webhook_secret: async () => 'whsec_own' },
+			},
+			'webhook',
+		),
+	).resolves.toBe('whsec_own');
 });
 
 it('refuses bad input as a 400 ApiError before anything is sent', async () => {

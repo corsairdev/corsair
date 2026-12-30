@@ -54,6 +54,16 @@ function retryAfter(response: Response) {
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 
+/** An answer that ended early, with the part that came: it can name a paid job. */
+class UnreadableAnswer extends Error {
+	constructor(
+		message: string,
+		readonly part: string,
+	) {
+		super(message);
+	}
+}
+
 // The response can be any JSON value. Only the endpoint's schema knows its shape.
 async function read(response: Response): Promise<string> {
 	const reader = response.body?.getReader();
@@ -61,17 +71,20 @@ async function read(response: Response): Promise<string> {
 	const chunks: Uint8Array[] = [];
 	let size = 0;
 	const limit = response.ok ? 40 * 1024 * 1024 : 64 * 1024;
+	const soFar = () => Buffer.concat(chunks).toString('utf8');
 	for (;;) {
-		const { done, value } = await reader.read();
+		const { done, value } = await reader.read().catch(() => {
+			throw new UnreadableAnswer('the connection ended early', soFar());
+		});
 		if (done) break;
 		size += value.length;
 		if (size > limit) {
 			await reader.cancel();
-			throw new Error('the answer is too large');
+			throw new UnreadableAnswer('the answer is too large', soFar());
 		}
 		chunks.push(value);
 	}
-	return Buffer.concat(chunks).toString('utf8');
+	return soFar();
 }
 
 /**
@@ -174,10 +187,10 @@ export async function send(key: string, call: Call): Promise<unknown> {
 		raw = await read(response);
 		return raw ? JSON.parse(raw) : undefined;
 	} catch (error) {
-		const why =
-			error instanceof Error ? error.message.slice(0, 120) : 'unknown';
+		// Never the parser's own message: it quotes the answer.
+		const cut = error instanceof UnreadableAnswer ? error : undefined;
 		throw new Error(
-			`MartLLM answered ${response.status}, but the answer could not be read (${why}).${resendHint(call, jobIdIn(raw))}`,
+			`MartLLM answered ${response.status}, but the answer could not be read (${cut?.message ?? 'it is not valid JSON'}).${resendHint(call, jobIdIn(cut?.part ?? raw))}`,
 		);
 	}
 }
@@ -215,12 +228,14 @@ export function createKeyBuilder(options: MartLLMPluginOptions) {
 			ctx.tenantId === 'default' &&
 			'hasExplicitAccount' in ctx &&
 			ctx.hasExplicitAccount === false;
-		if (source === 'webhook')
-			return (
-				(await storedValue(() => ctx.keys?.get_webhook_secret?.())) ??
-				(isDefault ? options.webhookSecret?.trim() : undefined) ??
-				''
-			);
+		if (source === 'webhook') {
+			const secret = await storedValue(() => ctx.keys?.get_webhook_secret?.());
+			if (secret) return secret;
+			// The factory secret may be of another MartLLM account than a stored key.
+			if (!isDefault || (await storedValue(() => ctx.keys?.get_api_key?.())))
+				return '';
+			return options.webhookSecret?.trim() ?? '';
+		}
 		if (source !== 'endpoint') return '';
 		const saved = await storedValue(() => ctx.keys?.get_api_key?.());
 		// A partly set up account must never borrow the factory key.
