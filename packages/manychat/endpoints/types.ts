@@ -5,6 +5,8 @@ import { z } from 'zod';
 // that never had a value (a username, a phone number) can't have one to send,
 // so only the ids and names a next call needs are. Any other field that arrives
 // in a form the spec doesn't have reads as null: it must not hide the rest.
+// A list is the exception. "No tags" would be a wrong answer about a contact,
+// so a list that can't be read is an error that names it.
 const text = z.string().nullable().catch(null).optional();
 const flag = z.boolean().nullable().catch(null).optional();
 // An Instagram id has 17 digits, more than a JavaScript number holds, and
@@ -63,6 +65,8 @@ const pageCreateCustomFieldResult = z.object({
 	data: pageCreateCustomFieldResultData.optional(),
 });
 const subscriberField = outputCustomField.extend({
+	// Manychat adds types before its spec has them.
+	type: z.string(),
 	value: z.json().optional(),
 });
 const outputGrowthTools = z.object({

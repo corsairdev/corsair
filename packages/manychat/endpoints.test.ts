@@ -363,6 +363,22 @@ it.each([
 		});
 	}
 });
+it('never reads a list it does not understand as an empty one', async () => {
+	// `unknown` because the first reply is wrong on purpose.
+	const contact = (custom_fields: unknown) => ({
+		status: 'success',
+		data: [{ id: 1, custom_fields }],
+	});
+	wire.mockResolvedValueOnce(Response.json(contact(4)));
+	await expect(api.subscriber.findByName({ name: 'Ada' })).rejects.toThrow(
+		'Invalid Manychat response for subscriber.findByName at data.0.custom_fields.',
+	);
+	const known = contact([{ id: 3, name: 'n', type: 'a new type', value: 1 }]);
+	wire.mockResolvedValueOnce(Response.json(known));
+	await expect(api.subscriber.findByName({ name: 'Ada' })).resolves.toEqual(
+		known,
+	);
+});
 it('does not take an empty or unreadable reply for a confirmed change', async () => {
 	for (const body of ['', '<html></html>', '{"ok":true}']) {
 		wire.mockResolvedValueOnce(new Response(body));
