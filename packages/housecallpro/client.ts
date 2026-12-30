@@ -63,10 +63,14 @@ async function reason(
 			message,
 		].find((value) => typeof value === 'string' && value.trim());
 		if (typeof said !== 'string') return undefined;
-		// Before the cut, which could leave half of a value behind.
-		let shown = said.replaceAll(key.replace(/^\w+ /, ''), '[redacted]');
+		// The patterns take long on a long text. A word cut in half here goes too,
+		// since half of an address would no longer look like one.
+		const start =
+			said.length > 1000 ? said.slice(0, 1000).replace(/\S+$/, '') : said;
+		// Before the last cut, which could leave half of a value behind.
+		let shown = start.replaceAll(key.replace(/^\w+ /, ''), '[redacted]');
 		for (const pattern of PRIVATE) shown = shown.replace(pattern, '[redacted]');
-		return shown.replace(/\s+/g, ' ').trim().slice(0, 160);
+		return shown.replace(/\s+/g, ' ').trim().slice(0, 160) || undefined;
 	} catch {
 		return undefined;
 	}

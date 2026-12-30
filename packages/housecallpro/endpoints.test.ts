@@ -1555,8 +1555,23 @@ it('says why Housecall Pro refused a request, on one line and never in full', as
 		'Housecall Pro request failed (404): No such job',
 	);
 	expect(
-		(await refused({ error: { message: 'x'.repeat(5000) } })).message.length,
+		(await refused({ error: { message: 'No access. '.repeat(500) } })).message
+			.length,
 	).toBeLessThan(200);
+	// One endless word says nothing, and must not keep the caller waiting.
+	const from = performance.now();
+	expect(
+		(await refused({ error: { message: '1'.repeat(60_000) } })).message,
+	).toBe('Housecall Pro request failed (422).');
+	expect(performance.now() - from).toBeLessThan(500);
+	// 995 characters, then an address that the first cut would split.
+	expect(
+		(
+			await refused({
+				error: { message: `${'a@b.co '.repeat(142)} ada@example.com end` },
+			})
+		).message,
+	).not.toMatch(/ada|@/);
 	for (const body of ['<html>sensitive</html>', { error: { code: 7 } }, {}])
 		expect((await refused(body)).message).toBe(
 			'Housecall Pro request failed (422).',
