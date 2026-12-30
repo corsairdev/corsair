@@ -150,6 +150,11 @@ export async function send(key: string, call: Call): Promise<unknown> {
 			body = raw ? JSON.parse(raw) : undefined;
 		} catch {}
 		const { code, text } = reason(body, key);
+		// After a 5xx or a 408 a paid request may have started all the same.
+		const hint =
+			response.status >= 500 || response.status === 408
+				? resendHint(call, jobIdIn(body))
+				: '';
 		throw new ApiError(
 			{ method: call.method, url: call.path },
 			{
@@ -157,9 +162,10 @@ export async function send(key: string, call: Call): Promise<unknown> {
 				ok: false,
 				status: response.status,
 				statusText: code ?? 'Request failed',
-				body: { error: { code, message: text } },
+				// The hint comes first: some callers show only the start of a message.
+				body: { error: { code, message: `${hint} ${text}`.trim() } },
 			},
-			`MartLLM ${response.status}${code ? ` ${code}` : ''}${text ? `: ${text}` : ''}`,
+			`MartLLM ${response.status}${code ? ` ${code}` : ''}${text ? `: ${text}` : ''}${hint}`,
 			{ retryAfter: retryAfter(response) },
 		);
 	}

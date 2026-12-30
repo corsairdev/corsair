@@ -414,6 +414,44 @@ it('names the job and the key when a paid answer is cut off or off-shape', async
 	expect(odd.message).toContain(`job ${jobId}`);
 });
 
+it('names the key to resend with after a server error, and keeps its status', async () => {
+	const mock = respond(
+		{ error: { code: 'upstream_error', message: 'Try again later.' } },
+		502,
+		{ 'Retry-After': '7' },
+	);
+	const error = (await api.videos
+		.create({ model: 'vidu/viduq3-turbo-text-to-video', prompt: 'x' })
+		.catch(rejection)) as ApiError;
+	const made = sent(mock).headers.get('idempotency-key');
+	expect(error).toMatchObject({ status: 502, retryAfter: 7000 });
+	expect(error.message).toContain('Try again later.');
+	expect(error.message).toContain(`idempotency_key "${made}"`);
+	expect(JSON.stringify(error.body)).toContain(String(made));
+
+	respond({ error: { code: 'bad', message: 'Down.' } }, 500);
+	const picture = (await api.images
+		.generate({ model: 'venice/z-image-turbo', prompt: 'a red apple' })
+		.catch(rejection)) as ApiError;
+	expect(picture.message).toMatch(/second picture/);
+
+	respond({ error: { code: 'insufficient_credits', message: 'Low.' } }, 402);
+	const refused = (await api.videos
+		.create({ model: 'vidu/viduq3-turbo-text-to-video', prompt: 'x' })
+		.catch(rejection)) as ApiError;
+	expect(refused.message).not.toMatch(/may have started/);
+});
+
+it('reads a picture job', async () => {
+	const mock = respond({ ...queued, kind: 'image' });
+	await expect(api.images.get({ job_id: jobId })).resolves.toMatchObject({
+		id: jobId,
+		status: 'queued',
+	});
+	expect(sent(mock).init.method).toBe('GET');
+	expect(sent(mock).url.pathname).toBe(`/v1/images/generations/${jobId}`);
+});
+
 it('refuses bad input as a 400 ApiError before anything is sent', async () => {
 	const mock = jest.spyOn(globalThis, 'fetch');
 	mock.mockClear();

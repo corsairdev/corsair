@@ -68,6 +68,11 @@ it('accepts a real delivery and names its event', () => {
 	});
 });
 
+it('names no event without the event header', () => {
+	const { 'martllm-event': _event, ...without } = signed(raw, 'succeeded');
+	expect(webhookContract.eventName(request(without))).toBeNull();
+});
+
 it('refuses forged, changed, old and malformed deliveries', () => {
 	const headers = signed(raw, 'succeeded');
 	expect(verify(headers, raw, 'another-secret')).toBe(false);

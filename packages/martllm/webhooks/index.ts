@@ -59,8 +59,7 @@ function parse(body: unknown): Event | undefined {
 function name(headers: Headers, raw: unknown): Ended | null {
 	const data = parse(raw);
 	if (!data) return null;
-	const said = header(headers, 'martllm-event');
-	if (said && said !== `job.${data.status}`) return null;
+	if (header(headers, 'martllm-event') !== `job.${data.status}`) return null;
 	return data.status;
 }
 
