@@ -9,7 +9,7 @@ import type { MartLLMContext } from '../index';
 type Risk = 'read' | 'write' | 'destructive';
 
 function operation<
-	// Each operation keeps its own input schema; the transport only needs named fields.
+	// unknown: each operation keeps its own input schema; the transport only needs named fields.
 	I extends z.ZodType<Record<string, unknown>>,
 	O extends z.ZodType,
 >(
@@ -90,6 +90,7 @@ const modelType = z
 		new RegExp(`^(?:${kinds.join('|')})(?:,(?:${kinds.join('|')}))*$`),
 		`one of ${kinds.join(', ')}, or several joined with commas`,
 	);
+// unknown: the customer's own keys and values, sent and returned as they are.
 const metadata = z.record(z.string(), z.unknown());
 
 /** Fields every paid request takes. The model's own settings pass through as written. */
@@ -176,6 +177,7 @@ const model = z.looseObject({
 	input_modalities: z.array(z.string()).nullish(),
 	output_modalities: z.array(z.string()).nullish(),
 	pricing: pricing.nullish(),
+	// unknown: the JSON Schema of this model's request. Every model has another one.
 	parameters: z.record(z.string(), z.unknown()).nullish(),
 	alias: z.string().nullish(),
 });
@@ -191,6 +193,7 @@ const quote = z.looseObject({
 	unit: z.string().nullish(),
 	units: z.number().nullish(),
 	duration_seconds: z.number().nullish(),
+	// unknown, in these three: request settings, which differ from model to model.
 	defaults_applied: z.record(z.string(), z.unknown()).nullish(),
 	corrected: z.array(z.record(z.string(), z.unknown())).nullish(),
 	corrected_request: z.record(z.string(), z.unknown()).nullish(),
@@ -250,6 +253,7 @@ export const job = z.looseObject({
 			retryable: z.boolean().nullish(),
 		})
 		.nullish(),
+	// unknown, in both: delivery details the API reference leaves open.
 	callback: z.record(z.string(), z.unknown()).nullish(),
 	output_upload: z.record(z.string(), z.unknown()).nullish(),
 });
@@ -271,7 +275,10 @@ const pictures = z.looseObject({
 		.nullish(),
 });
 
-/** Splits the transport fields from the request body. */
+/**
+ * Splits the transport fields from the request body.
+ * unknown, here and in the helpers below: the input schema has checked the fields.
+ */
 function body(args: Record<string, unknown>, keyed: boolean) {
 	const { idempotency_key, validate: _validate, ...rest } = args;
 	return {

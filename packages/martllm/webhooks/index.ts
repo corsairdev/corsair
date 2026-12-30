@@ -45,7 +45,7 @@ const event = z.discriminatedUnion('status', [
 ]);
 type Event = z.infer<typeof event>;
 
-// Adapters may hand over raw text or parsed JSON. Only the schema sets its shape.
+// unknown: adapters may hand over raw text or parsed JSON. Only the schema sets its shape.
 function parse(body: unknown): Event | undefined {
 	try {
 		return event.safeParse(typeof body === 'string' ? JSON.parse(body) : body)
@@ -55,7 +55,7 @@ function parse(body: unknown): Event | undefined {
 	}
 }
 
-/** The event the delivery carries, when the header and the body agree. */
+/** The event the delivery carries, when the header and the body agree. unknown: see parse. */
 function name(headers: Headers, raw: unknown): Ended | null {
 	const data = parse(raw);
 	if (!data) return null;
@@ -99,6 +99,7 @@ export function matches({ headers, body }: RawWebhookRequest) {
 	);
 }
 
+// unknown: the body of a delivery, which parse() narrows.
 function receive(
 	status: Ended,
 ): CorsairWebhook<MartLLMContext, unknown, Event> {

@@ -36,6 +36,7 @@ const quote = {
 	expires_at: 1798000900,
 };
 
+// unknown: any JSON, also answers that the API should never give.
 function respond(
 	body: unknown,
 	status = 200,
@@ -45,6 +46,8 @@ function respond(
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(body, { status, headers }));
 }
+// unknown: a promise can be rejected with anything. Each test checks what it got.
+const rejection = (error: unknown) => error;
 // spyOn on an already-spied fetch hands back the same mock, so read its newest call.
 function sent(mock: ReturnType<typeof respond>) {
 	const [target, init] = mock.mock.calls.at(-1)!;
@@ -271,7 +274,7 @@ it('passes MartLLM’s error code and fix on, with the key cut out', async () =>
 			prompt: 'x',
 			max_cost: 0.1,
 		})
-		.catch((e: unknown) => e);
+		.catch(rejection);
 	expect(error).toBeInstanceOf(ApiError);
 	expect((error as ApiError).status).toBe(400);
 	expect((error as Error).message).toContain('max_cost_too_low');
@@ -286,9 +289,7 @@ it('keeps Retry-After on a 429 and does not retry it', async () => {
 		429,
 		{ 'Retry-After': '7' },
 	);
-	const error = (await api.account
-		.balance({})
-		.catch((e: unknown) => e)) as ApiError;
+	const error = (await api.account.balance({}).catch(rejection)) as ApiError;
 	expect(error.status).toBe(429);
 	expect(error.retryAfter).toBe(7000);
 	expect(mock).toHaveBeenCalledTimes(1);
@@ -358,14 +359,14 @@ it('names the idempotency_key to resend a job with when no answer came', async (
 			prompt: 'x',
 			idempotency_key: 'retry-7',
 		})
-		.catch((e: unknown) => e)) as Error;
+		.catch(rejection)) as Error;
 	expect(error.message).toContain('idempotency_key "retry-7"');
 	const mock = jest
 		.spyOn(globalThis, 'fetch')
 		.mockRejectedValueOnce(new Error('socket hang up'));
 	const fresh = (await api.music
 		.create({ model: 'minimax/minimax-music-3-0', prompt: 'calm piano' })
-		.catch((e: unknown) => e)) as Error;
+		.catch(rejection)) as Error;
 	const made = sent(mock).headers.get('idempotency-key');
 	expect(made).toMatch(/^[0-9a-f-]{36}$/);
 	expect(fresh.message).toContain(`idempotency_key "${made}"`);
@@ -386,7 +387,7 @@ it('refuses idempotency_key on pictures and warns that a resend can bill twice',
 	mock.mockRejectedValueOnce(new Error('socket hang up'));
 	const error = (await api.images
 		.generate({ model: 'venice/z-image-turbo', prompt: 'a red apple' })
-		.catch((e: unknown) => e)) as Error;
+		.catch(rejection)) as Error;
 	expect(error.message).toMatch(/no idempotency_key/);
 	expect(error.message).toMatch(/second picture/);
 });
@@ -400,7 +401,7 @@ it('names the job and the key when a paid answer is cut off or off-shape', async
 	);
 	const cut = (await api.videos
 		.create({ model: 'vidu/viduq3-turbo-text-to-video', prompt: 'x' })
-		.catch((e: unknown) => e)) as Error;
+		.catch(rejection)) as Error;
 	const made = sent(mock).headers.get('idempotency-key');
 	expect(cut.message).toContain('could not be read');
 	expect(cut.message).toContain(`job ${jobId}`);
@@ -408,7 +409,7 @@ it('names the job and the key when a paid answer is cut off or off-shape', async
 	respond({ id: jobId, status: 'strange' }, 202);
 	const odd = (await api.models3d
 		.create({ model: 'meshy/meshy-6-text-to-3d', prompt: 'a chair' })
-		.catch((e: unknown) => e)) as Error;
+		.catch(rejection)) as Error;
 	expect(odd.message).toContain('response');
 	expect(odd.message).toContain(`job ${jobId}`);
 });
@@ -416,9 +417,7 @@ it('names the job and the key when a paid answer is cut off or off-shape', async
 it('refuses bad input as a 400 ApiError before anything is sent', async () => {
 	const mock = jest.spyOn(globalThis, 'fetch');
 	mock.mockClear();
-	const error = await api.videos
-		.get({ job_id: 'not-a-job' })
-		.catch((e: unknown) => e);
+	const error = await api.videos.get({ job_id: 'not-a-job' }).catch(rejection);
 	expect(error).toBeInstanceOf(ApiError);
 	expect((error as ApiError).status).toBe(400);
 	expect((error as Error).message).toContain('Nothing was sent');

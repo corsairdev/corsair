@@ -17,7 +17,7 @@ export type Call = {
 	params?: Record<string, string>;
 	/** Query string values (GET). */
 	query?: Record<string, string | undefined>;
-	/** JSON body (POST). */
+	/** JSON body (POST). unknown: each operation's input schema has checked its own fields. */
 	body?: Record<string, unknown>;
 	/** Paid POSTs carry one, so a resent request never makes the same thing twice. */
 	idempotencyKey?: string;
@@ -27,6 +27,7 @@ export type Call = {
 // The code is a short machine word (`max_cost_too_low`, `insufficient_credits`)
 // and the message says what to change. Both are passed on so an agent can fix
 // its request; the key and any email address are cut out first.
+// unknown: an error body from outside, so each step is checked before it is used.
 function reason(body: unknown, key: string): { code?: string; text: string } {
 	const error =
 		body && typeof body === 'object' && 'error' in body
@@ -73,7 +74,10 @@ async function read(response: Response): Promise<string> {
 	return Buffer.concat(chunks).toString('utf8');
 }
 
-/** A job id in a MartLLM answer, also in one cut off mid-way. */
+/**
+ * A job id in a MartLLM answer, also in one cut off mid-way.
+ * unknown: called when the answer failed its schema, so its shape is open.
+ */
 export function jobIdIn(value: unknown): string | undefined {
 	const id =
 		typeof value === 'string'
@@ -102,6 +106,7 @@ export function resendHint(call: Call, job?: string) {
 	return `${started} Pictures take no idempotency_key, so sending it again can make and bill a second picture: check the account's Logs first.`;
 }
 
+// unknown: the raw answer. The operation's output schema checks it.
 export async function send(key: string, call: Call): Promise<unknown> {
 	if (!key?.trim() || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('martllm', 'api_key');
@@ -139,6 +144,7 @@ export async function send(key: string, call: Call): Promise<unknown> {
 	}
 	if (!response.ok) {
 		const raw = await read(response).catch(() => '');
+		// unknown: an error can be any JSON, or none. reason() narrows it.
 		let body: unknown;
 		try {
 			body = raw ? JSON.parse(raw) : undefined;
