@@ -47,7 +47,12 @@ export function agent37Error(
 			ok: false,
 			status: failure.status,
 			statusText: failure.code,
-			body: { code: failure.code, ...failure.details },
+			// Some callers show the body and not the message.
+			body: {
+				code: failure.code,
+				message: failure.message,
+				...failure.details,
+			},
 		},
 		`Agent37: ${failure.message} (${failure.status} ${failure.code})`,
 		{ retryAfter: failure.retryAfter },

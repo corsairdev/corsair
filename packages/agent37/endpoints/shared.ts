@@ -144,7 +144,8 @@ export async function waitUntilReady<S extends z.ZodType>(
 				retryAfter = error.retryAfter ?? 0;
 				continue;
 			}
-			throw fail(error.status, code, 'its status could not be read');
+			// Never the 4xx itself: it would say that the first call did nothing.
+			throw fail(502, code, 'its status could not be read');
 		}
 	}
 }

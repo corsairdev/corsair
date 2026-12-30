@@ -161,7 +161,7 @@ describe('sandboxes', () => {
 		[
 			'its status cannot be read',
 			refused(401, 'invalid_api_key'),
-			{ status: 401, body: { code: 'invalid_api_key', id: ID } },
+			{ status: 502, body: { code: 'invalid_api_key', id: ID } },
 		],
 		[
 			'the answer has another shape',
