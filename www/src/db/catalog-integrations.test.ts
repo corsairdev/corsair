@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { DB } from '@/db';
 import { catalogIntegrations } from '@/db/catalog-schema';
-import { connectBadge, connectMethodFor } from '@/lib/connect-method';
+import { connectMethodFor } from '@/lib/connect-method';
 
 import {
 	fetchCatalogIntegrationById,
@@ -51,17 +51,14 @@ describe('the sign-in types of a catalog app', () => {
 		assert.deepEqual(authTypes, []);
 
 		const none = new Set<string>();
-		const method = connectMethodFor('demo', authTypes, {
+		const index = {
 			oneClick: none,
 			corsairAccount: none,
 			free: none,
 			noKey: none,
 			keyOptional: none,
-		});
-		assert.equal(
-			connectBadge(method, 'Demo'),
-			'Nothing to sign in to: connect Demo and use it.',
-		);
+		};
+		assert.equal(connectMethodFor('demo', authTypes, index), 'nothing');
 	});
 
 	it('start with the default, even one missing from the list', async () => {
