@@ -172,6 +172,35 @@ describe('errors', () => {
 			expect(everything).not.toContain(secret);
 	});
 
+	it.each([
+		[
+			'Part of the page would be missing: this HTML has src="https://files.test/okafor.png?sig=abc" on <img>.',
+			'Part of the page would be missing: this HTML has src="…" on <img>.',
+		],
+		[
+			'Part of the page would be missing: this HTML has url(https://files.test/okafor.png?sig=abc) in <style>.',
+			'Part of the page would be missing: this HTML has url(…) in <style>.',
+		],
+		[
+			'Remove these characters or send a PDF: 张 三 ， 您 好 🎉',
+			'Remove these characters or send a PDF.',
+		],
+		[
+			'Letters over 47 pages don’t fit – send a PDF: two files work.',
+			'Letters over 47 pages don’t fit – send a PDF: two files work.',
+		],
+	])(
+		'takes what the API quotes from the letter out of %j',
+		async (fix, kept) => {
+			answer([refusal('html_invalid', { fix }), { status: 422 }]);
+			const error = await caught(sdk(testKey).mail.create(letter));
+			expect(error).toMatchObject({
+				message: `MailmanAPI answered 422 html_invalid. It was refused. ${kept}`,
+				body: { error: { fix: kept } },
+			});
+		},
+	);
+
 	it('keeps the 401 of a wrong key', async () => {
 		answer([refusal('invalid_api_key'), { status: 401 }]);
 		const error = await caught(sdk(testKey).quotes.create(price));

@@ -12,7 +12,7 @@ pnpm add @corsair-dev/mailmanapi
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `mail.create` | `mailmanapi.api.mail.create` | `write` | Make a free draft of a letter or postcard for USPS, with its exact price and a private approval_url. Nothing prints until the person opens approval_url, approves and pays, so hand them that link exactly as it is |
+| `mail.create` | `mailmanapi.api.mail.create` | `write` | Make a free draft of a letter or postcard for USPS, with its exact price and a private approval_url. Nothing prints until the person opens approval_url, approves and pays, so hand them that link exactly as it is. With notify_email, MailmanAPI also emails that link to the address you give |
 | `mail.get` | `mailmanapi.api.mail.get` | `read` | Read where a letter or postcard is now: draft, paid, printed, mailed or delivered, with the USPS tracking number and the signed return receipt once there is one |
 | `quotes.create` | `mailmanapi.api.quotes.create` | `read` | Get the exact price of a letter or postcard, split into USPS postage and printing. Makes no draft and charges nothing |
 

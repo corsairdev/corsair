@@ -82,7 +82,7 @@ const mailmanApiEndpointMeta = {
 	'mail.create': {
 		riskLevel: 'write',
 		description:
-			'Make a free draft of a letter or postcard for USPS, with its exact price and a private approval_url. Nothing prints until the person opens approval_url, approves and pays, so hand them that link exactly as it is',
+			'Make a free draft of a letter or postcard for USPS, with its exact price and a private approval_url. Nothing prints until the person opens approval_url, approves and pays, so hand them that link exactly as it is. With notify_email, MailmanAPI also emails that link to the address you give',
 	},
 	'mail.get': {
 		riskLevel: 'read',

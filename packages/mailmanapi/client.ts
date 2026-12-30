@@ -27,13 +27,24 @@ export type MailmanApiErrorBody = {
 const text = (value: unknown) =>
 	typeof value === 'string' ? value : undefined;
 
+/**
+ * Some refusals quote the letter: where one of its pictures is, or every
+ * character that can't be printed, which for a letter in Chinese is the whole
+ * letter. The words around the quote are enough to fix it.
+ */
+const withoutLetter = (value: unknown) =>
+	text(value)
+		?.replace(/=".*"/gs, '="…"')
+		.replace(/url\(.*\)/gs, 'url(…)')
+		.replace(/: \P{ASCII}[^!-~]*/gu, '.');
+
 // unknown: a proxy in between can answer with HTML instead of the documented { error } object.
 export function readError(body: unknown): MailmanApiErrorBody {
 	const error = asRecord(asRecord(body)?.error);
 	return {
 		code: text(error?.code),
-		message: text(error?.message),
-		fix: text(error?.fix),
+		message: withoutLetter(error?.message),
+		fix: withoutLetter(error?.fix),
 		field: text(error?.field),
 		request_id: text(error?.request_id),
 		retry_after:
