@@ -31,18 +31,12 @@ function stubConvex(answer: (url: string) => Response) {
 
 async function connected(
 	db: ReturnType<typeof createTestDatabase>,
-	authType: 'managed' | 'oauth_2',
 	token?: string,
 ) {
 	await createIntegrationAndAccount(db.db, 'convex', 'default');
 	const client = createCorsair({
 		// The key belongs to whoever set up the plugin: a sign-in must not send it.
-		plugins: [
-			convex({
-				authType,
-				...(authType === 'managed' ? { key: 'owner-token' } : {}),
-			}),
-		],
+		plugins: [convex({ authType: 'managed', key: 'owner-token' })],
 		database: db.db,
 		kek: randomBytes(32).toString('base64'),
 		hub,
@@ -74,7 +68,7 @@ describe('managed sign-in', () => {
 					}),
 		);
 		try {
-			const client = await connected(db, 'managed', TOKEN);
+			const client = await connected(db, TOKEN);
 			await expect(
 				client.convex.api.platform.getTokenDetails({}),
 			).resolves.toMatchObject({ teamId: 41 });
@@ -97,7 +91,7 @@ describe('managed sign-in', () => {
 		const db = createTestDatabase();
 		const sent = stubConvex(() => Response.json({}));
 		try {
-			const client = await connected(db, 'managed');
+			const client = await connected(db);
 			await expect(
 				client.convex.api.platform.getTokenDetails({}),
 			).rejects.toThrow('auth-missing');
@@ -121,35 +115,28 @@ describe('disconnect', () => {
 		);
 	};
 
-	it.each(['managed', 'oauth_2'] as const)(
-		'deletes the team token of a %s sign-in at Convex',
+	it('deletes the team token of a sign-in through Hub at Convex', async () => {
+		const sent = stubConvex((url) =>
+			url.endsWith('/token_details')
+				? Response.json({ teamId: 41 })
+				: new Response(null, { status: 200 }),
+		);
+		await expect(revoke('managed', TOKEN)).resolves.toBe('revoked');
+		expect(sent[1]).toEqual({
+			url: 'https://api.convex.dev/v1/teams/41/delete_access_token',
+			authorization: `Bearer ${TOKEN}`,
+			body: JSON.stringify({ id: TOKEN }),
+		});
+	});
+
+	it.each(['api_key', 'oauth_2'] as const)(
+		'leaves an %s token alone, which the person may have stored by hand',
 		async (authType) => {
-			const sent = stubConvex((url) =>
-				url.endsWith('/token_details')
-					? Response.json({ teamId: 41 })
-					: new Response(null, { status: 200 }),
-			);
-			await expect(revoke(authType, TOKEN)).resolves.toBe('revoked');
-			expect(sent[1]).toEqual({
-				url: 'https://api.convex.dev/v1/teams/41/delete_access_token',
-				authorization: `Bearer ${TOKEN}`,
-				body: JSON.stringify({ id: TOKEN }),
-			});
+			const sent = stubConvex(() => Response.json({ teamId: 41 }));
+			await expect(revoke(authType, 'pasted')).resolves.toBe('noToken');
+			expect(sent).toEqual([]);
 		},
 	);
-
-	it('leaves a pasted access token alone', async () => {
-		const sent = stubConvex(() => Response.json({ teamId: 41 }));
-		await expect(revoke('api_key', 'pasted')).resolves.toBe('noToken');
-		const { revokeAccount } = convex({ authType: 'oauth_2', key: 'pasted' });
-		await expect(
-			revokeAccount?.(
-				{ key: 'pasted', tenantId: 'default' },
-				{ signal: new AbortController().signal },
-			),
-		).resolves.toBe('noToken');
-		expect(sent).toEqual([]);
-	});
 
 	it('counts a token Convex no longer knows as gone, and a refusal as failed', async () => {
 		stubConvex(() => new Response(null, { status: 401 }));

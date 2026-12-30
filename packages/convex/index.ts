@@ -157,12 +157,13 @@ export function convex<const T extends ConvexPluginOptions>(
 			tokenAuthMethod: 'body',
 			requiresRegisteredRedirect: true,
 		},
-		// A sign-in's token never expires, so a disconnect deletes it. A pasted
-		// token belongs to the person and stays.
+		// Hub's sign-in made this token and it never expires, so a disconnect
+		// deletes it. An `oauth_2` token may be one the person stored by hand and
+		// uses elsewhere, and nothing records which, so it stays.
 		revokeAccount: async (ctx: RevokeAccountContext, { signal }) =>
-			options.authType === 'api_key' || ctx.key === options.key
-				? 'noToken'
-				: deleteConvexToken(ctx.key, signal),
+			options.authType === 'managed'
+				? deleteConvexToken(ctx.key, signal)
+				: 'noToken',
 		hooks: options.hooks,
 		endpoints: convexEndpointsNested,
 		webhooks: {},
