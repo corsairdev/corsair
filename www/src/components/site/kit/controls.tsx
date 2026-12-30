@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { MCP_URL } from '@/lib/site-links';
+import type { CtaProperties } from '../tracked-link';
+import { trackCta } from '../tracked-link';
 
 // Without HTTPS a browser has no clipboard, but it still knows the old command.
 function copyWithoutClipboard(text: string) {
@@ -20,11 +22,14 @@ export function Copy({
 	text,
 	label,
 	sign = false,
+	cta,
 }: {
 	text: string;
 	label?: string;
 	// On a station sign: larger, with an icon instead of the word "Copy".
 	sign?: boolean;
+	// Counts the copy as one of the page's calls to action.
+	cta?: CtaProperties;
 }) {
 	const address = !label && !sign && text === MCP_URL;
 	const [state, setState] = useState<'ready' | 'copied' | 'manual'>('ready');
@@ -64,6 +69,7 @@ export function Copy({
 						: 'as-field'
 			}
 			onClick={async () => {
+				if (cta) trackCta(cta);
 				try {
 					await navigator.clipboard.writeText(text);
 					setState('copied');

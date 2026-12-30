@@ -17,12 +17,22 @@ export type CtaProperties = {
 		| 'blog_top'
 		| 'blog_end';
 	plugin?: string;
-	/** The agent that somebody adds Corsair to. */
-	client?: string;
 	/** lib/connect-method.ts, or "unknown" when Hub couldn't be asked. */
 	connect_method?: string;
+	/** The agent button pressed: claude, chatgpt, cursor or prompt. None for the main button. */
+	agent?: string;
 	post?: string;
 };
+
+export function trackCta(cta: CtaProperties) {
+	try {
+		// The link opens Hub; send now rather than in the next batch.
+		if (posthog.__loaded)
+			posthog.capture('www_cta_clicked', cta, { send_instantly: true });
+	} catch {
+		// Analytics must never stop the link.
+	}
+}
 
 export function TrackedLink({
 	cta,
@@ -36,13 +46,7 @@ export function TrackedLink({
 		<a
 			{...anchor}
 			onClick={(event) => {
-				try {
-					// The link opens Hub; send now rather than in the next batch.
-					if (posthog.__loaded)
-						posthog.capture('www_cta_clicked', cta, { send_instantly: true });
-				} catch {
-					// Analytics must never stop the link.
-				}
+				trackCta(cta);
 				anchor.onClick?.(event);
 			}}
 		>

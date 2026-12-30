@@ -115,6 +115,8 @@ export default async function ClientGuide({
 						{client.setupH2}
 					</h2>
 					<Guide
+						app={app.id}
+						clientId={clientId}
 						managed={managed}
 						name={app.name}
 						client={client}
