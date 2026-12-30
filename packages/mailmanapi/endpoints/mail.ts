@@ -9,6 +9,7 @@ import {
 /**
  * Leaves out the two fields for programs that approve a piece over the API.
  * Here a person approves, on approval_url.
+ * unknown: the raw reply. The output schema checks what this returns.
  */
 function forPeople(reply: unknown) {
 	const {

@@ -44,6 +44,7 @@ function sent(spy: jest.SpyInstance, call = 0) {
 const refusal = (code: string, more: object = {}) => ({
 	error: { code, message: 'It was refused.', fix: 'Change it.', ...more },
 });
+// unknown: any operation's promise. Only the error it ends with is looked at.
 const caught = (call: Promise<unknown>) =>
 	call.then(
 		() => undefined,

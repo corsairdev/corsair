@@ -24,6 +24,7 @@ export type MailmanApiErrorBody = {
 	request_id?: string;
 };
 
+// unknown: a field of an error body from outside, which nothing has checked yet.
 const text = (value: unknown) =>
 	typeof value === 'string' ? value : undefined;
 
@@ -31,6 +32,7 @@ const text = (value: unknown) =>
  * Some refusals quote the letter: where one of its pictures is, or every
  * character that can't be printed, which for a letter in Chinese is the whole
  * letter. The words around the quote are enough to fix it.
+ * unknown: like `text`, it takes a field that nothing has checked yet.
  */
 const withoutLetter = (value: unknown) =>
 	text(value)
