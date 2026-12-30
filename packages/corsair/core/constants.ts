@@ -1544,6 +1544,7 @@ export const BaseProviders = [
 	'ringover',
 	'rippling',
 	'ritekit',
+	'rizamo',
 	'roam',
 	'roboflow',
 	'rocketadmin',
@@ -3560,6 +3561,7 @@ export const ProviderDisplayNames = {
 	ringover: 'Ringover',
 	rippling: 'Rippling',
 	ritekit: 'RiteKit',
+	rizamo: 'Rizamo',
 	roam: 'Roam HQ',
 	roboflow: 'Roboflow',
 	rocketadmin: 'Rocketadmin',
@@ -5583,6 +5585,7 @@ export type AllProviders =
 	| 'ringover'
 	| 'rippling'
 	| 'ritekit'
+	| 'rizamo'
 	| 'roam'
 	| 'roboflow'
 	| 'rocketadmin'
