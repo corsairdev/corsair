@@ -13,6 +13,8 @@ export type CtaProperties = {
 	plugin?: string;
 	/** lib/connect-method.ts, or "unknown" when Hub couldn't be asked. */
 	connect_method?: string;
+	/** The hero's agent shortcut pressed: claude, chatgpt or prompt. None for the main button. */
+	agent?: string;
 	post?: string;
 };
 

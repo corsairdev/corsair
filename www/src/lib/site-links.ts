@@ -63,6 +63,30 @@ export function hubMcpConnectUrl(pluginId: string): string {
 	});
 	return `${APP_URL}/login?${params.toString()}`;
 }
+
+/** The agents an integration page opens straight away (hub apps/app/src/app/start/[client]). */
+export type StartAgent = 'claude' | 'chatgpt';
+
+/**
+ * Opens Claude's add-connector form, filled in with MCP_URL, or Corsair's
+ * ChatGPT listing. Hub remembers the app first, so the agent's Corsair sign-in
+ * shows it and Allow adds it.
+ */
+export function hubAgentStartUrl(agent: StartAgent, pluginId: string): string {
+	const params = new URLSearchParams({ app: normalizePluginIds([pluginId]) });
+	return `${APP_URL}/start/${agent}?${params.toString()}`;
+}
+
+/** For any other agent: it adds the shared address, and its sign-in makes the Corsair account. */
+export function agentConnectPrompt(displayName: string): string {
+	return [
+		`Add Corsair as an MCP server so you can use my ${displayName}. The server URL is ${MCP_URL} (HTTP, it signs in with OAuth).`,
+		`In Claude Code run: claude mcp add --transport http corsair ${MCP_URL}`,
+		`In Codex run: codex mcp add corsair --url ${MCP_URL}`,
+		'Anywhere else, add it as a remote MCP server in your settings.',
+		`Then start the sign-in, give me the link to open, and once I'm in, connect ${displayName} and show me it works.`,
+	].join('\n');
+}
 /** Lug: personal MCP addresses, yourname.lug.dev (hub apps/lug). */
 export const LUG_URL = 'https://lug.dev';
 
