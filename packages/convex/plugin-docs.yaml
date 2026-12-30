@@ -1,30 +1,32 @@
 displayName: Convex
 description: "Reactive backend platform. Manage projects, deployments and deploy keys, delete custom domains, read token details and the available deployment classes and regions, and run query batches, read query timestamps and list log streams on a deployment."
+recommendedAuth: managed
+authInstructions:
+  managed: People sign in with Convex through Corsair Hub and pick a team. There is no app to register and no token to paste.
+  oauth_2: In Convex, open Team Settings > OAuth Applications and create an app with the redirect URL shown here. Copy its client ID and client secret.
 connect:
+  key_help:
+    url: https://dashboard.convex.dev/team/settings/access-tokens
+    label: Open Access Tokens in Convex
+    steps: "Create a token in your team's settings and paste it here. Convex shows it once. A deploy key doesn't work in this box."
+  fields:
+    api_key: { label: Convex access token }
+    subdomain: { label: Deployment name, optional: true, placeholder: happy-otter-123 }
+    deploy_key: { label: Deploy key, optional: true }
   check:
     op: platform.getTokenDetails
 overviewNote: |
-  Convex is a reactive backend platform for TypeScript apps. This plugin wraps the
-  Convex Management API (https://api.convex.dev/v1) for teams, projects,
-  deployments, deploy keys, and custom domains, plus the deployment-scoped REST
-  API for executing query batches, reading query timestamps, and listing log
-  streams.
+  Three ways to connect:
 
-  Authentication follows the Convex authorization model:
-  - Management API operations authenticate with `Authorization: Bearer <token>`
-    using a Convex personal/team access token. An `api_key` or `oauth_2`
-    connection must therefore store an access token — deploy keys are not
-    accepted as bearer credentials by the Management API.
-  - Deployment-scoped operations require a deployment admin deploy key and
-    authenticate with `Authorization: Convex <key>`. Supply one per call via the
-    `deployKey` input, or store it on the connection as `deploy_key`; the plugin
-    credential (an access token) is not a valid deploy key. The deployment name
-    (subdomain) is resolved from the connection or the `subdomain` option.
-    Connections that only store a deploy key can use deployment-scoped
-    operations, while Management operations require the access token.
+  - **`managed`**: people sign in with Convex through Corsair Hub and pick a team. There is no app to register.
+  - **`oauth_2`**: the same sign-in with your own app from Convex's Team Settings > OAuth Applications. With Hub, set its redirect URL to `https://auth.corsair.dev/oauth/callback`.
+  - **`api_key`** (the default): a team or personal access token.
 
-  Use Corsair permissions for destructive actions such as deleting projects,
-  deployments, or custom domains.
+  A sign-in can do what the person can do in the team they picked, in every project of that team, including deleting projects and deployments. Convex offers no smaller permissions for a team, so use Corsair permissions for the destructive operations. The token doesn't expire. Disconnecting with `revoke: true` deletes a sign-in's token at Convex; a token you pasted stays.
+
+  Most operations want the team ID: `platform.getTokenDetails` returns it as `teamId`.
+
+  `deployment.*` operations run on one deployment, named in `subdomain` (`deployments.list` gives the names). They use the connection's own token. To use a deploy key instead, pass it as `deployKey` or, with `api_key` and `oauth_2`, store it on the connection as `deploy_key`.
 examples:
   read:
     path: projects.list

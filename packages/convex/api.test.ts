@@ -754,14 +754,40 @@ describe('deployment-scoped', () => {
 		expect(calls).toHaveLength(0);
 	});
 
-	it('requires a deploy key', async () => {
+	it('uses the connection token when there is no deploy key', async () => {
+		stubFetch({ ts: '1' });
+		await DeploymentScopedEndpoints.getQueryTimestamp(
+			makeCtx({ deployKey: null }),
+			{},
+		);
+		expect(onlyCall().authorization).toBe('Convex test-token');
+	});
+
+	it('works for a sign-in, which stores no deployment name or deploy key', async () => {
+		stubFetch({ ts: '1' });
+		// Safe: a managed connection's keys have neither getter, and these are the only members the handler reads.
+		const signedIn = {
+			key: 'team:acme|sign-in',
+			options: {},
+			keys: {},
+			db: {},
+		} as ConvexContext;
+		await DeploymentScopedEndpoints.getQueryTimestamp(signedIn, {
+			subdomain: 'happy-otter-123',
+		});
+		const call = onlyCall();
+		expect(call.url).toBe('https://happy-otter-123.convex.cloud/api/query_ts');
+		expect(call.authorization).toBe('Convex team:acme|sign-in');
+	});
+
+	it('asks for access when the connection holds no credential at all', async () => {
 		stubFetch({ ts: '1' });
 		await expect(
 			DeploymentScopedEndpoints.getQueryTimestamp(
-				makeCtx({ deployKey: null }),
+				{ ...makeCtx({ deployKey: null }), key: '' },
 				{},
 			),
-		).rejects.toThrow('require a deployment admin deploy key');
+		).rejects.toThrow('pass a deploy key in deployKey');
 		expect(calls).toHaveLength(0);
 	});
 

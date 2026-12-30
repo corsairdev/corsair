@@ -11,8 +11,10 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
+	RevokeAccountContext,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	convexEndpointMeta,
 	convexEndpointSchemas,
@@ -23,19 +25,20 @@ import type {
 	ConvexEndpointOutputs,
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
+import { deleteConvexToken } from './revoke';
 import { ConvexSchema } from './schema';
 
 export type ConvexPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/**
 	 * Plugin-wide credential sent as `Authorization: Bearer <key>` for Management
 	 * API operations. This must be a Convex personal/team access token — Convex
 	 * does not accept deploy keys as bearer credentials for the Management API,
 	 * so an `api_key` connection should store an access token.
-	 * Deployment-scoped operations authenticate as `Authorization: Convex
-	 * <key>` with a deployment admin deploy key — supplied per call via each
-	 * operation's `deployKey` input or stored on the connection as
-	 * `deploy_key`.
+	 * Deployment-scoped operations send `Authorization: Convex <key>`: a deploy
+	 * key from the `deployKey` input or the connection's `deploy_key`, and
+	 * without one, this token.
+	 * `managed` ignores it: a sign-in never uses someone else's token.
 	 */
 	key?: string;
 	/**
@@ -51,6 +54,15 @@ export type ConvexPluginOptions = {
 
 const defaultAuthType: AuthTypes = 'api_key' as const;
 
+const CONVEX_OAUTH_AUTH_URL =
+	'https://dashboard.convex.dev/oauth/authorize/team';
+const CONVEX_OAUTH_TOKEN_URL = 'https://api.convex.dev/oauth/token';
+
+/**
+ * `managed`: people sign in through Corsair Hub, which holds the Convex OAuth
+ * app. `oauth_2`: the same sign-in with your own Convex OAuth app. Both give a
+ * team access token with no expiry and no refresh token.
+ */
 export const convexAuthConfig = {
 	api_key: {
 		account: ['subdomain', 'deploy_key'] as const,
@@ -58,6 +70,7 @@ export const convexAuthConfig = {
 	oauth_2: {
 		account: ['subdomain', 'deploy_key'] as const,
 	},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type ConvexContext = CorsairPluginContext<
@@ -135,6 +148,21 @@ export function convex<const T extends ConvexPluginOptions>(
 		schema: ConvexSchema,
 		options: options,
 		authConfig: convexAuthConfig,
+		oauthConfig: {
+			providerName: 'Convex',
+			authUrl: CONVEX_OAUTH_AUTH_URL,
+			tokenUrl: CONVEX_OAUTH_TOKEN_URL,
+			// Convex has no scopes: the person picks the team on its page.
+			scopes: [],
+			tokenAuthMethod: 'body',
+			requiresRegisteredRedirect: true,
+		},
+		// A sign-in's token never expires, so a disconnect deletes it. A pasted
+		// token belongs to the person and stays.
+		revokeAccount: async (ctx: RevokeAccountContext, { signal }) =>
+			options.authType === 'api_key' || ctx.key === options.key
+				? 'noToken'
+				: deleteConvexToken(ctx.key, signal),
 		hooks: options.hooks,
 		endpoints: convexEndpointsNested,
 		webhooks: {},
@@ -151,14 +179,29 @@ export function convex<const T extends ConvexPluginOptions>(
 			...options.errorHandlers,
 		},
 		// NOTE: `ctx.key` is the Management API credential (`Bearer <key>`).
-		// Deployment-scoped operations authenticate with their own deploy key
-		// (`Convex <key>`) supplied per call via `deployKey` or stored on the
-		// connection as `deploy_key` — never with the access token. A connection
+		// Deployment-scoped operations send `Convex <key>`: a deploy key supplied
+		// per call via `deployKey` or stored on the connection as `deploy_key`,
+		// and without one, `ctx.key`. A connection
 		// that only has a deploy key (no access token) resolves to an empty
 		// placeholder so the binding succeeds and deployment-scoped operations
 		// can run; Management operations then fail with a clear error in the
 		// request client instead of sending the deploy key as a bearer token.
 		keyBuilder: async (ctx: ConvexKeyBuilderContext, source) => {
+			// Corsair's Convex app issued the token. A missing connection never
+			// falls back to the key option, which is someone's own token.
+			if (options.authType === 'managed' || ctx.authType === 'managed') {
+				if (source !== 'endpoint' || ctx.authType !== 'managed' || !ctx.keys)
+					throw new AuthMissingError('convex', 'managed');
+				try {
+					return await resolveManagedAccessToken(ctx, 'convex');
+				} catch (error) {
+					// The account has no encryption key until someone connects it.
+					if (error instanceof Error && /no dek found/i.test(error.message))
+						throw new AuthMissingError('convex', 'managed');
+					throw error;
+				}
+			}
+
 			if (source === 'endpoint' && options.key) {
 				return options.key;
 			}

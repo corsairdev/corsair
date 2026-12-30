@@ -29,7 +29,7 @@ export function assertPathSegment(value: string): void {
 // The Convex Management API. Deployment-scoped endpoints (execute query batch,
 // query timestamp, log streams) use `https://<deployment>.convex.cloud/api`
 // instead — pass `baseUrl` per request for those.
-const CONVEX_MANAGEMENT_API_BASE = 'https://api.convex.dev/v1';
+export const CONVEX_MANAGEMENT_API_BASE = 'https://api.convex.dev/v1';
 
 export interface ConvexRequestOptions {
 	method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
@@ -43,9 +43,8 @@ export interface ConvexRequestOptions {
 	 */
 	baseUrl?: string;
 	/**
-	 * Auth header scheme. Convex deploy keys authenticate as
-	 * `Authorization: Convex <key>`; management API tokens use
-	 * `Authorization: Bearer <token>` (default).
+	 * Auth header scheme. A deployment takes `Authorization: Convex <key>`, the
+	 * Management API `Authorization: Bearer <token>` (default).
 	 */
 	authScheme?: 'bearer' | 'convex';
 }
@@ -74,7 +73,7 @@ export async function makeConvexRequest<T>(
 ): Promise<T> {
 	if (!apiKey) {
 		throw new ConvexAPIError(
-			'No Convex access token is configured on this connection. Management API operations require a personal/team access token; deployment-scoped operations require a deployment admin deploy key (via the deployKey input or the stored connection deploy key).',
+			'No Convex access token is configured on this connection. Connect Convex, or store a personal/team access token.',
 		);
 	}
 	const {

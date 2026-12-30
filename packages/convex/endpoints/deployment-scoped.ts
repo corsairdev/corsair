@@ -45,6 +45,14 @@ function resolveConvexCloudUrl(raw: string): string {
 	return `https://${hostname}/api`;
 }
 
+/** A sign-in through Hub stores no deployment name or deploy key. */
+async function storedField(
+	ctx: ConvexContext,
+	getter: 'get_subdomain' | 'get_deploy_key',
+): Promise<string | null | undefined> {
+	return ctx.keys && getter in ctx.keys ? ctx.keys[getter]() : undefined;
+}
+
 async function resolveDeploymentUrl(
 	ctx: ConvexContext,
 	inputSubdomain: string | undefined,
@@ -56,24 +64,30 @@ async function resolveDeploymentUrl(
 	const subdomain =
 		inputSubdomain ??
 		ctx.options.subdomain ??
-		(await ctx.keys.get_subdomain()) ??
+		(await storedField(ctx, 'get_subdomain')) ??
 		'';
 	if (!subdomain) {
 		throw new ConvexAPIError(
-			'Convex deployment name (subdomain) is required for deployment-scoped operations',
+			'Convex deployment name (subdomain) is required for this call. deployments.list gives the names',
 		);
 	}
 	return `https://${normalizeSubdomain(subdomain)}.convex.cloud/api`;
 }
 
+/**
+ * A deploy key when there is one, else the connection's own token: Convex takes
+ * team tokens and sign-ins on a deployment too.
+ * https://docs.convex.dev/deployment-platform-api
+ */
 async function resolveDeployKey(
 	ctx: ConvexContext,
 	inputDeployKey: string | undefined,
 ): Promise<string> {
-	const deployKey = inputDeployKey ?? (await ctx.keys.get_deploy_key()) ?? '';
+	const deployKey =
+		inputDeployKey || (await storedField(ctx, 'get_deploy_key')) || ctx.key;
 	if (!deployKey) {
 		throw new ConvexAPIError(
-			'Deployment-scoped operations require a deployment admin deploy key; provide one via the deployKey input or store it as the connection deploy key',
+			'This call needs access to the deployment: connect Convex, or pass a deploy key in deployKey',
 		);
 	}
 	return deployKey;
