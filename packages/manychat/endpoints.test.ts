@@ -330,6 +330,34 @@ it('reads a page whatever form its optional fields have', async () => {
 		await expect(api.page.getInfo({})).resolves.toEqual(page);
 	}
 });
+it.each([
+	['subscriber.getInfo', { subscriber_id: 1 }],
+	['subscriber.findBySystemField', { email: 'ada@example.org' }],
+])(
+	'reads a contact whatever form its optional fields have (%s)',
+	async (op, args) => {
+		for (const data of [
+			{ id: 1, timezone: 3 },
+			{ id: '1', phone: { number: 1 }, tags: [{ id: 'x' }], custom_fields: 4 },
+		]) {
+			const contact = { status: 'success', data };
+			wire.mockResolvedValueOnce(Response.json(contact));
+			await expect(invoke(op, args)).resolves.toEqual(contact);
+		}
+		// Without an id no other call can use the contact.
+		for (const [data, part] of [
+			[{ first_name: 'Ada', timezone: 3 }, 'data.id'],
+			[{ id: { odd: key } }, 'data.id'],
+			['none', 'data'],
+		] as const) {
+			wire.mockResolvedValueOnce(Response.json({ status: 'success', data }));
+			await expect(invoke(op, args)).rejects.toMatchObject({
+				status: 502,
+				message: `Invalid Manychat response for ${op} at ${part}.`,
+			});
+		}
+	},
+);
 it('names the field a read lacks, and never its value', async () => {
 	wire.mockResolvedValueOnce(
 		Response.json({ status: 'success', data: [{ id: 7, name: { odd: key } }] }),

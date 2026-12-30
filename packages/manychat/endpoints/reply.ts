@@ -16,6 +16,20 @@ function lacking(reply: z.core.$ZodType, issue: Issue): PropertyKey[][] {
 		// `data` is optional in Manychat's spec, but it is what was asked for.
 		if (key !== 'data' && z.safeParse(at, undefined).success) return [];
 	}
+	if (at instanceof z.ZodOptional || at instanceof z.ZodNullable)
+		at = at.unwrap();
+	if (issue.code === 'invalid_union' && at instanceof z.ZodUnion) {
+		// The reply is fine when it lacks nothing that one of the forms must have.
+		const { options } = at;
+		const forms = issue.errors.map((errors, n) => {
+			const form = options[n];
+			return form ? errors.flatMap((e) => lacking(form, e)) : [[]];
+		});
+		if (forms.some((form) => form.length === 0)) return [];
+		// Name the parts of the form the reply comes closest to.
+		const closest = forms.find((form) => form.every((path) => path.length));
+		if (closest) return closest.map((path) => [...issue.path, ...path]);
+	}
 	return [issue.path];
 }
 
