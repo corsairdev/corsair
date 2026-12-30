@@ -41,18 +41,30 @@ type BaseLinkerResponseEnvelope = {
 	error_message?: unknown;
 };
 
-/** BaseLinker labels its JSON as HTML, so it can arrive as text. */
-function parseReply(reply: unknown, method: string): unknown {
-	if (typeof reply !== 'string') return reply;
-	try {
-		return JSON.parse(reply);
-	} catch {
+/**
+ * BaseLinker labels its JSON as HTML, so it can arrive as text. Every answer is an
+ * object: an empty or broken one is no success.
+ */
+function parseReply(
+	reply: unknown,
+	method: string,
+): BaseLinkerResponseEnvelope {
+	let parsed = reply;
+	if (typeof reply === 'string') {
+		try {
+			parsed = JSON.parse(reply);
+		} catch {
+			parsed = undefined;
+		}
+	}
+	if (!parsed || typeof parsed !== 'object') {
 		throw new BaseLinkerAPIError(
 			'BaseLinker answered with something other than JSON',
 			undefined,
 			method,
 		);
 	}
+	return parsed;
 }
 
 export async function makeBaseLinkerRequest<T>(
@@ -82,8 +94,7 @@ export async function makeBaseLinkerRequest<T>(
 	};
 
 	// unknown: what arrives is only typed by the endpoint that asked.
-	const response = parseReply(await request<unknown>(config, options), method);
-	const envelope = (response ?? {}) as BaseLinkerResponseEnvelope;
+	const envelope = parseReply(await request<unknown>(config, options), method);
 	if (envelope.status === 'ERROR') {
 		const code =
 			typeof envelope.error_code === 'string' ? envelope.error_code : undefined;
@@ -93,5 +104,5 @@ export async function makeBaseLinkerRequest<T>(
 				: 'BaseLinker API request failed';
 		throw new BaseLinkerAPIError(message, code, method);
 	}
-	return response as T;
+	return envelope as T;
 }

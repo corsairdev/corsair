@@ -140,8 +140,19 @@ describe('makeBaseLinkerRequest', () => {
 		});
 	});
 
-	it('refuses a page in place of an answer', async () => {
-		mockText('<html>Maintenance</html>');
+	it.each([
+		['a page', () => new Response('<html>Maintenance</html>')],
+		['no body', () => new Response(null, { status: 204 })],
+		[
+			'broken JSON',
+			() =>
+				new Response('{"status":', {
+					headers: { 'Content-Type': 'application/json' },
+				}),
+		],
+		['JSON that is not an object', () => new Response('null')],
+	])('does not take %s for a success', async (_, reply) => {
+		global.fetch = (async () => reply()) as typeof global.fetch;
 		await expect(makeBaseLinkerRequest('getOrders', TOKEN)).rejects.toThrow(
 			'something other than JSON',
 		);
