@@ -469,7 +469,7 @@ const PostTarget = z
 	})
 	.loose();
 
-const Actor = z.union([
+const Actor = z.discriminatedUnion('type', [
 	z
 		.object({
 			type: z.literal('agent'),

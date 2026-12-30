@@ -36,6 +36,13 @@ describe('the key', () => {
 		);
 	});
 
+	it('is asked for when there is no database either', async () => {
+		const ctx = { tenantId: 'default', hasExplicitAccount: false };
+		await expect(
+			rizamo().keyBuilder?.(ctx as never, 'endpoint'),
+		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+
 	it('is the signing secret for a webhook, never the API key', async () => {
 		const stored = { apiKey: 'rz_live_stored', signature: 'whsec_c3RvcmVk' };
 		expect(await keyFrom(rizamo(), 'webhook', stored)).toBe('whsec_c3RvcmVk');

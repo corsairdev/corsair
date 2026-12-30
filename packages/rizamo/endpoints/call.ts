@@ -25,11 +25,15 @@ function placeOf({ path }: Issue): string {
 }
 
 /**
- * A choice Rizamo added after this version, such as a new network. The rest of
- * the answer is as described, so it goes to the caller instead of failing a read.
+ * A choice Rizamo added after this version: a new network, a new kind of author
+ * or a new kind of custom field. The rest of the answer is as described, so it
+ * goes to the caller instead of failing a read. A known kind of author with a
+ * wrong field is not one.
  */
-const isNewerChoice = ({ code }: Issue) =>
-	code === 'invalid_value' || code === 'invalid_union';
+const isNewerChoice = (issue: Issue) =>
+	issue.code === 'invalid_value' ||
+	(issue.code === 'invalid_union' &&
+		(issue.errors.length === 0 || issue.path.includes('fields')));
 
 function refusal(request: RizamoRequest, status: number, message: string) {
 	return new ApiError(
@@ -56,16 +60,17 @@ export async function call<K extends keyof RizamoEndpointOutputs>(
 	toRequest: (input: RizamoEndpointInputs[K]) => RizamoRequest,
 ): Promise<RizamoEndpointOutputs[K]> {
 	const given = input ?? ({} as RizamoEndpointInputs[K]);
-	const wrong = RizamoEndpointInputSchemas[name].safeParse(given).error;
-	if (wrong) {
-		const [issue] = wrong.issues as Issue[];
+	const checked = RizamoEndpointInputSchemas[name].safeParse(given);
+	if (!checked.success) {
+		const [issue] = checked.error.issues as Issue[];
 		throw refusal(
 			{ method: 'POST', url: pathOf(name) },
 			400,
 			`Rizamo ${pathOf(name)}: nothing was sent. At ${issue ? placeOf(issue) : 'the top'}: ${issue?.message ?? 'not accepted'}.`,
 		);
 	}
-	const request = toRequest(given);
+	// What the schema kept: a field it doesn't declare is never sent.
+	const request = toRequest(checked.data as RizamoEndpointInputs[K]);
 	const answer = await makeRizamoRequest<RizamoEndpointOutputs[K]>(
 		ctx.key,
 		request,

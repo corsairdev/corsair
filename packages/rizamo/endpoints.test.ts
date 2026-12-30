@@ -111,6 +111,7 @@ type Handler = (ctx: RizamoContext, input: unknown) => Promise<unknown>;
 /** The handler an operation's path leads to, as Corsair finds it. */
 function handlerOf(operation: string): Handler {
 	const [group = '', name = ''] = operation.split('.');
+	// unknown: the typed tree is read by name here, as Corsair does.
 	const groups = rizamo().endpoints as unknown as Record<
 		string,
 		Record<string, Handler>
@@ -237,6 +238,19 @@ describe('inputs', () => {
 		}
 	});
 
+	it('sends only the fields the schema declares', async () => {
+		const calls = fakeRizamo(documentedResponses['posts.create']);
+		const post = documentedRequests['posts.create'];
+		const [target, ...others] = post.targets;
+		await handlerOf('posts.create')(fakeContext().ctx, {
+			...post,
+			notDeclared: true,
+			targets: [{ ...target, notDeclared: true }, ...others],
+		});
+		expect(calls).toHaveLength(1);
+		expect(JSON.stringify(calls[0]?.body)).not.toContain('notDeclared');
+	});
+
 	it('keeps an id inside its own part of the path', async () => {
 		const calls = fakeRizamo(documentedResponses['posts.get']);
 		await handlerOf('posts.get')(fakeContext().ctx, { id: '../accounts?x=1' });
@@ -264,6 +278,29 @@ describe('answers', () => {
 			expect(logEventFromContext).not.toHaveBeenCalled();
 		},
 	);
+
+	it.each([
+		['a new kind of author', { createdBy: { type: 'a-new-one', id: 1 } }],
+		['a new kind of custom field', { fields: { owner: { id: 1 } } }],
+	])('keep %s', async (_what, added) => {
+		const answer = { ...documentedResponses['posts.get'], ...added };
+		fakeRizamo(answer);
+		await expect(
+			handlerOf('posts.get')(fakeContext().ctx, { id: 'p1' }),
+		).resolves.toEqual(answer);
+	});
+
+	it('fail when a known kind of author has a wrong field', async () => {
+		fakeRizamo({
+			...documentedResponses['posts.get'],
+			createdBy: { type: 'api_key', keyId: 123, name: 'CRM' },
+		});
+		const error = await errorOf(
+			handlerOf('posts.get')(fakeContext().ctx, { id: 'p1' }),
+		);
+		expect(error).toMatchObject({ name: 'ApiError', status: 502 });
+		expect(error.message).toContain('createdBy.keyId');
+	});
 
 	it('keep a network or a status that Rizamo adds later', async () => {
 		const { items, ...page } = documentedResponses['accounts.list'];

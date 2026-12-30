@@ -16,7 +16,7 @@ const live = key ? describe : describe.skip;
 
 live('Rizamo API', () => {
 	const { profiles, accounts, posts, analytics } = rizamo().endpoints!;
-	// The endpoints read only the key and the store, and this one keeps nothing.
+	// unknown: the endpoints read only the key and the store, and this one keeps nothing.
 	const ctx = {
 		key,
 		options: {},
@@ -26,6 +26,7 @@ live('Rizamo API', () => {
 
 	const fits = (
 		operation: keyof typeof rizamoEndpointSchemas,
+		// unknown: what the live API sent, checked against the schema here.
 		answer: unknown,
 	) =>
 		expect(

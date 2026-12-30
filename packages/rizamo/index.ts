@@ -250,11 +250,12 @@ export function rizamo<const T extends RizamoPluginOptions>(
 			if (source === 'webhook') {
 				return (
 					(own && options.webhookSecret) ||
-					(await ctx.keys.get_webhook_signature()) ||
+					(await ctx.keys?.get_webhook_signature()) ||
 					''
 				);
 			}
-			const key = (own && options.key) || (await ctx.keys.get_api_key());
+			// Without a database there is no key manager.
+			const key = (own && options.key) || (await ctx.keys?.get_api_key());
 			if (!key) throw new AuthMissingError('rizamo', 'api_key');
 			return key;
 		},

@@ -4,6 +4,7 @@ import { RizamoAccount, RizamoPost, RizamoProfile } from '../schema/database';
 import type { PostsGetResponse } from './types';
 
 type Store<T> = {
+	// unknown: the saved row, whose shape is the store's own. Nothing reads it here.
 	upsertByEntityId: (entityId: string, data: T) => Promise<unknown>;
 };
 

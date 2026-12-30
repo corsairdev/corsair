@@ -95,7 +95,7 @@ const plugin = rizamo();
 const contract = plugin.webhookContract!;
 const webhooks = plugin.webhooks!;
 
-// The handlers read only the key: here, the signing secret.
+// unknown: the handlers read only the key: here, the signing secret.
 const context = (key = SECRET) =>
 	({ key, options: {}, db: {} }) as unknown as RizamoContext;
 

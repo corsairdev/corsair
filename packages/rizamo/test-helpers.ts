@@ -40,12 +40,12 @@ export function fakeContext() {
 		deleteByEntityId: jest.fn().mockResolvedValue(undefined),
 	});
 	const db = { profiles: store(), accounts: store(), posts: store() };
-	// The endpoints read only the key and the store.
+	// unknown: the endpoints read only the key and the store.
 	const ctx = { key: API_KEY, options: {}, db } as unknown as RizamoContext;
 	return { ctx, db };
 }
 
-/** The error an action ends with. */
+/** The error an action ends with. unknown: its answer is never looked at. */
 export async function errorOf(action: Promise<unknown>): Promise<Error> {
 	try {
 		await action;
