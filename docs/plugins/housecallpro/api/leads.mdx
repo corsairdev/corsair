@@ -1,7 +1,7 @@
 ---
 title: "Housecall Pro API: Leads"
 sidebarTitle: "Leads"
-description: "Housecall Pro API reference for Leads: 3 `housecallpro.api.*` operations with input and output types."
+description: "Housecall Pro API reference for Leads: 4 `housecallpro.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -9,11 +9,57 @@ robots: "noindex"
 Part of the [Housecall Pro API reference](/plugins/housecallpro/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## convert
+
+`leads.convert`
+
+Turn a lead into an estimate or a job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.housecallpro.api.leads.convert({
+	id: 'ref_123',
+	body: { type: 'estimate' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: estimate | job
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `estimate_id` | `string \| null` | No | — |
+
+
+
+---
+
 ## create
 
 `leads.create`
 
-Create Lead.
+Create a lead for a saved customer, or together with a new one.
 
 **Risk:** `write`
 
@@ -34,9 +80,46 @@ await corsair.housecallpro.api.leads.create({
 
 ```text
 {
-  customer_id: string,
+  customer_id?: string,
+  customer?: {
+    first_name?: string,
+    last_name?: string,
+    email?: string,
+    company?: string,
+    mobile_number?: string,
+    home_number?: string,
+    work_number?: string,
+    notifications_enabled?: boolean,
+    tags?: string[],
+    lead_source?: string,
+    notes?: string,
+    addresses?: {
+      street?: string,
+      street_line_2?: string,
+      city?: string,
+      state?: string,
+      zip?: string
+    }[]
+  },
   address_id?: string,
+  address?: {
+    street?: string,
+    street_line_2?: string,
+    city?: string,
+    state?: string,
+    zip?: string
+  },
   assigned_employee_id?: string,
+  line_items?: {
+    name: string,
+    description?: string,
+    quantity?: number,
+    unit_price?: number,
+    unit_cost?: number,
+    kind?: labor | materials | fixed discount | percent discount
+  }[],
+  tax_name?: string,
+  tax_rate?: number,
   note?: string,
   tags?: string[],
   lead_source?: string
@@ -187,3 +270,4 @@ await corsair.housecallpro.api.leads.list({ page: 1, page_size: 10 });
 
 
 ---
+
