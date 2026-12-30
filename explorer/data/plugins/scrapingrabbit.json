@@ -1,0 +1,673 @@
+{
+  "id": "scrapingrabbit",
+  "displayName": "ScrapingRabbit",
+  "description": "Read public web data as JSON, from YouTube transcripts and TikTok or Instagram profiles to Google results and Google Maps places and reviews.",
+  "npmPackageName": "@corsair-dev/scrapingrabbit",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 8,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://scrapingrabbit.com/docs",
+  "category": "web",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "key_help": {
+      "url": "https://scrapingrabbit.com/dashboard/keys",
+      "label": "Create a key in ScrapingRabbit",
+      "steps": "Sign in, create an API key and paste it here. Keys start with sr_live_. New accounts get 1,000 free credits."
+    },
+    "fields": {
+      "api_key": {
+        "required": true,
+        "placeholder": "sr_live_…"
+      }
+    },
+    "check": {
+      "op": "account.credits"
+    }
+  },
+  "api": [
+    {
+      "path": "scrapingrabbit.api.account.credits",
+      "shortPath": "account.credits",
+      "description": "Read the credits left on the account; free, but it counts toward the rate limit",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": false,
+            "type": "number",
+            "description": "Credits not spent yet, including creditsReserved."
+          },
+          {
+            "key": "creditsReserved",
+            "optional": true,
+            "type": "number",
+            "description": "Credits set aside for calls that are still running."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scrapingrabbit.api.google.mapsPlace",
+      "shortPath": "google.mapsPlace",
+      "description": "Get one Google Maps place by name, data_id or link, with its rating, address and opening hours; costs 10 credits",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the place. The first match on Google Maps is used."
+          },
+          {
+            "key": "data_id",
+            "optional": true,
+            "type": "string",
+            "description": "The place's data_id from google.mapsSearch or google.mapsPlace, such as 0x89c259a61c75684f:0x79d31adb123348d2."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A link to one Google Maps place: a maps.app.goo.gl link from the app, or a long link that contains the data id (0x...:0x...)."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, such as us. Defaults to us."
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Language code, such as en or en-US. Defaults to en."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data_id",
+            "optional": false,
+            "type": "string",
+            "description": "Pass to google.mapsPlace or google.mapsReviews."
+          },
+          {
+            "key": "place_id",
+            "optional": true,
+            "type": "string",
+            "description": "Google's Place ID."
+          },
+          {
+            "key": "rating",
+            "optional": true,
+            "type": "number",
+            "description": "Average rating, 1 to 5."
+          },
+          {
+            "key": "reviews",
+            "optional": true,
+            "type": "number",
+            "description": "Number of reviews."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Main category."
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "neighborhood",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "gps_coordinates",
+            "optional": true,
+            "type": "{ latitude?: number, longitude?: number }"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "website",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "open_state",
+            "optional": true,
+            "type": "string",
+            "description": "For example \"Open 24 hours\"."
+          },
+          {
+            "key": "operating_hours",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Opening hours by weekday."
+          },
+          {
+            "key": "thumbnail",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reviews_link",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "place_link",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, string[]> | null",
+            "description": "Features by group, such as Accessibility."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_time_taken",
+            "optional": false,
+            "type": "number",
+            "description": "Seconds the call took."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scrapingrabbit.api.google.mapsReviews",
+      "shortPath": "google.mapsReviews",
+      "description": "Get the reviews of a Google Maps place, up to 20 a page, with a token for the next page; costs 10 credits a page",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data_id",
+            "optional": true,
+            "type": "string",
+            "description": "The place's data_id from google.mapsSearch or google.mapsPlace, such as 0x89c259a61c75684f:0x79d31adb123348d2."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A link to one Google Maps place: a maps.app.goo.gl link from the app, or a long link that contains the data id (0x...:0x...)."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "relevant | newest | highest | lowest",
+            "description": "Defaults to relevant."
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string",
+            "description": "next_page_token from the previous page. Keep the other inputs the same."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, such as us. Defaults to us."
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Language code, such as en or en-US. Defaults to en."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reviews",
+            "optional": false,
+            "type": "{ review_id: string, rating: number | null, text: string | null, language: string | null, date: string | null, relative_date: string | null, edited: boolean, user: { name: string | null, link: string | null, thumbnail: string | null }, photos: string[], owner_response: { text: string | null, relative_date: string | null } | null }[]"
+          },
+          {
+            "key": "next_page_token",
+            "optional": false,
+            "type": "string | null",
+            "description": "Pass to get the next page. Null on the last one."
+          },
+          {
+            "key": "total_time_taken",
+            "optional": false,
+            "type": "number",
+            "description": "Seconds the call took."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scrapingrabbit.api.google.mapsSearch",
+      "shortPath": "google.mapsSearch",
+      "description": "Find places on Google Maps with their rating, address, phone and website, about 20 a page; costs 10 credits a page",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "What and where, such as coffee in austin tx."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Results page, 1 to 10, with about 20 places each."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "local_results",
+            "optional": false,
+            "type": "{ position: number, title: string, data_id: string, place_id?: string, rating?: number, reviews?: number, type?: string, types?: string[], address?: string, neighborhood?: string, gps_coordinates?: { latitude?: number, longitude?: number }, phone?: string, website?: string, open_state?: string, operating_hours?: Record<string, string>, thumbnail?: string, reviews_link?: string, place_link?: string }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean",
+            "description": "False on the last page. A page past it is empty but charged."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scrapingrabbit.api.google.searchLight",
+      "shortPath": "google.searchLight",
+      "description": "Get the organic Google results for a search, about 10 a page; costs 25 credits a page",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Search words."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Results page, 1 to 3, with about 10 results each."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, such as us. Defaults to us."
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Language code, such as en or en-US. Defaults to en."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organic_results",
+            "optional": false,
+            "type": "{ position: number, title: string, link: string | null, resolved_url?: string | null, domain: string | null, source?: string | null, snippet: string | null }[]"
+          },
+          {
+            "key": "total_time_taken",
+            "optional": false,
+            "type": "number",
+            "description": "Seconds the call took."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scrapingrabbit.api.instagram.profile",
+      "shortPath": "instagram.profile",
+      "description": "Get the public profile of an Instagram account with its bio, links and counts; costs 10 credits",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Instagram username, with or without @, or a profile link."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fullName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bio",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bioLinks",
+            "optional": false,
+            "type": "{ url: string, title?: string }[]"
+          },
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "verified",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "private",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "followers",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "following",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "posts",
+            "optional": false,
+            "type": "number | null",
+            "description": "Null when the count could not be read."
+          },
+          {
+            "key": "hasReels",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "highlightCount",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scrapingrabbit.api.tiktok.profile",
+      "shortPath": "tiktok.profile",
+      "description": "Get the public profile of a TikTok account with its follower, like and video counts; costs 10 credits",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "TikTok username, with or without @, or a profile link."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "secUid",
+            "optional": false,
+            "type": "string",
+            "description": "TikTok's second, longer id for the account."
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "nickname",
+            "optional": false,
+            "type": "string",
+            "description": "Display name."
+          },
+          {
+            "key": "bio",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bioLink",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "avatar",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "verified",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "private",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 date."
+          },
+          {
+            "key": "stats",
+            "optional": false,
+            "type": "{ followers: number, following: number, likes: number, videos: number, friends: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scrapingrabbit.api.youtube.transcript",
+      "shortPath": "youtube.transcript",
+      "description": "Get the transcript of a YouTube video from its captions, as timed lines or plain text; costs 10 credits a call",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "YouTube link (watch, youtu.be, Shorts or embed) or a bare video ID."
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Caption language code, such as de or pt-BR. Without it you get English captions, or others when there are none."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "segments | text",
+            "description": "segments for timed lines, text for the text only. Defaults to segments."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "With format text: the character to start from. Pass nextOffset from the previous page."
+          },
+          {
+            "key": "max_chars",
+            "optional": true,
+            "type": "number",
+            "description": "With format text: the most characters to return in one page. Each page is one call."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "videoId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Language of the captions."
+          },
+          {
+            "key": "isAutoGenerated",
+            "optional": true,
+            "type": "boolean",
+            "description": "True for captions made by YouTube, not by the creator."
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ start: number, duration: number, text: string }[]",
+            "description": "Timed lines. Only with format segments."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The text, or one page of it. Only with format text."
+          },
+          {
+            "key": "textLength",
+            "optional": true,
+            "type": "number",
+            "description": "Characters in the whole text. Only with format text."
+          },
+          {
+            "key": "nextOffset",
+            "optional": true,
+            "type": "number",
+            "description": "Pass as offset to get the next page. Missing on the last one."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
