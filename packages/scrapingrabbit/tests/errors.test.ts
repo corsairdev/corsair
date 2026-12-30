@@ -34,6 +34,18 @@ beforeEach(() => {
 
 afterEach(() => jest.restoreAllMocks());
 
+/**
+ * What the call was rejected with. unknown, because anything can be thrown: each
+ * test checks what it got.
+ */
+const rejection = (call: Promise<unknown>): Promise<unknown> =>
+	call.then(
+		() => {
+			throw new Error('The call did not fail');
+		},
+		(reason) => reason,
+	);
+
 const fail = (status: number, body: object, headers?: Record<string, string>) =>
 	fetchMock.mockResolvedValueOnce(Response.json(body, { status, headers }));
 
@@ -52,7 +64,7 @@ it.each([
 	],
 ])('throws a 429 for %s at once, with the wait', async (_, seconds, body) => {
 	fail(429, body, { 'Retry-After': seconds });
-	const error: unknown = await readProfile().catch((reason) => reason);
+	const error = await rejection(readProfile());
 	expect(error).toBeInstanceOf(ApiError);
 	expect(error).toMatchObject({
 		status: 429,
@@ -71,7 +83,7 @@ it.each([
 ])('throws a %i once, with the reason', async (status, code, message) => {
 	const body = { success: false, code, message };
 	fail(status, body);
-	const error: unknown = await readProfile().catch((reason) => reason);
+	const error = await rejection(readProfile());
 	expect(error).toBeInstanceOf(ApiError);
 	expect(error).toMatchObject({
 		status,
@@ -83,7 +95,7 @@ it.each([
 
 it('throws a 401 for a wrong key once, without showing the key', async () => {
 	fail(401, recordings.invalidKey);
-	const error: unknown = await readProfile().catch((reason) => reason);
+	const error = await rejection(readProfile());
 	expect(error).toBeInstanceOf(ApiError);
 	expect(error).toMatchObject({ status: 401, body: recordings.invalidKey });
 	expect(JSON.stringify(error)).not.toContain('test-key');
@@ -135,9 +147,7 @@ describe('a key that cannot be sent in a header', () => {
 		const { api: badKeyApi } = createCorsair({
 			plugins: [scrapingrabbit({ key })],
 		}).scrapingrabbit;
-		const error: unknown = await badKeyApi.account
-			.credits({})
-			.catch((reason) => reason);
+		const error = await rejection(badKeyApi.account.credits({}));
 		// inspect() prints the message, the stack, the cause and every property.
 		const printed = inspect(error, { depth: null, showHidden: true });
 		expect(printed).not.toContain('sr_live_first');
@@ -219,6 +229,16 @@ describe('which key a call uses', () => {
 	it('is not reported missing when the store itself fails', async () => {
 		const failure = new Error('connection lost');
 		await expect(keyAfter(failure)).rejects.toBe(failure);
+	});
+
+	it('is asked for when there is no database to keep it in', async () => {
+		const { api: noKeyApi } = createCorsair({
+			plugins: [scrapingrabbit()],
+		}).scrapingrabbit;
+		await expect(
+			rejection(noKeyApi.account.credits({})),
+		).resolves.toBeInstanceOf(AuthMissingError);
+		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
 	it('is asked for when missing', async () => {

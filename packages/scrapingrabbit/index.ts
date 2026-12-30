@@ -173,10 +173,13 @@ export type ExternalScrapingRabbitPlugin<
 	T extends ScrapingRabbitPluginOptions,
 > = BaseScrapingRabbitPlugin<T>;
 
-/** Corsair throws for a tenant that never stored anything: that is a missing key too. */
+/**
+ * The key from the database, or nothing. Without a database there is no key manager, and Corsair throws for a tenant
+ * that never stored anything: both mean that the key is missing.
+ */
 async function storedKey(ctx: ScrapingRabbitKeyBuilderContext) {
 	try {
-		return await ctx.keys.get_api_key();
+		return await ctx.keys?.get_api_key();
 	} catch (error) {
 		if (error instanceof Error && /no dek found/i.test(error.message)) {
 			return null;

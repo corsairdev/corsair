@@ -26,6 +26,7 @@ const PRINTABLE_ASCII = /^[\x20-\x7e]*$/;
 
 const answerSchema = z.object({
 	success: z.literal(true),
+	// unknown: each endpoint has its own shape, checked by its own schema below.
 	data: z.unknown(),
 });
 
@@ -50,6 +51,7 @@ export async function getScrapingRabbitData<T>(
 		TIMEOUT: TIMEOUT_MS,
 		HEADERS: { 'x-api-key': key },
 	};
+	// unknown: nothing about the answer is certain before the schemas have read it.
 	const answer = await request<unknown>(
 		config,
 		{ method: 'GET', url: path, query, requireJsonResponse: true },
