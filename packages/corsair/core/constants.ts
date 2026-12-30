@@ -45,6 +45,7 @@ export const BaseProviders = [
 	'affinity',
 	'aftership',
 	'agencyzoom',
+	'agent37',
 	'agentline',
 	'agentmail',
 	'agentphone',
@@ -2066,6 +2067,7 @@ export const ProviderDisplayNames = {
 	affinity: 'Affinity',
 	aftership: 'AfterShip',
 	agencyzoom: 'AgencyZoom',
+	agent37: 'Agent37',
 	agentline: 'Agentline',
 	agentmail: 'AgentMail',
 	agentphone: 'AgentPhone',
@@ -4094,6 +4096,7 @@ export type AllProviders =
 	| 'affinity'
 	| 'aftership'
 	| 'agencyzoom'
+	| 'agent37'
 	| 'agentline'
 	| 'agentmail'
 	| 'agentphone'
