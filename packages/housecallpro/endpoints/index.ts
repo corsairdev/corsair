@@ -57,10 +57,17 @@ const lead = record.extend({
 	total_amount: number.nullish(),
 	customer: person.nullish(),
 });
+const option = named.extend({
+	option_number: z.union([z.string(), z.number()]).nullish(),
+	total_amount: number.nullish(),
+	approval_status: z.string().nullish(),
+	status: z.string().nullish(),
+});
 const estimate = record.extend({
 	estimate_number: z.union([z.string(), z.number()]).nullish(),
 	work_status: z.string().nullish(),
 	customer: person.nullish(),
+	options: z.array(option).nullish(),
 });
 const invoice = record.extend({
 	status: z.string().nullish(),
@@ -109,12 +116,6 @@ const tax = z
 	.refine((v) => !v.taxable || (v.tax_rate !== undefined && v.tax_name), {
 		message: 'A taxable estimate needs tax_rate (0.0825 is 8.25%) and tax_name',
 	});
-const option = named.extend({
-	option_number: z.union([z.string(), z.number()]).nullish(),
-	total_amount: number.nullish(),
-	approval_status: z.string().nullish(),
-	status: z.string().nullish(),
-});
 const decision = z.looseObject({
 	status: text,
 	last_updated_at: z.string().nullish(),

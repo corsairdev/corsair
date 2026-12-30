@@ -1066,6 +1066,16 @@ it('stops on a second OAuth refusal and never refreshes a write after an ambiguo
 	expect(wire).toHaveBeenCalledTimes(5);
 });
 
+it('gives the option IDs of a new estimate to the next action', async () => {
+	mock().mockResolvedValueOnce(Response.json(replies['estimates.create']));
+	const created = await api.estimates.create({
+		body: { customer_id: 'cus_1', options: [{ name: 'Panel upgrade' }] },
+	});
+	// Typed as well: this line needs no cast.
+	const ids: string[] = (created.options ?? []).map((made) => made.id);
+	expect(ids).toEqual(['est_1']);
+});
+
 it('checks an estimate before it reaches Housecall Pro', () => {
 	const fits = (extra: object) =>
 		contracts['estimates.create'].input.safeParse({
