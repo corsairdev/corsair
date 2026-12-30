@@ -215,10 +215,13 @@ export function supabird<const T extends SupabirdPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
-			// A call that names an account never borrows the configured key.
-			const key = ctx.hasExplicitAccount
-				? await ctx.keys.get_api_key()
-				: (options.key ?? (await ctx.keys.get_api_key()));
+			// The configured key belongs to the default login. Another tenant, or an
+			// account named in the call, uses its own stored key or none.
+			const isDefaultLogin =
+				ctx.tenantId === 'default' && !ctx.hasExplicitAccount;
+			// Without a database there is no key manager.
+			const key =
+				(isDefaultLogin && options.key) || (await ctx.keys?.get_api_key());
 			if (!key) throw new AuthMissingError('supabird', 'api_key');
 			return key;
 		},

@@ -13,10 +13,12 @@ const list = { data: [], has_more: false, next_cursor: null };
 let calls: {
 	method: string;
 	url: string;
+	// unknown: the JSON each operation sends, compared as a whole.
 	body: unknown;
 	auth: string | null;
 }[];
 
+// unknown: any JSON, also answers the API should never give.
 function answer(body: unknown, status = 200, headers?: Record<string, string>) {
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
 		calls.push({
@@ -38,6 +40,7 @@ afterEach(() => jest.restoreAllMocks());
 const post = { id: 'p1', status: 'scheduled', social_set: null };
 const draft = { id: 'd1', content: 'Hello', status: 'unscheduled' };
 
+// unknown: every operation has its own answer, and its own request to compare.
 const operations: [string, () => Promise<unknown>, unknown, unknown[]][] = [
 	[
 		'account.get',
@@ -250,17 +253,40 @@ it.each([
 	},
 );
 
-it('uses the key of the account a call names, never the configured one', async () => {
+it('lends the configured key to the default login only', async () => {
 	const { keyBuilder } = supabird({ key: 'sb_default' });
-	const key = (hasExplicitAccount: boolean, stored: string | null) =>
+	const key = (
+		tenantId: string,
+		hasExplicitAccount: boolean,
+		stored: string | null,
+	) =>
 		keyBuilder!(
 			{
+				tenantId,
 				hasExplicitAccount,
 				keys: { get_api_key: async () => stored },
 			} as never,
 			'endpoint',
 		);
-	await expect(key(false, 'sb_account')).resolves.toBe('sb_default');
-	await expect(key(true, 'sb_account')).resolves.toBe('sb_account');
-	await expect(key(true, null)).rejects.toThrow(AuthMissingError);
+	await expect(key('default', false, 'sb_own')).resolves.toBe('sb_default');
+	await expect(key('default', true, 'sb_own')).resolves.toBe('sb_own');
+	await expect(key('acme', false, 'sb_own')).resolves.toBe('sb_own');
+	await expect(key('acme', false, null)).rejects.toThrow(AuthMissingError);
+	await expect(key('default', true, null)).rejects.toThrow(AuthMissingError);
+});
+
+it('says the key is missing when there is no database either', async () => {
+	const { keyBuilder } = supabird();
+	await expect(
+		keyBuilder!({ tenantId: 'default' } as never, 'endpoint'),
+	).rejects.toThrow(AuthMissingError);
+});
+
+it.each([
+	['account.get', () => api.account.get({ id: 'x' } as never)],
+	['socialSets.list', () => api.socialSets.list({ id: 'x' } as never)],
+])('%s refuses input it does not take', async (_name, run) => {
+	jest.spyOn(console, 'error').mockImplementation(() => {});
+	await expect(run()).rejects.toThrow();
+	expect(calls).toEqual([]);
 });

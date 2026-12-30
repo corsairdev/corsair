@@ -12,6 +12,7 @@ export type SupabirdRequest = {
 	method: 'GET' | 'POST' | 'DELETE';
 	path: string;
 	query?: Record<string, string | number | undefined>;
+	// unknown: each operation sends other fields, and its zod input schema checked them.
 	body?: Record<string, unknown>;
 	/** For calls that create something: the operation to look at before sending it again. */
 	checkWith?: string;
@@ -19,7 +20,8 @@ export type SupabirdRequest = {
 
 /** SupaBird answers errors as `{ error: <code>, message }`. */
 function describeError(error: ApiError): string {
-	const body = (error.body ?? {}) as { error?: unknown; message?: unknown };
+	// unknown: an error body comes from outside and is not checked before this.
+	const body = (error.body ?? {}) as { error?: unknown };
 	const code = typeof body.error === 'string' ? body.error : '';
 	// error.message holds the provider's reason and code, with keys and email
 	// addresses already removed by core; the raw body is never copied.
@@ -37,7 +39,10 @@ function describeError(error: ApiError): string {
 const doubt = (checkWith: string) =>
 	` SupaBird may still have saved it: check ${checkWith} before sending it again.`;
 
-/** A write whose answer can't be read may still have been saved. */
+/**
+ * A write whose answer can't be read may still have been saved.
+ * unknown: the raw answer, which only `schema` can narrow.
+ */
 export function parseWriteResponse<T>(
 	schema: { parse: (value: unknown) => T },
 	response: unknown,
@@ -53,7 +58,7 @@ export function parseWriteResponse<T>(
 	}
 }
 
-// The endpoint's zod output schema parses what is returned here.
+// unknown: the raw JSON answer. The endpoint's zod output schema narrows it.
 export async function makeSupabirdRequest(
 	apiKey: string,
 	{ method, path, query, body, checkWith }: SupabirdRequest,

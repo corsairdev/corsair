@@ -207,6 +207,7 @@ export const SupabirdEndpointOutputSchemas = {
 		id: z.string(),
 		status: z.enum(['running', 'completed', 'failed']),
 		http_status: z.number().nullish(),
+		// unknown: the answer of whichever call started the job, so its shape varies.
 		result: z.unknown().optional(),
 		error: z.string().nullish(),
 	}),
