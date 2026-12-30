@@ -41,8 +41,7 @@ function exactId(field: string, value: unknown, context?: { source?: string }) {
 		? source
 		: value;
 }
-async function read(response: Response) {
-	const limit = 16 * 1024 * 1024;
+async function read(response: Response, limit = 16 * 1024 * 1024) {
 	const stream = response.body?.getReader();
 	if (!stream) return '';
 	let text = '',
@@ -62,6 +61,66 @@ async function read(response: Response) {
 	} finally {
 		stream.releaseLock();
 	}
+}
+
+/**
+ * An error Corsair can act on. Without a status, an agent is told only that
+ * something unexpected happened. A 4xx says that nothing ran, a 5xx that it may have.
+ */
+export function failure(
+	{ method, path }: Pick<Route, 'method' | 'path'>,
+	status: number,
+	message: string,
+	retryAfter?: number,
+) {
+	return new ApiError(
+		{ method, url: path },
+		{
+			status,
+			ok: false,
+			statusText: 'Request failed',
+			url: path,
+			body: { error: { message } },
+		},
+		message,
+		{ retryAfter },
+	);
+}
+
+/** Answers that say what is wrong with the request. An outage or a rate limit doesn't. */
+const REFUSED = new Set([400, 401, 403, 404, 409, 422]);
+
+// What a refusal may repeat about a contact or an account: an email address, a
+// phone number, also with an extension, and a long code such as a token.
+const PRIVATE = [
+	/[^\s@"'<>(),;:]+@[^\s@"'<>(),;:]+/g,
+	/(?<![\w-])\+?\(?\d(?:[\s().-]*\d){6,}\w*/g,
+	/(?=[\w-]*\d)[\w-]{24,}/g,
+];
+const refusal = z.object({
+	message: z.string().optional().catch(undefined),
+	details: z
+		.object({ messages: z.array(z.object({ message: z.string() })) })
+		.optional()
+		.catch(undefined),
+});
+
+/** Manychat's own words for a refusal, on one line and without private details. */
+// `unknown` because a refusal is untrusted JSON: only text at the documented places is used.
+function reason(reply: unknown, key: string): string | undefined {
+	const parsed = refusal.safeParse(reply);
+	if (!parsed.success) return undefined;
+	const { message, details } = parsed.data;
+	const said = [message, ...(details?.messages ?? []).map((m) => m.message)]
+		.filter((text) => text?.trim())
+		.join(' ');
+	// The patterns take long on a long text. A word cut in half here goes too,
+	// since half of an address would no longer look like one.
+	let shown =
+		said.length > 1000 ? said.slice(0, 1000).replace(/\S+$/, '') : said;
+	shown = shown.replaceAll(key, '[redacted]');
+	for (const pattern of PRIVATE) shown = shown.replace(pattern, '[redacted]');
+	return shown.replace(/\s+/g, ' ').trim().slice(0, 140) || undefined;
 }
 
 // Request schemas validate each operation before serialization. Only named
@@ -114,14 +173,15 @@ export async function send(
 				signal: AbortSignal.timeout(30000),
 			});
 		} catch {
-			throw new Error(
-				'Manychat transport failed.' +
+			throw failure(
+				route,
+				504,
+				'Manychat did not answer.' +
 					(riskLevel === 'read' ? '' : ' Verify the result before retrying.'),
 			);
 		}
 		const retryAfter = delay(response);
 		if (!response.ok || !route.status.includes(response.status)) {
-			await response.body?.cancel().catch(() => undefined);
 			if (
 				response.status === 429 &&
 				riskLevel === 'read' &&
@@ -129,38 +189,53 @@ export async function send(
 				retryAfter !== undefined &&
 				retryAfter <= 2000
 			) {
+				await response.body?.cancel().catch(() => undefined);
 				await new Promise((resolve) => setTimeout(resolve, retryAfter));
 				continue;
 			}
-			throw new ApiError(
-				{ method, url: path },
-				{
-					status: response.status,
-					ok: false,
-					statusText: 'Request failed',
-					url: path,
-					body: undefined,
-				},
-				'Manychat request failed (' +
-					response.status +
-					').' +
-					(riskLevel === 'read' ? '' : ' Verify the result before retrying.'),
-				{ retryAfter },
+			const why = REFUSED.has(response.status)
+				? await read(response, 64 * 1024)
+						.then((text) => reason(JSON.parse(text), key))
+						.catch(() => undefined)
+				: undefined;
+			if (!response.bodyUsed)
+				await response.body?.cancel().catch(() => undefined);
+			throw failure(
+				route,
+				response.status,
+				`Manychat request failed (${response.status})` +
+					(why ? `: ${why}` : '.') +
+					// A refused change did not happen. Any other failure may hide one that did.
+					(riskLevel === 'read' || REFUSED.has(response.status)
+						? ''
+						: ' Verify the result before retrying.'),
+				retryAfter,
 			);
 		}
+		let result: unknown;
 		try {
-			const text = await read(response);
-			if (!text.trim()) return { status: response.status };
 			// JSON is untrusted until validated by the operation's response schema.
-			const result: unknown = JSON.parse(text, exactId);
-			if (!z.object({ status: z.literal('success') }).safeParse(result).success)
-				throw new Error();
-			return result;
+			// An empty body ends here too: it doesn't confirm anything.
+			result = JSON.parse(await read(response), exactId);
 		} catch {
-			throw new Error(
-				'Invalid Manychat response.' +
-					(riskLevel === 'read' ? '' : ' Verify the result before retrying.'),
-			);
+			result = undefined;
 		}
+		const { data: envelope } = z
+			.object({ status: z.enum(['success', 'error']) })
+			.safeParse(result);
+		if (envelope?.status === 'success') return result;
+		// Manychat can refuse a request in a 200.
+		if (envelope)
+			throw failure(
+				route,
+				422,
+				`Manychat refused the request: ${reason(result, key) ?? 'it gave no reason.'}`,
+			);
+		throw failure(
+			route,
+			502,
+			'Invalid Manychat response.' +
+				(riskLevel === 'read' ? '' : ' Verify the result before retrying.'),
+		);
 	}
 }
