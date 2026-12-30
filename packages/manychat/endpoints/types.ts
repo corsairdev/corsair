@@ -11,7 +11,9 @@ const flag = z.boolean().nullish();
 const id = z.union([z.int(), z.string()]);
 
 const outputPage = z.object({
-	id,
+	// "This is Facebook Page ID" in the spec, which an account without a
+	// Facebook page may not have. No other call takes it.
+	id: id.nullish(),
 	name: text,
 	category: text,
 	avatar_link: text,
