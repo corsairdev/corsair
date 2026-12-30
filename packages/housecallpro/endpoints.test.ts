@@ -1564,14 +1564,12 @@ it('says why Housecall Pro refused a request, on one line and never in full', as
 		(await refused({ error: { message: '1'.repeat(60_000) } })).message,
 	).toBe('Housecall Pro request failed (422).');
 	expect(performance.now() - from).toBeLessThan(500);
-	// 995 characters, then an address that the first cut would split.
-	expect(
-		(
-			await refused({
-				error: { message: `${'a@b.co '.repeat(142)} ada@example.com end` },
-			})
-		).message,
-	).not.toMatch(/ada|@/);
+	// The long code shrinks to one word, so the first cut, five characters into
+	// the address, would show. Half of an address no longer looks like one.
+	const split = `${'a1'.repeat(497)} ada.lovelace@example.com`;
+	expect((await refused({ error: { message: split } })).message).toBe(
+		'Housecall Pro request failed (422): [redacted]',
+	);
 	for (const body of ['<html>sensitive</html>', { error: { code: 7 } }, {}])
 		expect((await refused(body)).message).toBe(
 			'Housecall Pro request failed (422).',
