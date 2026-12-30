@@ -54,9 +54,11 @@ Returns the job with `description_text`, `description_html` and `source_fields`,
 | `remote` | `boolean \| null` | No | — |
 | `work_arrangement` | `string \| null` | No | — |
 | `employment_types` | `string[] \| null` | No | — |
-| `salary` | `object \| null` | No | Present only when the employer stated it. Never estimated. |
+| `salary` | `object \| null` | No | The employer's own figure, and the one to quote. Present only when the employer stated it. Never estimated. |
+| `derived` | `object \| null` | No | Values The Jobs API worked out from the posting with fixed rules, such as skills, benefits, education and pay. They are not the employer's own statement: for pay, use `salary`. |
 | `description_text` | `string \| null` | No | — |
 | `description_html` | `string \| null` | No | — |
+| `ai` | `object \| null` | No | Values an AI model read from the posting, such as a summary, seniority, requirements and pay. They can be wrong or differ from the employer's own: for pay, use `salary`. |
 | `source_fields` | `object \| null` | No | Extra fields the employer published, with their source path. null when the source format is not supported yet. |
 | `text_status` | `string \| null` | No | "temporarily_unavailable" when the archived text could not be read for this call. |
 
@@ -88,6 +90,22 @@ Returns the job with `description_text`, `description_html` and `source_fields`,
   currency?: string | null,
   period?: string | null,
   source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="derived full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="ai full type">
+
+```text
+{
 } | null
 ```
 </Accordion>
@@ -128,7 +146,7 @@ await corsair.thejobsapi.api.jobs.search({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `country` | `US \| CA \| GB \| UK \| AU \| DE` | No | Country to read: US, CA, GB (or UK), AU or DE. Left out, the API reads the United States, or the one country of a single-country plan. |
+| `country` | `US \| CA \| GB \| UK \| AU \| DE` | No | Country to read: US, CA, GB (or UK), AU or DE. Left out, the API reads the country that `province` or `region` belongs to when that is clear, or the one country of a single-country plan, or else the United States. |
 | `q` | `string` | No | Search the title, employer and description. All words must match unless joined with OR. Also "exact phrase", -exclude and prefix*. |
 | `title` | `string` | No | Search the title only, with the same syntax as `q`. |
 | `state` | `string[]` | No | United States: state codes or names, for example ["NY","TX"]. |
@@ -196,6 +214,8 @@ Filters combine with AND. `q` and `title` accept `"an exact phrase"`, `OR`, `-ex
     period?: string | null,
     source?: string | null
   } | null,
+  derived?: {
+  } | null,
   description_text?: string | null,
   description_html?: string | null
 }[]
@@ -225,7 +245,7 @@ await corsair.thejobsapi.api.stats.get({ country: 'CA' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `country` | `US \| CA \| GB \| UK \| AU \| DE` | No | Country to read: US, CA, GB (or UK), AU or DE. Left out, the API reads the United States, or the one country of a single-country plan. |
+| `country` | `US \| CA \| GB \| UK \| AU \| DE` | No | Country to count: US, CA, GB (or UK), AU or DE. Left out, the API reads the United States, or the one country of a single-country plan. |
 
 Counts are active source records, so a job listed by two sources is counted under both. The region list is `by_state` for the United States, `by_province` for Canada and `by_region` for the United Kingdom, Australia and Germany. For a few minutes after a service restart the API answers 503 with `Retry-After`.
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** Countries the API covers. `UK` is accepted for `GB`. Each search reads one. */
+/** Countries this plugin offers. `UK` is accepted for `GB`. Each search reads one. */
 export const ThejobsapiCountries = [
 	'US',
 	'CA',
@@ -40,7 +40,7 @@ export const THEJOBSAPI_DEFAULT_LIMIT = 20;
 const CountrySchema = z
 	.enum(ThejobsapiCountries)
 	.describe(
-		'Country to read: US, CA, GB (or UK), AU or DE. Left out, the API reads the United States, or the one country of a single-country plan.',
+		'Country to read: US, CA, GB (or UK), AU or DE. Left out, the API reads the country that `province` or `region` belongs to when that is clear, or the one country of a single-country plan, or else the United States.',
 	);
 
 /** A list the API takes comma-separated. A comma inside an item would split it. */
@@ -153,7 +153,9 @@ export const JobsGetInputSchema = z
 
 export const StatsGetInputSchema = z
 	.object({
-		country: CountrySchema.optional(),
+		country: CountrySchema.optional().describe(
+			'Country to count: US, CA, GB (or UK), AU or DE. Left out, the API reads the United States, or the one country of a single-country plan.',
+		),
 	})
 	.strict();
 
@@ -231,8 +233,15 @@ export const JobSchema = z
 		work_arrangement: z.string().nullish(),
 		employment_types: z.array(z.string()).nullish(),
 		salary: JobSalarySchema.nullish().describe(
-			'Present only when the employer stated it. Never estimated.',
+			"The employer's own figure, and the one to quote. Present only when the employer stated it. Never estimated.",
 		),
+		derived: z
+			.object({})
+			.passthrough()
+			.nullish()
+			.describe(
+				"Values The Jobs API worked out from the posting with fixed rules, such as skills, benefits, education and pay. They are not the employer's own statement: for pay, use `salary`.",
+			),
 		description_text: z.string().nullish(),
 		description_html: z.string().nullish(),
 	})
@@ -251,6 +260,13 @@ export const JobsSearchResponseSchema = z
 	.passthrough();
 
 export const JobsGetResponseSchema = JobSchema.extend({
+	ai: z
+		.object({})
+		.passthrough()
+		.nullish()
+		.describe(
+			"Values an AI model read from the posting, such as a summary, seniority, requirements and pay. They can be wrong or differ from the employer's own: for pay, use `salary`.",
+		),
 	source_fields: z
 		.object({})
 		.passthrough()

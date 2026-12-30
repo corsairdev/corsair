@@ -13,13 +13,13 @@ overviewNote: |
 
   The key is sent as an `Authorization: Bearer` header to `api.thejobsapi.com` and nowhere else. All three operations are reads; the API has no webhooks.
 
-  Each search reads one country: `US` (the default), `CA`, `GB` (`UK` is accepted), `AU` or `DE`. A country outside the plan is answered with 403. No other country is covered.
+  Each search reads one country: `US` (the default), `CA`, `GB` (`UK` is accepted), `AU` or `DE`. A country outside the plan is answered with 403. The plugin offers these five countries.
 
   On the trial and the monthly allowance plans every request counts once and every job returned counts once, so `jobs.search` asks for 20 jobs unless `limit` says otherwise (the API's own default is 100). `stats.get` counts as a request and returns no jobs, which is why the connect form uses it to try a key.
 
   A page of `jobs.search` can hold fewer jobs than `limit`, or none, while `next_cursor` is still set. Keep passing `next_cursor` back as `cursor`, with the same filters, until it is `null`, and put your own limit on the number of pages.
 
-  `salary` is the figure the employer stated, or `null`. It is never estimated. `min` and `max` are per `period` (`HOUR`, `DAY`, `WEEK`, `MONTH` or `YEAR`) in `currency`, so do not show an hourly or a non-USD figure as annual US dollars. `url` is the original posting; `apply_url` is set when the employer publishes a separate application link.
+  `salary` is the figure the employer stated, or `null`. It is never estimated. `min` and `max` are per `period` (`HOUR`, `DAY`, `WEEK`, `MONTH` or `YEAR`) in `currency`, so do not show an hourly or a non-USD figure as annual US dollars. `url` is the original posting; `apply_url` is set when the employer publishes a separate application link. Jobs can also carry `derived` values (worked out with fixed rules) and, from `jobs.get`, `ai` values (read by an AI model). Pay in those can differ from the employer's figure.
 
   Errors follow the API's [error reference](https://thejobsapi.com/docs/errors). A rate-limit 429 is retried after `Retry-After`. A 429 that reports a used-up allowance (`quota_exceeded`), a 401 (bad key), a 402 (trial ended) and a 403 are not retried. A 502 or 503 is retried up to twice. For 429, 502 and 503 responses, the plugin stops instead of retrying automatically if `Retry-After` exceeds 30 seconds.
 examples:

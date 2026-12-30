@@ -50,7 +50,7 @@ describe('thejobsapi plugin', () => {
 	it('uses the key option, then the stored key', async () => {
 		await expect(
 			keyBuilder({ key: 'opt' })(
-				{ authType: 'api_key', keys: {} } as never,
+				{ authType: 'api_key', tenantId: 'default', keys: {} } as never,
 				'endpoint',
 			),
 		).resolves.toBe('opt');
@@ -65,12 +65,16 @@ describe('thejobsapi plugin', () => {
 		).resolves.toBe('stored');
 	});
 
-	it('uses only the selected account when a configured key is also present', async () => {
+	it.each([
+		['an account named in the call', { hasExplicitAccount: true }],
+		['another tenant', { tenantId: 'acme' }],
+	])('never lends the configured key to %s', async (_, scope) => {
 		const build = keyBuilder({ key: 'configured' });
 		const selected = (key: string | null) =>
 			({
 				authType: 'api_key',
-				hasExplicitAccount: true,
+				tenantId: 'default',
+				...scope,
 				keys: { get_api_key: async () => key },
 			}) as never;
 		await expect(build(selected('stored'), 'endpoint')).resolves.toBe('stored');

@@ -146,7 +146,11 @@ export function thejobsapi<const T extends ThejobsapiPluginOptions>(
 			// No webhooks, so only an endpoint call asks for a key.
 			if (source !== 'endpoint') return '';
 
-			if (!ctx.hasExplicitAccount && options.key) {
+			// The configured key belongs to the default login. Another tenant, or an
+			// account named in the call, never borrows it.
+			const isDefaultLogin =
+				ctx.tenantId === 'default' && !ctx.hasExplicitAccount;
+			if (isDefaultLogin && options.key) {
 				return options.key;
 			}
 
