@@ -112,7 +112,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Paid plans',
 				corsair: CORSAIR.paidPlans,
-				them: 'Standard $18 per seat a month with $18 of credits per seat, marked coming soon. Enterprise custom. Extra tool calls $0.005 each.',
+				them: 'Standard $18 per seat a month with $18 of credits per seat, marked coming soon. Enterprise custom. Extra tool calls $0.001 each.',
 			},
 			{
 				label: 'Built-in apps',
