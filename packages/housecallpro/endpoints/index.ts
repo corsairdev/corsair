@@ -98,6 +98,28 @@ const appointmentInput = z
 		dispatched_employees_ids: z.array(id),
 	})
 	.refine((v) => scheduleTime(v.start_time) < scheduleTime(v.end_time));
+const inOrder = (v: { start_time: string; end_time?: string }) =>
+	!v.end_time || scheduleTime(v.start_time) < scheduleTime(v.end_time);
+const tax = z
+	.strictObject({
+		taxable: z.boolean(),
+		tax_rate: z.number().min(0).max(1).optional(),
+		tax_name: text.optional(),
+	})
+	.refine((v) => !v.taxable || (v.tax_rate !== undefined && v.tax_name), {
+		message: 'A taxable estimate needs tax_rate (0.0825 is 8.25%) and tax_name',
+	});
+const option = named.extend({
+	option_number: z.union([z.string(), z.number()]).nullish(),
+	total_amount: number.nullish(),
+	approval_status: z.string().nullish(),
+	status: z.string().nullish(),
+});
+const decision = z.looseObject({
+	status: text,
+	last_updated_at: z.string().nullish(),
+	copied_on_approval_to_job_id: z.string().nullish(),
+});
 const dispatch = z.array(z.strictObject({ employee_id: id })).min(1);
 const catalog = z.looseObject({ uuid: text, name: z.string().nullish() });
 const page = {
@@ -795,6 +817,165 @@ const operations = {
 			}),
 		'destructive',
 	),
+	'estimates.create': operation(
+		z.strictObject({
+			body: z.strictObject({
+				customer_id: id,
+				address_id: id.optional(),
+				address: z
+					.strictObject({
+						street: text.optional(),
+						street_line_2: text.optional(),
+						city: text.optional(),
+						state: text.optional(),
+						zip: text.optional(),
+					})
+					.optional(),
+				estimate_number: z.int().positive().optional(),
+				note: text.optional(),
+				message: text.optional(),
+				lead_source: text.optional(),
+				assigned_employee_ids: z.array(id).optional(),
+				options: z
+					.array(
+						z.strictObject({
+							name: text.optional(),
+							tags: z.array(text).optional(),
+							line_items: z.array(lineInput.omit({ taxable: true })).optional(),
+						}),
+					)
+					.min(1)
+					.optional(),
+				tax: tax.optional(),
+				schedule: z
+					.strictObject({
+						start_time: dateTime,
+						end_time: dateTime.optional(),
+						arrival_window_in_minutes: z.int().nonnegative().optional(),
+						notify_customer: z.boolean(),
+					})
+					.refine(inOrder)
+					.optional(),
+				estimate_fields: z
+					.strictObject({
+						job_type_id: id.optional(),
+						business_unit_id: id.optional(),
+					})
+					.optional(),
+			}),
+		}),
+		estimate,
+		'Create an estimate with its options and line items. Prices are in cents. Housecall Pro has no field for the date of the estimate itself, such as a past date.',
+		(key, { body }) => call(key, `/estimates`, { method: 'POST', body }),
+		'destructive',
+	),
+	'estimateOptions.create': operation(
+		z.strictObject({
+			estimate_id: id,
+			body: z.strictObject({
+				name: text,
+				line_items: z
+					.array(
+						lineInput.extend({
+							unit_price: z.int().optional(),
+							unit_cost: z.int().optional(),
+						}),
+					)
+					.optional(),
+				tax: tax.optional(),
+			}),
+		}),
+		option,
+		'Add an option to an estimate. Prices are in cents.',
+		(key, { estimate_id, body }) =>
+			call(key, `/estimates/${estimate_id}/options`, { method: 'POST', body }),
+		'write',
+	),
+	'estimateOptions.schedule': operation(
+		z.strictObject({
+			estimate_id: id,
+			option_id: id,
+			body: z
+				.strictObject({
+					start_time: dateTime,
+					end_time: dateTime.optional(),
+					arrival_window_in_minutes: z.int().nonnegative().optional(),
+					notify: z.boolean(),
+					notify_pro: z.boolean(),
+					dispatched_employees: dispatch.optional(),
+				})
+				.refine(inOrder),
+		}),
+		z.looseObject({
+			start_time: text,
+			end_time: z.string().nullish(),
+			assigned_employees: z.array(person).nullish(),
+		}),
+		'Set when an estimate option is scheduled. This is the visit, not the date of the estimate.',
+		(key, { estimate_id, option_id, body }) =>
+			call(key, `/estimates/${estimate_id}/options/${option_id}/schedule`, {
+				method: 'PUT',
+				body,
+			}),
+		'destructive',
+	),
+	'estimateOptions.approve': operation(
+		z.strictObject({
+			body: z.strictObject({ option_ids: z.array(id).min(1) }),
+		}),
+		decision,
+		'Mark estimate options as approved by the business. Housecall Pro may copy them to a new job, depending on the company settings.',
+		(key, { body }) =>
+			call(key, `/estimates/options/approve`, { method: 'POST', body }),
+		'destructive',
+	),
+	'estimateOptions.decline': operation(
+		z.strictObject({
+			body: z.strictObject({ option_ids: z.array(id).min(1) }),
+		}),
+		decision,
+		'Mark estimate options as declined by the business.',
+		(key, { body }) =>
+			call(key, `/estimates/options/decline`, { method: 'POST', body }),
+		'destructive',
+	),
+	'estimateItems.bulkUpdate': operation(
+		z.strictObject({
+			estimate_id: id,
+			option_id: id,
+			body: z.strictObject({
+				line_items: z
+					.array(
+						lineInput.extend({
+							id: id.optional(),
+							service_item_id: id.optional(),
+							service_item_type: z
+								.enum(['market_place', 'organizational', 'pricebook_material'])
+								.optional(),
+							kind: z
+								.enum([
+									'materials',
+									'labor',
+									'fixed gratuity',
+									'fixed discount',
+									'percent discount',
+								])
+								.optional(),
+						}),
+					)
+					.min(1),
+			}),
+		}),
+		z.looseObject({ line_items: z.array(line) }),
+		'Change the line items of an estimate option. A line item without an ID is added as new. Send every line item to keep: the docs do not say what happens to the ones left out.',
+		(key, { estimate_id, option_id, body }) =>
+			call(
+				key,
+				`/estimates/${estimate_id}/options/${option_id}/line_items/bulk_update`,
+				{ method: 'PUT', body },
+			),
+		'destructive',
+	),
 	'estimateNotes.create': operation(
 		z.strictObject({
 			estimate_id: id,
@@ -956,6 +1137,13 @@ export const housecallproEndpoints = {
 	estimates: {
 		list: operations['estimates.list'].endpoint,
 		get: operations['estimates.get'].endpoint,
+		create: operations['estimates.create'].endpoint,
+	},
+	estimateOptions: {
+		create: operations['estimateOptions.create'].endpoint,
+		schedule: operations['estimateOptions.schedule'].endpoint,
+		approve: operations['estimateOptions.approve'].endpoint,
+		decline: operations['estimateOptions.decline'].endpoint,
 	},
 	leads: {
 		list: operations['leads.list'].endpoint,
@@ -992,7 +1180,10 @@ export const housecallproEndpoints = {
 	materials: { list: operations['materials.list'].endpoint },
 	materialCategories: { list: operations['materialCategories.list'].endpoint },
 	leadItems: { list: operations['leadItems.list'].endpoint },
-	estimateItems: { list: operations['estimateItems.list'].endpoint },
+	estimateItems: {
+		list: operations['estimateItems.list'].endpoint,
+		bulkUpdate: operations['estimateItems.bulkUpdate'].endpoint,
+	},
 	addresses: {
 		get: operations['addresses.get'].endpoint,
 		list: operations['addresses.list'].endpoint,

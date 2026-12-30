@@ -12,7 +12,7 @@ connect:
 overviewNote: |
   An administrator on a [MAX plan](https://help.housecallpro.com/en/articles/8505035-api-overview) can create an API key for an authorized custom integration. Use the raw API key as `key`. Only verified integration partners can use `oauth_2` with the public scope and their registered callback URL. Save that URL as the integration’s `redirect_url` for refresh. Follow the [API terms](https://docs.housecallpro.com/docs/terms/api-terms). Get express permission before collecting personal information. Keep credentials private and avoid redistributing API access.
 
-  Begin with `company.get` and `customers.list`. Use the customer's service address when creating jobs. Page numbers start at 1. Pass filters such as employee IDs and job statuses as arrays. When scheduling a job, set `notify` and `notify_pro` explicitly. Confirm job state before retrying failed changes.
+  Begin with `company.get` and `customers.list`. Use the customer's service address when creating jobs. Page numbers start at 1. Pass filters such as employee IDs and job statuses as arrays. When scheduling a job, set `notify` and `notify_pro` explicitly. To write an estimate, use `estimates.create` with prices in cents, then `estimateOptions` and `estimateItems.bulkUpdate`. Housecall Pro's API has no field for the date of an estimate, so an estimate with a past date can't be entered through it. Confirm job state before retrying failed changes.
 
   For direct delivery, set `webhookCompanyId` to the expected company ID. Named tenants require a function that maps the selected tenant ID to its company ID. For named tenants a missing mapping or mismatch rejects the signed delivery before application hooks run. The default tenant checks the signature alone when you omit `webhookCompanyId`. Configure it explicitly to bind that receiver to one company, especially when companies share a signing secret.
 
@@ -119,6 +119,18 @@ apiExamples:
     args: {"job_id":"ref_123","body":{"content":"Inspection"}}
   jobNotes.delete:
     args: {"job_id":"ref_123","note_id":"ref_123"}
+  estimates.create:
+    args: {"body":{"customer_id":"cus_1","address_id":"adr_1","note":"Panel upgrade","options":[{"name":"Panel upgrade","line_items":[{"name":"200 amp panel","quantity":1,"unit_price":250000}]}],"schedule":{"start_time":"2030-04-09T14:00:00Z","end_time":"2030-04-09T15:00:00Z","notify_customer":false}}}
+  estimateOptions.create:
+    args: {"estimate_id":"ref_123","body":{"name":"Panel and surge protection","line_items":[{"name":"Surge protector","quantity":1,"unit_price":30000}],"tax":{"taxable":true,"tax_rate":0.0825,"tax_name":"Sales Tax"}}}
+  estimateOptions.schedule:
+    args: {"estimate_id":"ref_123","option_id":"ref_123","body":{"start_time":"2030-04-09T14:00:00Z","end_time":"2030-04-09T15:00:00Z","notify":false,"notify_pro":false}}
+  estimateOptions.approve:
+    args: {"body":{"option_ids":["est_1"]}}
+  estimateOptions.decline:
+    args: {"body":{"option_ids":["est_1"]}}
+  estimateItems.bulkUpdate:
+    args: {"estimate_id":"ref_123","option_id":"ref_123","body":{"line_items":[{"id":"item_1","name":"200 amp panel","quantity":1,"unit_price":260000}]}}
   estimateNotes.create:
     args: {"estimate_id":"ref_123","option_id":"ref_123","body":{"content":"Inspection"}}
   estimateNotes.delete:

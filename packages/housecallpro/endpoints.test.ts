@@ -521,6 +521,151 @@ const cases: Record<
 		status: 200,
 		headers: {},
 	},
+	'estimates.create': {
+		invoke: () =>
+			api.estimates.create({
+				body: {
+					customer_id: 'cus_1',
+					address_id: 'adr_1',
+					note: 'Panel upgrade',
+					options: [
+						{
+							name: 'Panel upgrade',
+							line_items: [
+								{ name: '200 amp panel', quantity: 1, unit_price: 250000 },
+							],
+						},
+					],
+					schedule: {
+						start_time: '2030-04-09T14:00:00Z',
+						end_time: '2030-04-09T15:00:00Z',
+						notify_customer: false,
+					},
+				},
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/estimates',
+		query: {},
+		body: {
+			customer_id: 'cus_1',
+			address_id: 'adr_1',
+			note: 'Panel upgrade',
+			options: [
+				{
+					name: 'Panel upgrade',
+					line_items: [
+						{ name: '200 amp panel', quantity: 1, unit_price: 250000 },
+					],
+				},
+			],
+			schedule: {
+				start_time: '2030-04-09T14:00:00Z',
+				end_time: '2030-04-09T15:00:00Z',
+				notify_customer: false,
+			},
+		},
+		status: 200,
+		headers: {},
+	},
+	'estimateOptions.create': {
+		invoke: () =>
+			api.estimateOptions.create({
+				estimate_id: 'ref_123',
+				body: {
+					name: 'Panel and surge protection',
+					line_items: [
+						{ name: 'Surge protector', quantity: 1, unit_price: 30000 },
+					],
+					tax: { taxable: true, tax_rate: 0.0825, tax_name: 'Sales Tax' },
+				},
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/estimates/ref_123/options',
+		query: {},
+		body: {
+			name: 'Panel and surge protection',
+			line_items: [{ name: 'Surge protector', quantity: 1, unit_price: 30000 }],
+			tax: { taxable: true, tax_rate: 0.0825, tax_name: 'Sales Tax' },
+		},
+		status: 201,
+		headers: {},
+	},
+	'estimateOptions.schedule': {
+		invoke: () =>
+			api.estimateOptions.schedule({
+				estimate_id: 'ref_123',
+				option_id: 'ref_123',
+				body: {
+					start_time: '2030-04-09T14:00:00Z',
+					end_time: '2030-04-09T15:00:00Z',
+					notify: false,
+					notify_pro: false,
+				},
+			}),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/estimates/ref_123/options/ref_123/schedule',
+		query: {},
+		body: {
+			start_time: '2030-04-09T14:00:00Z',
+			end_time: '2030-04-09T15:00:00Z',
+			notify: false,
+			notify_pro: false,
+		},
+		status: 200,
+		headers: {},
+	},
+	'estimateOptions.approve': {
+		invoke: () =>
+			api.estimateOptions.approve({ body: { option_ids: ['est_1'] } }),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/estimates/options/approve',
+		query: {},
+		body: { option_ids: ['est_1'] },
+		status: 200,
+		headers: {},
+	},
+	'estimateOptions.decline': {
+		invoke: () =>
+			api.estimateOptions.decline({ body: { option_ids: ['est_1'] } }),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/estimates/options/decline',
+		query: {},
+		body: { option_ids: ['est_1'] },
+		status: 200,
+		headers: {},
+	},
+	'estimateItems.bulkUpdate': {
+		invoke: () =>
+			api.estimateItems.bulkUpdate({
+				estimate_id: 'ref_123',
+				option_id: 'ref_123',
+				body: {
+					line_items: [
+						{
+							id: 'item_1',
+							name: '200 amp panel',
+							quantity: 1,
+							unit_price: 260000,
+						},
+					],
+				},
+			}),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/estimates/ref_123/options/ref_123/line_items/bulk_update',
+		query: {},
+		body: {
+			line_items: [
+				{
+					id: 'item_1',
+					name: '200 amp panel',
+					quantity: 1,
+					unit_price: 260000,
+				},
+			],
+		},
+		status: 200,
+		headers: {},
+	},
 	'estimateNotes.create': {
 		invoke: () =>
 			api.estimateNotes.create({
@@ -919,4 +1064,28 @@ it('stops on a second OAuth refusal and never refreshes a write after an ambiguo
 	await expect(write()).rejects.toThrow(/response/);
 	expect(auth._refreshAuth).toHaveBeenCalledTimes(1);
 	expect(wire).toHaveBeenCalledTimes(5);
+});
+
+it('checks an estimate before it reaches Housecall Pro', () => {
+	const fits = (extra: object) =>
+		contracts['estimates.create'].input.safeParse({
+			body: { customer_id: 'cus_1', ...extra },
+		}).success;
+	const start_time = '2030-04-09T14:00:00Z';
+	expect(fits({})).toBe(true);
+	expect(fits({ tax: { taxable: false } })).toBe(true);
+	expect(fits({ tax: { taxable: true } })).toBe(false);
+	expect(
+		fits({ tax: { taxable: true, tax_rate: 8.25, tax_name: 'Tax' } }),
+	).toBe(false);
+	// Whether to message the customer is never left to a default.
+	expect(fits({ schedule: { start_time } })).toBe(false);
+	expect(fits({ schedule: { start_time, notify_customer: false } })).toBe(true);
+	expect(
+		fits({
+			schedule: { start_time, end_time: start_time, notify_customer: false },
+		}),
+	).toBe(false);
+	// Housecall Pro has no such field, so nobody should think it was saved.
+	expect(fits({ estimate_date: '2025-04-09' })).toBe(false);
 });

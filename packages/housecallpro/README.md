@@ -27,9 +27,15 @@ pnpm add @corsair-dev/housecallpro
 | `customers.list` | `housecallpro.api.customers.list` | `read` | Get Customers. |
 | `customers.update` | `housecallpro.api.customers.update` | `write` | Update Customer. |
 | `employees.list` | `housecallpro.api.employees.list` | `read` | Get Employees. |
+| `estimateItems.bulkUpdate` | `housecallpro.api.estimateItems.bulkUpdate` | `destructive` | Change the line items of an estimate option. A line item without an ID is added as new. Send every line item to keep: the docs do not say what happens to the ones left out. |
 | `estimateItems.list` | `housecallpro.api.estimateItems.list` | `read` | List estimate option line items. |
 | `estimateNotes.create` | `housecallpro.api.estimateNotes.create` | `write` | Create Estimate option note. |
 | `estimateNotes.delete` | `housecallpro.api.estimateNotes.delete` | `destructive` | Delete estimate option note. |
+| `estimateOptions.approve` | `housecallpro.api.estimateOptions.approve` | `destructive` | Mark estimate options as approved by the business. Housecall Pro may copy them to a new job, depending on the company settings. |
+| `estimateOptions.create` | `housecallpro.api.estimateOptions.create` | `write` | Add an option to an estimate. Prices are in cents. |
+| `estimateOptions.decline` | `housecallpro.api.estimateOptions.decline` | `destructive` | Mark estimate options as declined by the business. |
+| `estimateOptions.schedule` | `housecallpro.api.estimateOptions.schedule` | `destructive` | Set when an estimate option is scheduled. This is the visit, not the date of the estimate. |
+| `estimates.create` | `housecallpro.api.estimates.create` | `destructive` | Create an estimate with its options and line items. Prices are in cents. Housecall Pro has no field for the date of the estimate itself, such as a past date. |
 | `estimates.get` | `housecallpro.api.estimates.get` | `read` | Get a single estimate by ID. |
 | `estimates.list` | `housecallpro.api.estimates.list` | `read` | Get Estimates. |
 | `events.get` | `housecallpro.api.events.get` | `read` | Get the event via ID. |
