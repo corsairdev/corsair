@@ -521,6 +521,419 @@ const cases: Record<
 		status: 200,
 		headers: {},
 	},
+	'jobItems.bulkUpdate': {
+		invoke: () =>
+			api.jobItems.bulkUpdate({
+				job_id: 'ref_123',
+				body: {
+					line_items: [
+						{
+							id: 'item_1',
+							name: 'Labor',
+							quantity: 2,
+							unit_price: 9000,
+							kind: 'labor',
+						},
+					],
+					append_line_items: true,
+				},
+			}),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/jobs/ref_123/line_items/bulk_update',
+		query: {},
+		body: {
+			line_items: [
+				{
+					id: 'item_1',
+					name: 'Labor',
+					quantity: 2,
+					unit_price: 9000,
+					kind: 'labor',
+				},
+			],
+			append_line_items: true,
+		},
+		status: 200,
+		headers: {},
+	},
+	'jobItems.update': {
+		invoke: () =>
+			api.jobItems.update({
+				job_id: 'ref_123',
+				id: 'item_1',
+				body: { name: 'Labor', quantity: 2, unit_price: 9000, kind: 'labor' },
+			}),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/jobs/ref_123/line_items/item_1',
+		query: {},
+		body: { name: 'Labor', quantity: 2, unit_price: 9000, kind: 'labor' },
+		status: 200,
+		headers: {},
+	},
+	'jobItems.delete': {
+		invoke: () => api.jobItems.delete({ job_id: 'ref_123', id: 'item_1' }),
+		method: 'DELETE',
+		path: 'https://api.housecallpro.com/jobs/ref_123/line_items/item_1',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'jobMaterials.list': {
+		invoke: () => api.jobMaterials.list({ job_id: 'ref_123' }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/jobs/ref_123/job_input_materials',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'jobMaterials.bulkUpdate': {
+		invoke: () =>
+			api.jobMaterials.bulkUpdate({
+				job_id: 'ref_123',
+				body: {
+					job_input_materials: [{ uuid: 'mat_1', name: 'Wire', quantity: 3 }],
+				},
+			}),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/jobs/ref_123/job_input_materials/bulk_update',
+		query: {},
+		body: {
+			job_input_materials: [{ uuid: 'mat_1', name: 'Wire', quantity: 3 }],
+		},
+		status: 200,
+		headers: {},
+	},
+	'jobLinks.create': {
+		invoke: () =>
+			api.jobLinks.create({
+				job_id: 'ref_123',
+				body: { title: 'Permit', url: 'https://example.com/permit' },
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/jobs/ref_123/links',
+		query: {},
+		body: { title: 'Permit', url: 'https://example.com/permit' },
+		status: 201,
+		headers: {},
+	},
+	'jobAttachments.create': {
+		invoke: () =>
+			api.jobAttachments.create({
+				job_id: 'ref_123',
+				file: {
+					base64: 'aGk=',
+					filename: 'panel.jpg',
+					contentType: 'image/jpeg',
+				},
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/jobs/ref_123/attachments',
+		query: {},
+		body: '[form]',
+		status: 202,
+		headers: {},
+	},
+	'jobs.lock': {
+		invoke: () => api.jobs.lock({ job_id: 'ref_123' }),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/jobs/ref_123/lock',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'jobs.lockRange': {
+		invoke: () =>
+			api.jobs.lockRange({
+				body: {
+					starting_at: '2030-04-01T00:00:00Z',
+					ending_at: '2030-04-30T00:00:00Z',
+					statuses: ['completed'],
+				},
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/jobs/lock',
+		query: {},
+		body: {
+			starting_at: '2030-04-01T00:00:00Z',
+			ending_at: '2030-04-30T00:00:00Z',
+			statuses: ['completed'],
+		},
+		status: 200,
+		headers: {},
+	},
+	'estimateLinks.create': {
+		invoke: () =>
+			api.estimateLinks.create({
+				estimate_id: 'ref_123',
+				option_id: 'ref_123',
+				body: { title: 'Permit', url: 'https://example.com/permit' },
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/estimates/ref_123/options/ref_123/links',
+		query: {},
+		body: { title: 'Permit', url: 'https://example.com/permit' },
+		status: 201,
+		headers: {},
+	},
+	'estimateAttachments.create': {
+		invoke: () =>
+			api.estimateAttachments.create({
+				estimate_id: 'ref_123',
+				option_id: 'ref_123',
+				file: {
+					base64: 'aGk=',
+					filename: 'panel.jpg',
+					contentType: 'image/jpeg',
+				},
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/estimates/ref_123/options/ref_123/attachments',
+		query: {},
+		body: '[form]',
+		status: 202,
+		headers: {},
+	},
+	'leads.convert': {
+		invoke: () =>
+			api.leads.convert({ id: 'ref_123', body: { type: 'estimate' } }),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/leads/ref_123/convert',
+		query: {},
+		body: { type: 'estimate' },
+		status: 201,
+		headers: {},
+	},
+	'checklists.list': {
+		invoke: () =>
+			api.checklists.list({ job_uuids: ['job_1'], page: 1, per_page: 10 }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/checklists',
+		query: { 'job_uuids[]': ['job_1'], page: '1', per_page: '10' },
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'invoices.preview': {
+		invoke: () => api.invoices.preview({ uuid: 'ref_123' }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/api/invoices/ref_123/preview',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'pipeline.update': {
+		invoke: () =>
+			api.pipeline.update({
+				body: {
+					resource_type: 'lead',
+					resource_id: 'lea_1',
+					status_id: 'status_1',
+				},
+			}),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/pipeline/statuses',
+		query: {},
+		body: {
+			resource_type: 'lead',
+			resource_id: 'lea_1',
+			status_id: 'status_1',
+		},
+		status: 200,
+		headers: {},
+	},
+	'company.updateAvailability': {
+		invoke: () =>
+			api.company.updateAvailability({
+				body: {
+					availability_buffer_in_days: 1,
+					daily_schedule_windows: [
+						{
+							day_name: 'monday',
+							schedule_windows: [{ start_time: '08:00', end_time: '17:00' }],
+						},
+					],
+				},
+			}),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/company/schedule_availability',
+		query: {},
+		body: {
+			availability_buffer_in_days: 1,
+			daily_schedule_windows: [
+				{
+					day_name: 'monday',
+					schedule_windows: [{ start_time: '08:00', end_time: '17:00' }],
+				},
+			],
+		},
+		status: 200,
+		headers: {},
+	},
+	'company.updateFranchise': {
+		invoke: () =>
+			api.company.updateFranchise({
+				body: { metadata: { franchisee_identifier: 'F-12' } },
+			}),
+		method: 'PATCH',
+		path: 'https://api.housecallpro.com/company/franchise_info',
+		query: {},
+		body: { metadata: { franchisee_identifier: 'F-12' } },
+		status: 200,
+		headers: {},
+	},
+	'application.get': {
+		invoke: () => api.application.get({}),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/application',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'materials.create': {
+		invoke: () =>
+			api.materials.create({
+				body: {
+					material_category_uuid: 'cat_1',
+					name: 'Breaker',
+					price: 2500,
+					cost: 1200,
+				},
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/api/price_book/materials',
+		query: { material_category_uuid: 'cat_1' },
+		body: {
+			material_category_uuid: 'cat_1',
+			name: 'Breaker',
+			price: 2500,
+			cost: 1200,
+		},
+		status: 200,
+		headers: {},
+	},
+	'materials.update': {
+		invoke: () =>
+			api.materials.update({ uuid: 'mat_1', body: { price: 2600 } }),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/api/price_book/materials/mat_1',
+		query: {},
+		body: { price: 2600 },
+		status: 200,
+		headers: {},
+	},
+	'materials.delete': {
+		invoke: () => api.materials.delete({ uuid: 'mat_1' }),
+		method: 'DELETE',
+		path: 'https://api.housecallpro.com/api/price_book/materials/mat_1',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'materialCategories.create': {
+		invoke: () =>
+			api.materialCategories.create({ body: { name: 'Electrical' } }),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/api/price_book/material_categories',
+		query: {},
+		body: { name: 'Electrical' },
+		status: 200,
+		headers: {},
+	},
+	'materialCategories.update': {
+		invoke: () =>
+			api.materialCategories.update({
+				uuid: 'cat_1',
+				body: { name: 'Panels' },
+			}),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/api/price_book/material_categories/cat_1',
+		query: {},
+		body: { name: 'Panels' },
+		status: 200,
+		headers: {},
+	},
+	'materialCategories.delete': {
+		invoke: () => api.materialCategories.delete({ uuid: 'cat_1' }),
+		method: 'DELETE',
+		path: 'https://api.housecallpro.com/api/price_book/material_categories/cat_1',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'priceForms.list': {
+		invoke: () => api.priceForms.list({}),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/api/price_book/price_forms',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'priceForms.get': {
+		invoke: () => api.priceForms.get({ uuid: 'form_1' }),
+		method: 'GET',
+		path: 'https://api.housecallpro.com/api/price_book/price_forms/form_1',
+		query: {},
+		body: undefined,
+		status: 200,
+		headers: {},
+	},
+	'priceForms.create': {
+		invoke: () =>
+			api.priceForms.create({
+				body: {
+					name: 'Fan install',
+					fields_attributes: [
+						{
+							name: 'Ceiling height',
+							kind: 'single_select',
+							options_attributes: [{ name: 'Over 10 feet', price: 5000 }],
+						},
+					],
+				},
+			}),
+		method: 'POST',
+		path: 'https://api.housecallpro.com/api/price_book/price_forms',
+		query: {},
+		body: {
+			name: 'Fan install',
+			fields_attributes: [
+				{
+					name: 'Ceiling height',
+					kind: 'single_select',
+					options_attributes: [{ name: 'Over 10 feet', price: 5000 }],
+				},
+			],
+		},
+		status: 200,
+		headers: {},
+	},
+	'priceForms.update': {
+		invoke: () =>
+			api.priceForms.update({ uuid: 'form_1', body: { taxable: true } }),
+		method: 'PUT',
+		path: 'https://api.housecallpro.com/api/price_book/price_forms/form_1',
+		query: {},
+		body: { taxable: true },
+		status: 200,
+		headers: {},
+	},
+	'priceForms.delete': {
+		invoke: () => api.priceForms.delete({ uuid: 'form_1' }),
+		method: 'DELETE',
+		path: 'https://api.housecallpro.com/api/price_book/price_forms/form_1',
+		query: {},
+		body: undefined,
+		status: 204,
+		headers: {},
+	},
 	'estimates.create': {
 		invoke: () =>
 			api.estimates.create({
@@ -841,12 +1254,17 @@ it.each(Object.keys(cases) as Name[])(
 		const wire = mock().mockResolvedValueOnce(
 			value === null
 				? new Response(null, { status: c.status })
-				: Response.json(value, { status: c.status }),
+				: typeof value === 'string'
+					? new Response(value, { status: c.status })
+					: Response.json(value, { status: c.status }),
 		);
 		const result = await c.invoke();
-		expect(result).toEqual(
-			contracts[name].output.parse(value ?? { status: c.status }),
-		);
+		if (typeof value === 'string')
+			expect(result).toMatchObject({ contentType: 'text/html', text: value });
+		else
+			expect(result).toEqual(
+				contracts[name].output.parse(value ?? { status: c.status }),
+			);
 		const [target, init] = wire.mock.calls.at(-1) ?? [];
 		const url = new URL(String(target));
 		expect(url.origin + url.pathname).toBe(c.path);
@@ -863,9 +1281,20 @@ it.each(Object.keys(cases) as Name[])(
 		for (const [k, v] of Object.entries(c.query))
 			for (const val of [v].flat()) params.append(k, val);
 		expect([...url.searchParams].sort()).toEqual([...params].sort());
-		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-			c.body,
-		);
+		if (init?.body instanceof FormData) {
+			expect(c.body).toBe('[form]');
+			// A content type set by hand would lack the boundary of the form.
+			expect(headers.has('content-type')).toBe(false);
+			const file = init.body.get('file') as File;
+			expect([file.name, file.type, await file.text()]).toEqual([
+				'panel.jpg',
+				'image/jpeg',
+				'hi',
+			]);
+		} else
+			expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+				c.body,
+			);
 	},
 );
 it('keeps status and retry delay without returning vendor errors or following redirects', async () => {
@@ -1098,4 +1527,67 @@ it('checks an estimate before it reaches Housecall Pro', () => {
 	).toBe(false);
 	// Housecall Pro has no such field, so nobody should think it was saved.
 	expect(fits({ estimate_date: '2025-04-09' })).toBe(false);
+});
+
+it('says why Housecall Pro refused a request, on one line and never in full', async () => {
+	const refused = async (body: object | string, status = 422) => {
+		mock().mockResolvedValueOnce(
+			typeof body === 'string'
+				? new Response(body, { status })
+				: Response.json(body, { status }),
+		);
+		return api.jobLinks
+			.create({
+				job_id: 'job_1',
+				body: { title: 'Permit', url: 'https://example.com' },
+			})
+			.catch((e: ApiError) => e) as Promise<ApiError>;
+	};
+	const message =
+		'Housecall Pro request failed (422): Address does not belong to customer';
+	const error = await refused({
+		error: { message: 'Address does not\n belong to customer' },
+	});
+	expect(error.message).toBe(message);
+	// Hub shows an agent the words it finds here.
+	expect(error.body).toEqual({ error: { message } });
+	expect((await refused({ error: 'No such job' }, 404)).message).toBe(
+		'Housecall Pro request failed (404): No such job',
+	);
+	expect(
+		(await refused({ error: { message: 'x'.repeat(5000) } })).message.length,
+	).toBeLessThan(200);
+	for (const body of ['<html>sensitive</html>', { error: { code: 7 } }, {}])
+		expect((await refused(body)).message).toBe(
+			'Housecall Pro request failed (422).',
+		);
+});
+
+it('checks the parts of a job, a lead and a line item that depend on each other', () => {
+	const job = (schedule: object) =>
+		contracts['jobs.create'].input.safeParse({
+			body: { customer_id: 'cus_1', address_id: 'adr_1', schedule },
+		}).success;
+	expect(job({ scheduled_start: '2030-04-09T14:00:00' })).toBe(true);
+	expect(job({ anytime: true, anytime_start_date: '2030-04-09' })).toBe(true);
+	expect(job({ anytime: true })).toBe(false);
+	expect(job({ arrival_window: 30 })).toBe(false);
+	const lead = (body: object) =>
+		contracts['leads.create'].input.safeParse({ body }).success;
+	expect(lead({ customer_id: 'cus_1' })).toBe(true);
+	expect(lead({ customer: { first_name: 'Ada' } })).toBe(true);
+	expect(lead({})).toBe(false);
+	expect(lead({ customer_id: 'cus_1', customer: { first_name: 'Ada' } })).toBe(
+		false,
+	);
+	// Leaving line items out deletes them unless the caller says otherwise.
+	expect(
+		contracts['jobItems.bulkUpdate'].input.safeParse({
+			job_id: 'job_1',
+			body: { line_items: [{ name: 'Labor' }] },
+		}).success,
+	).toBe(false);
+	expect(
+		contracts['checklists.list'].input.safeParse({ page: 1 }).success,
+	).toBe(false);
 });

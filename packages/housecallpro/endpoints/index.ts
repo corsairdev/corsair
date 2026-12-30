@@ -1,167 +1,45 @@
-import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
-import type { RequestAuth } from '../client';
 import { call } from '../client';
-import type { HousecallProContext } from '../index';
-import { inputError } from './input-error';
-import { refusals } from './reply';
-
-const id = z.string().regex(/^[A-Za-z0-9_-]+$/);
-const text = z.string().trim().min(1);
-const dateTime = z.iso.datetime({ local: true, offset: true });
-const number = z.union([z.number(), z.string().regex(/^-?\d+(\.\d+)?$/)]);
-const record = z.looseObject({ id: text });
-const named = record.extend({ name: z.string().nullish() });
-const person = record.extend({
-	first_name: z.string().nullish(),
-	last_name: z.string().nullish(),
-	email: z.string().nullish(),
-});
-const address = record.extend({
-	street: z.string().nullish(),
-	city: z.string().nullish(),
-	state: z.string().nullish(),
-	zip: z.string().nullish(),
-});
-const addressInput = z.strictObject({
-	street: text,
-	street_line_2: text.optional(),
-	city: text,
-	state: text,
-	zip: text,
-	country: text,
-});
-const customerFields = {
-	first_name: text.optional(),
-	last_name: text.optional(),
-	email: z.email().optional(),
-	company: text.optional(),
-	mobile_number: text.optional(),
-	home_number: text.optional(),
-	work_number: text.optional(),
-	notifications_enabled: z.boolean().optional(),
-	tags: z.array(text).optional(),
-	lead_source: text.optional(),
-	notes: text.optional(),
-};
-const job = record.extend({
-	invoice_number: z.union([z.string(), z.number()]).nullish(),
-	work_status: z.string().nullish(),
-	description: z.string().nullish(),
-	total_amount: number.nullish(),
-	customer: person.nullish(),
-	address: address.nullish(),
-});
-const lead = record.extend({
-	number: number.nullish(),
-	status: z.string().nullish(),
-	total_amount: number.nullish(),
-	customer: person.nullish(),
-});
-const option = named.extend({
-	option_number: z.union([z.string(), z.number()]).nullish(),
-	total_amount: number.nullish(),
-	approval_status: z.string().nullish(),
-	status: z.string().nullish(),
-});
-const estimate = record.extend({
-	estimate_number: z.union([z.string(), z.number()]).nullish(),
-	work_status: z.string().nullish(),
-	customer: person.nullish(),
-	options: z.array(option).nullish(),
-});
-const invoice = record.extend({
-	status: z.string().nullish(),
-	amount: number.nullish(),
-	due_amount: number.nullish(),
-});
-const line = named.extend({
-	quantity: number.nullish(),
-	unit_price: number.nullish(),
-});
-const lineInput = z.strictObject({
-	name: text,
-	description: text.optional(),
-	quantity: z.number().positive().optional(),
-	unit_price: z.number().optional(),
-	unit_cost: z.number().optional(),
-	taxable: z.boolean().optional(),
-});
-const note = record.extend({ content: z.string().nullish() });
-const appointment = record.extend({
-	start_time: z.string().nullish(),
-	end_time: z.string().nullish(),
-	arrival_window_minutes: number.nullish(),
-});
-// Housecall Pro's Schedule schema expresses offsetless dates in UTC.
-// Keep explicit offsets intact and send the original values to the API.
-function scheduleTime(value: string) {
-	return Date.parse(/(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : value + 'Z');
-}
-const appointmentInput = z
-	.strictObject({
-		start_time: dateTime,
-		end_time: dateTime,
-		arrival_window_minutes: z.int().nonnegative().optional(),
-		dispatched_employees_ids: z.array(id),
-	})
-	.refine((v) => scheduleTime(v.start_time) < scheduleTime(v.end_time));
-const inOrder = (v: { start_time: string; end_time?: string }) =>
-	!v.end_time || scheduleTime(v.start_time) < scheduleTime(v.end_time);
-const tax = z
-	.strictObject({
-		taxable: z.boolean(),
-		tax_rate: z.number().min(0).max(1).optional(),
-		tax_name: text.optional(),
-	})
-	.refine((v) => !v.taxable || (v.tax_rate !== undefined && v.tax_name), {
-		message: 'A taxable estimate needs tax_rate (0.0825 is 8.25%) and tax_name',
-	});
-const decision = z.looseObject({
-	status: text,
-	last_updated_at: z.string().nullish(),
-	copied_on_approval_to_job_id: z.string().nullish(),
-});
-const dispatch = z.array(z.strictObject({ employee_id: id })).min(1);
-const catalog = z.looseObject({ uuid: text, name: z.string().nullish() });
-const page = {
-	page: number,
-	page_size: number,
-	total_pages: number.nullish(),
-	total_items: number.nullish(),
-	total_count: number.nullish(),
-	total_pages_count: number.nullish(),
-};
-
-function operation<I extends z.ZodType, O extends z.ZodType>(
-	input: I,
-	output: O,
-	description: string,
-	// A transport can return arbitrary JSON. The output schema for this operation checks it before returning.
-	run: (auth: RequestAuth, args: z.output<I>) => Promise<unknown>,
-	riskLevel: 'read' | 'write' | 'destructive' = 'read',
-) {
-	const endpoint: CorsairEndpoint<
-		HousecallProContext,
-		z.input<I>,
-		z.output<O>
-	> = async (ctx, args) => {
-		const parsed = input.safeParse(args);
-		if (!parsed.success) throw inputError('Housecall Pro', input, parsed.error);
-		const reply = await run(ctx, parsed.data);
-		const wrong = refusals(output, reply);
-		if (wrong.length)
-			throw new Error(
-				`Invalid Housecall Pro response at ${wrong.join(', ')}. Check the account before resubmitting a change.`,
-			);
-		// Every required part passed. An optional field keeps what Housecall Pro sent,
-		// so its type here says what the docs promise.
-		return reply as z.output<O>;
-	};
-	return { endpoint, input, output, description, riskLevel };
-}
+import { details } from './details';
+import { priceBook } from './price-book';
+import {
+	address,
+	addressInput,
+	appointment,
+	appointmentInput,
+	catalog,
+	coordinate,
+	customerFields,
+	dateTime,
+	decision,
+	dispatch,
+	estimate,
+	fieldIds,
+	id,
+	inOrder,
+	invoice,
+	job,
+	lead,
+	line,
+	lineInput,
+	lineKind,
+	looseAddress,
+	named,
+	newLine,
+	note,
+	number,
+	operation,
+	option,
+	page,
+	person,
+	scheduleTime,
+	tax,
+	text,
+} from './shared';
 
 const operations = {
+	...priceBook,
+	...details,
 	'company.get': operation(
 		z.strictObject({}),
 		named.extend({ time_zone: z.string().nullish() }),
@@ -649,7 +527,13 @@ const operations = {
 		'read',
 	),
 	'addresses.create': operation(
-		z.strictObject({ customer_id: id, body: addressInput }),
+		z.strictObject({
+			customer_id: id,
+			body: addressInput.extend({
+				latitude: coordinate.optional(),
+				longitude: coordinate.optional(),
+			}),
+		}),
 		address,
 		'Create an Address on a Customer.',
 		(key, { customer_id, body }) =>
@@ -764,13 +648,28 @@ const operations = {
 			body: z.strictObject({
 				customer_id: id,
 				address_id: id,
+				invoice_number: z.int().positive().optional(),
 				assigned_employee_ids: z.array(id).optional(),
-				line_items: z.array(lineInput).optional(),
+				line_items: z.array(newLine).optional(),
 				notes: text.optional(),
 				tags: z.array(text).optional(),
 				lead_source: text.optional(),
+				job_fields: fieldIds.optional(),
 				schedule: z
-					.strictObject({ scheduled_start: dateTime, scheduled_end: dateTime })
+					.strictObject({
+						scheduled_start: dateTime.optional(),
+						scheduled_end: dateTime.optional(),
+						arrival_window: z.int().nonnegative().optional(),
+						anytime: z.boolean().optional(),
+						anytime_start_date: z.iso.date().optional(),
+					})
+					.refine(
+						(v) => (v.anytime ? v.anytime_start_date : v.scheduled_start),
+						{
+							message:
+								'A schedule needs scheduled_start, or anytime with anytime_start_date',
+						},
+					)
 					.optional(),
 			}),
 		}),
@@ -781,22 +680,49 @@ const operations = {
 	),
 	'leads.create': operation(
 		z.strictObject({
-			body: z.strictObject({
-				customer_id: id,
-				address_id: id.optional(),
-				assigned_employee_id: id.optional(),
-				note: text.optional(),
-				tags: z.array(text).optional(),
-				lead_source: text.optional(),
-			}),
+			body: z
+				.strictObject({
+					customer_id: id.optional(),
+					customer: z
+						.strictObject({
+							...customerFields,
+							addresses: z.array(looseAddress).optional(),
+						})
+						.optional(),
+					address_id: id.optional(),
+					address: looseAddress.optional(),
+					assigned_employee_id: id.optional(),
+					line_items: z
+						.array(
+							lineInput.omit({ taxable: true }).extend({
+								kind: z
+									.enum([
+										'labor',
+										'materials',
+										'fixed discount',
+										'percent discount',
+									])
+									.optional(),
+							}),
+						)
+						.optional(),
+					tax_name: text.optional(),
+					tax_rate: z.number().nonnegative().optional(),
+					note: text.optional(),
+					tags: z.array(text).optional(),
+					lead_source: text.optional(),
+				})
+				.refine((v) => !v.customer_id !== !v.customer, {
+					message: 'A lead needs customer_id, or customer for a new one',
+				}),
 		}),
 		lead,
-		'Create Lead.',
+		'Create a lead for a saved customer, or together with a new one.',
 		(key, { body }) => call(key, `/leads`, { method: 'POST', body }),
 		'write',
 	),
 	'jobItems.create': operation(
-		z.strictObject({ job_id: id, body: lineInput }),
+		z.strictObject({ job_id: id, body: lineInput.extend(lineKind) }),
 		line,
 		'Add a line item to a Job.',
 		(key, { job_id, body }) =>
@@ -827,15 +753,7 @@ const operations = {
 			body: z.strictObject({
 				customer_id: id,
 				address_id: id.optional(),
-				address: z
-					.strictObject({
-						street: text.optional(),
-						street_line_2: text.optional(),
-						city: text.optional(),
-						state: text.optional(),
-						zip: text.optional(),
-					})
-					.optional(),
+				address: looseAddress.optional(),
 				estimate_number: z.int().positive().optional(),
 				note: text.optional(),
 				message: text.optional(),
@@ -846,7 +764,7 @@ const operations = {
 						z.strictObject({
 							name: text.optional(),
 							tags: z.array(text).optional(),
-							line_items: z.array(lineInput.omit({ taxable: true })).optional(),
+							line_items: z.array(newLine.omit({ taxable: true })).optional(),
 						}),
 					)
 					.min(1)
@@ -861,12 +779,7 @@ const operations = {
 					})
 					.refine(inOrder)
 					.optional(),
-				estimate_fields: z
-					.strictObject({
-						job_type_id: id.optional(),
-						business_unit_id: id.optional(),
-					})
-					.optional(),
+				estimate_fields: fieldIds.optional(),
 			}),
 		}),
 		estimate,
@@ -950,24 +863,7 @@ const operations = {
 			option_id: id,
 			body: z.strictObject({
 				line_items: z
-					.array(
-						lineInput.extend({
-							id: id.optional(),
-							service_item_id: id.optional(),
-							service_item_type: z
-								.enum(['market_place', 'organizational', 'pricebook_material'])
-								.optional(),
-							kind: z
-								.enum([
-									'materials',
-									'labor',
-									'fixed gratuity',
-									'fixed discount',
-									'percent discount',
-								])
-								.optional(),
-						}),
-					)
+					.array(lineInput.extend({ id: id.optional(), ...lineKind }))
 					.min(1),
 			}),
 		}),
@@ -1122,6 +1018,8 @@ export const housecallproEndpoints = {
 		get: operations['company.get'].endpoint,
 		availability: operations['company.availability'].endpoint,
 		bookingWindows: operations['company.bookingWindows'].endpoint,
+		updateAvailability: operations['company.updateAvailability'].endpoint,
+		updateFranchise: operations['company.updateFranchise'].endpoint,
 	},
 	customers: {
 		list: operations['customers.list'].endpoint,
@@ -1138,6 +1036,8 @@ export const housecallproEndpoints = {
 		schedule: operations['jobs.schedule'].endpoint,
 		unschedule: operations['jobs.unschedule'].endpoint,
 		dispatch: operations['jobs.dispatch'].endpoint,
+		lock: operations['jobs.lock'].endpoint,
+		lockRange: operations['jobs.lockRange'].endpoint,
 	},
 	estimates: {
 		list: operations['estimates.list'].endpoint,
@@ -1154,10 +1054,12 @@ export const housecallproEndpoints = {
 		list: operations['leads.list'].endpoint,
 		get: operations['leads.get'].endpoint,
 		create: operations['leads.create'].endpoint,
+		convert: operations['leads.convert'].endpoint,
 	},
 	invoices: {
 		list: operations['invoices.list'].endpoint,
 		get: operations['invoices.get'].endpoint,
+		preview: operations['invoices.preview'].endpoint,
 	},
 	events: {
 		list: operations['events.list'].endpoint,
@@ -1180,10 +1082,23 @@ export const housecallproEndpoints = {
 	},
 	serviceZones: { list: operations['serviceZones.list'].endpoint },
 	routes: { list: operations['routes.list'].endpoint },
-	pipeline: { list: operations['pipeline.list'].endpoint },
+	pipeline: {
+		list: operations['pipeline.list'].endpoint,
+		update: operations['pipeline.update'].endpoint,
+	},
 	services: { list: operations['services.list'].endpoint },
-	materials: { list: operations['materials.list'].endpoint },
-	materialCategories: { list: operations['materialCategories.list'].endpoint },
+	materials: {
+		list: operations['materials.list'].endpoint,
+		create: operations['materials.create'].endpoint,
+		update: operations['materials.update'].endpoint,
+		delete: operations['materials.delete'].endpoint,
+	},
+	materialCategories: {
+		list: operations['materialCategories.list'].endpoint,
+		create: operations['materialCategories.create'].endpoint,
+		update: operations['materialCategories.update'].endpoint,
+		delete: operations['materialCategories.delete'].endpoint,
+	},
 	leadItems: { list: operations['leadItems.list'].endpoint },
 	estimateItems: {
 		list: operations['estimateItems.list'].endpoint,
@@ -1203,6 +1118,9 @@ export const housecallproEndpoints = {
 	jobItems: {
 		list: operations['jobItems.list'].endpoint,
 		create: operations['jobItems.create'].endpoint,
+		bulkUpdate: operations['jobItems.bulkUpdate'].endpoint,
+		update: operations['jobItems.update'].endpoint,
+		delete: operations['jobItems.delete'].endpoint,
 	},
 	jobNotes: {
 		create: operations['jobNotes.create'].endpoint,
@@ -1216,6 +1134,25 @@ export const housecallproEndpoints = {
 		add: operations['jobTags.add'].endpoint,
 		remove: operations['jobTags.remove'].endpoint,
 	},
+	priceForms: {
+		list: operations['priceForms.list'].endpoint,
+		get: operations['priceForms.get'].endpoint,
+		create: operations['priceForms.create'].endpoint,
+		update: operations['priceForms.update'].endpoint,
+		delete: operations['priceForms.delete'].endpoint,
+	},
+	jobMaterials: {
+		list: operations['jobMaterials.list'].endpoint,
+		bulkUpdate: operations['jobMaterials.bulkUpdate'].endpoint,
+	},
+	jobLinks: { create: operations['jobLinks.create'].endpoint },
+	jobAttachments: { create: operations['jobAttachments.create'].endpoint },
+	estimateLinks: { create: operations['estimateLinks.create'].endpoint },
+	estimateAttachments: {
+		create: operations['estimateAttachments.create'].endpoint,
+	},
+	checklists: { list: operations['checklists.list'].endpoint },
+	application: { get: operations['application.get'].endpoint },
 	webhooks: {
 		subscribe: operations['webhooks.subscribe'].endpoint,
 		unsubscribe: operations['webhooks.unsubscribe'].endpoint,

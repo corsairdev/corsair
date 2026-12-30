@@ -1,7 +1,7 @@
 ---
 title: "Housecall Pro API: Company"
 sidebarTitle: "Company"
-description: "Housecall Pro API reference for Company: 3 `housecallpro.api.*` operations with input and output types."
+description: "Housecall Pro API reference for Company: 5 `housecallpro.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -122,3 +122,124 @@ await corsair.housecallpro.api.company.get({});
 
 
 ---
+
+## updateAvailability
+
+`company.updateAvailability`
+
+Set the business hours and the windows customers can book. Read company.availability first and send every day.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.housecallpro.api.company.updateAvailability({
+	body: {
+		availability_buffer_in_days: 1,
+		daily_schedule_windows: [{
+			day_name: 'monday',
+			schedule_windows: [{ start_time: '08:00', end_time: '17:00' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  availability_buffer_in_days: number,
+  daily_schedule_windows: {
+    day_name: string,
+    schedule_windows: {
+      start_time: string,
+      end_time: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `daily_availabilities` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="daily_availabilities full type">
+
+```text
+{
+  data: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFranchise
+
+`company.updateFranchise`
+
+Change the franchise identifiers of a company that belongs to a franchise. null clears one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.housecallpro.api.company.updateFranchise({
+	body: {
+		metadata: { franchisee_identifier: 'F-12' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata: {
+    territory_management?: {
+      franchise_id: string | null
+    },
+    franchisee_identifier?: string | null,
+    external?: Record<string, string | number | boolean | null>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
