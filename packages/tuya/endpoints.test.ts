@@ -308,6 +308,25 @@ it('allows the live empty queue response and both report log formats', async () 
 		}),
 	).resolves.toEqual(reports);
 });
+it('reads a device with no history in the period as an empty list', async () => {
+	// Tuya sends only the paging flag then: no device ID and no logs.
+	stub(token(), reply({ hasMore: false }), reply({ hasMore: true }));
+	const { devices } = project().api;
+	const window = {
+		device_id: 'a',
+		codes: ['switch_1'],
+		start_time: 1,
+		end_time: 2,
+	};
+	await expect(devices.reportLogs(window)).resolves.toEqual({
+		hasMore: false,
+		logs: [],
+	});
+	// More pages but no logs is not an empty history.
+	await expect(devices.reportLogs(window)).rejects.toThrow(
+		'Unexpected Tuya response.',
+	);
+});
 it('sends a zero cursor on both space queries and preserves it in the result', async () => {
 	const page = { page_size: 20, last_row_key: 0, data: [] };
 	const f = stub(token(), reply(page), reply(page));
