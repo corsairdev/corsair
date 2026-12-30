@@ -6,7 +6,14 @@ description: "Render designs and manage Orshot templates, assets, and workflows.
 
 Use **Orshot** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Use a workspace API key and keep it in Corsair's encrypted account keys. Render images, PDFs and videos with template data. Poll render jobs when the request uses async mode. Approvals and workflow operations require access to the corresponding Enterprise API.
+Two ways to connect:
+
+- **`api_key`** (the default): a workspace API key. It reaches every operation your Orshot plan includes.
+- **`managed`**: people sign in with Orshot through Corsair Hub and pick a workspace they own or administer. A sign-in can render images, PDFs and videos, generate AI video, follow render jobs, and read, share, delete and organize templates, folders and versions. Orshot answers 403 `oauth_not_allowed` to a sign-in on brand assets, social, workflows, webhooks, workspace settings, and creating or editing templates: use an API key for those. Approvals also need the key. When a sign-in covers several workspaces, calls go to the first one, so pick one.
+
+Renders made either way count against the plan of the workspace's owner.
+
+Render images, PDFs and videos with template data. Poll render jobs when the request uses async mode. Approvals and workflow operations require access to the corresponding Enterprise API.
 
 For signed workspace events, register the callback in Orshot. Store the workspace ID and its endpoint signing secrets in the tenant account. Configure the workspace ID as the webhook routing link. Set webhook_secrets to a JSON array of up to five endpoint secrets and set workspace_id to the numeric Orshot workspace ID. To receive async render events, store render_webhook_secret and append workspace_id to the callback URL's query. Workspace and render deliveries are verified when you call processWebhook on a self-hosted instance.
 
@@ -71,7 +78,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Store the Orshot API key before the first call: `pnpm corsair setup --plugin=orshot --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the Orshot credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 orshot({
@@ -80,6 +87,19 @@ orshot({
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+People sign in with Orshot through Corsair Hub. There is no app to register, and Hub renews the token.
+
+```ts
+orshot({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
 
 </Tab>
 </Tabs>

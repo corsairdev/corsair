@@ -14,6 +14,9 @@ type Request = {
 	values: Record<string, unknown>;
 };
 
+const KEY_ONLY =
+	'A sign-in cannot use this Orshot endpoint. Connect Orshot with a workspace API key to use it.';
+
 function record(value: unknown): Record<string, unknown> {
 	return value && typeof value === 'object' && !Array.isArray(value)
 		? (value as Record<string, unknown>)
@@ -182,6 +185,7 @@ export async function requestOrshot(ctx: OrshotContext, request: Request) {
 		...extra,
 		code,
 		message,
+		code === 'oauth_not_allowed' ? KEY_ONLY : undefined,
 		...details.map((item) =>
 			[item.code, item.message].filter(Boolean).join(' '),
 		),
